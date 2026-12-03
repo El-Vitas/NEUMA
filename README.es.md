@@ -21,13 +21,94 @@ El nombre también viene de los neumas, la primera notación musical: signos peq
 
 Cada despliegue atiende a una sola organización, y solo entran las personas a las que un administrador les crea una cuenta.
 
-## Qué hace
+## Funcionalidades
 
-- **Páginas y espacios.** Jerarquía de páginas con historial de versiones, papelera, favoritas, íconos y exportación. Los espacios pueden ser internos, restringidos o privados.
-- **Editor en vivo.** Editor ProseMirror sobre bloques, con un canal en vivo y Yjs para el texto de cada bloque, con diagramas Mermaid, fórmulas, tablas, adjuntos y menciones entre páginas.
-- **Colecciones.** Una página puede llevar un esquema de propiedades, y sus páginas hijas se ven como tabla, tablero, lista, galería o calendario.
-- **Búsqueda y retroenlaces.** Búsqueda de texto completo en PostgreSQL por página y por bloque, y la sección «Vinculado desde». Las dos salen de los bloques y están al día apenas se confirma el cambio.
-- **Agentes.** Servidor MCP en `/api/v1/mcp` con tokens de acceso de alcance limitado. Cada acción de un agente queda auditada.
+Todo lo que se ve aquí es la aplicación real, grabada con datos de prueba.
+
+### Escritura
+
+Se escribe como en cualquier editor moderno, y cada cosa que se escribe es un bloque.
+
+![Escribir con formato, menciones y una lista de tareas](docs/assets/readme/escritura.gif)
+
+- Atajos de Markdown mientras se escribe: `##` para un encabezado, `-` para una lista, `/` para el menú de bloques.
+- Negrita, cursiva, subrayado, tachado, código, color de texto y resaltado, con una barra de formato al seleccionar.
+- Menciones de páginas, personas y fechas con `@`, y enlaces.
+- Emoji y fórmulas dentro del texto.
+- Pegar contenido de otra parte conservando su estructura.
+- Buscar dentro de la página, ver su índice y guardar sin apretar nada.
+
+### Bloques
+
+Una página es un árbol de bloques, y cualquier bloque admite las mismas acciones.
+
+![Columnas con un bloque de código y un video incrustado](docs/assets/readme/bloques-columnas.png)
+
+![Diagrama de arquitectura dibujado con los logos de cada producto](docs/assets/readme/bloques-diagrama.png)
+
+![Tabla, fórmula en LaTeX y lista de tareas](docs/assets/readme/bloques-tabla.png)
+
+- **Tipos:** párrafo, encabezados, listas con viñetas, numeradas y de tareas, desplegable, cita, divisor, destacado, código, tabla, imagen, archivo adjunto, PDF, video y audio, incrustados (YouTube, Vimeo, Loom, Figma), marcadores, diagramas Mermaid con logos de productos, fórmulas LaTeX, índice de la página, columnas, subpágina, enlace a otra página, colección, bloque sincronizado y botón.
+- **Acciones sobre cualquier bloque:** crearlo en cualquier punto, seleccionar varios, moverlo con el mouse o el teclado, anidarlo, convertirlo en otro tipo, duplicarlo, colorearlo, enlazar a ese bloque, comentarlo, llevarlo a otra página, convertirlo en página y deshacer cualquier cambio.
+- Un bloque que la aplicación no entiende se conserva tal cual.
+
+### Colecciones
+
+Una página puede tener propiedades, y sus páginas hijas se ven como filas.
+
+![Una colección vista como tabla, tablero, lista, calendario y galería](docs/assets/readme/colecciones.gif)
+
+- Vistas de tabla, tablero, lista, galería y calendario sobre los mismos datos, y varias vistas por colección.
+- Filtrar, ordenar, agrupar, buscar dentro y elegir qué columnas se muestran.
+- Gráficos sobre los datos de la colección.
+- Editar varias filas a la vez y reordenar arrastrando.
+- Propiedades de texto, número, selección simple y múltiple, personas, fecha y casilla.
+- Cada fila es una página completa, con su propio contenido.
+
+### Páginas y navegación
+
+![Búsqueda de texto completo con el fragmento que coincide](docs/assets/readme/busqueda.png)
+
+![Buscador rápido con Ctrl+K](docs/assets/readme/buscador-rapido.png)
+
+- Árbol lateral con todos los espacios, que se reordena arrastrando.
+- Páginas anidadas sin límite, con ícono, portada y migas de pan.
+- Mover, duplicar, papelera, recuperar y borrar para siempre.
+- Favoritas, recientes y acciones sobre varias páginas a la vez.
+- Búsqueda de texto completo por página y por bloque, con filtros por espacio, tipo, autor, fecha y páginas verificadas.
+- Buscador rápido con el teclado, vista previa de una página sin abrirla y abrir una página al lado.
+- Bloquear una página para que no se edite por accidente y marcarla como verificada.
+- Exportar una página a Markdown, o varias en un archivo comprimido con sus adjuntos y enlaces.
+
+### Colaboración
+
+Dos personas escriben en la misma página y cada una ve lo que hace la otra.
+
+![Edición en vivo: lo que se escribe en modo oscuro aparece al instante en la otra pantalla](docs/assets/readme/edicion-en-vivo.gif)
+
+![Conversación sobre unas palabras de un bloque](docs/assets/readme/comentarios.png)
+
+![Historial de versiones de una página](docs/assets/readme/historial.png)
+
+- Edición en vivo con presencia: se ve quién está en la página.
+- Comentarios sobre un bloque o sobre unas palabras de él, con respuestas, menciones y cierre de la conversación.
+- Historial de versiones, con la opción de restaurar una anterior.
+- Espacios internos, restringidos o privados.
+
+### Agentes
+
+Un agente de IA trabaja en NEUMA como una persona más, por un servidor MCP, y nunca puede más que la persona dueña de su token.
+
+![Un agente escribe por MCP y la página se actualiza en vivo para quien la está mirando](docs/assets/readme/agente.gif)
+
+![Permisos de un token: un espacio, lectura y escritura, 90 días](docs/assets/readme/token-permisos.png)
+
+- Servidor MCP en `/api/v1/mcp` con unas 37 herramientas: buscar, leer, escribir y mover bloques, filas, vistas, plantillas, comentarios, papelera, archivos, íconos para diagramas y prueba de fórmulas.
+- Tokens con alcance por todos los espacios, un espacio o una página, con nivel de lectura, escritura, completo o personalizado, y vencimiento.
+- Cada conocimiento tiene un id estable que el agente puede citar.
+- Cada acción de un agente queda registrada, y los administradores ven y revocan los tokens de todos.
+
+La lista completa de lo que NEUMA debe hacer, con lo que ya está probado, está en `docs/scope/verification/`.
 
 ## Cómo funciona
 
