@@ -21,13 +21,94 @@ The name also comes from neumes, the first musical notation: small signs that, t
 
 Each deployment serves a single organization, and only people for whom an administrator creates an account get in.
 
-## What it does
+## Features
 
-- **Pages and spaces.** A hierarchy of pages with version history, trash, favorites, icons and export. Spaces can be internal, restricted or private.
-- **Live editor.** A ProseMirror editor over blocks, with a live channel and Yjs for the text of each block, with Mermaid diagrams, formulas, tables, attachments and mentions between pages.
-- **Collections.** A page can carry a property schema, and its child pages are seen as a table, board, list, gallery or calendar.
-- **Search and backlinks.** PostgreSQL full-text search by page and by block, and the "Linked from" section. Both come from the blocks and are up to date as soon as the change is confirmed.
-- **Agents.** An MCP server at `/api/v1/mcp` with limited-scope access tokens. Every action of an agent is audited.
+Everything shown here is the real application, recorded with sample data.
+
+### Writing
+
+You write as in any modern editor, and everything you write is a block.
+
+![Writing with formatting, mentions and a to-do list](docs/assets/readme/en-writing.gif)
+
+- Markdown shortcuts while typing: `##` for a heading, `-` for a list, `/` for the block menu.
+- Bold, italic, underline, strikethrough, code, text color and highlight, with a formatting bar on selection.
+- Mentions of pages, people and dates with `@`, and links.
+- Emoji and inline formulas.
+- Pasting content from elsewhere keeps its structure.
+- Find within the page, see its outline, and save without pressing anything.
+
+### Blocks
+
+A page is a tree of blocks, and every block supports the same actions.
+
+![Columns with a code block and an embedded video](docs/assets/readme/en-blocks-columns.png)
+
+![Architecture diagram drawn with each product's logo](docs/assets/readme/en-blocks-diagram.png)
+
+![Table, LaTeX formula and to-do list](docs/assets/readme/en-blocks-table.png)
+
+- **Types:** paragraph, headings, bulleted, numbered and to-do lists, toggle, quote, divider, callout, code, table, image, attached file, PDF, video and audio, embeds (YouTube, Vimeo, Loom, Figma), bookmarks, Mermaid diagrams with product logos, LaTeX formulas, page outline, columns, subpage, link to another page, collection, synced block and button.
+- **Actions on any block:** create it anywhere, select several, move it with the mouse or the keyboard, nest it, turn it into another type, duplicate it, color it, link to that block, comment on it, send it to another page, turn it into a page, and undo any change.
+- A block the application does not understand is kept as it is.
+
+### Collections
+
+A page can carry properties, and its child pages become rows.
+
+![A collection seen as a table, board, list, calendar and gallery](docs/assets/readme/en-collections.gif)
+
+- Table, board, list, gallery and calendar views over the same data, and several views per collection.
+- Filter, sort, group, search within, and choose which columns to show.
+- Charts over the collection's data.
+- Edit several rows at once and reorder by dragging.
+- Text, number, single and multiple select, person, date and checkbox properties.
+- Every row is a full page with its own content.
+
+### Pages and navigation
+
+![Full-text search with the matching snippet](docs/assets/readme/en-search.png)
+
+![Quick finder with Ctrl+K](docs/assets/readme/en-quick-finder.png)
+
+- A side tree with every space, reordered by dragging.
+- Pages nested without limit, with icon, cover and breadcrumbs.
+- Move, duplicate, trash, restore and delete forever.
+- Favorites, recent pages and actions on several pages at once.
+- Full-text search by page and by block, filtered by space, type, author, date and verified pages.
+- A keyboard quick finder, a preview of a page without opening it, and opening a page side by side.
+- Lock a page so nobody edits it by accident, and mark it as verified.
+- Export a page to Markdown, or several pages in an archive with their attachments and links.
+
+### Collaboration
+
+Two people write on the same page and each sees what the other does.
+
+![Live editing: what is typed in dark mode shows up at once on the other screen](docs/assets/readme/en-live-editing.gif)
+
+![A conversation about a few words of a block](docs/assets/readme/en-comments.png)
+
+![A page's version history](docs/assets/readme/en-history.png)
+
+- Live editing with presence: you see who is on the page.
+- Comments on a block or on a few words of it, with replies, mentions and resolving the conversation.
+- Version history, with the option to restore an earlier version.
+- Internal, restricted or private spaces.
+
+### Agents
+
+An AI agent works in NEUMA like one more person, through an MCP server, and can never do more than the person who owns its token.
+
+![An agent writes through MCP and the page updates live for whoever is looking at it](docs/assets/readme/en-agent.gif)
+
+![A token's permissions: one space, read and write, 90 days](docs/assets/readme/en-token-permissions.png)
+
+- An MCP server at `/api/v1/mcp` with about 37 tools: search, read, write and move blocks, rows, views, templates, comments, trash, files, diagram icons and formula testing.
+- Tokens scoped to all spaces, one space or one page, with read, write, full or custom level, and an expiry.
+- Every piece of knowledge has a stable id the agent can cite.
+- Every action of an agent is recorded, and administrators see and revoke everyone's tokens.
+
+The full list of what NEUMA must do, with what is already tested, lives in `docs/scope/verification/`.
 
 ## How it works
 
