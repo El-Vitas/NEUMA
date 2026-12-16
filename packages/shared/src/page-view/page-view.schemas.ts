@@ -109,7 +109,7 @@ const isWithinFilterDepth = (candidate: unknown): boolean => {
 
 export const rootFilterSchema: z.ZodType<PageFilter> = z
   .unknown()
-  .refine(isWithinFilterDepth, { message: 'Filter exceeds the maximum nesting depth' })
+  .refine(isWithinFilterDepth, { error: 'Filter exceeds the maximum nesting depth' })
   .pipe(filterSchema);
 
 export const sortSchema = z
