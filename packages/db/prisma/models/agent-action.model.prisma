@@ -4,13 +4,13 @@
 /// One row per write, recorded before writing: no row means no write.
 /// No foreign keys to the page or the token, so the record survives their deletion.
 model AgentAction {
-  id          String                      @id(map: "AgentAction_pkey") @default(uuid(7))
+  id          String                      @id(map: "AgentAction_pkey") @onCreate(uuid(7))
   workspaceId String
   userId      String
   tokenId     String
   tool        String
   pageId      String?
-  blockIds    String[]                    @default([]) @noCheck(elementNotNull)
+  blockIds    String[]                    @default([])
   outcome     pg.enum(AgentActionOutcome)
   /// Short summary of the request: the columns changed, the view created.
   detail      Jsonb
@@ -23,5 +23,5 @@ model AgentAction {
   @@index([workspaceId, createdAt], map: "AgentAction_workspaceId_createdAt_idx")
   @@index([tokenId, createdAt], map: "AgentAction_tokenId_createdAt_idx")
   @@index([pageId], map: "AgentAction_pageId_idx")
-  @@index([tokenId, requestId], map: "AgentAction_tokenId_requestId_live_key", where: "((\"requestId\" IS NOT NULL) AND (outcome = ANY (ARRAY['PENDING'::\"AgentActionOutcome\", 'DONE'::\"AgentActionOutcome\"])))", unique: true)
+  @@index([tokenId, requestId], map: "AgentAction_tokenId_requestId_live_key", where: sql`(("requestId" IS NOT NULL) AND (outcome = ANY (ARRAY['PENDING'::"AgentActionOutcome", 'DONE'::"AgentActionOutcome"])))`, unique: true)
 }
