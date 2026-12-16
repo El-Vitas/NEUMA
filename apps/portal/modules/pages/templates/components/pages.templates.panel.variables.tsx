@@ -20,7 +20,7 @@ export const PagesTemplatesPanelVariables = ({ editing, properties, template }: 
 
   return (
     <fieldset className="space-y-1 px-1" data-testid="template-variables">
-      <legend className="pb-1 text-muted-foreground text-xs">{t('variablesTitle')}</legend>
+      <legend className="text-muted-foreground pb-1 text-xs">{t('variablesTitle')}</legend>
       {fillable.map((property) => {
         const word = readTemplateWordFor(property.type);
         const isOn = template.variables[property.key] !== undefined;

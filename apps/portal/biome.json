@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [],
   "vcs": {
     "enabled": true,
@@ -91,17 +91,17 @@
           "options": {
             "strictCase": false
           }
-        }
+        },
+        "useImportsFirst": "error"
       },
       "security": {
-        "noSecrets": "warn"
+        "noSecrets": "warn",
+        "useIframeSandbox": "error"
       },
       "nursery": {
-        "useSortedClasses": "warn",
-        "useIframeSandbox": "error",
         "noUndeclaredClasses": "warn",
         "noFloatingPromises": "error",
-        "useImportsFirst": "error"
+        "useTailwindSortedClasses": "warn"
       }
     }
   },
@@ -160,12 +160,16 @@
       "includes": ["tests/**"],
       "linter": {
         "rules": {
-          "style": { "noProcessEnv": "off", "useNamingConvention": "off" },
+          "style": {
+            "noProcessEnv": "off",
+            "useNamingConvention": "off",
+            "useImportsFirst": "off"
+          },
           "complexity": { "noForEach": "off" },
           "performance": { "useTopLevelRegex": "off" },
           "security": { "noSecrets": "off" },
           "suspicious": { "noConsole": "off" },
-          "nursery": { "noFloatingPromises": "off", "useImportsFirst": "off" }
+          "nursery": { "noFloatingPromises": "off" }
         }
       }
     },
@@ -173,7 +177,10 @@
       "includes": ["mocks/**", "shared/mocks/**", "shared/components/ui/**"],
       "linter": {
         "rules": {
-          "security": { "noSecrets": "off", "noDangerouslySetInnerHtml": "off" },
+          "security": {
+            "noSecrets": "off",
+            "noDangerouslySetInnerHtml": "off"
+          },
           "suspicious": { "noArrayIndexKey": "off" },
           "a11y": { "noSvgWithoutTitle": "off" },
           "complexity": { "noExcessiveCognitiveComplexity": "off" },

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import {
   ACCESS_TOKEN_PAGE_GRANT_LIMIT,
   ACCESS_TOKEN_PERMISSIONS,
@@ -13,7 +13,7 @@ const otherPageId = '0199a1c2-0000-7000-8000-000000000002';
 const access = (overrides: Record<string, unknown>) => ({ allSpaces: [], pages: [], spaces: [], ...overrides });
 
 describe('lo que se acepta como acceso de un token', () => {
-  test('accepts permissions everywhere, per space, per page, or any mix', () => {
+  it('accepts permissions everywhere, per space, per page, or any mix', () => {
     expect(accessTokenAccessSchema.safeParse(access({ allSpaces: [read] })).success).toBe(true);
     expect(accessTokenAccessSchema.safeParse(access({ spaces: [{ permissions: [read], spaceId: 'a' }] })).success).toBe(
       true,
@@ -21,7 +21,7 @@ describe('lo que se acepta como acceso de un token', () => {
     expect(accessTokenAccessSchema.safeParse(access({ pages: [{ pageId, permissions: [read] }] })).success).toBe(true);
   });
 
-  test('accepts a space or a page with no permissions, as an exclusion', () => {
+  it('accepts a space or a page with no permissions, as an exclusion', () => {
     const everythingButOneSpaceAndOnePage = access({
       allSpaces: [read],
       pages: [{ pageId, permissions: [] }],
@@ -31,7 +31,7 @@ describe('lo que se acepta como acceso de un token', () => {
     expect(accessTokenAccessSchema.safeParse(everythingButOneSpaceAndOnePage).success).toBe(true);
   });
 
-  test('says what is wrong and where: a space named twice, a page named twice, or nothing given', () => {
+  it('says what is wrong and where: a space named twice, a page named twice, or nothing given', () => {
     const issuesOf = (rules: Record<string, unknown>) =>
       accessTokenAccessSchema.safeParse(access(rules)).error?.issues.map((issue) => ({
         message: issue.message,
@@ -59,16 +59,16 @@ describe('lo que se acepta como acceso de un token', () => {
     expect(issuesOf({})).toEqual([{ message: 'The token must give at least one permission somewhere.', path: [] }]);
   });
 
-  test('refuses a token that can do nothing anywhere, exclusions or not', () => {
+  it('refuses a token that can do nothing anywhere, exclusions or not', () => {
     expect(accessTokenAccessSchema.safeParse(access({})).success).toBe(false);
     expect(accessTokenAccessSchema.safeParse(access({ pages: [{ pageId, permissions: [] }] })).success).toBe(false);
   });
 
-  test('refuses a permission the catalogue does not know', () => {
+  it('refuses a permission the catalogue does not know', () => {
     expect(accessTokenAccessSchema.safeParse(access({ allSpaces: ['pages:delete-forever'] })).success).toBe(false);
   });
 
-  test('refuses the same space or the same page named twice', () => {
+  it('refuses the same space or the same page named twice', () => {
     const spaceTwice = access({
       spaces: [
         { permissions: [read], spaceId: 'a' },
@@ -86,13 +86,13 @@ describe('lo que se acepta como acceso de un token', () => {
     expect(accessTokenAccessSchema.safeParse(pageTwice).success).toBe(false);
   });
 
-  test('refuses a page named by something that is not a page id', () => {
+  it('refuses a page named by something that is not a page id', () => {
     expect(
       accessTokenAccessSchema.safeParse(access({ pages: [{ pageId: "' OR 1=1 --", permissions: [read] }] })).success,
     ).toBe(false);
   });
 
-  test('refuses more named spaces or pages than the limit', () => {
+  it('refuses more named spaces or pages than the limit', () => {
     const spaces = Array.from({ length: ACCESS_TOKEN_SPACE_GRANT_LIMIT + 1 }, (_unused, position) => ({
       permissions: [read],
       spaceId: `space-${String(position)}`,
@@ -106,7 +106,7 @@ describe('lo que se acepta como acceso de un token', () => {
     expect(accessTokenAccessSchema.safeParse(access({ allSpaces: [read], pages })).success).toBe(false);
   });
 
-  test('keeps each permission once, however many times it came', () => {
+  it('keeps each permission once, however many times it came', () => {
     const parsed = accessTokenAccessSchema.parse(
       access({ allSpaces: [read, read], pages: [{ pageId: otherPageId, permissions: [read, read] }] }),
     );

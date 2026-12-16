@@ -30,7 +30,7 @@ export const PagesCollectionCardOptions = ({ activeViewName, schema, spaceId }: 
       <PopoverTrigger asChild>
         <Button
           aria-label={t('cardOptions')}
-          className="min-h-11 rounded-md text-muted-foreground"
+          className="text-muted-foreground min-h-11 rounded-md"
           size="sm"
           type="button"
           variant="ghost"
@@ -39,7 +39,7 @@ export const PagesCollectionCardOptions = ({ activeViewName, schema, spaceId }: 
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 space-y-2">
-        <p className="px-1 text-muted-foreground text-xs uppercase tracking-wide">{t('cardSize')}</p>
+        <p className="text-muted-foreground px-1 text-xs tracking-wide uppercase">{t('cardSize')}</p>
         <Select
           disabled={isSaving}
           onValueChange={(value) => apply((current) => setViewCardSize(current, activeViewName, readCardSize(value)))}
@@ -56,7 +56,7 @@ export const PagesCollectionCardOptions = ({ activeViewName, schema, spaceId }: 
             ))}
           </SelectContent>
         </Select>
-        <p className="px-1 text-muted-foreground text-xs uppercase tracking-wide">{t('cardCover')}</p>
+        <p className="text-muted-foreground px-1 text-xs tracking-wide uppercase">{t('cardCover')}</p>
         <Select
           disabled={isSaving || fileProperties.length === 0}
           onValueChange={(value) =>
@@ -79,7 +79,7 @@ export const PagesCollectionCardOptions = ({ activeViewName, schema, spaceId }: 
           </SelectContent>
         </Select>
         {fileProperties.length === 0 && (
-          <p className="px-1 text-muted-foreground text-xs">{t('cardCoverNeedsFiles')}</p>
+          <p className="text-muted-foreground px-1 text-xs">{t('cardCoverNeedsFiles')}</p>
         )}
       </PopoverContent>
     </Popover>

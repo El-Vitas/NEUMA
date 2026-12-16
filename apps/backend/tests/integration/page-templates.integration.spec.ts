@@ -412,7 +412,7 @@ describe('Templates of a collection (Integration)', () => {
       expect(search.items).toEqual([]);
       expect(listed.map((page) => page.id)).not.toContain(template.id);
       expect(JSON.stringify(trash)).not.toContain(template.id);
-      if (schema.rowCount !== undefined) expect(schema.rowCount).toBe(rowsOnly);
+      expect(schema.rowCount ?? rowsOnly).toBe(rowsOnly);
     });
   });
 });

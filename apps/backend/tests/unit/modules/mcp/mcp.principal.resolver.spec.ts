@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { ConfigService } from '@nestjs/config';
 import { ACCESS_TOKEN_PERMISSIONS, USER_ROLE } from '@neuma/shared';
 import { MCP_ACCESS_TOKEN_KEY } from '../../../../src/common/constants/env.constants';
@@ -14,7 +14,7 @@ const principal: AccessTokenPrincipal = {
 };
 
 describe('quién es el agente conectado por la terminal', () => {
-  test('is nobody when no access token was configured', async () => {
+  it('is nobody when no access token was configured', async () => {
     const resolver = new McpEnvironmentPrincipalResolver(new ConfigService(), {
       resolvePrincipal: () => Promise.resolve(principal),
     });
@@ -22,7 +22,7 @@ describe('quién es el agente conectado por la terminal', () => {
     expect(await resolver.resolve()).toBeNull();
   });
 
-  test('is whoever owns the configured access token, with what the token holds', async () => {
+  it('is whoever owns the configured access token, with what the token holds', async () => {
     const resolver = new McpEnvironmentPrincipalResolver(new ConfigService({ [MCP_ACCESS_TOKEN_KEY]: 'cbk_secret' }), {
       resolvePrincipal: (secret) => {
         expect(secret).toBe('cbk_secret');
@@ -34,7 +34,7 @@ describe('quién es el agente conectado por la terminal', () => {
   });
 
   // Asked on every call, not once at startup: revoking the token must cut the agent off at its next call.
-  test('asks again on every call, so a revoked token stops working at once', async () => {
+  it('asks again on every call, so a revoked token stops working at once', async () => {
     let calls = 0;
     const resolver = new McpEnvironmentPrincipalResolver(new ConfigService({ [MCP_ACCESS_TOKEN_KEY]: 'cbk_secret' }), {
       resolvePrincipal: () => {

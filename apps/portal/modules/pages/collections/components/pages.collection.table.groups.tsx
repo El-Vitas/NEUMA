@@ -58,20 +58,20 @@ export const PagesCollectionTableGroups = ({
           <div className="flex min-h-11 items-center gap-1 pr-2">
             <button
               aria-expanded={!collapsing.isCollapsed(group.key)}
-              className="flex min-h-11 flex-1 items-center gap-2 px-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+              className="focus-visible:outline-ring flex min-h-11 flex-1 items-center gap-2 px-2 text-left text-sm focus-visible:outline-2"
               onClick={() => collapsing.toggle(group.key)}
               type="button"
             >
               {collapsing.isCollapsed(group.key) ? (
-                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <ChevronRight aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
               ) : (
-                <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <ChevronDown aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
               )}
               <span
                 aria-hidden="true"
                 className={cn('size-2 shrink-0 rounded-full', readPageOptionDotClass(group.color))}
               />
-              <span className="truncate font-medium text-foreground">{labelOf(group)}</span>
+              <span className="text-foreground truncate font-medium">{labelOf(group)}</span>
               <span className="text-muted-foreground tabular-nums">
                 <PagesCollectionGroupCount aggregates={aggregates} drawn={group.rowCount} groupKey={group.key} />
               </span>
@@ -81,7 +81,7 @@ export const PagesCollectionTableGroups = ({
               <>
                 <Button
                   aria-label={t('moveGroupEarlier', { group: labelOf(group) })}
-                  className="size-9 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground size-9"
                   disabled={ordering.isBusy || movable.indexOf(group.key) === 0}
                   onClick={() => ordering.move(group.key, 'EARLIER')}
                   size="icon"
@@ -92,7 +92,7 @@ export const PagesCollectionTableGroups = ({
                 </Button>
                 <Button
                   aria-label={t('moveGroupLater', { group: labelOf(group) })}
-                  className="size-9 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground size-9"
                   disabled={ordering.isBusy || movable.indexOf(group.key) === movable.length - 1}
                   onClick={() => ordering.move(group.key, 'LATER')}
                   size="icon"

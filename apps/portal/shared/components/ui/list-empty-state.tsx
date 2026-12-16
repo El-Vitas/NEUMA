@@ -7,7 +7,7 @@ interface IProps {
 }
 
 const ListEmptyState = ({ action, message }: IProps) => (
-  <EmptyState action={action} className="border bg-surface py-12" message={message} />
+  <EmptyState action={action} className="bg-surface border py-12" message={message} />
 );
 
 export { ListEmptyState };

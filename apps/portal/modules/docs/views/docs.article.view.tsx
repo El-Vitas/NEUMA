@@ -18,7 +18,7 @@ export const DocsArticleView = async ({ document }: IProps) => {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-7 p-4 sm:p-8 lg:pt-12">
-      <Link className="text-muted-foreground text-sm hover:text-foreground" href={ROUTES.PORTAL_DOCS}>
+      <Link className="text-muted-foreground hover:text-foreground text-sm" href={ROUTES.PORTAL_DOCS}>
         {t('back')}
       </Link>
       <div className={DOCS_ARTICLE_LAYOUT_STYLE_CLASS}>

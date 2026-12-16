@@ -44,7 +44,7 @@ export const PagesSchemaSettingsProperties = ({ editor, onGo }: IProps) => {
             <>
               <Button
                 aria-label={t('movePropertyEarlier', { property: property.label })}
-                className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground size-9 shrink-0"
                 disabled={editor.isSaving || movable.indexOf(property.key) === 0}
                 onClick={() => editor.moveProperty(property.key, 'EARLIER')}
                 size="icon"
@@ -55,7 +55,7 @@ export const PagesSchemaSettingsProperties = ({ editor, onGo }: IProps) => {
               </Button>
               <Button
                 aria-label={t('movePropertyLater', { property: property.label })}
-                className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground size-9 shrink-0"
                 disabled={editor.isSaving || movable.indexOf(property.key) === movable.length - 1}
                 onClick={() => editor.moveProperty(property.key, 'LATER')}
                 size="icon"

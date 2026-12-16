@@ -17,7 +17,7 @@ export const PagesSharingBadge = ({ className, isVisible = true, scope }: IProps
   const label = scope === 'page' ? t('badgePage') : t('badgeBlock');
 
   return (
-    <span className={cn('inline-flex shrink-0 items-center text-muted-foreground', className)} title={label}>
+    <span className={cn('text-muted-foreground inline-flex shrink-0 items-center', className)} title={label}>
       <Lock aria-hidden="true" className="size-3.5" />
       <span className="sr-only">{label}</span>
     </span>

@@ -15,9 +15,9 @@ const LocaleErrorPage = ({ error, reset }: IProps) => {
   const t = useTranslations('errors');
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-foreground">
-      <h1 className="text-center font-semibold text-2xl">{t('pageTitle')}</h1>
-      <p className="max-w-prose text-center text-muted-foreground text-sm">{t('pageBody')}</p>
+    <div className="bg-background text-foreground flex min-h-screen flex-col items-center justify-center gap-4 px-4">
+      <h1 className="text-center text-2xl font-semibold">{t('pageTitle')}</h1>
+      <p className="text-muted-foreground max-w-prose text-center text-sm">{t('pageBody')}</p>
       <div className="flex items-center gap-2">
         <Button onClick={reset} type="button">
           {t('retry')}

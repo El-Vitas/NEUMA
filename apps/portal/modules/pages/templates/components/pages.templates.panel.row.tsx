@@ -33,7 +33,7 @@ export const PagesTemplatesPanelRow = ({ editing, isDefault, properties, spaceId
   };
 
   return (
-    <div className="space-y-2 rounded-md border border-border p-2" data-testid="template-row">
+    <div className="border-border space-y-2 rounded-md border p-2" data-testid="template-row">
       <div className="flex items-center gap-1">
         <Input
           aria-label={t('renameLabel')}
@@ -76,7 +76,7 @@ export const PagesTemplatesPanelRow = ({ editing, isDefault, properties, spaceId
       </div>
       <Link
         className={cn(
-          'inline-flex min-h-9 items-center gap-1 px-1 text-muted-foreground text-xs underline-offset-2 hover:text-foreground hover:underline',
+          'text-muted-foreground hover:text-foreground inline-flex min-h-9 items-center gap-1 px-1 text-xs underline-offset-2 hover:underline',
           FOCUS_RING_CLASS,
         )}
         data-testid="template-edit"

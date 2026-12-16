@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import type { PagePropertyType } from '../types/page-schema.types.js';
 import { PAGE_PROPERTY_TYPE } from '../types/page-schema.types.js';
 import { DEFAULT_PAGE_PROPERTY_CONFIG } from './page-property.config.lib.js';
@@ -29,23 +29,23 @@ const textOf = (
 ): string => toPageExportText({ config: { ...DEFAULT_PAGE_PROPERTY_CONFIG, ...config }, options, type }, value, names);
 
 describe('toPageExportText', () => {
-  test('writes the name of an option, as it was typed, not its id', () => {
+  it('writes the name of an option, as it was typed, not its id', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.SELECT, 'todo0001')).toBe('in_progress');
     expect(textOf(PAGE_PROPERTY_TYPE.STATUS, 'done0001')).toBe('Done');
     expect(textOf(PAGE_PROPERTY_TYPE.MULTI_SELECT, ['todo0001', 'done0001'])).toBe('in_progress, Done');
   });
 
-  test('writes nothing for an option the property no longer has', () => {
+  it('writes nothing for an option the property no longer has', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.SELECT, 'gone0000')).toBe('');
   });
 
-  test('writes people by name, leaving out whoever the directory does not know', () => {
+  it('writes people by name, leaving out whoever the directory does not know', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.PERSON, ['user-1', 'user-2'])).toBe('Ana, Beto');
     expect(textOf(PAGE_PROPERTY_TYPE.PERSON, ['user-1', 'user-9'])).toBe('Ana');
     expect(textOf(PAGE_PROPERTY_TYPE.CREATED_BY, 'user-2')).toBe('Beto');
   });
 
-  test('writes a day, a range and an instant', () => {
+  it('writes a day, a range and an instant', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.DATE, { start: '2026-10-20' })).toBe('2026-10-20');
     expect(textOf(PAGE_PROPERTY_TYPE.DATE, { end: '2026-10-25', start: '2026-10-20' })).toBe('2026-10-20 → 2026-10-25');
     expect(textOf(PAGE_PROPERTY_TYPE.CREATED_TIME, { start: '2026-10-20T09:00:00.000Z' })).toBe(
@@ -53,7 +53,7 @@ describe('toPageExportText', () => {
     );
   });
 
-  test('writes a number with the format of the property', () => {
+  it('writes a number with the format of the property', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.NUMBER, 0.25, { numberFormat: PAGE_NUMBER_FORMAT.PERCENT })).toBe('25%');
     expect(
       textOf(PAGE_PROPERTY_TYPE.NUMBER, 1500, {
@@ -64,21 +64,21 @@ describe('toPageExportText', () => {
     ).toBe('CLP 1500');
   });
 
-  test('writes a unique id with its prefix', () => {
+  it('writes a unique id with its prefix', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.UNIQUE_ID, 7, { prefix: 'TSK' })).toBe('TSK-7');
   });
 
-  test('writes the titles of the rows a relation points to and the names of the files', () => {
+  it('writes the titles of the rows a relation points to and the names of the files', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.RELATION, ['row-1', 'row-hidden'])).toBe('Launch');
     expect(textOf(PAGE_PROPERTY_TYPE.FILES, ['file-1'])).toBe('plan.pdf');
   });
 
-  test('writes the rest as plain text', () => {
+  it('writes the rest as plain text', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.URL, 'https://neuma.example')).toBe('https://neuma.example');
     expect(textOf(PAGE_PROPERTY_TYPE.CHECKBOX, false)).toBe('false');
   });
 
-  test('writes nothing for a value that is missing', () => {
+  it('writes nothing for a value that is missing', () => {
     expect(textOf(PAGE_PROPERTY_TYPE.NUMBER, undefined)).toBe('');
   });
 });
@@ -98,7 +98,7 @@ describe('withPageDerivedValues', () => {
     editedById: 'user-2',
   };
 
-  test('reads creation and edition from the columns of the block and keeps what the row stores', () => {
+  it('reads creation and edition from the columns of the block and keeps what the row stores', () => {
     expect(withPageDerivedValues(properties, { title: 'Row' }, authorship)).toEqual({
       author: 'user-1',
       born: { start: '2026-10-01T10:00:00.000Z' },
@@ -108,7 +108,7 @@ describe('withPageDerivedValues', () => {
     });
   });
 
-  test('never lets a stored value pass for a derived one', () => {
+  it('never lets a stored value pass for a derived one', () => {
     expect(withPageDerivedValues(properties, { author: 'user-9' }, authorship).author).toBe('user-1');
   });
 });

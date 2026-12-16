@@ -10,7 +10,7 @@ const Command = ({ className, ...props }: React.ComponentProps<typeof CommandPri
   return (
     <CommandPrimitive
       className={cn(
-        'flex size-full flex-col overflow-hidden rounded-none bg-popover text-popover-foreground',
+        'bg-popover text-popover-foreground flex size-full flex-col overflow-hidden rounded-none',
         className,
       )}
       data-slot="command"
@@ -41,7 +41,7 @@ const CommandDialog = ({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <Command
-          className="**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-item]_svg]:size-5 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group]]:px-2 **:[[cmdk-input]]:h-12 **:[[cmdk-item]]:px-2 **:[[cmdk-item]]:py-3"
+          className="**:[[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-item]_svg]:size-5 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group]]:px-2 **:[[cmdk-input]]:h-12 **:[[cmdk-item]]:px-2 **:[[cmdk-item]]:py-3"
           label={title}
         >
           {children}
@@ -57,7 +57,7 @@ const CommandInput = ({ className, ...props }: React.ComponentProps<typeof Comma
       <SearchIcon aria-hidden="true" className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         className={cn(
-          'flex h-10 w-full rounded-none bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          'placeholder:text-muted-foreground flex h-10 w-full rounded-none bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         data-slot="command-input"
@@ -70,7 +70,7 @@ const CommandInput = ({ className, ...props }: React.ComponentProps<typeof Comma
 const CommandList = ({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) => {
   return (
     <CommandPrimitive.List
-      className={cn('max-h-75 scroll-py-1 overflow-y-auto overflow-x-hidden', className)}
+      className={cn('max-h-75 scroll-py-1 overflow-x-hidden overflow-y-auto', className)}
       data-slot="command-list"
       {...props}
     />
@@ -85,7 +85,7 @@ const CommandGroup = ({ className, ...props }: React.ComponentProps<typeof Comma
   return (
     <CommandPrimitive.Group
       className={cn(
-        'overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group-heading]]:text-xs',
+        'text-foreground **:[[cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium',
         className,
       )}
       data-slot="command-group"
@@ -97,7 +97,7 @@ const CommandGroup = ({ className, ...props }: React.ComponentProps<typeof Comma
 const CommandSeparator = ({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Separator>) => {
   return (
     <CommandPrimitive.Separator
-      className={cn('-mx-1 h-px bg-border', className)}
+      className={cn('bg-border -mx-1 h-px', className)}
       data-slot="command-separator"
       {...props}
     />
@@ -108,7 +108,7 @@ const CommandItem = ({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.Item
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-none px-2 py-1.5 text-sm outline-hidden data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground data-[disabled=true]:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-default items-center gap-2 rounded-none px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       data-slot="command-item"
@@ -120,7 +120,7 @@ const CommandItem = ({ className, ...props }: React.ComponentProps<typeof Comman
 const CommandShortcut = ({ className, ...props }: React.ComponentProps<'span'>) => {
   return (
     <span
-      className={cn('ml-auto text-muted-foreground text-xs tracking-widest', className)}
+      className={cn('text-muted-foreground ml-auto text-xs tracking-widest', className)}
       data-slot="command-shortcut"
       {...props}
     />

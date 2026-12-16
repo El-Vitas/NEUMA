@@ -1,12 +1,10 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { cleanup, render, screen } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 import { buildView } from '../lib/pages.views.fixture';
 
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, scroll: _scroll, ...rest }: ComponentProps<'a'> & { scroll?: boolean }) => (
-    <a {...rest}>{children}</a>
-  ),
+  Link: MockNavigationLink,
 }));
 
 const { PagesCollectionTabs } = await import('@/modules/pages/collections/components/pages.collection.tabs');

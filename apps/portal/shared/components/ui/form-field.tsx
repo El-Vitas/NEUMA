@@ -11,11 +11,11 @@ interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 const FormField = ({ id, label, inputClassName, ...inputProps }: FormFieldProps) => {
   return (
     <div>
-      <label className="mb-2 block text-sm text-status-muted" htmlFor={id}>
+      <label className="text-status-muted mb-2 block text-sm" htmlFor={id}>
         {label}
       </label>
       <Input
-        className={cn('h-12 border border-border bg-surface-container-low', inputClassName)}
+        className={cn('border-border bg-surface-container-low h-12 border', inputClassName)}
         id={id}
         {...inputProps}
       />

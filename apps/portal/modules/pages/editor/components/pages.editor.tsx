@@ -294,11 +294,11 @@ export const PagesEditor = forwardRef(
     const readOnlyMessage = resolveReadOnlyMessage(page.lifecycle, isLocked, t, isBlockSyncUnavailable);
     const layoutStyleClasses = getPageAppearanceLayoutStyleClasses();
     const workspaceClassName = cn('w-full min-w-0 space-y-8', layoutStyleClasses.width);
-    const sectionClassName = cn('min-w-0 bg-surface', layoutStyleClasses.sectionPadding);
+    const sectionClassName = cn('bg-surface min-w-0', layoutStyleClasses.sectionPadding);
 
     const renderReadOnlyBanner = (): ReactNode =>
       canWrite ? null : (
-        <p className="mb-4 border border-warning/30 bg-warning/10 p-3 text-sm text-warning">{readOnlyMessage}</p>
+        <p className="border-warning/30 bg-warning/10 text-warning mb-4 border p-3 text-sm">{readOnlyMessage}</p>
       );
 
     return (

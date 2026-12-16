@@ -33,7 +33,7 @@ export const PagesSchemaSettingsRoot = ({ editor, onGo }: IProps) => {
         onClick={() => onGo({ level: 'PROPERTIES' })}
         value={String(editor.properties.length)}
       />
-      <p className="px-2 pt-3 pb-1 text-muted-foreground text-xs uppercase tracking-wide">{t('viewsTitle')}</p>
+      <p className="text-muted-foreground px-2 pt-3 pb-1 text-xs tracking-wide uppercase">{t('viewsTitle')}</p>
       {editor.views.map((view, position) => (
         <PagesSchemaSettingsRow
           icon={
@@ -60,7 +60,7 @@ export const PagesSchemaSettingsRoot = ({ editor, onGo }: IProps) => {
         takenNames={editor.views.map((view) => view.name)}
         takenWarning={t('viewNameTaken')}
       />
-      <p className="flex items-center gap-2 px-2 pt-3 text-muted-foreground text-xs">
+      <p className="text-muted-foreground flex items-center gap-2 px-2 pt-3 text-xs">
         <Layers aria-hidden="true" className="size-3.5 shrink-0" />
         {t('configureDescription')}
       </p>

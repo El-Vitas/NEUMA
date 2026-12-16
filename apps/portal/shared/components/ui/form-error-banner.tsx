@@ -9,7 +9,7 @@ interface IProps {
 export const FormErrorBanner = ({ message, className }: IProps) => (
   <div
     className={cn(
-      'flex items-center gap-2 border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive text-sm',
+      'border-destructive/30 bg-destructive/10 text-destructive flex items-center gap-2 border px-4 py-3 text-sm',
       className,
     )}
     role="alert"

@@ -10,7 +10,7 @@ type LabelProps = ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & {
 const Label = ({ className, ref, ...props }: LabelProps) => (
   <LabelPrimitive.Root
     className={cn(
-      'font-medium text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+      'text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
       className,
     )}
     ref={ref}

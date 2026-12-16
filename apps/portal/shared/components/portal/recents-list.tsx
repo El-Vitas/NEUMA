@@ -16,7 +16,7 @@ export const RecentPagesList = () => {
 
   return (
     <section aria-label={t('title')} className="space-y-3">
-      <h2 className="font-display font-semibold text-foreground text-lg">{t('title')}</h2>
+      <h2 className="font-display text-foreground text-lg font-semibold">{t('title')}</h2>
       {recentPages.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t('empty')}</p>
       ) : (
@@ -24,13 +24,13 @@ export const RecentPagesList = () => {
           {recentPages.map((entry) => (
             <li key={entry.pageId}>
               <Link
-                className={`flex min-h-11 items-center gap-3 border border-border bg-card px-4 py-2 shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 ${FOCUS_RING_CLASS}`}
+                className={`border-border bg-card hover:border-primary/40 hover:bg-primary/5 flex min-h-11 items-center gap-3 border px-4 py-2 shadow-sm transition-colors ${FOCUS_RING_CLASS}`}
                 href={ROUTES.PORTAL_SPACE_PAGE(entry.spaceId, entry.pageId)}
               >
-                <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <FileText aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span className="truncate font-medium text-foreground">{entry.title}</span>
-                  <span className="shrink-0 text-muted-foreground text-xs">
+                  <span className="text-foreground truncate font-medium">{entry.title}</span>
+                  <span className="text-muted-foreground shrink-0 text-xs">
                     {tCommon('spaceLabel', { space: entry.spaceName })}
                   </span>
                 </span>

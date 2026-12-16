@@ -16,7 +16,7 @@ const LoginPageContent = async () => {
 
 export default function Page() {
   return (
-    <main className="min-h-screen bg-surface">
+    <main className="bg-surface min-h-screen">
       <Suspense fallback={<AuthLoading />}>
         <LoginPageContent />
       </Suspense>

@@ -130,7 +130,7 @@ export const SidebarPageTreeItem = ({
       <div
         className={cn(
           'group/page relative flex min-h-11 items-center pr-1',
-          'data-[page-drop-over=true]:bg-primary/15 data-[page-drop-over=true]:outline data-[page-drop-over=true]:outline-primary/60',
+          'data-[page-drop-over=true]:bg-primary/15 data-[page-drop-over=true]:outline-primary/60 data-[page-drop-over=true]:outline',
         )}
         data-page-drop-target={isDraggable ? page.id : undefined}
         style={{ paddingLeft: `${buildSidebarTreeIndent(depth)}px` }}
@@ -141,7 +141,7 @@ export const SidebarPageTreeItem = ({
             aria-expanded={isExpanded}
             aria-label={isExpanded ? t('collapsePage', { name: pageTitle }) : t('expandPage', { name: pageTitle })}
             className={cn(
-              'grid min-h-11 min-w-11 shrink-0 place-items-center text-sidebar-foreground/55 hover:text-sidebar-foreground',
+              'text-sidebar-foreground/55 hover:text-sidebar-foreground grid min-h-11 min-w-11 shrink-0 place-items-center',
               FOCUS_RING_CLASS,
             )}
             data-page-tree-toggle="true"
@@ -166,10 +166,10 @@ export const SidebarPageTreeItem = ({
         <Link
           aria-current={isSelected ? 'page' : undefined}
           className={cn(
-            'relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 px-1 text-sidebar-foreground/65 text-sm hover:bg-sidebar-accent hover:text-sidebar-foreground',
+            'text-sidebar-foreground/65 hover:bg-sidebar-accent hover:text-sidebar-foreground relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 px-1 text-sm',
             FOCUS_RING_CLASS,
-            isSelected && 'bg-sidebar-accent font-medium text-sidebar-foreground',
-            'data-[sidebar-page-drop-target=nest]:bg-primary/15 data-[sidebar-page-drop-target=nest]:outline data-[sidebar-page-drop-target=nest]:outline-primary/60',
+            isSelected && 'bg-sidebar-accent text-sidebar-foreground font-medium',
+            'data-[sidebar-page-drop-target=nest]:bg-primary/15 data-[sidebar-page-drop-target=nest]:outline-primary/60 data-[sidebar-page-drop-target=nest]:outline',
             'data-[sidebar-page-drop-target=before]:shadow-[inset_0_2px_0_0_var(--color-primary)]',
             'data-[sidebar-page-drop-target=after]:shadow-[inset_0_-2px_0_0_var(--color-primary)]',
             drag.draggedPageId === page.id && 'opacity-40',
@@ -185,7 +185,7 @@ export const SidebarPageTreeItem = ({
           onKeyDown={handleLinkKeyDown}
           title={pageTitle}
         >
-          {isSelected && <span aria-hidden="true" className="absolute inset-y-1 left-0 w-0.5 bg-primary" />}
+          {isSelected && <span aria-hidden="true" className="bg-primary absolute inset-y-1 left-0 w-0.5" />}
           <SidebarTreeIcon fallback={FileText} icon={page.icon} />
           <span className="min-w-0 truncate">{pageTitle}</span>
           <PagesSharingBadge isVisible={page.hasOwnPermissions === true} scope="page" />
@@ -196,7 +196,7 @@ export const SidebarPageTreeItem = ({
               <button
                 aria-label={t('pageActions', { name: pageTitle })}
                 className={cn(
-                  'grid size-11 shrink-0 place-items-center text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground lg:opacity-0 lg:group-hover/page:opacity-100 lg:focus-visible:opacity-100',
+                  'text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground grid size-11 shrink-0 place-items-center lg:opacity-0 lg:group-hover/page:opacity-100 lg:focus-visible:opacity-100',
                   FOCUS_RING_CLASS,
                 )}
                 type="button"

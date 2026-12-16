@@ -2,7 +2,6 @@ import { describe, expect, it, mock } from 'bun:test';
 import { UNASSIGNED_GROUP_KEY } from '@neuma/shared';
 import { cleanup, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ComponentProps } from 'react';
 import { NO_PAGE_AGGREGATES } from '@/modules/pages/collections/constants/pages.aggregates.constants';
 import type {
   PageSchema,
@@ -10,6 +9,7 @@ import type {
   PageViewGroup,
 } from '@/modules/pages/collections/types/pages.schema.types';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 import { asPropertyOptions, defaultConfig } from '../lib/pages.options.fixture';
 import { buildView } from '../lib/pages.views.fixture';
 
@@ -33,9 +33,7 @@ const viewOperations: { operations: { args: unknown; command: string; path: stri
 
 mock.module('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, scroll: _scroll, ...rest }: ComponentProps<'a'> & { scroll?: boolean }) => (
-    <a {...rest}>{children}</a>
-  ),
+  Link: MockNavigationLink,
   useRouter: () => ({ refresh: () => undefined }),
 }));
 // The address selects the board view.

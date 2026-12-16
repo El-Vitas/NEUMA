@@ -66,7 +66,7 @@ export const DataTableFacetedFilter = <TData extends RowData, TValue>({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger asChild>
-        <Button className="rounded-none border-dashed font-normal text-foreground" size="sm" variant="outline">
+        <Button className="text-foreground rounded-none border-dashed font-normal" size="sm" variant="outline">
           {selectedValues?.size > 0 ? (
             <span
               className="cursor-pointer rounded-none opacity-70 transition-opacity hover:opacity-100"
@@ -115,19 +115,19 @@ export const DataTableFacetedFilter = <TData extends RowData, TValue>({
           <CommandInput placeholder={title} />
           <CommandList className="max-h-full">
             <CommandEmpty>{t('noResults')}</CommandEmpty>
-            <CommandGroup className="max-h-75 scroll-py-1 overflow-y-auto overflow-x-hidden">
+            <CommandGroup className="max-h-75 scroll-py-1 overflow-x-hidden overflow-y-auto">
               {options.map((option) => {
                 const isSelected = selectedValues.has(option.value);
 
                 return (
                   <CommandItem
-                    className="cursor-pointer hover:bg-muted"
+                    className="hover:bg-muted cursor-pointer"
                     key={option.value}
                     onSelect={() => handleItemSelect(option, isSelected)}
                   >
                     <div
                       className={cn(
-                        'mr-2 flex size-4 items-center justify-center border border-input',
+                        'border-input mr-2 flex size-4 items-center justify-center border',
                         isSelected ? 'border-primary bg-primary' : 'bg-transparent',
                       )}
                     >

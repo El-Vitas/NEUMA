@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Toaster, toast } from 'sonner';
 import type { TrashRestoreOutcome } from '@/modules/pages/trash/types/pages.trash.types';
 import type { PageTreeEntry, PageTreeStore } from '@/modules/pages/tree/types/pages.tree.types';
 import type { PortalSidebarPage } from '@/modules/portal/types/portal.types';
 import en from '../../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../../mocks/navigation.link.mock';
 
 let pathname = '/spaces/engineering';
 
@@ -24,11 +25,7 @@ mock.module('next/navigation', () => ({
   useRouter: () => ({ refresh: refreshRouter }),
 }));
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
+  Link: MockNavigationLink,
   usePathname: () => pathname,
   useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
 }));
@@ -68,49 +65,53 @@ mock.module('@/modules/pages/appearance/server/actions/pages.icon.actions', () =
   setPageIconSymbolAction: async () => ({ data: undefined }),
   uploadPageIconImageAction: async () => ({ data: undefined }),
 }));
+const TrashConfirmDialogStub = ({
+  onClose,
+  onTrashed,
+  page,
+}: {
+  readonly onClose: () => void;
+  readonly onTrashed?: () => void;
+  readonly page: { readonly id: string; readonly title: string } | null;
+  readonly spaceId: string;
+}) =>
+  page === null ? null : (
+    <div>
+      <p>{`Trash ${page.title}?`}</p>
+      <button onClick={onTrashed} type="button">
+        Confirm trash
+      </button>
+      <button onClick={onClose} type="button">
+        Cancel
+      </button>
+    </div>
+  );
+const MenuContainerStub = ({ children }: { readonly children: ReactNode }) => <div>{children}</div>;
+const MenuTriggerStub = ({ children }: { readonly children: ReactNode }) => <>{children}</>;
+const MenuItemStub = ({
+  asChild,
+  children,
+  onSelect,
+}: {
+  readonly asChild?: boolean;
+  readonly children: ReactNode;
+  readonly onSelect?: () => void;
+}) =>
+  asChild ? (
+    children
+  ) : (
+    <button onClick={onSelect} type="button">
+      {children}
+    </button>
+  );
 mock.module('@/modules/pages/trash/components/pages.trash.confirm.dialog', () => ({
-  PagesTrashConfirmDialog: ({
-    onClose,
-    onTrashed,
-    page,
-  }: {
-    readonly onClose: () => void;
-    readonly onTrashed?: () => void;
-    readonly page: { readonly id: string; readonly title: string } | null;
-    readonly spaceId: string;
-  }) =>
-    page === null ? null : (
-      <div>
-        <p>{`Trash ${page.title}?`}</p>
-        <button onClick={onTrashed} type="button">
-          Confirm trash
-        </button>
-        <button onClick={onClose} type="button">
-          Cancel
-        </button>
-      </div>
-    ),
+  PagesTrashConfirmDialog: TrashConfirmDialogStub,
 }));
 mock.module('@/shared/components/ui/dropdown-menu', () => ({
-  DropdownMenu: ({ children }: { readonly children: ReactNode }) => <div>{children}</div>,
-  DropdownMenuContent: ({ children }: { readonly children: ReactNode }) => <div>{children}</div>,
-  DropdownMenuItem: ({
-    asChild,
-    children,
-    onSelect,
-  }: {
-    readonly asChild?: boolean;
-    readonly children: ReactNode;
-    readonly onSelect?: () => void;
-  }) =>
-    asChild ? (
-      children
-    ) : (
-      <button onClick={onSelect} type="button">
-        {children}
-      </button>
-    ),
-  DropdownMenuTrigger: ({ children }: { readonly children: ReactNode }) => <>{children}</>,
+  DropdownMenu: MenuContainerStub,
+  DropdownMenuContent: MenuContainerStub,
+  DropdownMenuItem: MenuItemStub,
+  DropdownMenuTrigger: MenuTriggerStub,
 }));
 
 const { SidebarPageTree } = await import('@/shared/components/portal/sidebar/sidebar-page-tree');

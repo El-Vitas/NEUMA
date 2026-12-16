@@ -25,7 +25,7 @@ export const PagesCollectionDateNavigation = ({
   <div className="flex items-center gap-1">
     <button
       aria-label={earlierLabel}
-      className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+      className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-11 items-center justify-center rounded-md"
       onClick={onEarlier}
       type="button"
     >
@@ -33,15 +33,15 @@ export const PagesCollectionDateNavigation = ({
     </button>
     <button
       aria-label={laterLabel}
-      className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+      className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-11 items-center justify-center rounded-md"
       onClick={onLater}
       type="button"
     >
       <ChevronRight aria-hidden="true" className="size-4" />
     </button>
-    <h3 className="px-1 font-medium text-foreground text-sm first-letter:uppercase">{title}</h3>
+    <h3 className="text-foreground px-1 text-sm font-medium first-letter:uppercase">{title}</h3>
     <button
-      className="ml-1 rounded-md px-2 py-1 text-muted-foreground text-xs hover:bg-muted hover:text-foreground"
+      className="text-muted-foreground hover:bg-muted hover:text-foreground ml-1 rounded-md px-2 py-1 text-xs"
       onClick={onToday}
       type="button"
     >

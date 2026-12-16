@@ -21,13 +21,14 @@ mock.module('@/modules/pages/attachments/server/actions/pages.attachments.action
   downloadPageAttachmentAction: async () => ({ serverError: 'request' }),
   uploadPageAttachmentAction: async () => ({ serverError: 'request' }),
 }));
+const MoveFormStub = ({ ariaLabelledBy }: { readonly ariaLabelledBy: string }) => (
+  <button aria-labelledby={ariaLabelledBy} type="button">
+    Space root
+  </button>
+);
 // Stands in for the move form: avoids its server-only chain, which the move form's own spec mocks differently.
 mock.module('@/modules/pages/navigation/components/pages.move.form', () => ({
-  PagesMoveForm: ({ ariaLabelledBy }: { readonly ariaLabelledBy: string }) => (
-    <button aria-labelledby={ariaLabelledBy} type="button">
-      Space root
-    </button>
-  ),
+  PagesMoveForm: MoveFormStub,
 }));
 
 const { PagesPropertiesPanel } = await import('@/modules/pages/collections/components/pages.properties.panel');

@@ -72,7 +72,7 @@ export const PagesSidePanel = ({ bundle, currentUserDisplayName, currentUserId, 
     <DialogPrimitive.Root modal={false} onOpenChange={handleOpenChange} open>
       <DialogPrimitive.Portal container={themeRoot ?? undefined}>
         <DialogPrimitive.Content
-          className="data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-40 flex w-full flex-col border-border border-l bg-surface shadow-lg outline-none duration-200 ease-out data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:duration-0 sm:w-(--pages-side-panel-width)"
+          className="data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right border-border bg-surface data-[state=closed]:animate-out data-[state=open]:animate-in fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l shadow-lg duration-200 ease-out outline-none motion-reduce:duration-0 sm:w-(--pages-side-panel-width)"
           onOpenAutoFocus={(event) => event.preventDefault()}
           style={widthStyle}
         >
@@ -82,7 +82,7 @@ export const PagesSidePanel = ({ bundle, currentUserDisplayName, currentUserId, 
             onPointerDown={sidePanel.startResizing}
             width={sidePanel.width}
           />
-          <div className="flex shrink-0 items-center justify-end gap-1 border-border border-b p-2">
+          <div className="border-border flex shrink-0 items-center justify-end gap-1 border-b p-2">
             <Button
               aria-label={t('openFullPage')}
               className="size-11"

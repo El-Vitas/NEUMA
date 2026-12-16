@@ -131,11 +131,11 @@ export const DataTableDateFilter = <TData extends RowData>({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button className="rounded-none border-dashed font-normal text-foreground" size="sm" variant="outline">
+        <Button className="text-foreground rounded-none border-dashed font-normal" size="sm" variant="outline">
           {hasValue ? (
             <button
               aria-label={`${t('clear')} ${title}`}
-              className="rounded-none opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="focus-visible:ring-ring rounded-none opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:outline-none"
               onClick={onReset}
               type="button"
             >

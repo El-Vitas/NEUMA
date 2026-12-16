@@ -51,7 +51,7 @@ export const PagesHistoryPanel = ({ canEdit, pageId, spaceId }: IProps) => {
       <SheetTrigger
         aria-label={t('open')}
         className={cn(
-          'flex min-h-11 min-w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground',
+          'text-muted-foreground hover:text-foreground flex min-h-11 min-w-11 items-center justify-center transition-colors',
           FOCUS_RING_CLASS,
         )}
         title={t('open')}

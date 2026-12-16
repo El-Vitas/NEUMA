@@ -40,8 +40,7 @@ export interface SearchInstantPageCandidate {
 }
 
 export type SearchResultSpaceDisplay =
-  | { readonly kind: 'known'; readonly spaceName: string }
-  | { readonly kind: 'unknown' };
+  { readonly kind: 'known'; readonly spaceName: string } | { readonly kind: 'unknown' };
 
 export type SearchResultParentDisplay =
   | { readonly kind: 'atSpaceRoot' }

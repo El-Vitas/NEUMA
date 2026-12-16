@@ -109,7 +109,7 @@ export const PagesCollectionBoardColumn = ({
         'flex w-64 shrink-0 flex-col rounded-lg',
         readPageOptionSurfaceClass(group.color),
         columnDrag.carried === group.key && 'opacity-50',
-        columnDrag.carried !== null && columnDrag.target === group.key && 'ring-2 ring-primary',
+        columnDrag.carried !== null && columnDrag.target === group.key && 'ring-primary ring-2',
       )}
       data-testid="board-column"
       onDragLeave={() => drag.onDragLeave(group.key)}
@@ -155,7 +155,7 @@ export const PagesCollectionBoardColumn = ({
       </div>
       {/* The limit is advisory: the message shows but drops are still accepted. */}
       {isOverLimit && (
-        <p className="px-3 pb-2 text-muted-foreground text-xs" data-testid="board-column-over-limit">
+        <p className="text-muted-foreground px-3 pb-2 text-xs" data-testid="board-column-over-limit">
           {t('collection.columnOverLimit', { limit })}
         </p>
       )}
@@ -173,7 +173,7 @@ export const PagesCollectionBoardColumn = ({
       )}
       <div className="px-2 pb-2">
         {group.rows.length === 0 && (
-          <p className="px-1 py-2 text-muted-foreground text-xs">{t('collection.emptyColumn')}</p>
+          <p className="text-muted-foreground px-1 py-2 text-xs">{t('collection.emptyColumn')}</p>
         )}
         <PagesCollectionBoardColumnCards
           bandKey={bandKey}
@@ -206,7 +206,7 @@ export const PagesCollectionBoardColumn = ({
         )}
         {canEdit && !isNaming && (
           <Button
-            className="mt-1 w-full justify-start rounded-md text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground mt-1 w-full justify-start rounded-md"
             disabled={isCreating}
             onClick={onNameStart}
             size="sm"

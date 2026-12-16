@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import {
   ACCESS_TOKEN_PERMISSIONS,
@@ -539,7 +539,7 @@ const summarizeActions = (actions: readonly LoggedAction[]) =>
 const textOf = (result: ToolResult): string => (result.content[0] as { text: string }).text;
 
 describe('MCP collections — reading', () => {
-  test('describes a collection by the names people see: columns with their options, views with their grouping', async () => {
+  it('describes a collection by the names people see: columns with their options, views with their grouping', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({ arguments: { collection: COLLECTION }, name: 'get_collection' });
@@ -548,7 +548,7 @@ describe('MCP collections — reading', () => {
     expect(textOf(result)).toContain('- Tabla (TABLE, default)');
   });
 
-  test('says a page without columns is not a collection', async () => {
+  it('says a page without columns is not a collection', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({ arguments: { collection: PLAIN_PAGE }, name: 'get_collection' });
@@ -556,7 +556,7 @@ describe('MCP collections — reading', () => {
     expect(textOf(result)).toBe(MCP_NOT_A_COLLECTION_MESSAGE);
   });
 
-  test('answers a token that reads collections only in another space as if the collection were not there', async () => {
+  it('answers a token that reads collections only in another space as if the collection were not there', async () => {
     const readsElsewhere: McpPrincipal = {
       ...principalWith([ACCESS_TOKEN_PERMISSIONS.pagesRead]),
       access: {
@@ -573,7 +573,7 @@ describe('MCP collections — reading', () => {
     expect(textOf(result)).toBe(MCP_INACCESSIBLE_MESSAGE);
   });
 
-  test('turns conditions named by people into the filter a view stores, and leaves out rows the token has closed', async () => {
+  it('turns conditions named by people into the filter a view stores, and leaves out rows the token has closed', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -600,7 +600,7 @@ describe('MCP collections — reading', () => {
     expect(textOf(result)).not.toContain('Sueldos');
   });
 
-  test('asks only for the count when the limit is 0, and brings no rows', async () => {
+  it('asks only for the count when the limit is 0, and brings no rows', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({ arguments: { collection: COLLECTION, limit: 0 }, name: 'query_collection' });
@@ -611,7 +611,7 @@ describe('MCP collections — reading', () => {
     expect(result.structuredContent).toMatchObject({ rows: [], total: 1 });
   });
 
-  test('asks for one group by the name of its option, with the rows of that group only', async () => {
+  it('asks for one group by the name of its option, with the rows of that group only', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -632,7 +632,7 @@ describe('MCP collections — reading', () => {
     });
   });
 
-  test('brings only the columns it was asked for and names each total as people read it', async () => {
+  it('brings only the columns it was asked for and names each total as people read it', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({
@@ -649,7 +649,7 @@ describe('MCP collections — reading', () => {
     expect(result.structuredContent).toMatchObject({ aggregates: { 'SUM Estado': 3 } });
   });
 
-  test('refuses a group without a column to group by, before asking the server anything', async () => {
+  it('refuses a group without a column to group by, before asking the server anything', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -664,7 +664,7 @@ describe('MCP collections — reading', () => {
 });
 
 describe('MCP collections — changes', () => {
-  test('hands out a cursor to start watching from now, without rows', async () => {
+  it('hands out a cursor to start watching from now, without rows', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({ arguments: { collection: COLLECTION }, name: 'collection_changes' });
@@ -673,7 +673,7 @@ describe('MCP collections — changes', () => {
     expect(result.structuredContent).toMatchObject({ cursor: 'cursor-now', hasMore: false, reset: false, rows: [] });
   });
 
-  test('brings the rows that changed as the agent reads them, the ones that went to the trash and the count', async () => {
+  it('brings the rows that changed as the agent reads them, the ones that went to the trash and the count', async () => {
     const { client, collections } = await connect();
     const row = pages.get(ROW);
     collections.changesQueue.push({
@@ -706,7 +706,7 @@ describe('MCP collections — changes', () => {
     expect(described?.properties.map((property) => property.key)).toEqual(['owner']);
   });
 
-  test('tells the agent to read the collection again when the cursor is not valid', async () => {
+  it('tells the agent to read the collection again when the cursor is not valid', async () => {
     const { client, collections } = await connect();
     collections.changesQueue.push({
       attachedFiles: [],
@@ -729,7 +729,7 @@ describe('MCP collections — changes', () => {
     expect(textOf(result)).toContain('query_collection');
   });
 
-  test('waits for a change instead of answering empty, up to the seconds asked for', async () => {
+  it('waits for a change instead of answering empty, up to the seconds asked for', async () => {
     const { client, collections } = await connect();
     const row = pages.get(ROW);
     collections.changesQueue.push({
@@ -765,7 +765,7 @@ describe('MCP collections — changes', () => {
     expect(result.structuredContent).toMatchObject({ cursor: 'cursor-busy', rows: [{ id: ROW }] });
   });
 
-  test('gives back the cursor to start watching with every query', async () => {
+  it('gives back the cursor to start watching with every query', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({ arguments: { collection: COLLECTION }, name: 'query_collection' });
@@ -775,7 +775,7 @@ describe('MCP collections — changes', () => {
 });
 
 describe('MCP collections — formulas and rollups', () => {
-  test('tries a formula on rows and says its type, what it reads and the value of each row', async () => {
+  it('tries a formula on rows and says its type, what it reads and the value of each row', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -794,7 +794,7 @@ describe('MCP collections — formulas and rollups', () => {
     ]);
   });
 
-  test('passes a rollup by the names of its relation and property', async () => {
+  it('passes a rollup by the names of its relation and property', async () => {
     const { client, collections } = await connect();
 
     await client.callTool({
@@ -812,7 +812,7 @@ describe('MCP collections — formulas and rollups', () => {
     ]);
   });
 
-  test('gives the value of each part when asked to trace, with the error of the part that fails', async () => {
+  it('gives the value of each part when asked to trace, with the error of the part that fails', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({
@@ -825,7 +825,7 @@ describe('MCP collections — formulas and rollups', () => {
     expect(row?.trace[0]).toMatchObject({ error: { code: 'FORMULA_DIVISION_BY_ZERO' }, text: '1 / 0', value: null });
   });
 
-  test('explains why a formula is refused: the code, the message and the position', async () => {
+  it('explains why a formula is refused: the code, the message and the position', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({
@@ -838,7 +838,7 @@ describe('MCP collections — formulas and rollups', () => {
     expect(textOf(result)).toContain('The formula ends before it is complete');
   });
 
-  test('asks for a formula or a rollup, one of them, before asking the server anything', async () => {
+  it('asks for a formula or a rollup, one of them, before asking the server anything', async () => {
     const { client, collections } = await connect();
 
     const neither = await client.callTool({ arguments: { collection: COLLECTION }, name: 'test_formula' });
@@ -856,7 +856,7 @@ describe('MCP collections — formulas and rollups', () => {
     expect(collections.received.previewComputed).toEqual([]);
   });
 
-  test('adds a formula column with its text and a rollup column with its three parts', async () => {
+  it('adds a formula column with its text and a rollup column with its three parts', async () => {
     const { client, collections } = await connect();
 
     await client.callTool({
@@ -883,7 +883,7 @@ describe('MCP collections — formulas and rollups', () => {
     });
   });
 
-  test('refuses a formula column without its text', async () => {
+  it('refuses a formula column without its text', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -896,7 +896,7 @@ describe('MCP collections — formulas and rollups', () => {
     expect(collections.received.defineSchema).toEqual([]);
   });
 
-  test('refuses to write a value into a formula column', async () => {
+  it('refuses to write a value into a formula column', async () => {
     const { client } = await connect();
     await client.callTool({
       arguments: { addColumns: [{ formula: '1', name: 'Uno', type: 'FORMULA' }], collection: COLLECTION },
@@ -914,7 +914,7 @@ describe('MCP collections — formulas and rollups', () => {
 });
 
 describe('MCP collections — rows', () => {
-  test('creates a row with options and people named as people see them, and records it', async () => {
+  it('creates a row with options and people named as people see them, and records it', async () => {
     const { actions, client, rows } = await connect();
 
     const result = await client.callTool({
@@ -936,7 +936,7 @@ describe('MCP collections — rows', () => {
     expect(summarizeActions(actions)).toEqual([{ outcome: 'DONE', pageId: COLLECTION, tool: 'create_row' }]);
   });
 
-  test('refuses an option the column does not have before writing, says which ones it has, and records the refusal', async () => {
+  it('refuses an option the column does not have before writing, says which ones it has, and records the refusal', async () => {
     const { actions, client, rows } = await connect();
 
     const result = await client.callTool({
@@ -949,7 +949,7 @@ describe('MCP collections — rows', () => {
     expect(summarizeActions(actions)).toEqual([{ outcome: 'REFUSED', pageId: COLLECTION, tool: 'create_row' }]);
   });
 
-  test('never offers a read-only token the tools that write', async () => {
+  it('never offers a read-only token the tools that write', async () => {
     const { client } = await connect([ACCESS_TOKEN_PERMISSIONS.collectionsRead]);
 
     const offered = (await client.listTools()).tools.map((tool) => tool.name);
@@ -958,7 +958,7 @@ describe('MCP collections — rows', () => {
     expect(offered).not.toContain('update_collection_columns');
   });
 
-  test('moves a task and renames it in one write, so both land or neither does', async () => {
+  it('moves a task and renames it in one write, so both land or neither does', async () => {
     const { client, rows } = await connect();
 
     await client.callTool({
@@ -972,7 +972,7 @@ describe('MCP collections — rows', () => {
     expect(rows.received.rename).toEqual([]);
   });
 
-  test('renames a row alone by the path that only renames', async () => {
+  it('renames a row alone by the path that only renames', async () => {
     const { client, rows } = await connect();
 
     await client.callTool({ arguments: { row: ROW, title: 'Informe entregado' }, name: 'update_row' });
@@ -981,7 +981,7 @@ describe('MCP collections — rows', () => {
     expect(rows.received.updateProperties).toEqual([]);
   });
 
-  test('refuses to change a row the token has closed, even when it can write in the collection', async () => {
+  it('refuses to change a row the token has closed, even when it can write in the collection', async () => {
     const { actions, client, rows } = await connect();
 
     const result = await client.callTool({
@@ -994,7 +994,7 @@ describe('MCP collections — rows', () => {
     expect(summarizeActions(actions)).toEqual([{ outcome: 'REFUSED', pageId: null, tool: 'update_row' }]);
   });
 
-  test('says a page outside any collection is not a row', async () => {
+  it('says a page outside any collection is not a row', async () => {
     const { client } = await connect();
 
     const result = await client.callTool({ arguments: { row: PLAIN_PAGE, title: 'Otra' }, name: 'update_row' });
@@ -1002,7 +1002,7 @@ describe('MCP collections — rows', () => {
     expect(textOf(result)).toBe(MCP_NOT_A_ROW_MESSAGE);
   });
 
-  test('tells the agent a locked row needs a person, and records the refusal', async () => {
+  it('tells the agent a locked row needs a person, and records the refusal', async () => {
     const { actions, client } = await connect(
       everyCollectionPermission,
       createRowStore({ code: 'PAGE_LOCKED', details: undefined }),
@@ -1016,7 +1016,7 @@ describe('MCP collections — rows', () => {
 });
 
 describe('MCP collections — rows with the property types', () => {
-  test('gives a status by the name of its option or by its id, and a person by name, email or id', async () => {
+  it('gives a status by the name of its option or by its id, and a person by name, email or id', async () => {
     const { client, rows } = await connect();
 
     const byName = await client.callTool({
@@ -1040,7 +1040,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.create?.[1]).toMatchObject({ propertyValues: { reviewers: ['u-1'], stage: 'stage003' } });
   });
 
-  test('writes a date range and files by their ids', async () => {
+  it('writes a date range and files by their ids', async () => {
     const { client, rows } = await connect();
 
     await client.callTool({
@@ -1057,7 +1057,7 @@ describe('MCP collections — rows with the property types', () => {
     });
   });
 
-  test('never writes what Neuma fills in, and says so', async () => {
+  it('never writes what Neuma fills in, and says so', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({
@@ -1070,7 +1070,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.create).toEqual([]);
   });
 
-  test('links the rows of a relation by title or id when the row is created, in one transaction after it exists', async () => {
+  it('links the rows of a relation by title or id when the row is created, in one transaction after it exists', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({
@@ -1096,7 +1096,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(textOf(result)).toContain(PROJECT_ALFA);
   });
 
-  test('takes a list as the whole relation and links only what is new', async () => {
+  it('takes a list as the whole relation and links only what is new', async () => {
     const { client, rows } = await connect();
 
     await client.callTool({
@@ -1110,7 +1110,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.updateProperties).toEqual([]);
   });
 
-  test('unlinks with remove and keeps links the token cannot read when it replaces the cell', async () => {
+  it('unlinks with remove and keeps links the token cannot read when it replaces the cell', async () => {
     const { client, rows } = await connect();
 
     await client.callTool({
@@ -1127,7 +1127,7 @@ describe('MCP collections — rows with the property types', () => {
     });
   });
 
-  test('asks for the page id when two rows share a title, and says which', async () => {
+  it('asks for the page id when two rows share a title, and says which', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({
@@ -1141,7 +1141,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.changeRelations).toEqual([]);
   });
 
-  test('does not offer, link or name a row of the other collection that the token has closed', async () => {
+  it('does not offer, link or name a row of the other collection that the token has closed', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({
@@ -1154,7 +1154,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.changeRelations).toEqual([]);
   });
 
-  test('refuses the whole update when the other side of a two-way relation cannot be edited', async () => {
+  it('refuses the whole update when the other side of a two-way relation cannot be edited', async () => {
     const { client, rows } = await connect(
       everyCollectionPermission,
       createRowStore(null, { code: 'RELATION_MIRROR_FORBIDDEN', details: 'x' }),
@@ -1170,7 +1170,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.updateProperties).toEqual([]);
   });
 
-  test('takes back a row it created when its relations are refused, so nothing half made is left', async () => {
+  it('takes back a row it created when its relations are refused, so nothing half made is left', async () => {
     const { client, rows } = await connect(
       everyCollectionPermission,
       createRowStore(null, { code: 'RELATION_MIRROR_FORBIDDEN', details: 'x' }),
@@ -1186,7 +1186,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(rows.received.trash).toEqual([expect.objectContaining({ pageId: NEW_ROW })]);
   });
 
-  test('says when a relation cell takes more than the limit of links', async () => {
+  it('says when a relation cell takes more than the limit of links', async () => {
     const { client } = await connect(
       everyCollectionPermission,
       createRowStore(null, {
@@ -1203,7 +1203,7 @@ describe('MCP collections — rows with the property types', () => {
     expect(textOf(result)).toContain('limit');
   });
 
-  test('explains each property type in the description of the row tools', async () => {
+  it('explains each property type in the description of the row tools', async () => {
     const { client } = await connect();
 
     const tools = (await client.listTools()).tools;
@@ -1229,7 +1229,7 @@ describe('MCP collections — uploading a file to attach', () => {
     ...overrides,
   });
 
-  test('stores the file on the row and answers the id to put in a files column', async () => {
+  it('stores the file on the row and answers the id to put in a files column', async () => {
     const { actions, client, rows } = await connect();
 
     const result = await client.callTool({ arguments: uploadArguments(ROW), name: 'upload_file' });
@@ -1251,7 +1251,7 @@ describe('MCP collections — uploading a file to attach', () => {
     expect(summarizeActions(actions)).toEqual([{ outcome: 'DONE', pageId: ROW, tool: 'upload_file' }]);
   });
 
-  test('refuses a file that is not valid base64, and stores nothing', async () => {
+  it('refuses a file that is not valid base64, and stores nothing', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({
@@ -1263,7 +1263,7 @@ describe('MCP collections — uploading a file to attach', () => {
     expect(rows.received.upload).toEqual([]);
   });
 
-  test('refuses a file past the size the portal accepts, before it is decoded', async () => {
+  it('refuses a file past the size the portal accepts, before it is decoded', async () => {
     const { client, rows } = await connect();
     const tooBig = 'A'.repeat(Math.ceil((MAX_FILE_SIZE + 1) / 3) * 4);
 
@@ -1276,7 +1276,7 @@ describe('MCP collections — uploading a file to attach', () => {
     expect(rows.received.upload).toEqual([]);
   });
 
-  test('refuses an empty file', async () => {
+  it('refuses an empty file', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({
@@ -1288,7 +1288,7 @@ describe('MCP collections — uploading a file to attach', () => {
     expect(rows.received.upload).toEqual([]);
   });
 
-  test('answers a page the token has closed as if it were not there', async () => {
+  it('answers a page the token has closed as if it were not there', async () => {
     const { client, rows } = await connect();
 
     const result = await client.callTool({ arguments: uploadArguments(CLOSED_ROW), name: 'upload_file' });
@@ -1297,7 +1297,7 @@ describe('MCP collections — uploading a file to attach', () => {
     expect(rows.received.upload).toEqual([]);
   });
 
-  test('lets a token that writes pages, and not collections, attach a file to a page', async () => {
+  it('lets a token that writes pages, and not collections, attach a file to a page', async () => {
     const { client, rows } = await connect([ACCESS_TOKEN_PERMISSIONS.pagesWrite]);
 
     const result = await client.callTool({ arguments: uploadArguments(PLAIN_PAGE), name: 'upload_file' });
@@ -1306,7 +1306,7 @@ describe('MCP collections — uploading a file to attach', () => {
     expect(rows.received.upload).toHaveLength(1);
   });
 
-  test('turns what the portal would refuse into a message the agent can act on', async () => {
+  it('turns what the portal would refuse into a message the agent can act on', async () => {
     const { client } = await connect(
       everyCollectionPermission,
       createRowStore(null, null, { code: 'FILE_VALIDATION_FAILED', details: 'File MIME type is invalid' }),
@@ -1323,7 +1323,7 @@ describe('MCP collections — uploading a file to attach', () => {
 });
 
 describe('MCP collections — relation columns', () => {
-  test('adds a relation column that links another collection, with its way back when asked', async () => {
+  it('adds a relation column that links another collection, with its way back when asked', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -1345,7 +1345,7 @@ describe('MCP collections — relation columns', () => {
     });
   });
 
-  test('asks which collection a relation links', async () => {
+  it('asks which collection a relation links', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -1358,7 +1358,7 @@ describe('MCP collections — relation columns', () => {
     expect(collections.received.defineSchema).toEqual([]);
   });
 
-  test('will not link a collection the token cannot read', async () => {
+  it('will not link a collection the token cannot read', async () => {
     const readsOnlyHere: McpPrincipal = {
       ...principalWith(everyCollectionPermission),
       access: {
@@ -1380,7 +1380,7 @@ describe('MCP collections — relation columns', () => {
 });
 
 describe('MCP collections — columns and views', () => {
-  test('renames an option through the path that rewrites its rows, and adds a column with a key made from its name', async () => {
+  it('renames an option through the path that rewrites its rows, and adds a column with a key made from its name', async () => {
     const { client, collections } = await connect();
 
     await client.callTool({
@@ -1403,7 +1403,7 @@ describe('MCP collections — columns and views', () => {
     });
   });
 
-  test('says which options were already renamed when the new columns could not be saved afterwards', async () => {
+  it('says which options were already renamed when the new columns could not be saved afterwards', async () => {
     const permissions = everyCollectionPermission;
     const { client } = await connect(
       permissions,
@@ -1425,7 +1425,7 @@ describe('MCP collections — columns and views', () => {
     expect(textOf(answer)).toContain('Already done before it stopped: renamed "Hecho" to "Listo"');
   });
 
-  test('refuses to change columns with a token that can only write rows', async () => {
+  it('refuses to change columns with a token that can only write rows', async () => {
     const { client, collections } = await connect([
       ACCESS_TOKEN_PERMISSIONS.collectionsRead,
       ACCESS_TOKEN_PERMISSIONS.collectionsWrite,
@@ -1438,7 +1438,7 @@ describe('MCP collections — columns and views', () => {
     expect(collections.received.defineSchema).toEqual([]);
   });
 
-  test('creates a board grouped by a column named by people, and makes it the default when asked', async () => {
+  it('creates a board grouped by a column named by people, and makes it the default when asked', async () => {
     const { client, collections } = await connect();
 
     await client.callTool({
@@ -1454,7 +1454,7 @@ describe('MCP collections — columns and views', () => {
     });
   });
 
-  test('changes only what a view shows without rewriting the whole collection', async () => {
+  it('changes only what a view shows without rewriting the whole collection', async () => {
     const { client, collections } = await connect();
 
     await client.callTool({
@@ -1469,7 +1469,7 @@ describe('MCP collections — columns and views', () => {
     expect(collections.received.defineSchema).toEqual([]);
   });
 
-  test('sends nothing when a view already reads as asked', async () => {
+  it('sends nothing when a view already reads as asked', async () => {
     const { client, collections } = await connect();
 
     await client.callTool({
@@ -1480,7 +1480,7 @@ describe('MCP collections — columns and views', () => {
     expect(collections.received.viewOperations).toEqual([]);
   });
 
-  test('moves a row to the value of its column and beside another row in one write', async () => {
+  it('moves a row to the value of its column and beside another row in one write', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -1499,7 +1499,7 @@ describe('MCP collections — columns and views', () => {
     expect(result.structuredContent).toMatchObject({ id: ROW });
   });
 
-  test('refuses to place a row before and after at once, and says nothing was written', async () => {
+  it('refuses to place a row before and after at once, and says nothing was written', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({
@@ -1512,7 +1512,7 @@ describe('MCP collections — columns and views', () => {
     expect(collections.received.moveRow).toEqual([]);
   });
 
-  test('asks where the row goes when neither values nor a neighbour were given', async () => {
+  it('asks where the row goes when neither values nor a neighbour were given', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({ arguments: { row: ROW, view: 'Tabla' }, name: 'move_row' });
@@ -1521,7 +1521,7 @@ describe('MCP collections — columns and views', () => {
     expect(collections.received.moveRow).toEqual([]);
   });
 
-  test('does not offer move_row to a token that cannot write rows', async () => {
+  it('does not offer move_row to a token that cannot write rows', async () => {
     const { client } = await connect([ACCESS_TOKEN_PERMISSIONS.collectionsRead]);
 
     const offered = (await client.listTools()).tools.map((tool) => tool.name);
@@ -1529,7 +1529,7 @@ describe('MCP collections — columns and views', () => {
     expect(offered).not.toContain('move_row');
   });
 
-  test('keeps the last view, saying why', async () => {
+  it('keeps the last view, saying why', async () => {
     const { client, collections } = await connect();
 
     const result = await client.callTool({ arguments: { collection: COLLECTION, view: 'Tabla' }, name: 'delete_view' });

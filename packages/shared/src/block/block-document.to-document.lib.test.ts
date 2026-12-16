@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { pageContentSchema } from '../schemas/page-content.schema.js';
 import { BLOCK_DOCUMENT_ERROR_CODE } from './block-document.constants.js';
 import {
@@ -25,7 +25,7 @@ const build = () => {
 };
 
 describe('blocksToDocument', () => {
-  test('writes a document the page schema accepts', () => {
+  it('writes a document the page schema accepts', () => {
     const { blocks, page } = build();
 
     const result = unwrap(blocksToDocument(page, blocks));
@@ -33,7 +33,7 @@ describe('blocksToDocument', () => {
     expect(pageContentSchema.safeParse(result).success).toBe(true);
   });
 
-  test('re-creates one list wrapper for consecutive items of one kind', () => {
+  it('re-creates one list wrapper for consecutive items of one kind', () => {
     const { blocks, page } = build();
 
     const result = unwrap(blocksToDocument(page, blocks));
@@ -41,7 +41,7 @@ describe('blocksToDocument', () => {
     expect(result.content.map((node) => node.type)).toEqual(['paragraph', 'bullet_list']);
   });
 
-  test('splits a list where the editor starts another item kind', () => {
+  it('splits a list where the editor starts another item kind', () => {
     const { blocks, page } = build();
     const asTask = { ...blockAt(blocks, 2), properties: { title: [{ insert: 'b' }] }, type: BLOCK_TYPE.toDo };
 
@@ -50,7 +50,7 @@ describe('blocksToDocument', () => {
     expect(unwrap(result).content.map((node) => node.type)).toEqual(['paragraph', 'bullet_list', 'task_list']);
   });
 
-  test('leaves the child pages of the page out of the body, since they are listed after the content', () => {
+  it('leaves the child pages of the page out of the body, since they are listed after the content', () => {
     const { blocks, page } = build();
     const row = {
       children: [],
@@ -67,7 +67,7 @@ describe('blocksToDocument', () => {
     expect(result.content.map((node) => node.type)).toEqual(['paragraph', 'bullet_list']);
   });
 
-  test('still refuses a child page that says another parent', () => {
+  it('still refuses a child page that says another parent', () => {
     const { blocks, page } = build();
     const stray = {
       children: [],
@@ -83,7 +83,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.brokenTree });
   });
 
-  test('refuses a page row that is not a page', () => {
+  it('refuses a page row that is not a page', () => {
     const { blocks } = build();
 
     const result = blocksToDocument(blockAt(blocks, 0), blocks.slice(1));
@@ -91,7 +91,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.brokenTree });
   });
 
-  test('refuses a child that is missing', () => {
+  it('refuses a child that is missing', () => {
     const { blocks, page } = build();
 
     const result = blocksToDocument(page, blocks.slice(1));
@@ -99,7 +99,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.brokenTree });
   });
 
-  test('refuses a block that no one reaches', () => {
+  it('refuses a block that no one reaches', () => {
     const { blocks, page } = build();
     const orphan = {
       children: [],
@@ -115,7 +115,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.brokenTree });
   });
 
-  test('refuses a block that two parents claim', () => {
+  it('refuses a block that two parents claim', () => {
     const { blocks, page } = build();
     const claimed = { ...page, children: [...page.children, blockAt(blocks, 0).id] };
 
@@ -124,7 +124,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.brokenTree });
   });
 
-  test('refuses a child whose parent id disagrees', () => {
+  it('refuses a child whose parent id disagrees', () => {
     const { blocks, page } = build();
     const moved = blocks.map((block, index) => (index === 0 ? { ...block, parentId: 'elsewhere' } : block));
 
@@ -133,7 +133,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.brokenTree });
   });
 
-  test('refuses a row the schema of its type does not accept', () => {
+  it('refuses a row the schema of its type does not accept', () => {
     const { blocks, page } = build();
     const broken = blocks.map((block, index) =>
       index === 0 ? { ...block, properties: { title: 'plain text' } } : block,
@@ -144,7 +144,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.invalidBlock });
   });
 
-  test('refuses a page without content, which a document cannot be', () => {
+  it('refuses a page without content, which a document cannot be', () => {
     const { page } = build();
 
     const result = blocksToDocument({ ...page, children: [] }, []);
@@ -152,7 +152,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.invalidDocument });
   });
 
-  test('refuses a toggle title the document summary cannot hold', () => {
+  it('refuses a toggle title the document summary cannot hold', () => {
     const toggle = documentWithIds({ attrs: { summary: 'plain' }, content: [paragraph()], type: 'toggle' });
     const { blocks, page } = unwrap(documentToBlocks(toInput(toggle)));
     const marked = { ...blockAt(blocks, 0), properties: { title: [{ attributes: { strong: true }, insert: 'bold' }] } };
@@ -162,7 +162,7 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.unsupportedText });
   });
 
-  test('refuses nested layers that point past the children', () => {
+  it('refuses nested layers that point past the children', () => {
     const content = documentWithIds(nestedBlock(paragraph(text('padre')), [paragraph(text('hijo'))]));
     const { blocks, page } = unwrap(documentToBlocks(toInput(content)));
     const broken = { ...blockAt(blocks, 0), format: { nested: [{ from: 9 }] } };

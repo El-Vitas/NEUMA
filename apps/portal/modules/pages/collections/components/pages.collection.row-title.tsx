@@ -21,7 +21,7 @@ export const PagesCollectionRowTitle = ({ className, openFullPageLabel, row, spa
       </PagesSidePanelLink>
       <Link
         aria-label={openFullPageLabel}
-        className="-m-2 shrink-0 rounded-none p-2 text-muted-foreground hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground -m-2 shrink-0 rounded-none p-2"
         href={ROUTES.PORTAL_SPACE_PAGE(spaceId, row.id)}
         title={openFullPageLabel}
       >

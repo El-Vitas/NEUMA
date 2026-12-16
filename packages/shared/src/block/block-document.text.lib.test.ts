@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_DOCUMENT_MARKS } from '../page-document/page-document.structure.js';
 import { text } from './block-document.fixtures.js';
 import {
@@ -10,7 +10,7 @@ import {
 } from './block-document.text.lib.js';
 
 describe('inlineNodesToRichText', () => {
-  test('turns marks into attributes, one key per mark', () => {
+  it('turns marks into attributes, one key per mark', () => {
     const result = inlineNodesToRichText([
       text('plain'),
       text('both', [{ type: 'strong' }, { attrs: { href: 'https://example.com' }, type: 'link' }]),
@@ -28,7 +28,7 @@ describe('inlineNodesToRichText', () => {
     ]);
   });
 
-  test('turns inline nodes into embeds', () => {
+  it('turns inline nodes into embeds', () => {
     const result = inlineNodesToRichText([
       { attrs: { label: 'Roadmap', pageId: 'p', spaceId: 's' }, type: 'mention' },
       { attrs: { at: '2026-10-19' }, type: 'date' },
@@ -44,7 +44,7 @@ describe('inlineNodesToRichText', () => {
     ]);
   });
 
-  test('refuses two marks of one kind on one text, which attributes cannot hold', () => {
+  it('refuses two marks of one kind on one text, which attributes cannot hold', () => {
     const result = inlineNodesToRichText([
       text('x', [
         { attrs: { href: 'https://a.example' }, type: 'link' },
@@ -55,13 +55,13 @@ describe('inlineNodesToRichText', () => {
     expect(result.isFail()).toBe(true);
   });
 
-  test('refuses a node that is not inline', () => {
+  it('refuses a node that is not inline', () => {
     expect(inlineNodesToRichText([{ type: 'paragraph' }]).isFail()).toBe(true);
   });
 });
 
 describe('richTextToInlineNodes', () => {
-  test('writes marks in the order the editor writes them, whatever the attribute order', () => {
+  it('writes marks in the order the editor writes them, whatever the attribute order', () => {
     const nodes = richTextToInlineNodes([
       {
         attributes: { underline: true, text_color: 'red', strong: true, link: 'https://example.com', code: true },
@@ -84,14 +84,14 @@ describe('richTextToInlineNodes', () => {
     ]);
   });
 
-  test('leaves out marks when a text has none', () => {
+  it('leaves out marks when a text has none', () => {
     expect(richTextToInlineNodes([{ insert: 'a' }, { attributes: {}, insert: 'b' }])).toEqual([
       { text: 'a', type: 'text' },
       { text: 'b', type: 'text' },
     ]);
   });
 
-  test('turns every embed back into its node', () => {
+  it('turns every embed back into its node', () => {
     const nodes = richTextToInlineNodes([
       { insert: { person: { label: 'Ana', userId: '0192f3a0-7c1e-7d2a-9b4e-3f5a6b7c8d9e' } } },
       { insert: { hard_break: true } },
@@ -103,13 +103,13 @@ describe('richTextToInlineNodes', () => {
     ]);
   });
 
-  test('the canonical order is the mark order of the page document', () => {
+  it('the canonical order is the mark order of the page document', () => {
     expect(CANONICAL_MARK_ORDER).toEqual(Object.keys(PAGE_DOCUMENT_MARKS));
   });
 });
 
 describe('plain text', () => {
-  test('code text nodes become plain segments and back', () => {
+  it('code text nodes become plain segments and back', () => {
     const plain = textNodesToPlainText([text('a <b> c'), text('d')]);
 
     expect(plain.getValue()).toEqual([{ insert: 'a <b> c' }, { insert: 'd' }]);
@@ -119,7 +119,7 @@ describe('plain text', () => {
     ]);
   });
 
-  test('refuses marks, which code text cannot carry', () => {
+  it('refuses marks, which code text cannot carry', () => {
     expect(textNodesToPlainText([text('x', [{ type: 'strong' }])]).isFail()).toBe(true);
   });
 });

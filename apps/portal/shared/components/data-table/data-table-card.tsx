@@ -34,11 +34,11 @@ export const DataTableCard = <TData extends RowData>({
   totalCount,
 }: Readonly<DataTableCardProps<TData>>) => {
   return (
-    <div className={cn('overflow-hidden border border-border bg-card', className)}>
+    <div className={cn('border-border bg-card overflow-hidden border', className)}>
       {title && (
-        <div className="flex items-center justify-between border-border border-b p-4 sm:px-6">
+        <div className="border-border flex items-center justify-between border-b p-4 sm:px-6">
           <div className="flex flex-col gap-1">
-            <h2 className="font-semibold text-foreground text-sm">{title}</h2>
+            <h2 className="text-foreground text-sm font-semibold">{title}</h2>
             {subTitle && <p className="text-muted-foreground text-xs">{subTitle}</p>}
           </div>
         </div>

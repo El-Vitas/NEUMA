@@ -14,7 +14,7 @@ interface IProps {
 export const AuthFormStatus = ({ state, isPending, errorMessage, submitLabel, submittingLabel }: IProps) => (
   <>
     {(state.message !== '' || state.messageKey !== undefined) && (
-      <p className="text-sm text-status-error">{errorMessage}</p>
+      <p className="text-status-error text-sm">{errorMessage}</p>
     )}
 
     <Button className="mt-2 h-12 w-full" disabled={isPending} size="lg" type="submit" variant="primary">

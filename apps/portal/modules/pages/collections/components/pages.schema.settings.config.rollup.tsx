@@ -68,7 +68,7 @@ export const PagesSchemaSettingsConfigRollup = ({ editor, property }: IProps) =>
   return (
     <div className="space-y-2 px-2 text-sm">
       <div className="flex items-center justify-between gap-2">
-        <span className="shrink-0 text-muted-foreground">{t('rollupRelation')}</span>
+        <span className="text-muted-foreground shrink-0">{t('rollupRelation')}</span>
         <Select disabled={editor.isSaving} onValueChange={chooseRelation} value={relationKey}>
           <SelectTrigger aria-label={t('rollupRelation')} className="w-44">
             <SelectValue placeholder={t('rollupRelationPlaceholder')} />
@@ -83,7 +83,7 @@ export const PagesSchemaSettingsConfigRollup = ({ editor, property }: IProps) =>
         </Select>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <span className="shrink-0 text-muted-foreground">{t('rollupProperty')}</span>
+        <span className="text-muted-foreground shrink-0">{t('rollupProperty')}</span>
         <Select disabled={editor.isSaving || target === null} onValueChange={chooseTarget} value={targetKey}>
           <SelectTrigger aria-label={t('rollupProperty')} className="w-44">
             <SelectValue placeholder={t('rollupPropertyPlaceholder')} />
@@ -98,7 +98,7 @@ export const PagesSchemaSettingsConfigRollup = ({ editor, property }: IProps) =>
         </Select>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <span className="shrink-0 text-muted-foreground">{t('rollupCalculation')}</span>
+        <span className="text-muted-foreground shrink-0">{t('rollupCalculation')}</span>
         <Select
           disabled={editor.isSaving || calculations.length === 0}
           onValueChange={(chosen) => change({ calculation: chosen })}

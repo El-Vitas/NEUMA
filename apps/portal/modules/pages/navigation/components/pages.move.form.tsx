@@ -106,7 +106,7 @@ export const PagesMoveForm = ({ ariaLabelledBy, page, spaceId }: IProps) => {
         <PopoverTrigger
           aria-labelledby={ariaLabelledBy}
           className={cn(
-            'flex min-h-11 w-full items-center justify-between gap-2 border border-border bg-background px-3 text-left text-sm',
+            'border-border bg-background flex min-h-11 w-full items-center justify-between gap-2 border px-3 text-left text-sm',
             FOCUS_RING_CLASS,
           )}
           disabled={isPending}
@@ -115,7 +115,7 @@ export const PagesMoveForm = ({ ariaLabelledBy, page, spaceId }: IProps) => {
             {isPending ? t('moving') : (current?.title ?? t('spaceRoot'))}
             {current !== null && <span className="text-muted-foreground"> · {current.spaceName}</span>}
           </span>
-          <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <ChevronsUpDown aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2rem))] p-0">
           <Command shouldFilter={false}>

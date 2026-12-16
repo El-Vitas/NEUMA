@@ -1,4 +1,5 @@
 ---
+
 title: Writing on a page
 summary: What each block in the menu does, what turns into something as you type, the shortcuts and each block's own menu.
 order: 3
@@ -148,36 +149,36 @@ to be there, like the detail behind a figure.
 
 ## What is not in the menu
 
-| How it appears | What you get |
-|---|---|
-| Pasting a link | You are asked whether to leave it as a link, a card or embedded, when the site allows it |
-| Dragging a block beside another | The two end up in columns, and the width is shared by dragging the middle |
-| Dropping a file on the page | It is attached, and if it is an image, video or audio it is shown |
-| Typing `@` | Mentions a person, a page or a date |
+| How it appears                  | What you get                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| Pasting a link                  | You are asked whether to leave it as a link, a card or embedded, when the site allows it |
+| Dragging a block beside another | The two end up in columns, and the width is shared by dragging the middle                |
+| Dropping a file on the page     | It is attached, and if it is an image, video or audio it is shown                        |
+| Typing `@`                      | Mentions a person, a page or a date                                                      |
 
 ## What turns into something as you type
 
 Typing these characters changes the block without touching the menu.
 
-| You type | You get |
-|---|---|
-| `# `, `## `, `### ` | Heading 1, 2 or 3 |
-| `- `, `* `, `+ ` | Bullet list |
-| `1. ` | Numbered list |
-| `[] ` or `[ ] ` | To-do list |
-| `> ` | Blockquote |
-| `---` | Divider |
+| You type             | You get                                        |
+| -------------------- | ---------------------------------------------- |
+| `# `, `## `, `### `  | Heading 1, 2 or 3                              |
+| `- `, `* `, `+ `     | Bullet list                                    |
+| `1. `                | Numbered list                                  |
+| `[] ` or `[ ] `      | To-do list                                     |
+| `> `                 | Blockquote                                     |
+| `---`                | Divider                                        |
 | ` ``` ` or ` ```js ` | Code block, with its language when you name it |
 
 And inside a line, without leaving it:
 
-| You type | You get |
-|---|---|
-| `**bold**` | **bold** |
-| `*italic*` | *italic* |
-| `` `code` `` | `code` |
-| `~~struck~~` | struck through |
-| `[text](https://…)` | a link |
+| You type            | You get        |
+| ------------------- | -------------- |
+| `**bold**`          | **bold**       |
+| `*italic*`          | _italic_       |
+| `` `code` ``        | `code`         |
+| `~~struck~~`        | struck through |
+| `[text](https://…)` | a link         |
 
 If what you wanted was the character and not the turning, Ctrl+Z right afterwards undoes the
 turning and leaves what you wrote.
@@ -187,38 +188,38 @@ turning and leaves what you wrote.
 With Ctrl+/ — or from the handle that appears on the left as the mouse goes past — every block
 offers what is its own.
 
-| Action | What it does |
-|---|---|
-| Turn into | Changes the block's type without losing what is written |
-| Text colour and Background colour | Tint the block |
-| Duplicate | A copy right underneath, with whatever hangs from it |
-| Copy link | An address that leads to that block, not just to the page |
-| Move to… | Takes the blocks to the end of another page |
-| Sync into another page… | The same block comes to show there too, and editing it in either one changes both |
-| Turn into a page | The blocks leave for a new page, and the link stays here |
-| Comment | Opens a thread on that block |
-| Delete | Removes the block and whatever hangs from it |
+| Action                            | What it does                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------- |
+| Turn into                         | Changes the block's type without losing what is written                           |
+| Text colour and Background colour | Tint the block                                                                    |
+| Duplicate                         | A copy right underneath, with whatever hangs from it                              |
+| Copy link                         | An address that leads to that block, not just to the page                         |
+| Move to…                          | Takes the blocks to the end of another page                                       |
+| Sync into another page…           | The same block comes to show there too, and editing it in either one changes both |
+| Turn into a page                  | The blocks leave for a new page, and the link stays here                          |
+| Comment                           | Opens a thread on that block                                                      |
+| Delete                            | Removes the block and whatever hangs from it                                      |
 
 ## Keyboard shortcuts
 
 On a Mac, Ctrl is ⌘.
 
-| Shortcut | What it does |
-|---|---|
-| Ctrl+B | Bold |
-| Ctrl+I | Italic |
-| Ctrl+U | Underline |
-| Ctrl+Shift+S | Strikethrough |
-| Ctrl+E | Code |
-| Ctrl+K | Link |
-| Ctrl+F | Find on the page |
-| Ctrl+/ | Open the block's actions |
-| Ctrl+D | Duplicate the block, with whatever hangs from it |
-| Ctrl+Shift+↑ and Ctrl+Shift+↓ | Move the block one place up or down |
-| Tab and Shift+Tab | Nest the block under the one before it, or pull it out |
-| Escape | Select the whole block |
-| Ctrl+A | Select the block and, again, the page |
-| Ctrl+Shift+Backspace | Delete the selected blocks |
-| Ctrl+Z and Ctrl+Shift+Z | Undo and redo |
+| Shortcut                      | What it does                                           |
+| ----------------------------- | ------------------------------------------------------ |
+| Ctrl+B                        | Bold                                                   |
+| Ctrl+I                        | Italic                                                 |
+| Ctrl+U                        | Underline                                              |
+| Ctrl+Shift+S                  | Strikethrough                                          |
+| Ctrl+E                        | Code                                                   |
+| Ctrl+K                        | Link                                                   |
+| Ctrl+F                        | Find on the page                                       |
+| Ctrl+/                        | Open the block's actions                               |
+| Ctrl+D                        | Duplicate the block, with whatever hangs from it       |
+| Ctrl+Shift+↑ and Ctrl+Shift+↓ | Move the block one place up or down                    |
+| Tab and Shift+Tab             | Nest the block under the one before it, or pull it out |
+| Escape                        | Select the whole block                                 |
+| Ctrl+A                        | Select the block and, again, the page                  |
+| Ctrl+Shift+Backspace          | Delete the selected blocks                             |
+| Ctrl+Z and Ctrl+Shift+Z       | Undo and redo                                          |
 
 The same list lives behind the **Keyboard shortcuts** button at the end of every page.

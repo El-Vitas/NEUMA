@@ -1,7 +1,2 @@
 export type PageEditorTableAction =
-  | 'addRow'
-  | 'addColumn'
-  | 'deleteRow'
-  | 'deleteColumn'
-  | 'toggleHeaderRow'
-  | 'deleteTable';
+  'addRow' | 'addColumn' | 'deleteRow' | 'deleteColumn' | 'toggleHeaderRow' | 'deleteTable';

@@ -30,7 +30,7 @@ export const envSchema = z
   })
   // Agent links are built from this address; production must set it rather than assume localhost.
   .refine((env) => env.NODE_ENV !== 'production' || env.PORTAL_URL !== undefined, {
-    message: 'PORTAL_URL must be set to the address people open the portal at in production',
+    error: 'PORTAL_URL must be set to the address people open the portal at in production',
     path: ['PORTAL_URL'],
   })
   .transform((env) => ({ ...env, PORTAL_URL: env.PORTAL_URL ?? DEFAULT_PORTAL_URL }));

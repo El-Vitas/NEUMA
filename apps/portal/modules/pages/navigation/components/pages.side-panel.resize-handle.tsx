@@ -37,7 +37,7 @@ export const PagesSidePanelResizeHandle = ({ onChangeWidth, onPointerDown, width
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none h-full w-px bg-border transition-[background-color,width] peer-hover:w-0.5 peer-hover:bg-primary/60 peer-focus-visible:w-0.5 peer-focus-visible:bg-primary motion-reduce:transition-none"
+        className="bg-border peer-hover:bg-primary/60 peer-focus-visible:bg-primary pointer-events-none h-full w-px transition-[background-color,width] peer-hover:w-0.5 peer-focus-visible:w-0.5 motion-reduce:transition-none"
       />
     </div>
   );

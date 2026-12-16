@@ -16,15 +16,15 @@ export const PagesBacklinks = ({ backlinks }: IProps) => {
   const heading = t('title', { count: backlinks.count });
 
   return (
-    <section aria-labelledby="page-backlinks-title" className="space-y-4 border-border border-t pt-6">
-      <h2 className="font-display text-2xl text-foreground" id="page-backlinks-title">
+    <section aria-labelledby="page-backlinks-title" className="border-border space-y-4 border-t pt-6">
+      <h2 className="font-display text-foreground text-2xl" id="page-backlinks-title">
         {heading}
       </h2>
       <ul aria-label={heading} className="space-y-2">
         {backlinks.items.map((backlink) => (
           <li key={backlink.id}>
             <Link
-              className="flex min-h-11 items-center border border-border bg-surface px-3 text-foreground text-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="border-border bg-surface text-foreground focus-visible:ring-ring flex min-h-11 items-center border px-3 text-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
               href={ROUTES.PORTAL_SPACE_PAGE(backlink.spaceId, backlink.id)}
             >
               {backlink.title}

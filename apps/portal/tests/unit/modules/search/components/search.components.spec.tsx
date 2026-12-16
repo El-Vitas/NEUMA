@@ -1,14 +1,14 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ComponentProps } from 'react';
 import { SearchForm } from '@/modules/search/components/search.form';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 
 const push = mock(() => undefined);
 
 mock.module('../../../../../i18n/navigation', () => ({
-  Link: ({ href, ...props }: ComponentProps<'a'>) => <a href={href} {...props} />,
+  Link: MockNavigationLink,
   usePathname: () => '/search',
   useRouter: () => ({ push }),
 }));

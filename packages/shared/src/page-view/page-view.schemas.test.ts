@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import {
   EMPTY_PAGE_VIEW_CONFIGURATION,
   pageViewConfigurationSchema,
@@ -15,7 +15,7 @@ const doingCondition: PageFilterCondition = {
 };
 
 describe('reading a stored view configuration', () => {
-  test('reads grouping, filter and sorts', () => {
+  it('reads grouping, filter and sorts', () => {
     const stored = {
       filter: doingCondition,
       groupBy: 'status',
@@ -30,7 +30,7 @@ describe('reading a stored view configuration', () => {
     });
   });
 
-  test('reads the second grouping, which lays bands across the columns', () => {
+  it('reads the second grouping, which lays bands across the columns', () => {
     expect(readPageViewConfiguration({ groupBy: 'status', subGroupBy: 'priority' })).toEqual({
       ...EMPTY_PAGE_VIEW_CONFIGURATION,
       groupBy: 'status',
@@ -38,31 +38,31 @@ describe('reading a stored view configuration', () => {
     });
   });
 
-  test('reads a configuration that only carries grouping', () => {
+  it('reads a configuration that only carries grouping', () => {
     expect(readPageViewConfiguration({ groupBy: 'status' })).toEqual({
       ...EMPTY_PAGE_VIEW_CONFIGURATION,
       groupBy: 'status',
     });
   });
 
-  test('reads what a board keeps about its own columns, which is of the view and not of the values', () => {
+  it('reads what a board keeps about its own columns, which is of the view and not of the values', () => {
     const stored = { collapsedGroups: ['done'], columnLimits: { todo: 5 }, hidesUnassignedColumn: true };
 
     expect(readPageViewConfiguration(stored)).toEqual({ ...EMPTY_PAGE_VIEW_CONFIGURATION, ...stored });
   });
 
-  test('reads what a table keeps about its own columns: how wide, and how many stay put', () => {
+  it('reads what a table keeps about its own columns: how wide, and how many stay put', () => {
     const stored = { columnWidths: { dueDate: 240 }, frozenColumns: 2 };
 
     expect(readPageViewConfiguration(stored)).toEqual({ ...EMPTY_PAGE_VIEW_CONFIGURATION, ...stored });
   });
 
-  test('refuses a width nobody could read, and one that would not fit', () => {
+  it('refuses a width nobody could read, and one that would not fit', () => {
     expect(pageViewConfigurationSchema.safeParse({ columnWidths: { dueDate: 10 } }).success).toBe(false);
     expect(pageViewConfigurationSchema.safeParse({ columnWidths: { dueDate: 5000 } }).success).toBe(false);
   });
 
-  test('reads what each column says at its foot, by the property the column is', () => {
+  it('reads what each column says at its foot, by the property the column is', () => {
     expect(readPageViewConfiguration({ calculations: { dueDate: 'COUNT_EMPTY', tokens: 'SUM' } }).calculations).toEqual(
       {
         dueDate: 'COUNT_EMPTY',
@@ -71,13 +71,13 @@ describe('reading a stored view configuration', () => {
     );
   });
 
-  test('reads what a timeline keeps: where a row ends, and how long a day is drawn', () => {
+  it('reads what a timeline keeps: where a row ends, and how long a day is drawn', () => {
     const stored = { dateProperty: 'begin', dateScale: 'WEEK', endDateProperty: 'due' } as const;
 
     expect(readPageViewConfiguration(stored)).toEqual({ ...EMPTY_PAGE_VIEW_CONFIGURATION, ...stored });
   });
 
-  test('a view that never chose a scale opens by month, with no end property and no cover', () => {
+  it('a view that never chose a scale opens by month, with no end property and no cover', () => {
     const configuration = readPageViewConfiguration({});
 
     expect(configuration.dateScale).toBe('MONTH');
@@ -86,36 +86,36 @@ describe('reading a stored view configuration', () => {
     expect(configuration.cardSize).toBe('MEDIUM');
   });
 
-  test('reads what a gallery or a board keeps about its cards: the size and where the cover comes from', () => {
+  it('reads what a gallery or a board keeps about its cards: the size and where the cover comes from', () => {
     const stored = { cardSize: 'LARGE', coverProperty: 'photos' } as const;
 
     expect(readPageViewConfiguration(stored)).toEqual({ ...EMPTY_PAGE_VIEW_CONFIGURATION, ...stored });
   });
 
-  test('refuses a scale or a card size that does not exist', () => {
+  it('refuses a scale or a card size that does not exist', () => {
     expect(pageViewConfigurationSchema.safeParse({ dateScale: 'YEAR' }).success).toBe(false);
     expect(pageViewConfigurationSchema.safeParse({ cardSize: 'HUGE' }).success).toBe(false);
   });
 
-  test('reads the columns whose text is wrapped one by one', () => {
+  it('reads the columns whose text is wrapped one by one', () => {
     const stored = { columnWraps: { notes: true } };
 
     expect(readPageViewConfiguration(stored).columnWraps).toEqual({ notes: true });
     expect(pageViewConfigurationSchema.safeParse({ columnWraps: { notes: false } }).success).toBe(false);
   });
 
-  test('keeps the rest of the configuration when it carries an unknown key', () => {
+  it('keeps the rest of the configuration when it carries an unknown key', () => {
     expect(readPageViewConfiguration({ groupBy: 'status', unknownKey: 'ignored' }).groupBy).toBe('status');
   });
 
-  test('falls back to an empty configuration when the stored value is unusable', () => {
+  it('falls back to an empty configuration when the stored value is unusable', () => {
     expect(readPageViewConfiguration({ sorts: 'not-a-list' })).toEqual(EMPTY_PAGE_VIEW_CONFIGURATION);
     expect(readPageViewConfiguration(null)).toEqual(EMPTY_PAGE_VIEW_CONFIGURATION);
   });
 });
 
 describe('validating a view configuration before it is stored', () => {
-  test('accepts a nested filter group', () => {
+  it('accepts a nested filter group', () => {
     const configuration = {
       filter: {
         conditions: [doingCondition, { conditions: [doingCondition], kind: 'GROUP', operator: 'OR' }],
@@ -127,11 +127,11 @@ describe('validating a view configuration before it is stored', () => {
     expect(pageViewConfigurationSchema.safeParse(configuration).success).toBe(true);
   });
 
-  test('rejects an unknown key', () => {
+  it('rejects an unknown key', () => {
     expect(pageViewConfigurationSchema.safeParse({ groupBy: 'status', unknownKey: 1 }).success).toBe(false);
   });
 
-  test('accepts a range of days as the value of a date condition, which matches what overlaps it', () => {
+  it('accepts a range of days as the value of a date condition, which matches what overlaps it', () => {
     const window = {
       conditions: [
         {
@@ -148,32 +148,32 @@ describe('validating a view configuration before it is stored', () => {
     expect(pageViewConfigurationSchema.safeParse({ filter: window }).success).toBe(true);
   });
 
-  test('rejects a range of days that is not made of a start and an end', () => {
+  it('rejects a range of days that is not made of a start and an end', () => {
     const odd = { kind: 'CONDITION', operator: 'IS', propertyKey: 'when', value: { from: '2026-09-01' } };
 
     expect(pageViewConfigurationSchema.safeParse({ filter: odd }).success).toBe(false);
   });
 
-  test('rejects an unknown operator', () => {
+  it('rejects an unknown operator', () => {
     expect(
       pageViewConfigurationSchema.safeParse({ filter: { ...doingCondition, operator: 'MATCHES_REGEX' } }).success,
     ).toBe(false);
   });
 
-  test('accepts the properties a view chooses to show', () => {
+  it('accepts the properties a view chooses to show', () => {
     expect(pageViewConfigurationSchema.safeParse({ visibleProperties: ['status', 'assignee'] }).success).toBe(true);
   });
 
-  test('tells apart choosing nothing from not choosing', () => {
+  it('tells apart choosing nothing from not choosing', () => {
     expect(readPageViewConfiguration({}).visibleProperties).toBeNull();
     expect(readPageViewConfiguration({ visibleProperties: [] }).visibleProperties).toEqual([]);
   });
 
-  test('reads back the properties a view chose', () => {
+  it('reads back the properties a view chose', () => {
     expect(readPageViewConfiguration({ visibleProperties: ['status'] }).visibleProperties).toEqual(['status']);
   });
 
-  test('rejects a filter nested deeper than allowed', () => {
+  it('rejects a filter nested deeper than allowed', () => {
     const tooDeep = {
       conditions: [
         {
@@ -189,7 +189,7 @@ describe('validating a view configuration before it is stored', () => {
     expect(pageViewConfigurationSchema.safeParse({ filter: tooDeep }).success).toBe(false);
   });
 
-  test('refuses an absurdly deep filter without running out of stack', () => {
+  it('refuses an absurdly deep filter without running out of stack', () => {
     let filter: unknown = doingCondition;
     for (let level = 0; level < 20_000; level += 1) {
       filter = { conditions: [filter], kind: 'GROUP', operator: 'AND' };

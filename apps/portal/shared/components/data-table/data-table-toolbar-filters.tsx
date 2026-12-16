@@ -23,7 +23,7 @@ export const DataTableToolbarFilter = <TData extends RowData>({ column }: DataTa
     case 'text':
       return (
         <div className="flex flex-col gap-1.5">
-          <label className="font-medium text-muted-foreground text-xs" htmlFor={column.id}>
+          <label className="text-muted-foreground text-xs font-medium" htmlFor={column.id}>
             {columnMeta.label}
           </label>
           <Input
@@ -39,7 +39,7 @@ export const DataTableToolbarFilter = <TData extends RowData>({ column }: DataTa
     case 'number':
       return (
         <div className="flex flex-col gap-1.5">
-          <label className="font-medium text-muted-foreground text-xs" htmlFor={column.id}>
+          <label className="text-muted-foreground text-xs font-medium" htmlFor={column.id}>
             {columnMeta.label}
           </label>
           <div className="relative">
@@ -53,7 +53,7 @@ export const DataTableToolbarFilter = <TData extends RowData>({ column }: DataTa
               value={getStringFilterValue(column)}
             />
             {columnMeta.unit && (
-              <span className="absolute inset-y-0 right-0 flex items-center rounded-r-md bg-accent px-2 text-muted-foreground text-sm">
+              <span className="bg-accent text-muted-foreground absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 text-sm">
                 {columnMeta.unit}
               </span>
             )}

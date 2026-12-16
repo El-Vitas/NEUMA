@@ -217,7 +217,7 @@ export const SidebarPageTree = ({ id, onNavigate, role, spaceId, treeView }: IPr
       {canEdit && !selection.isActive && (
         <button
           className={cn(
-            'flex min-h-11 w-full items-center gap-2 px-2 text-sidebar-foreground/55 text-xs hover:text-sidebar-foreground',
+            'text-sidebar-foreground/55 hover:text-sidebar-foreground flex min-h-11 w-full items-center gap-2 px-2 text-xs',
             FOCUS_RING_CLASS,
           )}
           onClick={selection.start}

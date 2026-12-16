@@ -17,7 +17,7 @@ export const SidebarSpaceKindMark = ({ kind }: IProps) => {
   const label = kind === 'private' ? t('treePrivate') : t('treeShared');
 
   return (
-    <span className="shrink-0 text-sidebar-foreground/55" title={label}>
+    <span className="text-sidebar-foreground/55 shrink-0" title={label}>
       {kind === 'private' ? (
         <Lock aria-hidden="true" className="size-3" />
       ) : (

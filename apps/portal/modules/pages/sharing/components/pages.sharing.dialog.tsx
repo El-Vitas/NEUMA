@@ -23,7 +23,7 @@ export const PagesSharingDialog = ({ blockId, onChanged, onClose, scope, spaceId
 
   const renderBody = () => {
     if (state.kind === 'loading') {
-      return <output className="block text-muted-foreground text-sm">{t('loading')}</output>;
+      return <output className="text-muted-foreground block text-sm">{t('loading')}</output>;
     }
     if (state.kind === 'failed' && state.reason === 'forbidden') {
       return <p className="text-sm">{t('loadForbidden')}</p>;
@@ -63,7 +63,7 @@ export const PagesSharingDialog = ({ blockId, onChanged, onClose, scope, spaceId
           <DialogTitle>{scope === 'page' ? t('title') : t('blockTitle')}</DialogTitle>
           <DialogDescription>
             {scope === 'page' ? t('description') : t('blockDescription')}
-            {title !== '' && <span className="mt-1 block truncate font-medium text-foreground">{title}</span>}
+            {title !== '' && <span className="text-foreground mt-1 block truncate font-medium">{title}</span>}
           </DialogDescription>
         </DialogHeader>
         {renderBody()}

@@ -18,11 +18,11 @@ export const LocalCacheRejectedChanges = ({ pageId, userId }: IProps) => {
   return (
     <section
       aria-label={t('title', { count: items.length })}
-      className="mb-4 space-y-2 border border-warning/30 bg-warning/10 p-3"
+      className="border-warning/30 bg-warning/10 mb-4 space-y-2 border p-3"
       data-testid="rejected-changes"
       role="alert"
     >
-      <h2 className="font-medium text-sm text-warning">{t('title', { count: items.length })}</h2>
+      <h2 className="text-warning text-sm font-medium">{t('title', { count: items.length })}</h2>
       <p className="text-muted-foreground text-xs">{t('help')}</p>
       <ul className="space-y-2">
         {items.map((item) => (

@@ -39,7 +39,7 @@ export const PagesLockToggle = ({ isLocked, onLockChange, pageId, spaceId }: IPr
       aria-label={isLocked ? t('unlock') : t('lock')}
       aria-pressed={isLocked}
       className={cn(
-        'grid size-11 place-items-center text-muted-foreground hover:text-foreground',
+        'text-muted-foreground hover:text-foreground grid size-11 place-items-center',
         FOCUS_RING_CLASS,
         isLocked && 'text-warning',
         isPending && 'opacity-50',

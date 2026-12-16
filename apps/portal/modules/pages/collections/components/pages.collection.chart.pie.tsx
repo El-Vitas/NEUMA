@@ -33,7 +33,7 @@ export const PagesCollectionChartPie = ({ label, points }: IProps) => {
               aria-hidden="true"
               className={cn('size-2 shrink-0 rounded-full', readPageOptionDotClass(point.color))}
             />
-            <span className="min-w-0 flex-1 truncate text-foreground">{point.label}</span>
+            <span className="text-foreground min-w-0 flex-1 truncate">{point.label}</span>
             <span className="text-muted-foreground tabular-nums">{point.value}</span>
           </li>
         ))}

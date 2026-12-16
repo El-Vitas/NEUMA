@@ -128,7 +128,7 @@ export const PagesHeader = ({
         <h1 className="sr-only">{title.length > 0 ? title : t('untitled')}</h1>
         <PagesHeaderEmojiField
           ariaLabel={t('titleField')}
-          className="w-full border-0 border-transparent border-b bg-transparent px-0 py-2 font-bold font-reading text-4xl text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-0 disabled:cursor-not-allowed disabled:text-foreground sm:text-5xl"
+          className="font-reading text-foreground placeholder:text-muted-foreground focus:border-primary disabled:text-foreground w-full border-0 border-b border-transparent bg-transparent px-0 py-2 text-4xl font-bold outline-none focus:ring-0 disabled:cursor-not-allowed sm:text-5xl"
           disabled={!canEdit}
           id={titleFieldId}
           inputRef={titleInputRef}

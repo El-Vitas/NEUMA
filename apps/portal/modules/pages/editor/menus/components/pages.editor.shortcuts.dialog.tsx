@@ -31,7 +31,7 @@ export const PagesEditorShortcutsDialog = ({ usesCommandKey }: IProps) => {
     <Dialog>
       <DialogTrigger asChild>
         <button
-          className="flex min-h-11 items-center text-left text-muted-foreground text-sm hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground flex min-h-11 items-center text-left text-sm"
           type="button"
         >
           {t('openShortcuts')}

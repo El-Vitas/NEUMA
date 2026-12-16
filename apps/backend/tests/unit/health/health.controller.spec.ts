@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { HEALTH_READINESS_TIMEOUT_MS } from '../../../src/common/constants/health.constants';
 import type { DatabaseHealthCheck } from '../../../src/common/types/health.types';
@@ -12,7 +12,7 @@ const databaseThatIs = (reachable: boolean, seenTimeouts: number[] = []): Databa
 });
 
 describe('HealthController', () => {
-  test('liveness answers without asking the database', () => {
+  it('liveness answers without asking the database', () => {
     const seenTimeouts: number[] = [];
     const controller = new HealthController(databaseThatIs(false, seenTimeouts));
 
@@ -20,7 +20,7 @@ describe('HealthController', () => {
     expect(seenTimeouts).toEqual([]);
   });
 
-  test('readiness answers ok when the database replies within the timeout', async () => {
+  it('readiness answers ok when the database replies within the timeout', async () => {
     const seenTimeouts: number[] = [];
     const controller = new HealthController(databaseThatIs(true, seenTimeouts));
 
@@ -28,7 +28,7 @@ describe('HealthController', () => {
     expect(seenTimeouts).toEqual([HEALTH_READINESS_TIMEOUT_MS]);
   });
 
-  test('readiness answers 503 when the database is unreachable', () => {
+  it('readiness answers 503 when the database is unreachable', () => {
     const controller = new HealthController(databaseThatIs(false));
 
     expect(controller.ready()).rejects.toBeInstanceOf(ServiceUnavailableException);

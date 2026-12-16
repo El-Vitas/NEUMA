@@ -16,8 +16,7 @@ export interface ClientModeInput {
 export type ClientModeRefusal = 'search' | 'server-only-property' | 'too-heavy' | 'too-many-rows';
 
 export type ClientModeDecision =
-  | { readonly isClientMode: false; readonly reason: ClientModeRefusal }
-  | { readonly isClientMode: true };
+  { readonly isClientMode: false; readonly reason: ClientModeRefusal } | { readonly isClientMode: true };
 
 export interface CacheEntryUsage {
   readonly bytes: number;

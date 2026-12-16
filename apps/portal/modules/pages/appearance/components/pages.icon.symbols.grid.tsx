@@ -40,7 +40,7 @@ export const PagesIconSymbolsGrid = ({ color, names, onChoose }: IProps) => {
         {names.slice(0, shownCount).map((name) => (
           <button
             aria-label={name}
-            className="flex aspect-square min-h-11 w-full items-center justify-center text-base hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="hover:bg-muted focus-visible:ring-ring flex aspect-square min-h-11 w-full items-center justify-center text-base focus-visible:ring-2 focus-visible:outline-none"
             key={name}
             onClick={() => onChoose(name)}
             type="button"

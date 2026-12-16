@@ -65,7 +65,7 @@ export const PagesCollectionCachedPaint = () => {
 
   return (
     <main className="min-h-full space-y-3 p-4 sm:p-6" data-testid="collection-cached-paint">
-      <output className="block text-muted-foreground text-xs">{t('updating')}</output>
+      <output className="text-muted-foreground block text-xs">{t('updating')}</output>
       <div aria-busy="true" inert>
         <PagesCollectionCachedBody
           bands={revalidation.bands}

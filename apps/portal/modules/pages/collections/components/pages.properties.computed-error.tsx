@@ -13,7 +13,7 @@ export const PagesPropertiesComputedError = ({ error }: IProps) => {
 
   return (
     <span
-      className="inline-flex items-center rounded-sm bg-destructive/10 px-1.5 text-destructive text-xs"
+      className="bg-destructive/10 text-destructive inline-flex items-center rounded-sm px-1.5 text-xs"
       data-testid="computed-error"
       title={`${error.code}: ${error.message}`}
     >

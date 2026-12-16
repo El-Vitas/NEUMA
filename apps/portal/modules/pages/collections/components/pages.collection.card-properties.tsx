@@ -30,7 +30,7 @@ export const PagesCollectionCardProperties = ({
   return (
     <dl
       className={cn(
-        'm-0 flex text-muted-foreground text-xs',
+        'text-muted-foreground m-0 flex text-xs',
         direction === 'ROW' ? 'flex-wrap items-center gap-x-3 gap-y-1' : 'flex-col gap-1',
       )}
     >

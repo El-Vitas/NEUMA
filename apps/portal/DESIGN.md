@@ -1,218 +1,219 @@
 ---
+
 version: alpha
 name: Neuma
 description: >
-  English-first company knowledge workspace with an editorial athletic edge: near-black ink,
-  disciplined white space, signal red used with restraint, condensed display typography for decisive
-  moments, and neutral text typography for long reading. The interface feels like a sharp internal
-  operations tool, not a generic admin dashboard: flat surfaces, hairline structure, strong hierarchy,
-  fast navigation, and content always louder than chrome.
+English-first company knowledge workspace with an editorial athletic edge: near-black ink,
+disciplined white space, signal red used with restraint, condensed display typography for decisive
+moments, and neutral text typography for long reading. The interface feels like a sharp internal
+operations tool, not a generic admin dashboard: flat surfaces, hairline structure, strong hierarchy,
+fast navigation, and content always louder than chrome.
 colors:
-  primary: "#c1121f"
-  primary-hover: "#a30f1a"
-  on-primary: "#ffffff"
-  ink: "#111111"
-  ink-soft: "#2a2a28"
-  ink-muted: "#6b6b68"
-  canvas: "#f7f7f4"
-  surface: "#ffffff"
-  surface-subtle: "#efefeb"
-  surface-dark: "#171717"
-  hairline: "#d8d8d2"
-  hairline-strong: "#b8b8b0"
-  danger: "#b42318"
-  danger-surface: "#fef0ee"
-  success: "#166534"
-  success-surface: "#ecfdf3"
-  warning: "#92400e"
-  warning-surface: "#fffbeb"
-  info: "#1d4ed8"
-  info-surface: "#eff6ff"
+primary: "#c1121f"
+primary-hover: "#a30f1a"
+on-primary: "#ffffff"
+ink: "#111111"
+ink-soft: "#2a2a28"
+ink-muted: "#6b6b68"
+canvas: "#f7f7f4"
+surface: "#ffffff"
+surface-subtle: "#efefeb"
+surface-dark: "#171717"
+hairline: "#d8d8d2"
+hairline-strong: "#b8b8b0"
+danger: "#b42318"
+danger-surface: "#fef0ee"
+success: "#166534"
+success-surface: "#ecfdf3"
+warning: "#92400e"
+warning-surface: "#fffbeb"
+info: "#1d4ed8"
+info-surface: "#eff6ff"
 typography:
-  display:
-    fontFamily: "Barlow Condensed, Arial Narrow, Arial, sans-serif"
-    fontSize: 72px
-    fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: -0.02em
-  headline:
-    fontFamily: "Barlow Condensed, Arial Narrow, Arial, sans-serif"
-    fontSize: 40px
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: -0.01em
-  title:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 24px
-    fontWeight: 700
-    lineHeight: 1.2
-  subtitle:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 18px
-    fontWeight: 500
-    lineHeight: 1.45
-  body:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 1.6
-  body-strong:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 16px
-    fontWeight: 600
-    lineHeight: 1.5
-  label:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 12px
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: 0.04em
-  button:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 14px
-    fontWeight: 600
-    lineHeight: 1.2
-  caption:
-    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
-    fontSize: 13px
-    fontWeight: 400
-    lineHeight: 1.4
-  mono:
-    fontFamily: "JetBrains Mono, SFMono-Regular, Consolas, monospace"
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.5
+display:
+fontFamily: "Barlow Condensed, Arial Narrow, Arial, sans-serif"
+fontSize: 72px
+fontWeight: 700
+lineHeight: 0.95
+letterSpacing: -0.02em
+headline:
+fontFamily: "Barlow Condensed, Arial Narrow, Arial, sans-serif"
+fontSize: 40px
+fontWeight: 700
+lineHeight: 1
+letterSpacing: -0.01em
+title:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 24px
+fontWeight: 700
+lineHeight: 1.2
+subtitle:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 18px
+fontWeight: 500
+lineHeight: 1.45
+body:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 16px
+fontWeight: 400
+lineHeight: 1.6
+body-strong:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 16px
+fontWeight: 600
+lineHeight: 1.5
+label:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 12px
+fontWeight: 700
+lineHeight: 1.3
+letterSpacing: 0.04em
+button:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 14px
+fontWeight: 600
+lineHeight: 1.2
+caption:
+fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+fontSize: 13px
+fontWeight: 400
+lineHeight: 1.4
+mono:
+fontFamily: "JetBrains Mono, SFMono-Regular, Consolas, monospace"
+fontSize: 14px
+fontWeight: 400
+lineHeight: 1.5
 rounded:
-  none: 0px
-  sm: 2px
-  md: 6px
-  lg: 10px
-  full: 9999px
+none: 0px
+sm: 2px
+md: 6px
+lg: 10px
+full: 9999px
 spacing:
-  unit: 4px
-  xs: 4px
-  sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 32px
-  2xl: 48px
-  3xl: 64px
+unit: 4px
+xs: 4px
+sm: 8px
+md: 16px
+lg: 24px
+xl: 32px
+2xl: 48px
+3xl: 64px
 components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.button}"
-    rounded: "{rounded.none}"
-    padding: 12px 20px
-    height: 44px
-  button-primary-active:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.button}"
-    rounded: "{rounded.none}"
-    padding: 12px 20px
-    height: 44px
-  button-secondary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.surface}"
-    typography: "{typography.button}"
-    rounded: "{rounded.none}"
-    padding: 12px 20px
-    height: 44px
-  button-quiet:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.button}"
-    rounded: "{rounded.md}"
-    padding: 10px 14px
-    height: 40px
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 12px 14px
-    height: 44px
-  text-muted:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.none}"
-  card-subtle:
-    backgroundColor: "{colors.surface-subtle}"
-    textColor: "{colors.ink-soft}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.md}"
-    padding: 16px 16px
-  divider:
-    backgroundColor: "{colors.hairline}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.none}"
-  focus-indicator:
-    backgroundColor: "{colors.hairline-strong}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.none}"
-  sidebar:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.surface}"
-    typography: "{typography.body}"
-    padding: 24px 16px
-  page-shell:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
-    padding: 32px 32px
-  page-title:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.headline}"
-    rounded: "{rounded.none}"
-    padding: 0px 0px
-  editor:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
-    padding: 48px 64px
-  card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 24px 24px
-  badge-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.label}"
-    rounded: "{rounded.full}"
-    padding: 4px 10px
-  status-danger:
-    backgroundColor: "{colors.danger-surface}"
-    textColor: "{colors.danger}"
-    typography: "{typography.label}"
-    rounded: "{rounded.full}"
-    padding: 4px 10px
-  status-success:
-    backgroundColor: "{colors.success-surface}"
-    textColor: "{colors.success}"
-    typography: "{typography.label}"
-    rounded: "{rounded.full}"
-    padding: 4px 10px
-  status-warning:
-    backgroundColor: "{colors.warning-surface}"
-    textColor: "{colors.warning}"
-    typography: "{typography.label}"
-    rounded: "{rounded.full}"
-    padding: 4px 10px
-  status-info:
-    backgroundColor: "{colors.info-surface}"
-    textColor: "{colors.info}"
-    typography: "{typography.label}"
-    rounded: "{rounded.full}"
-    padding: 4px 10px
+button-primary:
+backgroundColor: "{colors.primary}"
+textColor: "{colors.on-primary}"
+typography: "{typography.button}"
+rounded: "{rounded.none}"
+padding: 12px 20px
+height: 44px
+button-primary-active:
+backgroundColor: "{colors.primary-hover}"
+textColor: "{colors.on-primary}"
+typography: "{typography.button}"
+rounded: "{rounded.none}"
+padding: 12px 20px
+height: 44px
+button-secondary:
+backgroundColor: "{colors.ink}"
+textColor: "{colors.surface}"
+typography: "{typography.button}"
+rounded: "{rounded.none}"
+padding: 12px 20px
+height: 44px
+button-quiet:
+backgroundColor: "{colors.surface}"
+textColor: "{colors.ink}"
+typography: "{typography.button}"
+rounded: "{rounded.md}"
+padding: 10px 14px
+height: 40px
+input:
+backgroundColor: "{colors.surface}"
+textColor: "{colors.ink}"
+typography: "{typography.body}"
+rounded: "{rounded.md}"
+padding: 12px 14px
+height: 44px
+text-muted:
+backgroundColor: "{colors.surface}"
+textColor: "{colors.ink-muted}"
+typography: "{typography.caption}"
+rounded: "{rounded.none}"
+card-subtle:
+backgroundColor: "{colors.surface-subtle}"
+textColor: "{colors.ink-soft}"
+typography: "{typography.caption}"
+rounded: "{rounded.md}"
+padding: 16px 16px
+divider:
+backgroundColor: "{colors.hairline}"
+textColor: "{colors.ink}"
+typography: "{typography.caption}"
+rounded: "{rounded.none}"
+focus-indicator:
+backgroundColor: "{colors.hairline-strong}"
+textColor: "{colors.ink}"
+typography: "{typography.caption}"
+rounded: "{rounded.none}"
+sidebar:
+backgroundColor: "{colors.surface-dark}"
+textColor: "{colors.surface}"
+typography: "{typography.body}"
+padding: 24px 16px
+page-shell:
+backgroundColor: "{colors.canvas}"
+textColor: "{colors.ink}"
+typography: "{typography.body}"
+rounded: "{rounded.none}"
+padding: 32px 32px
+page-title:
+backgroundColor: "{colors.canvas}"
+textColor: "{colors.ink}"
+typography: "{typography.headline}"
+rounded: "{rounded.none}"
+padding: 0px 0px
+editor:
+backgroundColor: "{colors.surface}"
+textColor: "{colors.ink}"
+typography: "{typography.body}"
+rounded: "{rounded.none}"
+padding: 48px 64px
+card:
+backgroundColor: "{colors.surface}"
+textColor: "{colors.ink}"
+typography: "{typography.body}"
+rounded: "{rounded.md}"
+padding: 24px 24px
+badge-primary:
+backgroundColor: "{colors.primary}"
+textColor: "{colors.on-primary}"
+typography: "{typography.label}"
+rounded: "{rounded.full}"
+padding: 4px 10px
+status-danger:
+backgroundColor: "{colors.danger-surface}"
+textColor: "{colors.danger}"
+typography: "{typography.label}"
+rounded: "{rounded.full}"
+padding: 4px 10px
+status-success:
+backgroundColor: "{colors.success-surface}"
+textColor: "{colors.success}"
+typography: "{typography.label}"
+rounded: "{rounded.full}"
+padding: 4px 10px
+status-warning:
+backgroundColor: "{colors.warning-surface}"
+textColor: "{colors.warning}"
+typography: "{typography.label}"
+rounded: "{rounded.full}"
+padding: 4px 10px
+status-info:
+backgroundColor: "{colors.info-surface}"
+textColor: "{colors.info}"
+typography: "{typography.label}"
+rounded: "{rounded.full}"
+padding: 4px 10px
 ---
 
 ## Overview
@@ -279,18 +280,18 @@ Cards and panels separate with a one-pixel `{colors.hairline}` border. Shadows a
 
 ### Hierarchy
 
-| Token | Size | Weight | Line height | Tracking | Use |
-|---|---:|---:|---:|---:|---|
-| `{typography.display}` | 72px | 700 | 0.95 | -0.02em | Rare workspace hero/orientation headline, uppercase |
-| `{typography.headline}` | 40px | 700 | 1.0 | -0.01em | Page and section headlines |
-| `{typography.title}` | 24px | 700 | 1.2 | normal | Cards, dialogs, database names |
-| `{typography.subtitle}` | 18px | 500 | 1.45 | normal | Supporting introduction |
-| `{typography.body}` | 16px | 400 | 1.6 | normal | Document and application reading |
-| `{typography.body-strong}` | 16px | 600 | 1.5 | normal | Emphasis, active labels |
-| `{typography.label}` | 12px | 700 | 1.3 | 0.04em | Eyebrows, status labels, metadata headings |
-| `{typography.button}` | 14px | 600 | 1.2 | normal | Interactive controls |
-| `{typography.caption}` | 13px | 400 | 1.4 | normal | Supporting metadata |
-| `{typography.mono}` | 14px | 400 | 1.5 | normal | Code and technical identifiers |
+| Token                      | Size | Weight | Line height | Tracking | Use                                                 |
+| -------------------------- | ---: | -----: | ----------: | -------: | --------------------------------------------------- |
+| `{typography.display}`     | 72px |    700 |        0.95 |  -0.02em | Rare workspace hero/orientation headline, uppercase |
+| `{typography.headline}`    | 40px |    700 |         1.0 |  -0.01em | Page and section headlines                          |
+| `{typography.title}`       | 24px |    700 |         1.2 |   normal | Cards, dialogs, database names                      |
+| `{typography.subtitle}`    | 18px |    500 |        1.45 |   normal | Supporting introduction                             |
+| `{typography.body}`        | 16px |    400 |         1.6 |   normal | Document and application reading                    |
+| `{typography.body-strong}` | 16px |    600 |         1.5 |   normal | Emphasis, active labels                             |
+| `{typography.label}`       | 12px |    700 |         1.3 |   0.04em | Eyebrows, status labels, metadata headings          |
+| `{typography.button}`      | 14px |    600 |         1.2 |   normal | Interactive controls                                |
+| `{typography.caption}`     | 13px |    400 |         1.4 |   normal | Supporting metadata                                 |
+| `{typography.mono}`        | 14px |    400 |         1.5 |   normal | Code and technical identifiers                      |
 
 ### Principles
 
@@ -323,13 +324,13 @@ The system is intentionally flat. Use `{colors.hairline}` borders and surface ch
 drop shadows. A popover may use the existing platform shadow only when it must visually detach from content;
 cards, pages, and navigation do not receive decorative shadows.
 
-| Surface | Background | Separation |
-|---|---|---|
-| Application canvas | `{colors.canvas}` | none or `{colors.hairline}` |
-| Document/editor | `{colors.surface}` | `{colors.hairline}` only when adjacent |
-| Quiet row | `{colors.surface-subtle}` | none |
-| Sidebar | `{colors.surface-dark}` | one `{colors.hairline-strong}` boundary |
-| Modal/popover | `{colors.surface}` | existing overlay treatment plus `{colors.hairline}` |
+| Surface            | Background                | Separation                                          |
+| ------------------ | ------------------------- | --------------------------------------------------- |
+| Application canvas | `{colors.canvas}`         | none or `{colors.hairline}`                         |
+| Document/editor    | `{colors.surface}`        | `{colors.hairline}` only when adjacent              |
+| Quiet row          | `{colors.surface-subtle}` | none                                                |
+| Sidebar            | `{colors.surface-dark}`   | one `{colors.hairline-strong}` boundary             |
+| Modal/popover      | `{colors.surface}`        | existing overlay treatment plus `{colors.hairline}` |
 
 ## Shapes
 
@@ -389,11 +390,11 @@ cards or crop knowledge assets unless the asset explicitly declares a crop.
 
 ## Responsive Behavior
 
-| Breakpoint | Behavior |
-|---|---|
-| 320–639px | Sidebar becomes a drawer; editor padding uses `{spacing.md}`; controls stack and primary actions become full width. |
-| 640–1023px | Sidebar remains collapsible; database columns reduce to the essential fields; editor uses `{spacing.lg}`. |
-| 1024px+ | Persistent sidebar, full page tree, editor max prose width, and expanded database views. |
+| Breakpoint | Behavior                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| 320–639px  | Sidebar becomes a drawer; editor padding uses `{spacing.md}`; controls stack and primary actions become full width. |
+| 640–1023px | Sidebar remains collapsible; database columns reduce to the essential fields; editor uses `{spacing.lg}`.           |
+| 1024px+    | Persistent sidebar, full page tree, editor max prose width, and expanded database views.                            |
 
 ### Touch Targets
 

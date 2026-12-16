@@ -23,7 +23,7 @@ export const PagesEditorTurnIntoMenu = ({ conversions, onConvert }: IProps) => {
         <DropdownMenuTrigger asChild>
           <button
             aria-label={t('turnInto')}
-            className="min-h-11 min-w-11 px-3 text-foreground text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
             type="button"
           >
             {t('turnInto')}

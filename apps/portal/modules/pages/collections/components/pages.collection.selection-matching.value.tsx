@@ -26,7 +26,7 @@ export const PagesCollectionSelectionMatchingValue = ({ aggregates, pageId, spac
 
   if (total > PAGE_VIEW_MATCHING_MAXIMUM_ROWS) {
     return (
-      <span className="px-1 text-muted-foreground text-xs" data-testid="selection-too-many">
+      <span className="text-muted-foreground px-1 text-xs" data-testid="selection-too-many">
         {t('bulkTooManyMatching', { count: total, maximum: PAGE_VIEW_MATCHING_MAXIMUM_ROWS })}
       </span>
     );

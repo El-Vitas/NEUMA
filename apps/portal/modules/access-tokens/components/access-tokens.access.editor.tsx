@@ -40,7 +40,7 @@ export const AccessTokensAccessEditor = ({ draft, role, spaces }: IProps) => {
 
   return (
     <fieldset aria-describedby={hintId} className="m-0 min-w-0 space-y-3 border-0 p-0">
-      <legend className="font-medium text-foreground text-sm">{t('form.access')}</legend>
+      <legend className="text-foreground text-sm font-medium">{t('form.access')}</legend>
       <p className="text-muted-foreground text-sm" id={hintId}>
         {t('form.accessHint')}
       </p>

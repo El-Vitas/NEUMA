@@ -91,16 +91,27 @@ const createNotices = () => {
   };
 };
 
-const wrapperFor = (fixture: ReturnType<typeof createNotices>) => {
-  const Wrapper = ({ children }: { children: ReactNode }) => (
-    <PAGE_COLLECTION_NOTICES_CONTEXT value={fixture.notices}>
-      <PAGE_COLLECTION_LOOKUPS_UPDATER_CONTEXT value={() => undefined}>
-        {children}
-      </PAGE_COLLECTION_LOOKUPS_UPDATER_CONTEXT>
-    </PAGE_COLLECTION_NOTICES_CONTEXT>
+const NoticesProviders = ({
+  children,
+  notices,
+}: {
+  readonly children: ReactNode;
+  readonly notices: ReturnType<typeof createNotices>['notices'];
+}) => (
+  <PAGE_COLLECTION_NOTICES_CONTEXT value={notices}>
+    <PAGE_COLLECTION_LOOKUPS_UPDATER_CONTEXT value={() => undefined}>
+      {children}
+    </PAGE_COLLECTION_LOOKUPS_UPDATER_CONTEXT>
+  </PAGE_COLLECTION_NOTICES_CONTEXT>
+);
+
+const wrapperFor = (fixture: ReturnType<typeof createNotices>) =>
+  Object.assign(
+    ({ children }: { children: ReactNode }) => (
+      <NoticesProviders notices={fixture.notices}>{children}</NoticesProviders>
+    ),
+    { displayName: 'NoticesWrapper' },
   );
-  return Wrapper;
-};
 
 const changesOf = (overrides: Record<string, unknown>) => ({
   attachedFiles: [],

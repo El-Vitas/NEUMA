@@ -878,7 +878,7 @@ export const PagesProseMirrorEditor = forwardRef(
           )}
           <div
             className={cn(
-              'w-full bg-surface py-4 leading-[1.6] outline-none',
+              'bg-surface w-full py-4 leading-[1.6] outline-none',
               PAGE_APPEARANCE_TEXT_SIZE_STYLE_CLASSES[textSize],
               PAGE_APPEARANCE_TYPOGRAPHY_STYLE_CLASSES[typography],
             )}
@@ -913,7 +913,7 @@ export const PagesProseMirrorEditor = forwardRef(
           {surface.selectedBlockCount > 1 && (
             <p
               aria-live="polite"
-              className="pointer-events-none absolute top-2 right-2 border border-border bg-surface px-2 py-1 text-muted-foreground text-xs"
+              className="border-border bg-surface text-muted-foreground pointer-events-none absolute top-2 right-2 border px-2 py-1 text-xs"
             >
               {t('selectedBlocks', { count: surface.selectedBlockCount })}
             </p>
@@ -921,7 +921,7 @@ export const PagesProseMirrorEditor = forwardRef(
           {canEdit && (
             <div className="flex flex-wrap items-center justify-between gap-4">
               <button
-                className="flex min-h-11 items-center text-left text-muted-foreground text-sm hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground flex min-h-11 items-center text-left text-sm"
                 onClick={() => {
                   const editorView = editorViewRef.current;
                   if (editorView === null) return;

@@ -75,6 +75,12 @@ export const buildTimelineEntries = (
   return entries.toSorted(compareEntries);
 };
 
+/** Calendar days are `YYYY-MM-DD` text, so their sort order is their order in time. */
+const clampCalendarDay = (day: string, earliest: string, latest: string): string => {
+  const [, middle = day] = [earliest, day, latest].toSorted();
+  return middle;
+};
+
 /** The days a bar covers while it is dragged: moved whole, or stretched from one end without crossing the other. */
 export const previewTimelinePeriod = (
   period: PageDayRange,
@@ -89,10 +95,10 @@ export const previewTimelinePeriod = (
   }
   if (mode === 'RESIZE_END') {
     const end = shiftPageCalendarDate(period.end, deltaDays);
-    return { end: end < period.start ? period.start : end, start: period.start };
+    return { end: clampCalendarDay(end, period.start, '9999-12-31'), start: period.start };
   }
   const start = shiftPageCalendarDate(period.start, deltaDays);
-  return { end: period.end, start: start > period.end ? period.end : start };
+  return { end: period.end, start: clampCalendarDay(start, '0000-01-01', period.end) };
 };
 
 /** The whole days a pointer has gone since it was pressed; half a day or less is not yet a day. */

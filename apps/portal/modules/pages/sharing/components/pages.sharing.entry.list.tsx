@@ -19,11 +19,11 @@ export const PagesSharingEntryList = ({ access, entries, isEditable, onRemove, o
 
   return (
     <section aria-labelledby="pages-sharing-people" className="space-y-1">
-      <h3 className="font-medium text-sm" id="pages-sharing-people">
+      <h3 className="text-sm font-medium" id="pages-sharing-people">
         {t('people')}
       </h3>
       {!isEditable && <p className="text-muted-foreground text-xs">{t('inheritedNotice')}</p>}
-      <ul className="divide-y divide-border">
+      <ul className="divide-border divide-y">
         {entries.map((entry) => (
           <PagesSharingEntryRow
             choices={listRoleChoices(entry, access.members)}

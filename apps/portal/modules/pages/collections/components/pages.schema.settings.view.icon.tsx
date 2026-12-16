@@ -53,7 +53,7 @@ export const PagesSchemaSettingsViewIcon = ({ disabled, icon, onPick, viewName }
           {options.map((option) => (
             <button
               aria-label={option.names[0] ?? option.character}
-              className="flex size-8 items-center justify-center rounded-md text-lg hover:bg-muted"
+              className="hover:bg-muted flex size-8 items-center justify-center rounded-md text-lg"
               key={option.character}
               onClick={() => pick(option.character)}
               type="button"
@@ -64,7 +64,7 @@ export const PagesSchemaSettingsViewIcon = ({ disabled, icon, onPick, viewName }
         </div>
         {icon !== null && (
           <Button
-            className="min-h-11 w-full justify-start text-muted-foreground"
+            className="text-muted-foreground min-h-11 w-full justify-start"
             onClick={() => pick(null)}
             type="button"
             variant="ghost"

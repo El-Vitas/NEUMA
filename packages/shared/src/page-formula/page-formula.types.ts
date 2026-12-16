@@ -49,19 +49,7 @@ interface PageFormulaNodeSpan {
 }
 
 export type PageFormulaBinaryOperator =
-  | '!='
-  | '%'
-  | '*'
-  | '+'
-  | '-'
-  | '/'
-  | '<'
-  | '<='
-  | '=='
-  | '>'
-  | '>='
-  | 'and'
-  | 'or';
+  '!=' | '%' | '*' | '+' | '-' | '/' | '<' | '<=' | '==' | '>' | '>=' | 'and' | 'or';
 
 export type PageFormulaNode =
   | (PageFormulaNodeSpan & {

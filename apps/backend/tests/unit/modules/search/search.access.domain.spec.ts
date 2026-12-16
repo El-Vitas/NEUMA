@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { BLOCK_ROLE, type BlockViewer } from '@neuma/shared';
 import { buildHeadingPath, canReadCandidate } from '@/modules/search/domain/search.access.domain';
 import type { DeclaringAncestor } from '@/modules/search/types/search.types';
@@ -18,29 +18,29 @@ const grantToNobody = (depth: number): DeclaringAncestor => ({
 });
 
 describe('canReadCandidate', () => {
-  test('reads a block that no ancestor restricts', () => {
+  it('reads a block that no ancestor restricts', () => {
     expect(canReadCandidate(viewer, [])).toBe(true);
   });
 
-  test('reads a block whose restricting ancestor grants the viewer', () => {
+  it('reads a block whose restricting ancestor grants the viewer', () => {
     expect(canReadCandidate(viewer, [grantTo('user-1', 1)])).toBe(true);
   });
 
-  test('does not read a block whose restricting ancestor grants somebody else', () => {
+  it('does not read a block whose restricting ancestor grants somebody else', () => {
     expect(canReadCandidate(viewer, [grantToNobody(1)])).toBe(false);
   });
 
-  test('stays cut off from a branch even where a deeper block grants the viewer', () => {
+  it('stays cut off from a branch even where a deeper block grants the viewer', () => {
     expect(canReadCandidate(viewer, [grantTo('user-1', 0), grantToNobody(2)])).toBe(false);
   });
 });
 
 describe('buildHeadingPath', () => {
-  test('names nothing when no heading comes before', () => {
+  it('names nothing when no heading comes before', () => {
     expect(buildHeadingPath([])).toEqual([]);
   });
 
-  test('nests a deeper heading under the one before it', () => {
+  it('nests a deeper heading under the one before it', () => {
     expect(
       buildHeadingPath([
         { level: 1, text: 'Setup' },
@@ -49,7 +49,7 @@ describe('buildHeadingPath', () => {
     ).toEqual(['Setup', 'Install']);
   });
 
-  test('drops a heading closed by a later one of the same or a higher level', () => {
+  it('drops a heading closed by a later one of the same or a higher level', () => {
     expect(
       buildHeadingPath([
         { level: 1, text: 'Setup' },

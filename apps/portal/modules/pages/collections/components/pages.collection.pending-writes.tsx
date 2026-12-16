@@ -11,7 +11,7 @@ export const PagesCollectionPendingWrites = () => {
   if (pendingCount === 0) return null;
 
   return (
-    <output className="block px-1 text-muted-foreground text-xs" data-testid="collection-pending-writes">
+    <output className="text-muted-foreground block px-1 text-xs" data-testid="collection-pending-writes">
       {t('pendingWrites', { count: pendingCount })}
       {!isPersistent && ` ${t('pendingWritesLost')}`}
     </output>

@@ -30,10 +30,12 @@ mock.module('@/modules/pages/history/server/actions/pages.history.actions', () =
   restorePageVersionAction: restoreVersion,
 }));
 
+const HistoryPreviewStub = ({ document }: { readonly document: PageVersionDocument }) => (
+  <div data-testid="version-preview">{`preview of ${document.title}`}</div>
+);
+
 mock.module('@/modules/pages/history/components/pages.history.preview', () => ({
-  PagesHistoryPreview: ({ document }: { readonly document: PageVersionDocument }) => (
-    <div data-testid="version-preview">{`preview of ${document.title}`}</div>
-  ),
+  PagesHistoryPreview: HistoryPreviewStub,
 }));
 
 const { PagesHistoryPanel } = await import('@/modules/pages/history/components/pages.history.panel');

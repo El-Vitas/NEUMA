@@ -1,4 +1,5 @@
 ---
+
 title: Fórmulas
 summary: Cómo escribir una fórmula matemática dentro de una página y qué se puede escribir en ella.
 order: 2
@@ -31,16 +32,16 @@ flowchart LR
 
 ## Lo que puedes escribir
 
-| Qué quieres | Cómo se escribe | Cómo queda |
-|---|---|---|
-| Elevado y subíndice | `x^2`, `a_1` | potencia y subíndice |
-| Fracción | `\frac{a}{b}` | una sobre otra |
-| Raíz | `\sqrt{x}`, `\sqrt[3]{x}` | cuadrada o de cualquier índice |
-| Sumatoria | `\sum_{i=1}^{n}` | con sus límites |
-| Integral | `\int_0^\infty` | con sus límites |
-| Letras griegas | `\alpha`, `\beta`, `\pi`, `\Omega` | α, β, π, Ω |
-| Matriz | `\begin{pmatrix} a & b \\ c & d \end{pmatrix}` | entre paréntesis |
-| Texto dentro | `\text{si } x > 0` | en letra normal |
+| Qué quieres         | Cómo se escribe                                | Cómo queda                     |
+| ------------------- | ---------------------------------------------- | ------------------------------ |
+| Elevado y subíndice | `x^2`, `a_1`                                   | potencia y subíndice           |
+| Fracción            | `\frac{a}{b}`                                  | una sobre otra                 |
+| Raíz                | `\sqrt{x}`, `\sqrt[3]{x}`                      | cuadrada o de cualquier índice |
+| Sumatoria           | `\sum_{i=1}^{n}`                               | con sus límites                |
+| Integral            | `\int_0^\infty`                                | con sus límites                |
+| Letras griegas      | `\alpha`, `\beta`, `\pi`, `\Omega`             | α, β, π, Ω                     |
+| Matriz              | `\begin{pmatrix} a & b \\ c & d \end{pmatrix}` | entre paréntesis               |
+| Texto dentro        | `\text{si } x > 0`                             | en letra normal                |
 
 ### Ejemplos
 

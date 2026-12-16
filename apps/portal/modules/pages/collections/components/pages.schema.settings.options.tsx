@@ -27,27 +27,27 @@ export const PagesSchemaSettingsOptions = ({ editor, onGo, property }: IProps) =
 
   if (property.type !== PAGE_PROPERTY_TYPE.STATUS) {
     return (
-      <div className="space-y-1 border-border border-t pt-3">
-        <p className="px-2 pb-1 text-muted-foreground text-xs uppercase tracking-wide">{t('optionsLabel')}</p>
+      <div className="border-border space-y-1 border-t pt-3">
+        <p className="text-muted-foreground px-2 pb-1 text-xs tracking-wide uppercase">{t('optionsLabel')}</p>
         {renderRows(options)}
         <PagesSchemaSettingsOptionAdder editor={editor} group={undefined} propertyKey={property.key} />
-        <p className="px-2 pt-1 text-muted-foreground text-xs">{t('renameOptionHint')}</p>
+        <p className="text-muted-foreground px-2 pt-1 text-xs">{t('renameOptionHint')}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 border-border border-t pt-3">
+    <div className="border-border space-y-3 border-t pt-3">
       {PAGE_STATUS_GROUP_VALUES.map((group: PageStatusGroup) => (
         <div className="space-y-1" key={group}>
-          <p className="px-2 pb-1 text-muted-foreground text-xs uppercase tracking-wide">
+          <p className="text-muted-foreground px-2 pb-1 text-xs tracking-wide uppercase">
             {t(`statusGroups.${group}`)}
           </p>
           {renderRows(options.filter((option) => option.group === group))}
           <PagesSchemaSettingsOptionAdder editor={editor} group={group} propertyKey={property.key} />
         </div>
       ))}
-      <p className="px-2 text-muted-foreground text-xs">{t('statusHint')}</p>
+      <p className="text-muted-foreground px-2 text-xs">{t('statusHint')}</p>
     </div>
   );
 };

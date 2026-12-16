@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import {
   extractPageCollectionReferences,
   extractPageContentSegments,
@@ -48,12 +48,12 @@ const structuredContent: PageContent = {
   type: 'doc',
 };
 
-test('the structured content fixture is valid against the shared page-content contract', () => {
+it('the structured content fixture is valid against the shared page-content contract', () => {
   expect(pageContentSchema.parse(structuredContent)).toBeTruthy();
 });
 
 describe('extractPageContentSegments', () => {
-  test('extracts leaf text in document order', () => {
+  it('extracts leaf text in document order', () => {
     const content: PageContent = {
       content: [
         { content: [{ text: 'Roadmap', type: 'text' }], type: 'heading', attrs: { level: 1 } },
@@ -69,11 +69,11 @@ describe('extractPageContentSegments', () => {
     expect(extractPageContentSegments(content)).toEqual(['Roadmap', 'Q3']);
   });
 
-  test('ignores asset and embed leaves while descending into nested blocks', () => {
+  it('ignores asset and embed leaves while descending into nested blocks', () => {
     expect(extractPageContentSegments(structuredContent)).toEqual(['Table text', 'Toggle text']);
   });
 
-  test('includes a mention label as a text segment, interleaved with surrounding text', () => {
+  it('includes a mention label as a text segment, interleaved with surrounding text', () => {
     const content: PageContent = {
       content: [
         {
@@ -92,7 +92,7 @@ describe('extractPageContentSegments', () => {
     expect(extractPageContentSegments(content)).toEqual(['See ', 'Q3 Planning', ' for details']);
   });
 
-  test('includes a person label and a date, interleaved with surrounding text, in document order', () => {
+  it('includes a person label and a date, interleaved with surrounding text, in document order', () => {
     const content: PageContent = {
       content: [
         {
@@ -112,7 +112,7 @@ describe('extractPageContentSegments', () => {
     expect(extractPageContentSegments(content)).toEqual(['Met ', 'Ada Lovelace', ' on ', '2026-08-15']);
   });
 
-  test('leaves out a formula, since its latex is machine writing rather than something to search by', () => {
+  it('leaves out a formula, since its latex is machine writing rather than something to search by', () => {
     const content: PageContent = {
       content: [
         {
@@ -132,11 +132,11 @@ describe('extractPageContentSegments', () => {
 });
 
 describe('extractPageMentionIds', () => {
-  test('returns an empty array for a document with no mentions', () => {
+  it('returns an empty array for a document with no mentions', () => {
     expect(extractPageMentionIds(structuredContent)).toEqual([]);
   });
 
-  test('finds mentions nested deep inside a list, a table and a toggle, in document order', () => {
+  it('finds mentions nested deep inside a list, a table and a toggle, in document order', () => {
     const content: PageContent = {
       content: [
         {
@@ -196,7 +196,7 @@ describe('extractPageMentionIds', () => {
     expect(extractPageMentionIds(content)).toEqual(['page-list', 'page-table', 'page-toggle']);
   });
 
-  test('deduplicates repeated references to the same page, keeping the first occurrence order', () => {
+  it('deduplicates repeated references to the same page, keeping the first occurrence order', () => {
     const content: PageContent = {
       content: [
         {
@@ -217,7 +217,7 @@ describe('extractPageMentionIds', () => {
 });
 
 describe('joinPageContentSegmentsForDisplay', () => {
-  test('joins segments with a blank line', () => {
+  it('joins segments with a blank line', () => {
     expect(joinPageContentSegmentsForDisplay(extractPageContentSegments(structuredContent))).toBe(
       'Table text\n\nToggle text',
     );
@@ -225,7 +225,7 @@ describe('joinPageContentSegmentsForDisplay', () => {
 });
 
 describe('joinPageContentSegmentsForSearch', () => {
-  test('joins segments with a single space', () => {
+  it('joins segments with a single space', () => {
     expect(joinPageContentSegmentsForSearch(extractPageContentSegments(structuredContent))).toBe(
       'Table text Toggle text',
     );
@@ -235,7 +235,7 @@ describe('joinPageContentSegmentsForSearch', () => {
 describe('extractPageCollectionReferences', () => {
   const document = (nodes: unknown[]) => ({ content: nodes, schemaVersion: 1, type: 'doc' }) as never;
 
-  test('finds a collection sitting among the blocks', () => {
+  it('finds a collection sitting among the blocks', () => {
     const references = extractPageCollectionReferences(
       document([
         { content: [{ text: 'Antes', type: 'text' }], type: 'paragraph' },
@@ -246,7 +246,7 @@ describe('extractPageCollectionReferences', () => {
     expect(references).toEqual([{ pageId: 'page-1', spaceId: 'space-1' }]);
   });
 
-  test('finds a collection nested inside another block', () => {
+  it('finds a collection nested inside another block', () => {
     const references = extractPageCollectionReferences(
       document([
         {
@@ -265,7 +265,7 @@ describe('extractPageCollectionReferences', () => {
     expect(references).toEqual([{ pageId: 'page-2', spaceId: 'space-1' }]);
   });
 
-  test('returns nothing when the page holds no collection', () => {
+  it('returns nothing when the page holds no collection', () => {
     expect(extractPageCollectionReferences(document([{ content: [], type: 'paragraph' }]))).toEqual([]);
   });
 });

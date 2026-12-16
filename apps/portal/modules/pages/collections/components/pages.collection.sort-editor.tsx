@@ -26,7 +26,7 @@ export const PagesCollectionSortEditor = ({ filtering, properties }: IProps) => 
       <ol className="m-0 list-none space-y-1 p-0">
         {filtering.sorts.map((sort, index) => (
           <li className="flex items-center gap-2" key={sort.propertyKey}>
-            <span className="min-w-24 flex-1 text-foreground text-sm">{labelOf(sort.propertyKey)}</span>
+            <span className="text-foreground min-w-24 flex-1 text-sm">{labelOf(sort.propertyKey)}</span>
             <Button
               aria-label={t(
                 sort.direction === PAGE_SORT_DIRECTION.ASCENDING ? 'sortAscendingFor' : 'sortDescendingFor',

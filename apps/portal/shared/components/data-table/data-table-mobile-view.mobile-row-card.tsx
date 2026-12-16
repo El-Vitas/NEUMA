@@ -15,7 +15,7 @@ export const MobileRowCard = <TData extends RowData>({ row }: MobileRowCardProps
   const visibleCells = row.getVisibleCells().filter((cell) => cell.column.id !== 'select');
 
   return (
-    <div className="border-border border-b bg-card last:border-b-0">
+    <div className="border-border bg-card border-b last:border-b-0">
       <div className="flex items-start gap-3 p-4">
         <div className="flex items-center pr-2">
           <Checkbox
@@ -30,7 +30,7 @@ export const MobileRowCard = <TData extends RowData>({ row }: MobileRowCardProps
 
             return (
               <div className="flex flex-col gap-0.5" key={cell.id}>
-                <span className="text-muted-foreground text-xs uppercase tracking-wide">{label}</span>
+                <span className="text-muted-foreground text-xs tracking-wide uppercase">{label}</span>
                 <div className="text-foreground text-sm">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </div>

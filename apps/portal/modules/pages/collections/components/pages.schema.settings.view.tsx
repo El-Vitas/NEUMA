@@ -91,7 +91,7 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
             value={typedName}
           />
         </div>
-        {isNameTaken && <p className="px-2 text-muted-foreground text-xs">{t('viewNameTaken')}</p>}
+        {isNameTaken && <p className="text-muted-foreground px-2 text-xs">{t('viewNameTaken')}</p>}
         <div className="flex items-center justify-between gap-2 px-2 text-sm">
           <span className="text-muted-foreground">{t('viewType')}</span>
           <Select
@@ -111,12 +111,12 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
             </SelectContent>
           </Select>
         </div>
-        <p className="px-2 text-muted-foreground text-xs">{t('renameViewWarning')}</p>
+        <p className="text-muted-foreground px-2 text-xs">{t('renameViewWarning')}</p>
       </div>
 
-      <div className="space-y-1 border-border border-t pt-3">
+      <div className="border-border space-y-1 border-t pt-3">
         <label
-          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-foreground text-sm hover:bg-muted"
+          className="text-foreground hover:bg-muted flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm"
           htmlFor={defaultFieldId}
         >
           <Checkbox
@@ -150,7 +150,7 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
           >
             <ArrowRight aria-hidden="true" className="size-4" />
           </Button>
-          <span className="px-1 text-muted-foreground text-xs">
+          <span className="text-muted-foreground px-1 text-xs">
             {t('viewPosition', { position: position + 1, total: editor.views.length })}
           </span>
         </div>
@@ -166,7 +166,7 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
       {/* Always shown, even without a second property to cross with: hiding it makes the feature undiscoverable. */}
       {view.type === PAGE_VIEW_TYPE.BOARD && (
         <div className="space-y-2">
-          <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{t('bandsBy')}</p>
+          <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{t('bandsBy')}</p>
           <Select
             disabled={editor.isSaving || bandable.length === 0}
             onValueChange={(value) => editor.subGroupViewBy(view.name, value === PAGE_VIEW_NO_GROUP ? null : value)}
@@ -184,18 +184,18 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
               ))}
             </SelectContent>
           </Select>
-          <p className="px-2 text-muted-foreground text-xs">
+          <p className="text-muted-foreground px-2 text-xs">
             {bandable.length === 0 ? t('noBandable') : t('bandsHint')}
           </p>
         </div>
       )}
       <fieldset className="m-0 space-y-1 border-0 p-0">
-        <legend className="px-2 pb-1 text-muted-foreground text-xs uppercase tracking-wide">
+        <legend className="text-muted-foreground px-2 pb-1 text-xs tracking-wide uppercase">
           {t('shownProperties')}
         </legend>
         {editor.properties.map((property) => (
           <label
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-foreground text-sm hover:bg-muted"
+            className="text-foreground hover:bg-muted flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm"
             htmlFor={`${view.name}-${property.key}`}
             key={property.key}
           >
@@ -209,7 +209,7 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
           </label>
         ))}
       </fieldset>
-      <div className="space-y-1 border-border border-t pt-3">
+      <div className="border-border space-y-1 border-t pt-3">
         <Button
           className="min-h-11 w-full justify-start"
           disabled={editor.isSaving}
@@ -221,10 +221,10 @@ export const PagesSchemaSettingsView = ({ editor, onGo, position, view }: IProps
           {t('duplicateView', { view: view.name })}
         </Button>
         {isTheLastView ? (
-          <p className="px-2 text-muted-foreground text-xs">{t('lastViewLocked')}</p>
+          <p className="text-muted-foreground px-2 text-xs">{t('lastViewLocked')}</p>
         ) : (
           <Button
-            className="min-h-11 w-full justify-start text-destructive hover:text-destructive"
+            className="text-destructive hover:text-destructive min-h-11 w-full justify-start"
             disabled={editor.isSaving}
             onClick={() => {
               editor.removeView(view.name);

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 const Card = ({ className, ...props }: React.ComponentProps<'div'>) => {
   return (
     <div
-      className={cn('flex flex-col gap-6 rounded-none border bg-card py-6 text-card-foreground', className)}
+      className={cn('bg-card text-card-foreground flex flex-col gap-6 rounded-none border py-6', className)}
       data-slot="card"
       {...props}
     />
@@ -26,7 +26,7 @@ const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
 };
 
 const CardTitle = ({ className, ...props }: React.ComponentProps<'div'>) => {
-  return <div className={cn('font-semibold leading-none', className)} data-slot="card-title" {...props} />;
+  return <div className={cn('leading-none font-semibold', className)} data-slot="card-title" {...props} />;
 };
 
 const CardDescription = ({ className, ...props }: React.ComponentProps<'div'>) => {

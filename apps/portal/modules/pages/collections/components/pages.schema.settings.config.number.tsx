@@ -31,7 +31,7 @@ export const PagesSchemaSettingsConfigNumber = ({ editor, property }: IProps) =>
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 px-2 text-sm">
-        <span className="shrink-0 text-muted-foreground">{t('numberFormat')}</span>
+        <span className="text-muted-foreground shrink-0">{t('numberFormat')}</span>
         <Select disabled={editor.isSaving} onValueChange={changeFormat} value={numberFormat}>
           <SelectTrigger aria-label={t('numberFormat')} className="w-44">
             <SelectValue />
@@ -47,7 +47,7 @@ export const PagesSchemaSettingsConfigNumber = ({ editor, property }: IProps) =>
       </div>
       {numberFormat === PAGE_NUMBER_FORMAT.CURRENCY && (
         <div className="flex items-center justify-between gap-2 px-2 text-sm">
-          <span className="shrink-0 text-muted-foreground">{t('currencyCode')}</span>
+          <span className="text-muted-foreground shrink-0">{t('currencyCode')}</span>
           <Input
             aria-label={t('currencyCode')}
             className="w-44"
@@ -61,7 +61,7 @@ export const PagesSchemaSettingsConfigNumber = ({ editor, property }: IProps) =>
         </div>
       )}
       <div className="flex items-center justify-between gap-2 px-2 text-sm">
-        <span className="shrink-0 text-muted-foreground">{t('decimals')}</span>
+        <span className="text-muted-foreground shrink-0">{t('decimals')}</span>
         <Select
           disabled={editor.isSaving}
           onValueChange={(chosen) =>

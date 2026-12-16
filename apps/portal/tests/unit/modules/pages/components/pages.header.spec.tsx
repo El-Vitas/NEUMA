@@ -22,32 +22,36 @@ mock.module('@/modules/pages/appearance/server/actions/pages.icon.actions', () =
   uploadPageIconImageAction: async () => ({ data: undefined }),
 }));
 
+const FavoriteToggleStub = ({
+  isFavorite,
+  pageId,
+}: {
+  readonly isFavorite: boolean;
+  readonly pageId: string;
+  readonly spaceId: string;
+  readonly title: string;
+}) => (
+  <button aria-label={`favorite:${pageId}:${String(isFavorite)}`} type="button">
+    favorite
+  </button>
+);
+
+const RecentRecorderStub = ({
+  pageId,
+  spaceName,
+}: {
+  readonly pageId: string;
+  readonly spaceId: string;
+  readonly spaceName: string;
+  readonly title: string;
+}) => <div data-testid={`recent-recorder:${pageId}:${spaceName}`} />;
+
 mock.module('@/shared/components/portal/page-favorite-toggle', () => ({
-  PageFavoriteToggle: ({
-    isFavorite,
-    pageId,
-  }: {
-    readonly isFavorite: boolean;
-    readonly pageId: string;
-    readonly spaceId: string;
-    readonly title: string;
-  }) => (
-    <button aria-label={`favorite:${pageId}:${String(isFavorite)}`} type="button">
-      favorite
-    </button>
-  ),
+  PageFavoriteToggle: FavoriteToggleStub,
 }));
 
 mock.module('@/shared/components/portal/recents-recorder', () => ({
-  RecentPageRecorder: ({
-    pageId,
-    spaceName,
-  }: {
-    readonly pageId: string;
-    readonly spaceId: string;
-    readonly spaceName: string;
-    readonly title: string;
-  }) => <div data-testid={`recent-recorder:${pageId}:${spaceName}`} />,
+  RecentPageRecorder: RecentRecorderStub,
 }));
 
 const { PagesHeader } = await import('@/modules/pages/appearance/components/pages.header');

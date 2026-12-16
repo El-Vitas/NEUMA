@@ -62,21 +62,21 @@ export const PagesTrashItem = ({ canDeleteForever, locale, page }: IProps) => {
   };
 
   return (
-    <li className="flex flex-col gap-3 bg-surface px-4 py-3 transition-colors hover:bg-surface-container-low sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4">
+    <li className="bg-surface hover:bg-surface-container-low flex flex-col gap-3 px-4 py-3 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4">
       <div className="min-w-0">
-        <p className="truncate font-semibold text-base text-foreground">{title}</p>
+        <p className="text-foreground truncate text-base font-semibold">{title}</p>
         {page.isTemplate && (
-          <p className="mt-1 text-muted-foreground text-xs uppercase tracking-wide" data-testid="trash-template-badge">
+          <p className="text-muted-foreground mt-1 text-xs tracking-wide uppercase" data-testid="trash-template-badge">
             {t('trashScreen.templateBadge')}
           </p>
         )}
-        <p className="mt-1 text-muted-foreground text-sm">
+        <p className="text-muted-foreground mt-1 text-sm">
           {t('trashScreen.deletedAt')}: {formatDate(page.deletedAt, { includeTime: true, locale })}
           {' · '}
           {t('trashScreen.deletedBy')}: {page.deletedBy?.name ?? '—'}
         </p>
         {page.purgeAfter !== null && (
-          <p className="mt-1 font-medium text-destructive text-sm">
+          <p className="text-destructive mt-1 text-sm font-medium">
             {t('trashScreen.purgeScheduled', { date: formatDate(page.purgeAfter, { locale }) })}
           </p>
         )}

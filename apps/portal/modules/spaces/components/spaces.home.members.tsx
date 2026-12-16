@@ -17,11 +17,11 @@ export const SpacesHomeMembers = ({ members }: IProps) => {
   return (
     <ul aria-label={t('members')} className="flex flex-wrap gap-2">
       {shown.map((member) => (
-        <li className="border border-border bg-card px-3 py-1.5 text-sm" key={member.id}>
+        <li className="border-border bg-card border px-3 py-1.5 text-sm" key={member.id}>
           {member.name}
         </li>
       ))}
-      {rest > 0 && <li className="px-3 py-1.5 text-muted-foreground text-sm">{t('moreMembers', { count: rest })}</li>}
+      {rest > 0 && <li className="text-muted-foreground px-3 py-1.5 text-sm">{t('moreMembers', { count: rest })}</li>}
     </ul>
   );
 };

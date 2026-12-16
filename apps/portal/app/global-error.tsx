@@ -12,8 +12,8 @@ const GlobalErrorPage = ({ error, reset }: IProps) => (
   <html lang="en">
     <body className="bg-white text-neutral-900">
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
-        <h1 className="text-center font-semibold text-2xl">This page could not be opened</h1>
-        <p className="max-w-prose text-center text-neutral-500 text-sm">
+        <h1 className="text-center text-2xl font-semibold">This page could not be opened</h1>
+        <p className="max-w-prose text-center text-sm text-neutral-500">
           Something on our side stopped working. Your writing is safe. Try again, and if it keeps happening, tell us the
           reference below.
         </p>
@@ -26,13 +26,13 @@ const GlobalErrorPage = ({ error, reset }: IProps) => (
             Try again
           </button>
           <a
-            className="min-h-11 border border-neutral-300 px-4 py-2 text-neutral-700 text-sm hover:bg-neutral-100"
+            className="min-h-11 border border-neutral-300 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
             href={ROUTES.PORTAL}
           >
             Go to the start
           </a>
         </div>
-        {error.digest === undefined ? null : <p className="text-neutral-400 text-xs">{`Reference: ${error.digest}`}</p>}
+        {error.digest === undefined ? null : <p className="text-xs text-neutral-400">{`Reference: ${error.digest}`}</p>}
       </div>
     </body>
   </html>

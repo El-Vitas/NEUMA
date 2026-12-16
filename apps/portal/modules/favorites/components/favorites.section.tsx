@@ -17,11 +17,11 @@ export const FavoritesSection = ({ favorites: serverFavorites, onNavigate }: IPr
 
   return (
     <section aria-label={t('favorites.title')} className="px-2 pb-2">
-      <h2 className="px-3 py-2 font-semibold text-[11px] text-sidebar-foreground/50 uppercase tracking-[0.12em]">
+      <h2 className="text-sidebar-foreground/50 px-3 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase">
         {t('favorites.title')}
       </h2>
       {favorites.length === 0 ? (
-        <p className="px-3 pb-2 text-sidebar-foreground/50 text-sm">{t('favorites.empty')}</p>
+        <p className="text-sidebar-foreground/50 px-3 pb-2 text-sm">{t('favorites.empty')}</p>
       ) : (
         <ul aria-label={t('favorites.title')} className="space-y-px">
           {favorites.map((favorite) => (

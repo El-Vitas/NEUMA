@@ -19,12 +19,12 @@ export const SearchResults = ({ locale, page, params }: IProps) => {
   if (page.items.length === 0) {
     return (
       <section className="space-y-4">
-        <output aria-atomic="true" className="block text-muted-foreground text-sm">
+        <output aria-atomic="true" className="text-muted-foreground block text-sm">
           {t('resultCount', { count: page.items.length })}
         </output>
         <EmptyState
           action={<p className="text-muted-foreground text-sm">{t('emptyDescription')}</p>}
-          className="border border-border"
+          className="border-border border"
           message={t('emptyTitle')}
         />
       </section>
@@ -34,7 +34,7 @@ export const SearchResults = ({ locale, page, params }: IProps) => {
   const nextParams = page.nextCursor === undefined ? undefined : { ...params, cursor: page.nextCursor };
   return (
     <section className="space-y-4">
-      <output aria-atomic="true" className="block text-muted-foreground text-sm">
+      <output aria-atomic="true" className="text-muted-foreground block text-sm">
         {t('resultCount', { count: page.items.length })}
       </output>
       <div className="space-y-3">
@@ -44,7 +44,7 @@ export const SearchResults = ({ locale, page, params }: IProps) => {
       </div>
       {nextParams !== undefined && (
         <Link
-          className="inline-flex min-h-11 items-center border border-border px-4 py-2 font-medium text-sm hover:bg-muted"
+          className="border-border hover:bg-muted inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
           href={buildSearchPageUrl(nextParams)}
         >
           {t('nextPage')}

@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { act, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   EMPTY_PAGE_VIEW_AGGREGATES,
   NO_PAGE_AGGREGATES,
@@ -13,6 +13,7 @@ import type {
   PageViewReading,
 } from '@/modules/pages/collections/types/pages.schema.types';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 import { asPropertyOptions, defaultConfig } from '../lib/pages.options.fixture';
 import { buildView } from '../lib/pages.views.fixture';
 import { COLLECTION_ACTION_STUBS } from '../stubs/pages.actions.stubs';
@@ -67,9 +68,7 @@ mock.module('@/modules/pages/server/actions/pages.actions', () => ({
   trashPageAction: async () => ({ data: null }),
 }));
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, scroll: _scroll, ...rest }: ComponentProps<'a'> & { scroll?: boolean }) => (
-    <a {...rest}>{children}</a>
-  ),
+  Link: MockNavigationLink,
   useRouter: () => ({ refresh: () => undefined }),
 }));
 

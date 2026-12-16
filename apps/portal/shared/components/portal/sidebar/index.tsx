@@ -52,7 +52,7 @@ export const Sidebar = ({
     <aside
       aria-label={t('mobileMenu')}
       className={cn(
-        'relative flex h-full shrink-0 flex-col border-sidebar-border border-r bg-sidebar transition-[width] motion-reduce:transition-none',
+        'border-sidebar-border bg-sidebar relative flex h-full shrink-0 flex-col border-r transition-[width] motion-reduce:transition-none',
         isCollapsed && SIDEBAR_COLLAPSED_WIDTH,
         /** Inside a non-collapsible panel the panel sets the width; a width of its own would leave a bare strip. */
         !isCollapsed && !enableCollapsing && 'w-full',
@@ -63,7 +63,7 @@ export const Sidebar = ({
         ...(canResizeTree ? { width: treePanel.width } : {}),
       }}
     >
-      <div className={cn('relative z-10 border-sidebar-border border-b p-4', isCollapsed && 'px-2')}>
+      <div className={cn('border-sidebar-border relative z-10 border-b p-4', isCollapsed && 'px-2')}>
         <SidebarBrand collapsed={isCollapsed} />
       </div>
 

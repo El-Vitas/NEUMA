@@ -25,7 +25,7 @@ export const PagesCollectionTableAppearance = ({ columns }: IProps) => {
       <PopoverTrigger asChild>
         <Button
           aria-label={t('tableAppearance')}
-          className="min-h-11 rounded-md text-muted-foreground"
+          className="text-muted-foreground min-h-11 rounded-md"
           size="sm"
           type="button"
           variant="ghost"
@@ -34,7 +34,7 @@ export const PagesCollectionTableAppearance = ({ columns }: IProps) => {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 space-y-2">
-        <p className="px-1 text-muted-foreground text-xs uppercase tracking-wide">{t('rowHeight')}</p>
+        <p className="text-muted-foreground px-1 text-xs tracking-wide uppercase">{t('rowHeight')}</p>
         <Select
           disabled={columns.isBusy}
           onValueChange={(value) => columns.setRowHeight(readPageRowHeight(value))}
@@ -52,7 +52,7 @@ export const PagesCollectionTableAppearance = ({ columns }: IProps) => {
           </SelectContent>
         </Select>
         <label
-          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-1 text-foreground text-sm hover:bg-muted"
+          className="text-foreground hover:bg-muted flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-1 text-sm"
           htmlFor={wrapFieldId}
         >
           <Checkbox

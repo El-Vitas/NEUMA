@@ -16,11 +16,11 @@ The data model is the Prisma 8 **contract**: one `.prisma` file per model and pe
 
 ### Naming
 
-| Type | Pattern | Examples |
-|---|---|---|
-| Model | `{entity}.model.prisma` | `user.model.prisma` |
-| Enum | `{name}.enum.prisma` | `user-role.enum.prisma` |
-| Seed | `{domain}.seed.ts` | `users.seed.ts` |
+| Type  | Pattern                 | Examples                |
+| ----- | ----------------------- | ----------------------- |
+| Model | `{entity}.model.prisma` | `user.model.prisma`     |
+| Enum  | `{name}.enum.prisma`    | `user-role.enum.prisma` |
+| Seed  | `{domain}.seed.ts`      | `users.seed.ts`         |
 
 ### Rules
 

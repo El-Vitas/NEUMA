@@ -19,11 +19,4 @@ export interface PageFilterDateReading {
 }
 
 export type PageFilterValueKind =
-  | 'BOOLEAN'
-  | 'DATE'
-  | 'NONE'
-  | 'NUMBER'
-  | 'OPTION'
-  | 'PERSON'
-  | 'STATUS_GROUP'
-  | 'TEXT';
+  'BOOLEAN' | 'DATE' | 'NONE' | 'NUMBER' | 'OPTION' | 'PERSON' | 'STATUS_GROUP' | 'TEXT';

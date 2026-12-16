@@ -17,17 +17,17 @@ export const PagesCollectionTimelineUndated = ({ rows, total }: IProps) => {
 
   return (
     <section className="space-y-1" data-testid="timeline-undated">
-      <h4 className="px-1 text-muted-foreground text-xs">{t('collection.timelineUndated', { count: total })}</h4>
+      <h4 className="text-muted-foreground px-1 text-xs">{t('collection.timelineUndated', { count: total })}</h4>
       <ul className="m-0 flex list-none flex-wrap gap-1 p-0">
         {rows.map((row) => (
-          <li className="rounded-sm bg-muted px-2 py-1 text-xs" key={row.id}>
+          <li className="bg-muted rounded-sm px-2 py-1 text-xs" key={row.id}>
             <PagesSidePanelLink className="underline-offset-2 hover:underline" pageId={row.id}>
               {row.title.length > 0 ? row.title : t('untitled')}
             </PagesSidePanelLink>
           </li>
         ))}
         {total > rows.length && (
-          <li className="px-2 py-1 text-muted-foreground text-xs">
+          <li className="text-muted-foreground px-2 py-1 text-xs">
             {t('collection.timelineUndatedMore', { count: total - rows.length })}
           </li>
         )}

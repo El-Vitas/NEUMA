@@ -20,7 +20,7 @@ export const SpacesHomePages = ({ pages, spaceId }: IProps) => {
       {pages.map((page) => (
         <li key={page.id}>
           <Link
-            className={`flex min-h-11 items-center gap-2 border border-border bg-card px-3 py-2 text-sm hover:bg-muted ${FOCUS_RING_CLASS}`}
+            className={`border-border bg-card hover:bg-muted flex min-h-11 items-center gap-2 border px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
             href={ROUTES.PORTAL_SPACE_PAGE(spaceId, page.id)}
           >
             <SidebarTreeIcon icon={page.icon} />

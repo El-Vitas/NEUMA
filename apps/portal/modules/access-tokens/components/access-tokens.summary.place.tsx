@@ -17,7 +17,7 @@ export const AccessTokensSummaryPlace = ({ target }: IProps) => {
     default:
       return (
         <span>
-          <FileText aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px] text-muted-foreground" />
+          <FileText aria-hidden="true" className="text-muted-foreground mr-1 inline size-3.5 align-[-2px]" />
           <span className="font-medium">{target.pageTitle}</span>
           <span className="text-muted-foreground"> {t('inSpace', { space: target.spaceName })}</span>
         </span>

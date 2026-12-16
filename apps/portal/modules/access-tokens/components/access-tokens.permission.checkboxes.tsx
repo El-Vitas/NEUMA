@@ -21,7 +21,7 @@ export const AccessTokensPermissionCheckboxes = ({ errorId, onToggle, permission
 
   return (
     <fieldset aria-describedby={errorId} className="m-0 min-w-0 space-y-1 border-0 p-0">
-      <legend className="mb-1 font-medium text-foreground text-sm">{t('form.permissions')}</legend>
+      <legend className="text-foreground mb-1 text-sm font-medium">{t('form.permissions')}</legend>
       {permissions.map((permission) => {
         const checkboxId = `${idPrefix}-${ACCESS_TOKEN_PERMISSION_MESSAGE_KEYS[permission]}`;
         return (

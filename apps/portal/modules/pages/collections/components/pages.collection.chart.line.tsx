@@ -20,7 +20,7 @@ export const PagesCollectionChartLine = ({ label, points }: IProps) => {
       <figcaption className="sr-only">{label}</figcaption>
       <svg
         aria-hidden="true"
-        className="h-64 w-full text-foreground"
+        className="text-foreground h-64 w-full"
         preserveAspectRatio="none"
         viewBox={`0 0 ${PAGE_CHART_WIDTH} ${PAGE_CHART_HEIGHT}`}
       >
@@ -37,8 +37,8 @@ export const PagesCollectionChartLine = ({ label, points }: IProps) => {
       <ul className="m-0 flex list-none gap-2 p-0">
         {points.map((point) => (
           <li className="min-w-0 flex-1 text-center" key={point.key}>
-            <span className="block font-medium text-foreground text-xs tabular-nums">{point.value}</span>
-            <span className="block truncate text-muted-foreground text-xs" title={point.label}>
+            <span className="text-foreground block text-xs font-medium tabular-nums">{point.value}</span>
+            <span className="text-muted-foreground block truncate text-xs" title={point.label}>
               {point.label}
             </span>
           </li>
