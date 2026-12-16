@@ -1,7 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { SpaceVisibility } from '@neuma/db';
 import { BLOCK_ROLE, type PageContent, USER_ROLE } from '@neuma/shared';
 import request from 'supertest';
+import { PageVersionRepository } from '@/modules/pages/infrastructure/persistence/page.version.repository';
 import { pageStoredJsonSchema } from '@/modules/pages/schemas/page.block.schemas';
 import { PrismaService } from '@/prisma/prisma.service';
 import { createAccount, loginUser } from '../helpers/auth.helper';
@@ -318,6 +319,36 @@ describe('Page version history (Integration)', () => {
           return JSON.stringify(stored?.content);
         }),
       );
+      expect(texts.map((text) => ['Primero', 'Tercero'].find((word) => text.includes(word)))).toEqual([
+        'Primero',
+        'Tercero',
+        'Primero',
+      ]);
+    });
+
+    it('loses nothing when the live save cuts its version in the middle of the restore', async () => {
+      const { block, page } = await createPageEditedInTwoStretches('Guardado en medio');
+      await rewriteContent(page.id, documentSaying([block, 'Tercero']));
+      const repository = testApp.get(PageVersionRepository);
+      const record = repository.record.bind(repository);
+      let restoreCuts = 0;
+      const spy = spyOn(repository, 'record').mockImplementation(async (pageId, authorId, options) => {
+        if (options?.fold === false) restoreCuts += 1;
+        if (options?.fold === false && restoreCuts === 2) await record(pageId, authorId);
+        await record(pageId, authorId, options);
+      });
+
+      await request(testApp.getServer())
+        .post(`${versionsPath(page.id)}/1/restore`)
+        .set(asAdmin())
+        .expect(HTTP_CREATED);
+      spy.mockRestore();
+
+      const stored = await prisma.models.PageVersion.where({ pageId: page.id })
+        .orderBy((entry) => entry.version.desc())
+        .all();
+      const texts = stored.map((entry) => JSON.stringify(entry.content));
+      expect(restoreCuts).toBe(2);
       expect(texts.map((text) => ['Primero', 'Tercero'].find((word) => text.includes(word)))).toEqual([
         'Primero',
         'Tercero',

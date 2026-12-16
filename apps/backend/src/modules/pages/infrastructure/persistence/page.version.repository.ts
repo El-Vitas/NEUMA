@@ -14,11 +14,28 @@ import { PageBlockReader } from './page.block.reader';
 /** The history of a page: a photo of its blocks as a document, taken where the page's content changes. */
 @Injectable()
 export class PageVersionRepository {
+  private readonly restoringPages = new Map<string, number>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly blockReader: PageBlockReader,
     @Inject(PinoLogger) private readonly logger: PinoLogger,
   ) {}
+
+  /**
+   * Runs a restore with folding off for the page. The live save cuts on its own timer, and folding what the restore
+   * has just written into the version that precedes it would erase that version. In memory, like the live save.
+   */
+  async withoutFolding<Outcome>(pageId: string, restore: () => Promise<Outcome>): Promise<Outcome> {
+    this.restoringPages.set(pageId, (this.restoringPages.get(pageId) ?? 0) + 1);
+    try {
+      return await restore();
+    } finally {
+      const remaining = (this.restoringPages.get(pageId) ?? 1) - 1;
+      if (remaining === 0) this.restoringPages.delete(pageId);
+      else this.restoringPages.set(pageId, remaining);
+    }
+  }
 
   /**
    * Cuts a version when the page now says something other than its latest version. The page block is held while
@@ -51,7 +68,8 @@ export class PageVersionRepository {
         title,
         version: (latest?.version ?? 0) + 1,
       };
-      if (options.fold && latest !== null && isSameEditingStretch(latest, authorId, new Date())) {
+      const canFold = options.fold && !this.restoringPages.has(pageId);
+      if (canFold && latest !== null && isSameEditingStretch(latest, authorId, new Date())) {
         requireRow(await versions.where({ id: latest.id }).update(version), `PageVersion ${latest.id}`);
         return;
       }
