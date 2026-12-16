@@ -16,12 +16,12 @@ export const PagesCollectionEmptyNotices = async ({ emptiness, search }: IProps)
     <>
       {emptiness.hidesEverything && <EmptyState message={t('collection.everythingFiltered')} />}
       {emptiness.matchesNothing && (
-        <p className="px-1 py-6 text-center text-muted-foreground text-sm" data-testid="search-no-matches">
+        <p className="text-muted-foreground px-1 py-6 text-center text-sm" data-testid="search-no-matches">
           {t('collection.searchNoMatches', { query: search })}
         </p>
       )}
       {emptiness.quickFilterMatchesNothing && (
-        <p className="px-1 py-6 text-center text-muted-foreground text-sm" data-testid="quick-filter-no-matches">
+        <p className="text-muted-foreground px-1 py-6 text-center text-sm" data-testid="quick-filter-no-matches">
           {t('collection.quickFilterNoMatches')}
         </p>
       )}

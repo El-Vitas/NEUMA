@@ -27,10 +27,10 @@ export const PagesBreadcrumb = ({ parentPages, spaceId, spaceName, title }: IPro
 
   return (
     <nav aria-label={t('location')} className="min-w-0 overflow-x-auto">
-      <ol className="flex min-w-max items-center gap-1 text-muted-foreground text-xs">
+      <ol className="text-muted-foreground flex min-w-max items-center gap-1 text-xs">
         <li>
           <Link
-            className="rounded-none p-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="hover:text-foreground focus-visible:ring-ring rounded-none p-1 focus-visible:ring-2 focus-visible:outline-none"
             href={ROUTES.PORTAL_SPACE(spaceId)}
           >
             {resolveBreadcrumbLabel(spaceName, t('spaceRoot'))}
@@ -42,7 +42,7 @@ export const PagesBreadcrumb = ({ parentPages, spaceId, spaceName, title }: IPro
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label={t('breadcrumb.expandCollapsed')}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-none p-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="hover:text-foreground focus-visible:ring-ring flex min-h-11 min-w-11 items-center justify-center rounded-none p-1 focus-visible:ring-2 focus-visible:outline-none"
                 type="button"
               >
                 {t('breadcrumb.collapsedMark')}
@@ -63,7 +63,7 @@ export const PagesBreadcrumb = ({ parentPages, spaceId, spaceName, title }: IPro
           <li className="flex min-w-0 items-center gap-1" key={parentPage.id}>
             <ChevronRight aria-hidden="true" className="size-3 shrink-0" />
             <Link
-              className="max-w-40 truncate rounded-none p-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-56"
+              className="hover:text-foreground focus-visible:ring-ring max-w-40 truncate rounded-none p-1 focus-visible:ring-2 focus-visible:outline-none sm:max-w-56"
               href={ROUTES.PORTAL_SPACE_PAGE(spaceId, parentPage.id)}
               title={resolveBreadcrumbLabel(parentPage.title, t('untitled'))}
             >
@@ -71,8 +71,8 @@ export const PagesBreadcrumb = ({ parentPages, spaceId, spaceName, title }: IPro
             </Link>
           </li>
         ))}
-        <li aria-current="page" className="flex min-w-0 items-center gap-1 text-foreground">
-          <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-primary" />
+        <li aria-current="page" className="text-foreground flex min-w-0 items-center gap-1">
+          <ChevronRight aria-hidden="true" className="text-primary size-3 shrink-0" />
           <span className="max-w-44 truncate p-1 font-medium sm:max-w-64" title={currentTitle}>
             {currentTitle}
           </span>

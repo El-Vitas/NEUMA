@@ -47,7 +47,7 @@ export const PagesSchemaSettingsProperty = ({ collections, editor, onGo, propert
         value={property.label}
       />
       <div className="flex items-center justify-between gap-2 px-2 text-sm">
-        <span className="shrink-0 text-muted-foreground">{t('propertyType')}</span>
+        <span className="text-muted-foreground shrink-0">{t('propertyType')}</span>
         {canChangeType ? (
           <Select disabled={editor.isSaving} onValueChange={(chosen) => changeTypeTo(chosen)} value={property.type}>
             <SelectTrigger aria-label={t('propertyType')} className="w-44">
@@ -65,7 +65,7 @@ export const PagesSchemaSettingsProperty = ({ collections, editor, onGo, propert
           <span className="text-foreground">{t(`types.${property.type}`)}</span>
         )}
       </div>
-      {canChangeType && <p className="px-2 text-muted-foreground text-xs">{t('changeTypeWarning')}</p>}
+      {canChangeType && <p className="text-muted-foreground px-2 text-xs">{t('changeTypeWarning')}</p>}
 
       <PagesSchemaSettingsConfig collections={collections} editor={editor} property={property} />
 
@@ -80,7 +80,7 @@ export const PagesSchemaSettingsProperty = ({ collections, editor, onGo, propert
             />
             {t('propertyRequired')}
           </label>
-          <p className="px-2 text-muted-foreground text-xs">{t('propertyRequiredHint')}</p>
+          <p className="text-muted-foreground px-2 text-xs">{t('propertyRequiredHint')}</p>
         </div>
       )}
 
@@ -90,10 +90,10 @@ export const PagesSchemaSettingsProperty = ({ collections, editor, onGo, propert
 
       <div className="border-border border-t pt-3">
         {isTitle ? (
-          <p className="px-2 text-muted-foreground text-xs">{t('titlePropertyLocked')}</p>
+          <p className="text-muted-foreground px-2 text-xs">{t('titlePropertyLocked')}</p>
         ) : (
           <Button
-            className="min-h-11 w-full justify-start text-destructive hover:text-destructive"
+            className="text-destructive hover:text-destructive min-h-11 w-full justify-start"
             disabled={editor.isSaving}
             onClick={() => {
               editor.removeProperty(property.key);

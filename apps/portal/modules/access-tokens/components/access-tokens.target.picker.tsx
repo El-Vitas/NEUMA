@@ -66,7 +66,7 @@ export const AccessTokensTargetPicker = ({
       )}
       {target.kind === 'PAGE' && (
         <div className="space-y-2">
-          <p className="font-medium text-foreground text-sm" id={`${placeId}-page`}>
+          <p className="text-foreground text-sm font-medium" id={`${placeId}-page`}>
             {t('page')}
           </p>
           <AccessTokensPagePicker

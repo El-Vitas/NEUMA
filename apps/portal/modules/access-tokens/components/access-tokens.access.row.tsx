@@ -53,7 +53,7 @@ export const AccessTokensAccessRow = ({
   const isMissingPermissions = isDraftRowMissingPermissions(row);
 
   return (
-    <li className="space-y-4 border border-border bg-surface p-3">
+    <li className="border-border bg-surface space-y-4 border p-3">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <AccessTokensTargetPicker

@@ -18,11 +18,11 @@ export const AccessTokensItem = ({ token }: IProps) => {
   const t = useTranslations('accessTokens');
 
   return (
-    <li className="space-y-3 border border-border bg-surface p-4">
+    <li className="border-border bg-surface space-y-3 border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="truncate font-semibold text-foreground">{token.name}</h4>
-          <p className="font-mono text-muted-foreground text-xs">
+          <h4 className="text-foreground truncate font-semibold">{token.name}</h4>
+          <p className="text-muted-foreground font-mono text-xs">
             {token.displayPrefix}
             {ACCESS_TOKEN_PREFIX_ELLIPSIS}
           </p>

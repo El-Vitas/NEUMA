@@ -35,7 +35,7 @@ export const PagesAttachmentsUpload = ({ onUploaded, pageId }: IProps) => {
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm text-status-muted" htmlFor="page-attachment">
+      <label className="text-status-muted block text-sm" htmlFor="page-attachment">
         {t('selectFile')}
       </label>
       <div className="flex flex-wrap items-center gap-2">
@@ -43,7 +43,7 @@ export const PagesAttachmentsUpload = ({ onUploaded, pageId }: IProps) => {
           accept={ATTACHMENT_MIME_TYPES.join(',')}
           aria-describedby={error === null ? 'page-attachment-help' : 'page-attachment-help page-attachment-error'}
           aria-invalid={error !== null}
-          className="min-h-11 min-w-0 flex-1 border border-border bg-background p-2 text-sm"
+          className="border-border bg-background min-h-11 min-w-0 flex-1 border p-2 text-sm"
           disabled={isPending}
           id="page-attachment"
           onChange={(event) => {
@@ -54,7 +54,7 @@ export const PagesAttachmentsUpload = ({ onUploaded, pageId }: IProps) => {
           type="file"
         />
         <button
-          className="min-h-11 border border-border px-3 text-foreground text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="border-border text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 border px-3 text-xs focus-visible:ring-2 disabled:opacity-50"
           disabled={isPending}
           onClick={() => upload(selectedFileRef.current)}
           type="button"
@@ -70,7 +70,7 @@ export const PagesAttachmentsUpload = ({ onUploaded, pageId }: IProps) => {
           </p>
           {error === 'request' && (
             <button
-              className="min-h-11 px-2 text-foreground text-xs underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-foreground hover:text-primary focus-visible:ring-ring min-h-11 px-2 text-xs underline underline-offset-4 focus-visible:ring-2"
               disabled={isPending}
               onClick={retry}
               type="button"

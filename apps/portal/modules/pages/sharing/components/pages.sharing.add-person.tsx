@@ -33,7 +33,7 @@ export const PagesSharingAddPerson = ({ candidates, onAdd }: IProps) => {
     <fieldset className="space-y-2">
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-40 flex-1 space-y-1">
-          <label className="font-medium text-sm" htmlFor={personId}>
+          <label className="text-sm font-medium" htmlFor={personId}>
             {t('addPerson')}
           </label>
           <select

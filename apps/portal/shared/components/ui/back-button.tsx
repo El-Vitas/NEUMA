@@ -29,7 +29,7 @@ const BackButton = ({ href, label, onClick, className }: BackButtonProps) => {
     <button
       aria-label={resolvedLabel}
       className={cn(
-        'inline-flex items-center gap-2 rounded-none border border-border bg-background px-3 py-2 text-foreground text-sm transition-colors hover:bg-accent',
+        'border-border bg-background text-foreground hover:bg-accent inline-flex items-center gap-2 rounded-none border px-3 py-2 text-sm transition-colors',
         className,
       )}
       onClick={handleClick}

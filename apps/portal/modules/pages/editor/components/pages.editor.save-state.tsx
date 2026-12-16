@@ -30,7 +30,7 @@ export const PagesEditorSaveState = ({ displayState, savedAt }: IProps) => {
     <p
       aria-live="polite"
       className={
-        displayState === 'failed' ? 'shrink-0 text-destructive text-xs' : 'shrink-0 text-muted-foreground text-xs'
+        displayState === 'failed' ? 'text-destructive shrink-0 text-xs' : 'text-muted-foreground shrink-0 text-xs'
       }
       role="status"
     >

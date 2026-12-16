@@ -1,6 +1,6 @@
 // use prisma-8
 model FileAsset {
-  id               String                      @id(map: "FileAsset_pkey") @default(uuid(7))
+  id               String                      @id(map: "FileAsset_pkey") @onCreate(uuid(7))
   ownerId          String
   workspaceId      String
   pageId           String?
@@ -12,7 +12,7 @@ model FileAsset {
   lifecycle        pg.enum(FileAssetLifecycle) @default("ACTIVE")
   deletedAt        TimestamptzJsDate?
   createdAt        TimestamptzJsDate           @default(now())
-  updatedAt        temporal.updatedAtJsDate()
+  updatedAt        TimestamptzJsDate           @onCreate(now()) @onUpdate(now())
 
   @@unique([storageKey], map: "FileAsset_storageKey_key")
   @@index([workspaceId, lifecycle], map: "FileAsset_workspaceId_lifecycle_idx")

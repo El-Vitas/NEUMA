@@ -15,7 +15,7 @@ export const PagesCollectionLoadMoreButton = ({ isLoading, onLoad }: IProps) => 
   return (
     <Button
       aria-busy={isLoading}
-      className="w-full justify-center text-muted-foreground text-xs"
+      className="text-muted-foreground w-full justify-center text-xs"
       data-testid="collection-load-more"
       disabled={isLoading}
       onClick={onLoad}

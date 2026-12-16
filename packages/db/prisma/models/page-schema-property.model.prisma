@@ -1,6 +1,6 @@
 // use prisma-8
 model PageSchemaProperty {
-  id        String                        @id(map: "PageSchemaProperty_pkey") @default(uuid(7))
+  id        String                        @id(map: "PageSchemaProperty_pkey") @onCreate(uuid(7))
   pageId    String
   key       String
   label     String

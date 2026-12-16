@@ -50,7 +50,7 @@ export const PagesTemplatesMenu = ({ collectionId, listing, properties, spaceId 
           <DropdownMenuTrigger asChild>
             <Button
               aria-label={t('chooseTemplate')}
-              className={cn('min-h-11 min-w-9 rounded-l-none border-primary-foreground/30 border-l', FOCUS_RING_CLASS)}
+              className={cn('border-primary-foreground/30 min-h-11 min-w-9 rounded-l-none border-l', FOCUS_RING_CLASS)}
               data-testid="collection-template-menu"
               size="icon"
               type="button"

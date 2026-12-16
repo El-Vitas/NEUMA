@@ -25,7 +25,7 @@ export default async function Page({ params }: IProps) {
   return (
     <main className="min-h-full space-y-6 p-4 sm:p-6">
       <header className="space-y-1">
-        <h1 className="font-bold text-2xl">{t('title')}</h1>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
         <p className="text-muted-foreground text-sm">{t('subtitle', { space: space.name })}</p>
       </header>
       <SpacesSettingsForm key={space.id} space={space} />

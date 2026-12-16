@@ -166,14 +166,14 @@ export const PagesCollectionCalendar = ({
         )}
       </div>
       {isTruncated && (
-        <output className="block px-1 text-muted-foreground text-xs">
+        <output className="text-muted-foreground block px-1 text-xs">
           {t('calendarTruncated', { count: PAGE_VIEW_CALENDAR_MAXIMUM_ROWS })}
         </output>
       )}
-      <div className="grid grid-cols-7 border-border/60 border-r border-b">
+      <div className="border-border/60 grid grid-cols-7 border-r border-b">
         {PAGE_CALENDAR_WEEKDAY_STARTS.map((date) => (
           <span
-            className="border-border/60 border-t border-l px-2 py-1 text-muted-foreground text-xs first-letter:uppercase"
+            className="border-border/60 text-muted-foreground border-t border-l px-2 py-1 text-xs first-letter:uppercase"
             key={date}
           >
             {weekdayOf.format(dayAt(date))}
@@ -201,7 +201,7 @@ export const PagesCollectionCalendar = ({
         />
       )}
       {/* Rows without a date fall on no day; the count keeps them from looking deleted. */}
-      {undated > 0 && <p className="px-1 text-muted-foreground text-xs">{t('calendarUndated', { count: undated })}</p>}
+      {undated > 0 && <p className="text-muted-foreground px-1 text-xs">{t('calendarUndated', { count: undated })}</p>}
     </div>
   );
 };

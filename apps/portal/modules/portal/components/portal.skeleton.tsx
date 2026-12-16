@@ -8,23 +8,23 @@ export const PortalSkeleton = () => {
   }));
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="bg-background flex h-screen">
       <div
-        className={`${SIDEBAR_EXPANDED_WIDTH} hidden border-sidebar-border border-r bg-sidebar lg:block`}
+        className={`${SIDEBAR_EXPANDED_WIDTH} border-sidebar-border bg-sidebar hidden border-r lg:block`}
         style={{ width: 'var(--sidebar-width, 15rem)' }}
       >
         <div className="border-sidebar-border border-b p-4">
-          <div className="h-16 w-full animate-pulse bg-muted" />
+          <div className="bg-muted h-16 w-full animate-pulse" />
         </div>
         <div className="space-y-2 p-2">
           {sidebarItems.map((item) => (
-            <div className="h-10 w-full animate-pulse rounded-none bg-muted" key={item.id} />
+            <div className="bg-muted h-10 w-full animate-pulse rounded-none" key={item.id} />
           ))}
         </div>
       </div>
 
       <div className="flex flex-1 flex-col">
-        <div className="h-14 border-sidebar-border border-b bg-background" />
+        <div className="border-sidebar-border bg-background h-14 border-b" />
         <div className="flex-1 overflow-y-auto">
           <PortalContentSkeleton />
         </div>

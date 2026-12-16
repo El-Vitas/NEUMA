@@ -3,8 +3,8 @@ import { ROUTES } from '@/shared/routes/constants/routes.constants';
 
 const NotFoundPage = () => (
   <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
-    <h1 className="font-semibold text-2xl">Page not found</h1>
-    <p className="max-w-md text-center text-neutral-500 text-sm">
+    <h1 className="text-2xl font-semibold">Page not found</h1>
+    <p className="max-w-md text-center text-sm text-neutral-500">
       The page you are looking for does not exist or was moved. Check the address or return home.
     </p>
     <Link

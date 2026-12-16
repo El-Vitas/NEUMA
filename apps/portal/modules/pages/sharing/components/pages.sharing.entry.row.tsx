@@ -28,16 +28,16 @@ export const PagesSharingEntryRow = ({ choices, entry, isEditable, isViewer, onR
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center bg-muted font-medium text-muted-foreground text-sm"
+        className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center text-sm font-medium"
       >
         {isSpace ? <Users className="size-4" /> : name.slice(0, 1).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1 basis-40">
-        <p className="truncate font-medium text-sm">
+        <p className="truncate text-sm font-medium">
           {name}
-          {isViewer && <span className="ml-2 font-normal text-muted-foreground text-xs">{t('you')}</span>}
+          {isViewer && <span className="text-muted-foreground ml-2 text-xs font-normal">{t('you')}</span>}
         </p>
-        {detail !== '' && <p className="truncate text-muted-foreground text-xs">{detail}</p>}
+        {detail !== '' && <p className="text-muted-foreground truncate text-xs">{detail}</p>}
       </div>
       {isEditable ? (
         <div className="flex items-center gap-1">
@@ -58,7 +58,7 @@ export const PagesSharingEntryRow = ({ choices, entry, isEditable, isViewer, onR
           <button
             aria-label={t('remove', { name })}
             className={cn(
-              'grid size-11 shrink-0 place-items-center text-muted-foreground hover:text-foreground',
+              'text-muted-foreground hover:text-foreground grid size-11 shrink-0 place-items-center',
               FOCUS_RING_CLASS,
             )}
             onClick={() => onRemove(entry.principal)}

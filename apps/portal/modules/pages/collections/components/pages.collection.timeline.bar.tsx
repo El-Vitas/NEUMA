@@ -52,11 +52,11 @@ export const PagesCollectionTimelineBar = ({ bar, canEdit, dragging, label, onCh
     <button
       aria-label={label}
       className={cn(
-        'absolute top-1.5 flex h-6 touch-none select-none items-center overflow-hidden rounded-sm bg-primary/85 px-2 text-primary-foreground text-xs',
-        bar.startsBeforeWindow && 'rounded-l-none border-primary-foreground/50 border-l-2 border-dashed',
-        bar.endsAfterWindow && 'rounded-r-none border-primary-foreground/50 border-r-2 border-dashed',
+        'bg-primary/85 text-primary-foreground absolute top-1.5 flex h-6 touch-none items-center overflow-hidden rounded-sm px-2 text-xs select-none',
+        bar.startsBeforeWindow && 'border-primary-foreground/50 rounded-l-none border-l-2 border-dashed',
+        bar.endsAfterWindow && 'border-primary-foreground/50 rounded-r-none border-r-2 border-dashed',
         canEdit && 'cursor-grab active:cursor-grabbing',
-        isHeld && 'opacity-80 ring-2 ring-primary',
+        isHeld && 'ring-primary opacity-80 ring-2',
       )}
       data-testid="timeline-bar"
       onKeyDown={stepOnArrow}

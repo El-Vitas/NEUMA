@@ -46,10 +46,10 @@ export const PagesCollectionSelectionBar = ({
 
   return (
     <div
-      className="mb-2 flex flex-wrap items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1"
+      className="border-border bg-muted/40 mb-2 flex flex-wrap items-center gap-1 rounded-md border px-2 py-1"
       data-testid="selection-bar"
     >
-      <span className="px-1 font-medium text-foreground text-sm tabular-nums">
+      <span className="text-foreground px-1 text-sm font-medium tabular-nums">
         {t('selectedRows', { count: selection.count })}
       </span>
       <PagesCollectionSelectionMatching aggregates={aggregates} pageId={pageId} spaceId={spaceId} viewId={viewId} />
@@ -83,7 +83,7 @@ export const PagesCollectionSelectionBar = ({
         {t('bulkDuplicate')}
       </Button>
       <Button
-        className="min-h-11 rounded-md text-destructive hover:text-destructive"
+        className="text-destructive hover:text-destructive min-h-11 rounded-md"
         disabled={bulk.isWorking}
         onClick={() => bulk.trashRows(selection.selected)}
         size="sm"
@@ -95,7 +95,7 @@ export const PagesCollectionSelectionBar = ({
       </Button>
       <Button
         aria-label={t('bulkClear')}
-        className="ml-auto size-11 text-muted-foreground hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground ml-auto size-11"
         onClick={selection.clear}
         size="icon"
         type="button"

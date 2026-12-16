@@ -49,8 +49,7 @@ export type BlockLiveReplyMessage =
   | { readonly code: string; readonly requestId: string; readonly type: 'error' };
 
 export type BlockLiveAnswer =
-  | { readonly kind: 'inactive' }
-  | { readonly kind: 'reply'; readonly message: BlockLiveReplyMessage };
+  { readonly kind: 'inactive' } | { readonly kind: 'reply'; readonly message: BlockLiveReplyMessage };
 
 /** Answers a request as the user of the socket, with the role and the state the account has now. */
 export interface BlockLiveRequestAnswerer {

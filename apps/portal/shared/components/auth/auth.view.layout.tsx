@@ -8,10 +8,10 @@ interface AuthViewLayoutProps {
 
 export const AuthViewLayout = ({ children, description, title }: AuthViewLayoutProps) => {
   return (
-    <section className="flex min-h-screen items-center justify-center bg-surface px-6">
-      <div className="w-full max-w-xl border border-border bg-surface-container p-8 md:p-10">
-        <h1 className="font-semibold text-4xl tracking-tight md:text-5xl">{title}</h1>
-        <p className="mt-3 text-base text-status-muted">{description}</p>
+    <section className="bg-surface flex min-h-screen items-center justify-center px-6">
+      <div className="border-border bg-surface-container w-full max-w-xl border p-8 md:p-10">
+        <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
+        <p className="text-status-muted mt-3 text-base">{description}</p>
 
         {children}
       </div>

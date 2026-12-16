@@ -31,7 +31,7 @@ export const PagesPropertiesSelectField = ({
     <Select disabled={disabled} onValueChange={onChange} value={value}>
       <SelectTrigger
         aria-labelledby={ariaLabelledBy}
-        className="w-full rounded-none border-transparent bg-transparent px-2 shadow-none hover:border-border data-[size=default]:h-11 dark:bg-transparent"
+        className="hover:border-border w-full rounded-none border-transparent bg-transparent px-2 shadow-none data-[size=default]:h-11 dark:bg-transparent"
         id={fieldId}
       >
         <SelectValue placeholder={placeholder}>

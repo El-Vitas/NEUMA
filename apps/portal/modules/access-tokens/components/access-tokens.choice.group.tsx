@@ -21,12 +21,12 @@ export const AccessTokensChoiceGroup = <TValue extends string>({
   value,
 }: IProps<TValue>) => (
   <fieldset className="min-w-0 space-y-2 border-0 p-0">
-    <legend className="mb-2 font-medium text-foreground text-sm">{legend}</legend>
+    <legend className="text-foreground mb-2 text-sm font-medium">{legend}</legend>
     <div className={options.some(hasChoiceHint) ? 'grid gap-2 sm:grid-cols-2' : 'flex flex-wrap gap-2'}>
       {options.map((option) => (
         <label
           className={cn(
-            'flex min-h-11 gap-3 border border-border bg-surface px-3 py-2 has-checked:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring',
+            'border-border bg-surface has-checked:border-primary has-focus-visible:ring-ring flex min-h-11 gap-3 border px-3 py-2 has-focus-visible:ring-2',
             hasChoiceHint(option) ? 'items-start' : 'items-center',
             option.isDisabled === true ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
           )}
@@ -34,7 +34,7 @@ export const AccessTokensChoiceGroup = <TValue extends string>({
         >
           <input
             checked={option.value === value}
-            className="mt-0.5 size-4 shrink-0 accent-primary"
+            className="accent-primary mt-0.5 size-4 shrink-0"
             disabled={option.isDisabled}
             name={name}
             onChange={() => onChange(option.value)}
@@ -42,8 +42,8 @@ export const AccessTokensChoiceGroup = <TValue extends string>({
             value={option.value}
           />
           <span className="min-w-0">
-            <span className="block text-foreground text-sm">{option.label}</span>
-            {hasChoiceHint(option) && <span className="block text-muted-foreground text-xs">{option.hint}</span>}
+            <span className="text-foreground block text-sm">{option.label}</span>
+            {hasChoiceHint(option) && <span className="text-muted-foreground block text-xs">{option.hint}</span>}
           </span>
         </label>
       ))}

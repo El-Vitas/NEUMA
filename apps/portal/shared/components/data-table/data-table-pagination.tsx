@@ -31,7 +31,7 @@ export const DataTablePagination = <TData extends RowData>({
       className={cn('flex flex-col gap-3 px-1 py-2 sm:flex-row sm:items-center sm:justify-between', className)}
       {...props}
     >
-      <div className="flex items-center gap-3 whitespace-nowrap text-muted-foreground text-sm">
+      <div className="text-muted-foreground flex items-center gap-3 text-sm whitespace-nowrap">
         {totalCount !== undefined && totalCount > 0 && (
           <span>{t('resultsRange', { start: rangeStart, end: rangeEnd, total: totalCount })}</span>
         )}
@@ -53,7 +53,7 @@ export const DataTablePagination = <TData extends RowData>({
             }}
             value={`${table.store.state.pagination.pageSize}`}
           >
-            <SelectTrigger className="h-8 rounded-none border text-foreground">
+            <SelectTrigger className="text-foreground h-8 rounded-none border">
               <SelectValue placeholder={table.store.state.pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
@@ -65,13 +65,13 @@ export const DataTablePagination = <TData extends RowData>({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center font-medium text-foreground text-sm">
+        <div className="text-foreground flex items-center text-sm font-medium">
           {table.getPageCount() === 0 ? 0 : table.store.state.pagination.pageIndex + 1} / {table.getPageCount()}
         </div>
         <div className="flex items-center gap-1">
           <Button
             aria-label={t('firstPage')}
-            className="hidden size-8 rounded-none text-foreground lg:flex"
+            className="text-foreground hidden size-8 rounded-none lg:flex"
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.setPageIndex(0)}
             size="icon"
@@ -81,7 +81,7 @@ export const DataTablePagination = <TData extends RowData>({
           </Button>
           <Button
             aria-label={t('previousPage')}
-            className="size-8 rounded-none text-foreground"
+            className="text-foreground size-8 rounded-none"
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
             size="icon"
@@ -91,7 +91,7 @@ export const DataTablePagination = <TData extends RowData>({
           </Button>
           <Button
             aria-label={t('nextPage')}
-            className="size-8 rounded-none text-foreground"
+            className="text-foreground size-8 rounded-none"
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
             size="icon"
@@ -101,7 +101,7 @@ export const DataTablePagination = <TData extends RowData>({
           </Button>
           <Button
             aria-label={t('lastPage')}
-            className="hidden size-8 rounded-none text-foreground lg:flex"
+            className="text-foreground hidden size-8 rounded-none lg:flex"
             disabled={!table.getCanNextPage()}
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             size="icon"

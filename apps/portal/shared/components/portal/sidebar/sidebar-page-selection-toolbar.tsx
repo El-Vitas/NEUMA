@@ -26,8 +26,8 @@ export const SidebarPageSelectionToolbar = ({
   const t = useTranslations('pages.selection');
 
   return (
-    <div className="flex min-h-11 items-center justify-between gap-2 border-border border-b px-2 py-1.5">
-      <span className="min-w-0 truncate text-sidebar-foreground/70 text-xs">
+    <div className="border-border flex min-h-11 items-center justify-between gap-2 border-b px-2 py-1.5">
+      <span className="text-sidebar-foreground/70 min-w-0 truncate text-xs">
         {t('count', { count: selectedCount })}
       </span>
       <div className="flex items-center gap-1">

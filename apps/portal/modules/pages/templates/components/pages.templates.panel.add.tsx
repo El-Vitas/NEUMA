@@ -21,7 +21,7 @@ export const PagesTemplatesPanelAdd = ({ editing }: IProps) => {
   };
 
   return (
-    <div className="flex items-center gap-2 border-border border-t pt-3">
+    <div className="border-border flex items-center gap-2 border-t pt-3">
       <Input
         aria-label={t('nameLabel')}
         data-testid="template-name-new"

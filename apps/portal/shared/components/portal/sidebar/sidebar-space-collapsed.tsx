@@ -28,7 +28,7 @@ export const SidebarSpaceCollapsed = ({
     aria-current={isCurrentSpace ? 'page' : undefined}
     aria-label={spaceName}
     className={cn(
-      'group relative mx-auto flex size-11 items-center justify-center text-sidebar-foreground/70',
+      'group text-sidebar-foreground/70 relative mx-auto flex size-11 items-center justify-center',
       FOCUS_RING_CLASS,
       isActiveSpace && 'bg-sidebar-accent text-sidebar-foreground',
     )}
@@ -36,7 +36,7 @@ export const SidebarSpaceCollapsed = ({
     onClick={onNavigate}
     title={spaceName}
   >
-    {isActiveSpace && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-1 bg-primary" />}
+    {isActiveSpace && <span aria-hidden="true" className="bg-primary absolute inset-y-2 left-0 w-1" />}
     <SidebarTreeIcon className="size-4" fallback={BookOpen} icon={icon} />
   </Link>
 );

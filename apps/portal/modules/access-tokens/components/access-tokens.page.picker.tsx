@@ -40,7 +40,7 @@ export const AccessTokensPagePicker = ({ excludedPageIds, labelId, onChoose, pag
       <PopoverTrigger
         aria-labelledby={`${labelId} ${valueId}`}
         className={cn(
-          'flex min-h-11 w-full items-center justify-between gap-2 border border-border bg-background px-3 text-left text-sm',
+          'border-border bg-background flex min-h-11 w-full items-center justify-between gap-2 border px-3 text-left text-sm',
           FOCUS_RING_CLASS,
         )}
       >
@@ -48,7 +48,7 @@ export const AccessTokensPagePicker = ({ excludedPageIds, labelId, onChoose, pag
           {page === null ? t('choosePage') : page.title}
           {page !== null && <span className="text-muted-foreground"> · {page.spaceName}</span>}
         </span>
-        <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        <ChevronsUpDown aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] p-0">
         <Command shouldFilter={false}>
@@ -62,9 +62,9 @@ export const AccessTokensPagePicker = ({ excludedPageIds, labelId, onChoose, pag
             <CommandEmpty>{t(ACCESS_TOKEN_PAGE_SEARCH_MESSAGE_KEYS[state])}</CommandEmpty>
             {offered.map((option) => (
               <CommandItem key={option.id} onSelect={() => choose(option)} value={option.id}>
-                <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <FileText aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
                 <span className="min-w-0 truncate">{option.title}</span>
-                <span className="ml-auto shrink-0 text-muted-foreground text-xs">{option.spaceName}</span>
+                <span className="text-muted-foreground ml-auto shrink-0 text-xs">{option.spaceName}</span>
               </CommandItem>
             ))}
           </CommandList>

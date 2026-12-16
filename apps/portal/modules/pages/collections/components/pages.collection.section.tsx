@@ -115,7 +115,7 @@ export const PagesCollectionSection = async ({
             />
             <PagesCollectionWritesProvider collectionId={schema.pageId}>
               <section aria-label={t('collection.sectionTitle')} className="space-y-3">
-                <div className="flex flex-wrap items-end justify-between gap-2 border-border border-b">
+                <div className="border-border flex flex-wrap items-end justify-between gap-2 border-b">
                   <PagesCollectionTabs
                     activeViewName={activeView.name}
                     label={t('collection.viewsLabel')}

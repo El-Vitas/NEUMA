@@ -21,7 +21,7 @@ export const PagesCollectionCardCover = ({ row }: IProps) => {
 
   return (
     <div
-      className={cn('relative -mx-3 -mt-3 overflow-hidden rounded-t-md bg-muted', readCardCoverHeight(size))}
+      className={cn('bg-muted relative -mx-3 -mt-3 overflow-hidden rounded-t-md', readCardCoverHeight(size))}
       data-testid="collection-card-cover"
     >
       <ImageWithFallback

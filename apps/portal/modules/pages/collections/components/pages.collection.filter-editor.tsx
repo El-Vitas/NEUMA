@@ -19,9 +19,9 @@ export const PagesCollectionFilterEditor = ({ filtering, properties }: IProps) =
     <div className="space-y-2">
       <PagesCollectionFilterGroup filtering={filtering} group={filtering.root} path={[]} properties={properties} />
       {filtering.conditionCount > 0 && (
-        <div className="flex justify-end border-border border-t pt-2">
+        <div className="border-border flex justify-end border-t pt-2">
           <Button
-            className="min-h-11 text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive min-h-11"
             disabled={filtering.isSaving}
             onClick={() => filtering.clearConditions()}
             size="sm"

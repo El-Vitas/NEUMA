@@ -29,7 +29,7 @@ export const FavoritesSectionItem = ({
 }: IProps) => {
   const t = useTranslations('pages');
   const favoriteActionButtonClass = cn(
-    'grid size-11 shrink-0 place-items-center text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-30 lg:opacity-0 lg:group-hover/favorite:opacity-100 lg:focus-visible:opacity-100',
+    'text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground grid size-11 shrink-0 place-items-center disabled:pointer-events-none disabled:opacity-30 lg:opacity-0 lg:group-hover/favorite:opacity-100 lg:focus-visible:opacity-100',
     FOCUS_RING_CLASS,
   );
 
@@ -37,7 +37,7 @@ export const FavoritesSectionItem = ({
     <li className="group/favorite relative flex min-h-11 items-center pr-1" data-favorite-item="true">
       <Link
         className={cn(
-          'flex min-h-11 min-w-0 flex-1 items-center gap-1.5 px-2 text-sidebar-foreground/65 text-sm hover:bg-sidebar-accent hover:text-sidebar-foreground',
+          'text-sidebar-foreground/65 hover:bg-sidebar-accent hover:text-sidebar-foreground flex min-h-11 min-w-0 flex-1 items-center gap-1.5 px-2 text-sm',
           FOCUS_RING_CLASS,
         )}
         href={ROUTES.PORTAL_SPACE_PAGE(favorite.spaceId, favorite.pageId)}

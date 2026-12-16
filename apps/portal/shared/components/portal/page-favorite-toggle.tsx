@@ -43,7 +43,7 @@ export const PageFavoriteToggle = ({ isFavorite, pageId, title }: IProps) => {
       aria-label={favorite ? t('favorites.remove', { name: title }) : t('favorites.add', { name: title })}
       aria-pressed={favorite}
       className={cn(
-        'grid size-11 place-items-center text-muted-foreground hover:bg-accent hover:text-foreground',
+        'text-muted-foreground hover:bg-accent hover:text-foreground grid size-11 place-items-center',
         FOCUS_RING_CLASS,
       )}
       disabled={isPending}

@@ -30,8 +30,7 @@ export interface PagePreviewContent {
 }
 
 export type PagePreviewOutcome =
-  | { readonly kind: 'denied' }
-  | { readonly content: PagePreviewContent; readonly kind: 'found' };
+  { readonly kind: 'denied' } | { readonly content: PagePreviewContent; readonly kind: 'found' };
 
 export interface PagesPreviewState {
   readonly atHand: PagePreviewAtHand | null;

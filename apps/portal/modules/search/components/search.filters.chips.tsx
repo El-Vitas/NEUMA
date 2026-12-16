@@ -42,7 +42,7 @@ export const SearchFilterChips = ({ filters, params, spaces }: IProps) => {
       {chips.map((chip) => (
         <Link
           aria-label={filtersT('removeFilter', { name: chip.name })}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm hover:bg-muted ${FOCUS_RING_CLASS}`}
+          className={`border-border bg-card hover:bg-muted inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm ${FOCUS_RING_CLASS}`}
           href={chip.removeHref}
           key={chip.id}
         >
@@ -51,7 +51,7 @@ export const SearchFilterChips = ({ filters, params, spaces }: IProps) => {
         </Link>
       ))}
       <Link
-        className={`inline-flex min-h-11 items-center px-3 text-muted-foreground text-sm underline-offset-4 hover:underline ${FOCUS_RING_CLASS}`}
+        className={`text-muted-foreground inline-flex min-h-11 items-center px-3 text-sm underline-offset-4 hover:underline ${FOCUS_RING_CLASS}`}
         href={buildClearAllFiltersUrl(params)}
       >
         {filtersT('clearAll')}

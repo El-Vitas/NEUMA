@@ -33,11 +33,7 @@ export interface WindowPlacementInput {
 
 /** Why the browser cannot say what a screen of days holds and the server has to be asked (ADR 026, ADR 029). */
 export type WindowRequeryReason =
-  | 'search'
-  | 'server-only-property'
-  | 'undated-truncated'
-  | 'viewer-marker'
-  | 'window-truncated';
+  'search' | 'server-only-property' | 'undated-truncated' | 'viewer-marker' | 'window-truncated';
 
 export type WindowPlacement =
   | { readonly kind: 'requery'; readonly reason: WindowRequeryReason }

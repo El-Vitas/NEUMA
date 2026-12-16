@@ -1,6 +1,6 @@
 // use prisma-8
 model PageVersion {
-  id          String            @id(map: "PageVersion_pkey") @default(uuid(7))
+  id          String            @id(map: "PageVersion_pkey") @onCreate(uuid(7))
   pageId      String
   version     Int
   title       String

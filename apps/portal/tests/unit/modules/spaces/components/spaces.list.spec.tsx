@@ -1,13 +1,13 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
 import { SpacesList } from '@/modules/spaces/components/spaces.list';
 import type { SpaceSummary } from '@/modules/spaces/types/spaces.types';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, href }: { readonly children: ReactNode; readonly href: string }) => <a href={href}>{children}</a>,
+  Link: MockNavigationLink,
 }));
 
 const renderSpacesList = (canCreate: boolean, spaces: readonly SpaceSummary[] = []) =>

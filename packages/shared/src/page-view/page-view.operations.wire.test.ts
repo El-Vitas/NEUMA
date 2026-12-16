@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import type { PageViewOperation } from './page-view.operations.types.js';
 import { readPageViewOperation, toPageViewEnvelope } from './page-view.operations.wire.js';
 
@@ -20,7 +20,7 @@ const operations: PageViewOperation[] = [
 ];
 
 describe('the wire form of a view operation', () => {
-  test.each(operations)('reads back what it wrote: $command', (operation) => {
+  it.each(operations)('reads back what it wrote: $command', (operation) => {
     const envelope = toPageViewEnvelope('view-1', operation);
 
     const read = readPageViewOperation(envelope);
@@ -30,13 +30,13 @@ describe('the wire form of a view operation', () => {
     expect(envelope.pointer).toEqual({ id: 'view-1', table: 'view' });
   });
 
-  test('refuses a key that is not a scalar of the configuration', () => {
+  it('refuses a key that is not a scalar of the configuration', () => {
     const read = readPageViewOperation({ args: 1, command: 'set', path: ['configuration', 'columnWidths'] });
 
     expect(read.isFail()).toBe(true);
   });
 
-  test('refuses an unknown command and arguments that do not fit', () => {
+  it('refuses an unknown command and arguments that do not fit', () => {
     expect(readPageViewOperation({ args: {}, command: 'explode', path: [] }).isFail()).toBe(true);
     expect(
       readPageViewOperation({ args: { extra: 1, id: 'a' }, command: 'listRemove', path: ['manualOrder'] }).isFail(),

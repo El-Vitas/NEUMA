@@ -108,7 +108,7 @@ export const PagesVerificationPanel = ({
 
   return (
     <Popover>
-      <PopoverTrigger className="min-h-11 rounded-none px-2 hover:bg-muted" disabled={isPending} type="button">
+      <PopoverTrigger className="hover:bg-muted min-h-11 rounded-none px-2" disabled={isPending} type="button">
         <PagesVerificationBadge status={status} />
       </PopoverTrigger>
       <PopoverContent align="end" className="space-y-3">

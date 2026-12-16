@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { NextIntlClientProvider } from 'next-intl';
 import type { PageTemplateListing } from '@/modules/pages/templates/types/pages.templates.types';
 import en from '../../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../../mocks/navigation.link.mock';
 
 const refresh = mock(() => undefined);
 let finishSettingDefault: () => void = () => undefined;
@@ -14,7 +15,7 @@ const setDefault = mock(
 );
 
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, href }: { children: unknown; href: string }) => <a href={href}>{children as never}</a>,
+  Link: MockNavigationLink,
   useRouter: () => ({ refresh }),
 }));
 mock.module('@/modules/pages/templates/server/actions/pages.templates.actions', () => ({

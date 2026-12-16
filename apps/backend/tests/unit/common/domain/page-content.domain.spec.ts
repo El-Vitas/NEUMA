@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import type { PageContent } from '@neuma/shared';
 import { extractPageContentMentionIds } from '@/common/domain/page-content.domain';
 
@@ -18,11 +18,11 @@ const contentWithMentions = (): PageContent => ({
 });
 
 describe('extractPageContentMentionIds', () => {
-  test('extracts every mentioned page id from valid page content', () => {
+  it('extracts every mentioned page id from valid page content', () => {
     expect(extractPageContentMentionIds(contentWithMentions())).toEqual(['page-a', 'page-b']);
   });
 
-  test('returns an empty list for content without mentions', () => {
+  it('returns an empty list for content without mentions', () => {
     const content: PageContent = {
       content: [{ content: [{ text: 'No mentions here', type: 'text' }], type: 'paragraph' }],
       schemaVersion: 1,
@@ -32,11 +32,11 @@ describe('extractPageContentMentionIds', () => {
     expect(extractPageContentMentionIds(content)).toEqual([]);
   });
 
-  test('returns null when the content does not match the page content contract', () => {
+  it('returns null when the content does not match the page content contract', () => {
     expect(extractPageContentMentionIds({ not: 'a page document' })).toBeNull();
   });
 
-  test('returns null for null content', () => {
+  it('returns null for null content', () => {
     expect(extractPageContentMentionIds(null)).toBeNull();
   });
 });

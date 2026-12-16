@@ -23,9 +23,10 @@ const readWindow = mock(async (_input: { search?: string; skip: number }) => ({
 mock.module('@/modules/pages/trash/server/actions/pages.trash.actions', () => ({
   readTrashedPagesWindowAction: readWindow,
 }));
+const TrashItemStub = ({ page }: { readonly page: TrashedPage }) => <li>{page.title}</li>;
 /** The row reaches server actions of its own, which refuse to load outside a server. */
 mock.module('@/modules/pages/trash/components/pages.trash.item', () => ({
-  PagesTrashItem: ({ page }: { readonly page: TrashedPage }) => <li>{page.title}</li>,
+  PagesTrashItem: TrashItemStub,
 }));
 
 const { PagesTrashMore } = await import('@/modules/pages/trash/components/pages.trash.more');

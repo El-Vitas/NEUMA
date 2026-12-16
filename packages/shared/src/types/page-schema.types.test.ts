@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import {
   PAGE_PROPERTY_TYPE,
   PAGE_PROPERTY_TYPE_VALUES,
@@ -8,7 +8,7 @@ import {
 } from './page-schema.types.js';
 
 describe('page schema contracts', () => {
-  test('exposes the canonical property type values', () => {
+  it('exposes the canonical property type values', () => {
     expect(PAGE_PROPERTY_TYPE_VALUES).toEqual([
       PAGE_PROPERTY_TYPE.TITLE,
       PAGE_PROPERTY_TYPE.RICH_TEXT,
@@ -34,7 +34,7 @@ describe('page schema contracts', () => {
     ]);
   });
 
-  test('exposes the canonical view type values', () => {
+  it('exposes the canonical view type values', () => {
     expect(PAGE_VIEW_TYPE_VALUES).toEqual([
       PAGE_VIEW_TYPE.TABLE,
       PAGE_VIEW_TYPE.BOARD,
@@ -46,7 +46,7 @@ describe('page schema contracts', () => {
     ]);
   });
 
-  test('exposes the canonical view outcome kinds', () => {
+  it('exposes the canonical view outcome kinds', () => {
     expect(Object.values(PAGE_VIEW_OUTCOME_KIND)).toEqual([
       'BANDED_ROWS',
       'FLAT_ROWS',

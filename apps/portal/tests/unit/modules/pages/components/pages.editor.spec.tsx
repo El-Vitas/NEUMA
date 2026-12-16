@@ -56,11 +56,13 @@ mock.module('@/modules/pages/appearance/server/actions/pages.icon.actions', () =
   setPageIconSymbolAction: async () => ({ data: undefined }),
   uploadPageIconImageAction: async () => ({ data: undefined }),
 }));
+const EditorCanvasStub = () => <div data-testid="page-editor-canvas" />;
+const AttachmentsStub = () => <div data-testid="page-attachments" />;
 mock.module('@/modules/pages/components/pages.prose-mirror.editor', () => ({
-  PagesProseMirrorEditor: () => <div data-testid="page-editor-canvas" />,
+  PagesProseMirrorEditor: EditorCanvasStub,
 }));
 mock.module('@/modules/pages/attachments/components/pages.attachments', () => ({
-  PagesAttachments: () => <div data-testid="page-attachments" />,
+  PagesAttachments: AttachmentsStub,
 }));
 
 const { PagesEditor } = await import('@/modules/pages/editor/components/pages.editor');

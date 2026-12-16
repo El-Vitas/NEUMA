@@ -23,7 +23,7 @@ export const PagesCollectionFilterCondition = ({ condition, filtering, path, pro
 
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-      <span className="w-24 shrink-0 truncate font-medium text-foreground text-sm" title={property.label}>
+      <span className="text-foreground w-24 shrink-0 truncate text-sm font-medium" title={property.label}>
         {property.label}
       </span>
       <Select
@@ -45,7 +45,7 @@ export const PagesCollectionFilterCondition = ({ condition, filtering, path, pro
       <PagesCollectionFilterValue condition={condition} filtering={filtering} path={path} property={property} />
       <Button
         aria-label={t('removeFilterFor', { property: property.label })}
-        className="ml-auto size-11 shrink-0 text-muted-foreground hover:text-destructive"
+        className="text-muted-foreground hover:text-destructive ml-auto size-11 shrink-0"
         disabled={filtering.isSaving}
         onClick={() => filtering.removeNode(path)}
         size="icon"

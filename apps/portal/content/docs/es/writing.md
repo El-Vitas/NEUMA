@@ -1,4 +1,5 @@
 ---
+
 title: Escribir en una página
 summary: Qué hace cada bloque del menú, lo que se convierte solo al escribir, los atajos y el menú de cada bloque.
 order: 3
@@ -145,36 +146,36 @@ el detalle de un cálculo.
 
 ## Lo que no está en el menú
 
-| Cómo aparece | Qué queda |
-|---|---|
-| Pegar un enlace | Se pregunta si dejarlo como enlace, como tarjeta o incrustado, cuando el sitio lo permite |
-| Arrastrar un bloque al costado de otro | Los dos quedan en columnas, y el ancho se reparte arrastrando el medio |
-| Soltar un archivo en la página | Se adjunta, y si es imagen, vídeo o audio se muestra |
-| Escribir `@` | Menciona una persona, una página o una fecha |
+| Cómo aparece                           | Qué queda                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Pegar un enlace                        | Se pregunta si dejarlo como enlace, como tarjeta o incrustado, cuando el sitio lo permite |
+| Arrastrar un bloque al costado de otro | Los dos quedan en columnas, y el ancho se reparte arrastrando el medio                    |
+| Soltar un archivo en la página         | Se adjunta, y si es imagen, vídeo o audio se muestra                                      |
+| Escribir `@`                           | Menciona una persona, una página o una fecha                                              |
 
 ## Lo que se convierte solo
 
 Al escribir estos caracteres, el bloque cambia sin tocar la barra.
 
-| Escribes | Queda |
-|---|---|
-| `# `, `## `, `### ` | Encabezado 1, 2 o 3 |
-| `- `, `* `, `+ ` | Lista con viñetas |
-| `1. ` | Lista numerada |
-| `[] ` o `[ ] ` | Lista de tareas |
-| `> ` | Cita |
-| `---` | Separador |
+| Escribes            | Queda                                           |
+| ------------------- | ----------------------------------------------- |
+| `# `, `## `, `### ` | Encabezado 1, 2 o 3                             |
+| `- `, `* `, `+ `    | Lista con viñetas                               |
+| `1. `               | Lista numerada                                  |
+| `[] ` o `[ ] `      | Lista de tareas                                 |
+| `> `                | Cita                                            |
+| `---`               | Separador                                       |
 | ` ``` ` o ` ```js ` | Bloque de código, con su lenguaje si lo nombras |
 
 Y dentro de una línea, sin salir de ella:
 
-| Escribes | Queda |
-|---|---|
-| `**negrita**` | **negrita** |
-| `*cursiva*` | *cursiva* |
-| `` `código` `` | `código` |
-| `~~tachado~~` | tachado |
-| `[texto](https://…)` | un enlace |
+| Escribes             | Queda       |
+| -------------------- | ----------- |
+| `**negrita**`        | **negrita** |
+| `*cursiva*`          | _cursiva_   |
+| `` `código` ``       | `código`    |
+| `~~tachado~~`        | tachado     |
+| `[texto](https://…)` | un enlace   |
 
 Si lo que querías era el carácter y no la conversión, Ctrl+Z inmediatamente después deshace
 la conversión y deja lo escrito.
@@ -184,38 +185,38 @@ la conversión y deja lo escrito.
 Con Ctrl+/ —o desde el asa que aparece a la izquierda al pasar el ratón— cada bloque ofrece
 lo suyo.
 
-| Acción | Qué hace |
-|---|---|
-| Convertir en | Cambia el bloque de tipo sin perder lo escrito |
-| Color del texto y Color de fondo | Tiñen el bloque |
-| Duplicar | Una copia justo debajo, con lo que cuelga de él |
-| Copiar enlace | Una dirección que lleva a ese bloque, no solo a la página |
-| Mover a… | Se lleva los bloques al final de otra página |
-| Sincronizar en otra página… | El mismo bloque pasa a verse también allá, y editarlo en cualquiera de las dos lo cambia en ambas |
-| Convertir en página | Los bloques se van a una página nueva, y aquí queda el enlace |
-| Comentar | Abre un hilo sobre ese bloque |
-| Eliminar | Quita el bloque y lo que cuelga de él |
+| Acción                           | Qué hace                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Convertir en                     | Cambia el bloque de tipo sin perder lo escrito                                                    |
+| Color del texto y Color de fondo | Tiñen el bloque                                                                                   |
+| Duplicar                         | Una copia justo debajo, con lo que cuelga de él                                                   |
+| Copiar enlace                    | Una dirección que lleva a ese bloque, no solo a la página                                         |
+| Mover a…                         | Se lleva los bloques al final de otra página                                                      |
+| Sincronizar en otra página…      | El mismo bloque pasa a verse también allá, y editarlo en cualquiera de las dos lo cambia en ambas |
+| Convertir en página              | Los bloques se van a una página nueva, y aquí queda el enlace                                     |
+| Comentar                         | Abre un hilo sobre ese bloque                                                                     |
+| Eliminar                         | Quita el bloque y lo que cuelga de él                                                             |
 
 ## Atajos de teclado
 
 En Mac, Ctrl es ⌘.
 
-| Atajo | Qué hace |
-|---|---|
-| Ctrl+B | Negrita |
-| Ctrl+I | Cursiva |
-| Ctrl+U | Subrayado |
-| Ctrl+Shift+S | Tachado |
-| Ctrl+E | Código |
-| Ctrl+K | Enlace |
-| Ctrl+F | Buscar en la página |
-| Ctrl+/ | Abrir las acciones del bloque |
-| Ctrl+D | Duplicar el bloque, con lo que cuelga de él |
-| Ctrl+Shift+↑ y Ctrl+Shift+↓ | Subir o bajar el bloque una posición |
-| Tab y Shift+Tab | Anidar el bloque bajo el anterior, o sacarlo |
-| Escape | Seleccionar el bloque completo |
-| Ctrl+A | Seleccionar el bloque y, otra vez, la página |
-| Ctrl+Shift+Retroceso | Eliminar los bloques seleccionados |
-| Ctrl+Z y Ctrl+Shift+Z | Deshacer y rehacer |
+| Atajo                       | Qué hace                                     |
+| --------------------------- | -------------------------------------------- |
+| Ctrl+B                      | Negrita                                      |
+| Ctrl+I                      | Cursiva                                      |
+| Ctrl+U                      | Subrayado                                    |
+| Ctrl+Shift+S                | Tachado                                      |
+| Ctrl+E                      | Código                                       |
+| Ctrl+K                      | Enlace                                       |
+| Ctrl+F                      | Buscar en la página                          |
+| Ctrl+/                      | Abrir las acciones del bloque                |
+| Ctrl+D                      | Duplicar el bloque, con lo que cuelga de él  |
+| Ctrl+Shift+↑ y Ctrl+Shift+↓ | Subir o bajar el bloque una posición         |
+| Tab y Shift+Tab             | Anidar el bloque bajo el anterior, o sacarlo |
+| Escape                      | Seleccionar el bloque completo               |
+| Ctrl+A                      | Seleccionar el bloque y, otra vez, la página |
+| Ctrl+Shift+Retroceso        | Eliminar los bloques seleccionados           |
+| Ctrl+Z y Ctrl+Shift+Z       | Deshacer y rehacer                           |
 
 La misma lista está en el botón **Atajos de teclado**, al final de cada página.

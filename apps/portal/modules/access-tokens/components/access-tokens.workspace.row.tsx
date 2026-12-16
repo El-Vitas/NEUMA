@@ -17,23 +17,23 @@ export const AccessTokensWorkspaceRow = ({ token }: IProps) => {
 
   return (
     <TableRow>
-      <TableCell className="min-w-40 whitespace-normal px-4 py-3 align-top">
-        <span className="block font-medium text-foreground">{token.name}</span>
-        <span className="block font-mono text-muted-foreground text-xs">
+      <TableCell className="min-w-40 px-4 py-3 align-top whitespace-normal">
+        <span className="text-foreground block font-medium">{token.name}</span>
+        <span className="text-muted-foreground block font-mono text-xs">
           {token.displayPrefix}
           {ACCESS_TOKEN_PREFIX_ELLIPSIS}
         </span>
-        <span className="mt-1 block text-muted-foreground text-sm">
+        <span className="text-muted-foreground mt-1 block text-sm">
           {t('workspace.ownedBy', { name: token.owner.name })}
         </span>
       </TableCell>
-      <TableCell className="min-w-56 whitespace-normal px-4 py-3 align-top">
+      <TableCell className="min-w-56 px-4 py-3 align-top whitespace-normal">
         <AccessTokensSummary token={token} />
       </TableCell>
-      <TableCell className="min-w-24 whitespace-normal px-4 py-3 align-top">
+      <TableCell className="min-w-24 px-4 py-3 align-top whitespace-normal">
         {token.lastUsedAt === null ? t('neverUsed') : formatDate(token.lastUsedAt, { includeTime: false, locale })}
       </TableCell>
-      <TableCell className="min-w-24 whitespace-normal px-4 py-3 align-top">
+      <TableCell className="min-w-24 px-4 py-3 align-top whitespace-normal">
         {token.expiresAt === null ? t('noExpiry') : formatDate(token.expiresAt, { includeTime: false, locale })}
       </TableCell>
       <TableCell className="px-4 py-3 align-top">

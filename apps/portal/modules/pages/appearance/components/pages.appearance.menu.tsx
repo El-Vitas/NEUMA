@@ -44,7 +44,7 @@ export const PagesAppearanceMenu = ({ onTextSizeChange, onTypographyChange, pref
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t('title')}
-          className="flex min-h-11 min-w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex min-h-11 min-w-11 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none"
           type="button"
         >
           <Type aria-hidden="true" className="size-4" />
@@ -69,7 +69,7 @@ export const PagesAppearanceMenu = ({ onTextSizeChange, onTypographyChange, pref
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <p className="px-2 py-1.5 text-muted-foreground text-xs">{t('scopeNote')}</p>
+        <p className="text-muted-foreground px-2 py-1.5 text-xs">{t('scopeNote')}</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );

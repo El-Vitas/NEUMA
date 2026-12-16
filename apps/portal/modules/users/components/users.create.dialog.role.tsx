@@ -17,14 +17,14 @@ export const UsersCreateDialogRole = ({ onChange, value }: IProps) => {
 
   return (
     <fieldset className="m-0 min-w-0 space-y-1 border-0 p-0">
-      <legend className="mb-1 font-medium text-foreground text-sm">{t('role')}</legend>
+      <legend className="text-foreground mb-1 text-sm font-medium">{t('role')}</legend>
       {USER_ROLE_VALUES.map((role) => {
         const radioId = `${idPrefix}-${role}`;
         return (
           <div className="flex min-h-11 items-center gap-3" key={role}>
             <input
               checked={value === role}
-              className="size-4 accent-primary"
+              className="accent-primary size-4"
               id={radioId}
               name={idPrefix}
               onChange={() => onChange(role)}

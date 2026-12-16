@@ -68,10 +68,7 @@ export interface PageQueryAggregationsReducer {
 }
 
 export type PageQueryReducer =
-  | PageQueryAggregationsReducer
-  | PageQueryGroupResultsReducer
-  | PageQueryGroupsReducer
-  | PageQueryResultsReducer;
+  PageQueryAggregationsReducer | PageQueryGroupResultsReducer | PageQueryGroupsReducer | PageQueryResultsReducer;
 
 export interface PageQueryRequest {
   readonly quickFilter?: PageFilter | undefined;

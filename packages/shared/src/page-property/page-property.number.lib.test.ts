@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { DEFAULT_PAGE_PROPERTY_CONFIG } from './page-property.config.lib.js';
 import {
   formatPageComputedNumber,
@@ -15,18 +15,18 @@ const config = (changes: Partial<typeof DEFAULT_PAGE_PROPERTY_CONFIG>) => ({
 });
 
 describe('hasAllowedDecimals', () => {
-  test('accepts anything when the decimals are free', () => {
+  it('accepts anything when the decimals are free', () => {
     expect(hasAllowedDecimals(1.23456, config({}))).toBe(true);
   });
 
-  test('refuses a value with more decimals than configured', () => {
+  it('refuses a value with more decimals than configured', () => {
     expect(hasAllowedDecimals(1.25, config({ decimals: 2 }))).toBe(true);
     expect(hasAllowedDecimals(1.255, config({ decimals: 2 }))).toBe(false);
     expect(hasAllowedDecimals(7, config({ decimals: 0 }))).toBe(true);
     expect(hasAllowedDecimals(7.5, config({ decimals: 0 }))).toBe(false);
   });
 
-  test('counts the decimals of a percent as they are read, not as they are stored', () => {
+  it('counts the decimals of a percent as they are read, not as they are stored', () => {
     const percent = config({ decimals: 1, numberFormat: PAGE_NUMBER_FORMAT.PERCENT });
 
     expect(hasAllowedDecimals(0.255, percent)).toBe(true);
@@ -35,7 +35,7 @@ describe('hasAllowedDecimals', () => {
 });
 
 describe('percent conversion', () => {
-  test('turns what a person reads into the stored fraction and back without float noise', () => {
+  it('turns what a person reads into the stored fraction and back without float noise', () => {
     expect(percentToFraction(25)).toBe(0.25);
     expect(percentToFraction(7)).toBe(0.07);
     expect(fractionToPercent(0.07)).toBe(7);
@@ -44,14 +44,14 @@ describe('percent conversion', () => {
 });
 
 describe('formatPageComputedNumber', () => {
-  test('rounds to two decimals and trims the zeros when the column sets none', () => {
+  it('rounds to two decimals and trims the zeros when the column sets none', () => {
     expect(formatPageComputedNumber(10 / 3, config({}))).toBe('3.33');
     expect(formatPageComputedNumber(1.25, config({}))).toBe('1.25');
     expect(formatPageComputedNumber(30, config({}))).toBe('30');
     expect(formatPageComputedNumber(0.1 + 0.2, config({}))).toBe('0.3');
   });
 
-  test('follows the number format and the decimals of the column when it sets them', () => {
+  it('follows the number format and the decimals of the column when it sets them', () => {
     expect(formatPageComputedNumber(10 / 3, config({ decimals: 1 }))).toBe('3.3');
     expect(formatPageComputedNumber(0.255, config({ numberFormat: PAGE_NUMBER_FORMAT.PERCENT }))).toBe('25.5%');
     expect(
@@ -61,17 +61,17 @@ describe('formatPageComputedNumber', () => {
 });
 
 describe('formatPageNumber', () => {
-  test('writes a plain number as it is, or with the decimals configured', () => {
+  it('writes a plain number as it is, or with the decimals configured', () => {
     expect(formatPageNumber(1234.5, config({}))).toBe('1234.5');
     expect(formatPageNumber(1234.5, config({ decimals: 2 }))).toBe('1234.50');
   });
 
-  test('writes a fraction as a percent', () => {
+  it('writes a fraction as a percent', () => {
     expect(formatPageNumber(0.25, config({ numberFormat: PAGE_NUMBER_FORMAT.PERCENT }))).toBe('25%');
     expect(formatPageNumber(0.255, config({ decimals: 1, numberFormat: PAGE_NUMBER_FORMAT.PERCENT }))).toBe('25.5%');
   });
 
-  test('writes money with its currency code', () => {
+  it('writes money with its currency code', () => {
     expect(
       formatPageNumber(1500, config({ currency: 'CLP', decimals: 0, numberFormat: PAGE_NUMBER_FORMAT.CURRENCY })),
     ).toBe('CLP 1500');

@@ -24,7 +24,7 @@ export const PagesCoverField = ({ controller }: IProps) => {
         aria-busy={controller.isPending}
         aria-label={t('menuLabel')}
         className={cn(
-          'grid size-11 place-items-center text-muted-foreground hover:text-foreground',
+          'text-muted-foreground hover:text-foreground grid size-11 place-items-center',
           FOCUS_RING_CLASS,
           controller.isPending && 'opacity-50',
         )}

@@ -21,7 +21,7 @@ interface MobileFiltersProps<TData extends RowData> {
 export const MobileFilters = <TData extends RowData>({ columns, isFiltered, onReset }: MobileFiltersProps<TData>) => {
   const t = useTranslations('common');
   return (
-    <div className="flex flex-col gap-3 border-border border-t p-3">
+    <div className="border-border flex flex-col gap-3 border-t p-3">
       {columns.map((column) => {
         const meta = column.columnDef.meta;
         if (meta?.variant === 'select') {
@@ -43,7 +43,7 @@ export const MobileFilters = <TData extends RowData>({ columns, isFiltered, onRe
         if (meta?.variant === 'text') {
           return (
             <div className="flex flex-col gap-1.5" key={column.id}>
-              <label className="font-medium text-muted-foreground text-xs" htmlFor={column.id}>
+              <label className="text-muted-foreground text-xs font-medium" htmlFor={column.id}>
                 {meta.label ?? column.id}
               </label>
               <Input

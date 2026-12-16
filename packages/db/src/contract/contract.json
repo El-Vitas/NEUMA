@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "AccessToken": {
       "model": "AccessToken",
@@ -3572,6 +3572,13 @@
           },
           "table": {
             "AccessToken": {
+              "checks": [
+                {
+                  "expression": "array_position(\"allSpacesPermissions\", NULL) IS NULL",
+                  "name": "AccessToken_allSpacesPermissions_elem_not_null_7c19cebc",
+                  "prefix": "AccessToken_allSpacesPermissions_elem_not_null"
+                }
+              ],
               "columns": {
                 "allSpacesPermissions": {
                   "codecId": "pg/text@1",
@@ -3583,9 +3590,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": false
                 },
                 "createdAt": {
@@ -3721,6 +3725,13 @@
               ]
             },
             "AccessTokenGrant": {
+              "checks": [
+                {
+                  "expression": "array_position(\"permissions\", NULL) IS NULL",
+                  "name": "AccessTokenGrant_permissions_elem_not_null_318e2952",
+                  "prefix": "AccessTokenGrant_permissions_elem_not_null"
+                }
+              ],
               "columns": {
                 "id": {
                   "codecId": "pg/text@1",
@@ -3733,9 +3744,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": false
                 },
                 "spaceId": {
@@ -3750,6 +3758,28 @@
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AccessTokenGrant_spaceId_idx"
+                  },
+                  "name": "AccessTokenGrant_spaceId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "spaceId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AccessTokenGrant"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Space"
+                  }
+                },
                 {
                   "index": {
                     "unique": [
@@ -3773,28 +3803,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "AccessToken"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "AccessTokenGrant_spaceId_idx"
-                  },
-                  "name": "AccessTokenGrant_spaceId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "spaceId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "AccessTokenGrant"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Space"
                   }
                 }
               ],
@@ -3824,6 +3832,13 @@
               ]
             },
             "AccessTokenPageGrant": {
+              "checks": [
+                {
+                  "expression": "array_position(\"permissions\", NULL) IS NULL",
+                  "name": "AccessTokenPageGrant_permissions_elem_not_null_318e2952",
+                  "prefix": "AccessTokenPageGrant_permissions_elem_not_null"
+                }
+              ],
               "columns": {
                 "id": {
                   "codecId": "pg/text@1",
@@ -3841,9 +3856,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": false
                 },
                 "tokenId": {
@@ -3853,6 +3865,28 @@
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AccessTokenPageGrant_pageId_idx"
+                  },
+                  "name": "AccessTokenPageGrant_pageId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "pageId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AccessTokenPageGrant"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Block"
+                  }
+                },
                 {
                   "index": {
                     "unique": [
@@ -3876,28 +3910,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "AccessToken"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "AccessTokenPageGrant_pageId_idx"
-                  },
-                  "name": "AccessTokenPageGrant_pageId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "pageId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "AccessTokenPageGrant"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Block"
                   }
                 }
               ],
@@ -3927,6 +3939,13 @@
               ]
             },
             "AgentAction": {
+              "checks": [
+                {
+                  "expression": "array_position(\"blockIds\", NULL) IS NULL",
+                  "name": "AgentAction_blockIds_elem_not_null_f1ff1a53",
+                  "prefix": "AgentAction_blockIds_elem_not_null"
+                }
+              ],
               "columns": {
                 "blockIds": {
                   "codecId": "pg/text@1",
@@ -3938,9 +3957,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": false
                 },
                 "createdAt": {
@@ -4056,6 +4072,13 @@
               "uniques": []
             },
             "Block": {
+              "checks": [
+                {
+                  "expression": "array_position(\"children\", NULL) IS NULL",
+                  "name": "Block_children_elem_not_null_07427b58",
+                  "prefix": "Block_children_elem_not_null"
+                }
+              ],
               "columns": {
                 "alive": {
                   "codecId": "pg/bool@1",
@@ -4085,9 +4108,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": false
                 },
                 "createdAt": {
@@ -4238,14 +4258,14 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Block_spaceId_lifecycle_idx"
+                    "name": "Block_ownerId_idx"
                   },
-                  "name": "Block_spaceId_fkey",
-                  "onDelete": "cascade",
+                  "name": "Block_ownerId_fkey",
+                  "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "spaceId"
+                      "ownerId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Block"
@@ -4255,7 +4275,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Space"
+                    "tableName": "User"
                   }
                 },
                 {
@@ -4281,12 +4301,15 @@
                   }
                 },
                 {
-                  "name": "Block_verifiedById_fkey",
-                  "onDelete": "setNull",
+                  "index": {
+                    "name": "Block_spaceId_lifecycle_idx"
+                  },
+                  "name": "Block_spaceId_fkey",
+                  "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "verifiedById"
+                      "spaceId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Block"
@@ -4296,19 +4319,16 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "User"
+                    "tableName": "Space"
                   }
                 },
                 {
-                  "index": {
-                    "name": "Block_ownerId_idx"
-                  },
-                  "name": "Block_ownerId_fkey",
+                  "name": "Block_verifiedById_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "ownerId"
+                      "verifiedById"
                     ],
                     "namespaceId": "public",
                     "tableName": "Block"
@@ -4451,14 +4471,14 @@
                 },
                 {
                   "index": {
-                    "name": "BlockLink_targetBlockId_idx"
+                    "name": "BlockLink_sourcePageId_idx"
                   },
-                  "name": "BlockLink_targetBlockId_fkey",
+                  "name": "BlockLink_sourcePageId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "targetBlockId"
+                      "sourcePageId"
                     ],
                     "namespaceId": "public",
                     "tableName": "BlockLink"
@@ -4473,14 +4493,14 @@
                 },
                 {
                   "index": {
-                    "name": "BlockLink_sourcePageId_idx"
+                    "name": "BlockLink_targetBlockId_idx"
                   },
-                  "name": "BlockLink_sourcePageId_fkey",
+                  "name": "BlockLink_targetBlockId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "sourcePageId"
+                      "targetBlockId"
                     ],
                     "namespaceId": "public",
                     "tableName": "BlockLink"
@@ -4562,28 +4582,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "BlockTransaction_userId_idx"
-                  },
-                  "name": "BlockTransaction_userId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "BlockTransaction"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "index": {
                     "name": "BlockTransaction_spaceId_idx"
                   },
                   "name": "BlockTransaction_spaceId_fkey",
@@ -4602,6 +4600,28 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Space"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "BlockTransaction_userId_idx"
+                  },
+                  "name": "BlockTransaction_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BlockTransaction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 }
               ],
@@ -5015,25 +5035,6 @@
               },
               "foreignKeys": [
                 {
-                  "name": "Notification_recipientId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "recipientId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Notification"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
                   "index": {
                     "name": "Notification_blockId_idx"
                   },
@@ -5053,6 +5054,28 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Block"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Notification_commentId_idx"
+                  },
+                  "name": "Notification_commentId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "commentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notification"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Comment"
                   }
                 },
                 {
@@ -5078,15 +5101,12 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "Notification_commentId_idx"
-                  },
-                  "name": "Notification_commentId_fkey",
+                  "name": "Notification_recipientId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "commentId"
+                      "recipientId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Notification"
@@ -5096,7 +5116,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Comment"
+                    "tableName": "User"
                   }
                 }
               ],
@@ -5185,6 +5205,25 @@
               },
               "foreignKeys": [
                 {
+                  "name": "PageFavorite_pageId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "pageId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PageFavorite"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Block"
+                  }
+                },
+                {
                   "index": {
                     "name": "PageFavorite_userId_order_idx"
                   },
@@ -5204,25 +5243,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
-                  }
-                },
-                {
-                  "name": "PageFavorite_pageId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "pageId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "PageFavorite"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Block"
                   }
                 }
               ],
@@ -5463,6 +5483,13 @@
               ]
             },
             "PageSchemaView": {
+              "checks": [
+                {
+                  "expression": "array_position(\"manualOrder\", NULL) IS NULL",
+                  "name": "PageSchemaView_manualOrder_elem_not_null_60de38de",
+                  "prefix": "PageSchemaView_manualOrder_elem_not_null"
+                }
+              ],
               "columns": {
                 "configuration": {
                   "codecId": "pg/jsonb@1",
@@ -5498,9 +5525,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": true
                 },
                 "name": {
@@ -5900,6 +5924,13 @@
               "uniques": []
             },
             "Space": {
+              "checks": [
+                {
+                  "expression": "array_position(\"rootPageIds\", NULL) IS NULL",
+                  "name": "Space_rootPageIds_elem_not_null_054e7529",
+                  "prefix": "Space_rootPageIds_elem_not_null"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -5954,9 +5985,6 @@
                   "many": {
                     "elementNullable": false
                   },
-                  "noCheck": [
-                    "elementNotNull"
-                  ],
                   "nullable": false
                 },
                 "slug": {
@@ -5996,28 +6024,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Space_workspaceId_order_idx"
-                  },
-                  "name": "Space_workspaceId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "workspaceId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Space"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Workspace"
-                  }
-                },
-                {
-                  "index": {
                     "name": "Space_ownerId_idx"
                   },
                   "name": "Space_ownerId_fkey",
@@ -6036,6 +6042,28 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Space_workspaceId_order_idx"
+                  },
+                  "name": "Space_workspaceId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "workspaceId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Space"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workspace"
                   }
                 }
               ],
@@ -6392,6 +6420,28 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "WorkspaceMember_userId_idx"
+                  },
+                  "name": "WorkspaceMember_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "WorkspaceMember"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
                     "unique": [
                       "workspaceId",
                       "userId"
@@ -6413,28 +6463,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Workspace"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "WorkspaceMember_userId_idx"
-                  },
-                  "name": "WorkspaceMember_userId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "WorkspaceMember"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
                   }
                 }
               ],
@@ -6556,10 +6584,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0d86e5905915870daf38c15e50e41d04dfa344e3055d253005cfcc69d7bcac17"
+    "storageHash": "01e745a958bfe2986af47739eda9fc552ec7d636ca8b6bfb12c270a34d2fec0d"
   },
   "execution": {
-    "executionHash": "3d33d8085b294f7bd41d64520ac2b5e978652367341ecedffab1dd3ec52fb50a",
+    "executionHash": "b6d4542337a2bc485314050088f8718a41d598fbb230f727e4b7bf38e7a16106",
     "mutations": {
       "defaults": [
         {
@@ -6897,33 +6925,28 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

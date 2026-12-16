@@ -28,7 +28,7 @@ export const PagesIconColorPicker = ({ onChoose, selected }: IProps) => {
       <PopoverTrigger asChild>
         <button
           aria-label={t('chooseColor')}
-          className="grid size-11 shrink-0 place-items-center hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center focus-visible:ring-2 focus-visible:outline-none"
           title={t(`colors.${selected}`)}
           type="button"
         >
@@ -45,7 +45,7 @@ export const PagesIconColorPicker = ({ onChoose, selected }: IProps) => {
               aria-label={t(`colors.${color}`)}
               aria-pressed={color === selected}
               className={cn(
-                'grid size-11 place-items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'focus-visible:ring-ring grid size-11 place-items-center rounded-sm focus-visible:ring-2 focus-visible:outline-none',
                 color === selected ? 'bg-muted' : 'hover:bg-muted',
               )}
               key={color}

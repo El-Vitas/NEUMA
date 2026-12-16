@@ -108,7 +108,7 @@ export const PagesCollectionTableHeaderCell = ({
         {columns !== null && movable && (
           <button
             aria-label={t('moveTableColumn', { column: label })}
-            className="-ml-1 cursor-grab text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring -ml-1 cursor-grab focus-visible:outline-2"
             data-testid="table-column-handle"
             draggable
             onDragEnd={onDragEnd}
@@ -125,7 +125,7 @@ export const PagesCollectionTableHeaderCell = ({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={t('tableColumnActions', { column: label })}
-              className="text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="text-muted-foreground hover:text-foreground focus-visible:outline-ring focus-visible:outline-2"
               data-testid="table-column-menu"
               type="button"
             >
@@ -163,7 +163,7 @@ export const PagesCollectionTableHeaderCell = ({
         <button
           aria-label={t('resizeColumn', { column: label })}
           /* Inside the cell and above it: half outside, the next column covered the handle. */
-          className="absolute inset-y-0 right-0 z-30 w-3 cursor-col-resize hover:bg-primary/40 focus-visible:outline-2 focus-visible:outline-ring"
+          className="hover:bg-primary/40 focus-visible:outline-ring absolute inset-y-0 right-0 z-30 w-3 cursor-col-resize focus-visible:outline-2"
           data-testid="table-column-resize"
           onKeyDown={answerResizeKey}
           onPointerDown={startResizing}

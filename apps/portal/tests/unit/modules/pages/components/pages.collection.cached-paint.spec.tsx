@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { PAGE_COLLECTION_CACHE_CONTEXT } from '@/modules/pages/collections/constants/pages.view-cache.context.constants';
 import { buildViewCacheKey, toCachedView } from '@/modules/pages/collections/lib/pages.view-cache.lib';
 import type { PageRow, PageSchema, PageSchemaProperty } from '@/modules/pages/collections/types/pages.schema.types';
@@ -13,6 +13,7 @@ import { createMemoryStorage } from '@/modules/pages/local-cache/lib/local-cache
 import { createOutbox } from '@/modules/pages/local-cache/lib/local-cache.outbox.lib';
 import { openLocalCache } from '@/modules/pages/local-cache/lib/local-cache.store.lib';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 import { asPropertyOptions, defaultConfig } from '../lib/pages.options.fixture';
 import { buildView } from '../lib/pages.views.fixture';
 
@@ -21,9 +22,7 @@ let changesAnswer: unknown = null;
 let searchParamsText = 'view=Board';
 
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, scroll: _scroll, ...rest }: ComponentProps<'a'> & { scroll?: boolean }) => (
-    <a {...rest}>{children}</a>
-  ),
+  Link: MockNavigationLink,
   useRouter: () => ({ refresh: () => undefined, replace: () => undefined }),
 }));
 mock.module('next/navigation', () => ({

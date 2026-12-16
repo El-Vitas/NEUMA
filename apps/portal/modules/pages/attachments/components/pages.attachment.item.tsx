@@ -55,13 +55,13 @@ export const PagesAttachmentItem = ({ attachment, canEdit, onDeleted }: IProps) 
 
   const isBusy = isPending || isDeleting;
   return (
-    <li className="flex min-w-0 flex-wrap items-center justify-between gap-3 border border-border bg-card p-3">
+    <li className="border-border bg-card flex min-w-0 flex-wrap items-center justify-between gap-3 border p-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-foreground text-sm">
+        <p className="text-foreground truncate text-sm">
           <span className="sr-only">{tPanel('columns.name')}</span>
           {attachment.originalFilename}
         </p>
-        <dl className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
+        <dl className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
           <div className="flex gap-1">
             <dt className="sr-only">{tPanel('columns.type')}</dt>
             <dd>{formatAttachmentType(attachment.mimeType)}</dd>
@@ -79,7 +79,7 @@ export const PagesAttachmentItem = ({ attachment, canEdit, onDeleted }: IProps) 
       <div className="flex flex-wrap gap-2">
         <button
           aria-label={t('downloadNamed', { name: attachment.originalFilename })}
-          className="min-h-11 border border-border px-3 text-foreground text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          className="border-border text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 border px-3 text-xs focus-visible:ring-2"
           disabled={isBusy}
           onClick={download}
           type="button"
@@ -89,7 +89,7 @@ export const PagesAttachmentItem = ({ attachment, canEdit, onDeleted }: IProps) 
         {canEdit && (
           <button
             aria-label={t('deleteNamed', { name: attachment.originalFilename })}
-            className="min-h-11 border border-destructive/40 px-3 text-destructive text-xs hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-destructive/40 text-destructive hover:bg-destructive/10 focus-visible:ring-ring min-h-11 border px-3 text-xs focus-visible:ring-2"
             disabled={isBusy}
             onClick={() => setIsConfirmingDelete(true)}
             type="button"

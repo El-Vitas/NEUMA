@@ -41,15 +41,15 @@ export const PagesInboxBell = () => {
         >
           <Bell aria-hidden="true" />
           {badge !== null && (
-            <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center bg-primary px-1 font-medium text-[10px]/4 text-primary-foreground tabular-nums">
+            <span className="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center px-1 text-[10px]/4 font-medium tabular-nums">
               {badge}
             </span>
           )}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] p-0">
-        <div className="flex items-center justify-between gap-2 border-border border-b px-3 py-2">
-          <h2 className="font-medium text-sm">{t('title')}</h2>
+        <div className="border-border flex items-center justify-between gap-2 border-b px-3 py-2">
+          <h2 className="text-sm font-medium">{t('title')}</h2>
           <Button
             className="min-h-11"
             disabled={inbox.isBusy || inbox.unreadCount === 0}
@@ -61,9 +61,9 @@ export const PagesInboxBell = () => {
             {t('markAll')}
           </Button>
         </div>
-        {inbox.status === 'failed' && <p className="px-3 py-4 text-destructive text-sm">{t('loadFailed')}</p>}
+        {inbox.status === 'failed' && <p className="text-destructive px-3 py-4 text-sm">{t('loadFailed')}</p>}
         {inbox.status === 'ready' && inbox.notifications.length === 0 && (
-          <p className="px-3 py-4 text-muted-foreground text-sm">{t('empty')}</p>
+          <p className="text-muted-foreground px-3 py-4 text-sm">{t('empty')}</p>
         )}
         <ul className="max-h-96 overflow-y-auto">
           {inbox.notifications.map((notification) => (

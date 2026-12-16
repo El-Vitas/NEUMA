@@ -17,7 +17,7 @@ export const MCP_WEB_REQUEST_ORIGIN = 'http://mcp.local';
 /** Client id reported to the SDK for personal-token callers. */
 export const MCP_ACCESS_TOKEN_CLIENT_ID = 'neuma-access-token';
 
-export const MCP_SERVER_INFO = { name: 'neuma', version: '0.1.0' } as const;
+export const MCP_SERVER_INFO = { name: 'neuma', version: '1.0.0' } as const;
 
 /** Renaming one breaks the configuration of anyone already using it. */
 export const MCP_TOOL_NAMES = {

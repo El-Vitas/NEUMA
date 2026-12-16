@@ -185,13 +185,13 @@ export const PagesCollectionBoard = ({
         {(isBanded ? drag.bands : drag.bands.slice(0, 1)).map((band) => (
           <section aria-label={isBanded ? band.label : undefined} data-testid="collection-board-band" key={band.key}>
             {isBanded && (
-              <h3 className="flex items-center gap-2 pb-2 font-medium text-foreground text-sm">
+              <h3 className="text-foreground flex items-center gap-2 pb-2 text-sm font-medium">
                 <span
                   aria-hidden="true"
                   className={cn('size-2 shrink-0 rounded-full', readPageOptionDotClass(band.color))}
                 />
                 {band.key === UNASSIGNED_GROUP_KEY ? t('collection.unassignedGroup') : band.label}
-                <span className="font-normal text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground font-normal tabular-nums">
                   <PagesCollectionGroupCount
                     aggregates={aggregates}
                     bandKey={band.key}
@@ -237,7 +237,7 @@ export const PagesCollectionBoard = ({
                     onColumnOver={() => columnDrag.onOver(null)}
                   />
                   <Button
-                    className="w-40 justify-start rounded-lg text-muted-foreground text-xs hover:text-foreground"
+                    className="text-muted-foreground hover:text-foreground w-40 justify-start rounded-lg text-xs"
                     data-testid="board-toggle-unassigned"
                     disabled={columns.isBusy}
                     onClick={columns.toggleUnassignedColumn}

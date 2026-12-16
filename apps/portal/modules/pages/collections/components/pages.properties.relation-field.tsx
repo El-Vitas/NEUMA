@@ -50,12 +50,12 @@ export const PagesPropertiesRelationField = ({
       id={fieldId}
     >
       {editing.shown.map((row) => (
-        <span className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 text-sm" key={row.id}>
+        <span className="bg-muted inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm" key={row.id}>
           {row.title === '' ? untitled : row.title}
           {!disabled && (
             <button
               aria-label={t('properties.relationRemove', { title: row.title === '' ? untitled : row.title })}
-              className="inline-flex size-5 items-center justify-center rounded-sm hover:bg-background"
+              className="hover:bg-background inline-flex size-5 items-center justify-center rounded-sm"
               disabled={editing.isChanging}
               onClick={() => editing.remove(row)}
               type="button"
@@ -89,16 +89,16 @@ export const PagesPropertiesRelationField = ({
               value={query}
             />
             {editing.candidates === null ? (
-              <p className="px-1 text-muted-foreground text-sm">{t('properties.relationLoading')}</p>
+              <p className="text-muted-foreground px-1 text-sm">{t('properties.relationLoading')}</p>
             ) : (
               <ul className="max-h-64 overflow-y-auto">
                 {candidates.length === 0 && (
-                  <li className="px-1 text-muted-foreground text-sm">{t('properties.relationNone')}</li>
+                  <li className="text-muted-foreground px-1 text-sm">{t('properties.relationNone')}</li>
                 )}
                 {candidates.map((row) => (
                   <li key={row.id}>
                     <button
-                      className="flex min-h-11 w-full items-center px-2 text-left text-sm hover:bg-muted"
+                      className="hover:bg-muted flex min-h-11 w-full items-center px-2 text-left text-sm"
                       disabled={editing.isChanging}
                       onClick={() => editing.add(row)}
                       type="button"
@@ -108,7 +108,7 @@ export const PagesPropertiesRelationField = ({
                   </li>
                 ))}
                 {editing.candidates.length >= PAGE_RELATION_PICKER_VISIBLE_LIMIT && (
-                  <li className="px-1 pt-1 text-muted-foreground text-xs">{t('properties.relationMore')}</li>
+                  <li className="text-muted-foreground px-1 pt-1 text-xs">{t('properties.relationMore')}</li>
                 )}
               </ul>
             )}

@@ -13,38 +13,40 @@ const attachment = {
   uploadedBy: 'Jane Doe',
 };
 
+const EditorStub = ({
+  ancestors,
+  attachments,
+  blockSync,
+  canEdit,
+  currentUserId,
+  isBlockSyncUnavailable,
+  page,
+  references,
+}: {
+  readonly ancestors: readonly { readonly id: string }[];
+  readonly attachments: readonly (typeof attachment)[];
+  readonly blockSync?: readonly unknown[] | null;
+  readonly canEdit: boolean;
+  readonly currentUserId?: string;
+  readonly isBlockSyncUnavailable?: boolean;
+  readonly page: { readonly id: string };
+  readonly references: readonly { readonly id: string }[];
+}) => (
+  <div
+    data-attachment-count={attachments.length}
+    data-block-count={blockSync?.length ?? 'none'}
+    data-block-unavailable={String(isBlockSyncUnavailable ?? false)}
+    data-can-edit={String(canEdit)}
+    data-page-id={page.id}
+    data-parent-page-ids={ancestors.map((candidate) => candidate.id).join(',')}
+    data-reference-ids={references.map((candidate) => candidate.id).join(',')}
+    data-testid="selected-page"
+    data-user-id={currentUserId ?? 'none'}
+  />
+);
+
 mock.module('@/modules/pages/editor/components/pages.editor', () => ({
-  PagesEditor: ({
-    ancestors,
-    attachments,
-    blockSync,
-    canEdit,
-    currentUserId,
-    isBlockSyncUnavailable,
-    page,
-    references,
-  }: {
-    readonly ancestors: readonly { readonly id: string }[];
-    readonly attachments: readonly (typeof attachment)[];
-    readonly blockSync?: readonly unknown[] | null;
-    readonly canEdit: boolean;
-    readonly currentUserId?: string;
-    readonly isBlockSyncUnavailable?: boolean;
-    readonly page: { readonly id: string };
-    readonly references: readonly { readonly id: string }[];
-  }) => (
-    <div
-      data-attachment-count={attachments.length}
-      data-block-count={blockSync?.length ?? 'none'}
-      data-block-unavailable={String(isBlockSyncUnavailable ?? false)}
-      data-can-edit={String(canEdit)}
-      data-page-id={page.id}
-      data-parent-page-ids={ancestors.map((candidate) => candidate.id).join(',')}
-      data-reference-ids={references.map((candidate) => candidate.id).join(',')}
-      data-testid="selected-page"
-      data-user-id={currentUserId ?? 'none'}
-    />
-  ),
+  PagesEditor: EditorStub,
 }));
 
 mock.module('next/navigation', () => ({

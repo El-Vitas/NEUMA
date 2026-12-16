@@ -22,14 +22,14 @@ export const PagesCollectionTimelineHeader = ({ pixelsPerDay, scale, ticks, tota
 
   return (
     <div
-      className="flex border-border border-b bg-muted/40 text-muted-foreground text-xs"
+      className="border-border bg-muted/40 text-muted-foreground flex border-b text-xs"
       data-testid="timeline-header"
     >
-      <div className="sticky left-0 z-20 shrink-0 bg-surface" style={{ width: PAGE_TIMELINE_LABEL_WIDTH }} />
+      <div className="bg-surface sticky left-0 z-20 shrink-0" style={{ width: PAGE_TIMELINE_LABEL_WIDTH }} />
       <div className="relative h-8 shrink-0" style={{ width: totalWidth }}>
         {ticks.map((tick) => (
           <span
-            className="absolute inset-y-0 truncate border-border border-l px-1 py-1.5 first-letter:uppercase"
+            className="border-border absolute inset-y-0 truncate border-l px-1 py-1.5 first-letter:uppercase"
             key={tick.day}
             style={{ left: tick.offsetDays * pixelsPerDay, width: tick.spanDays * pixelsPerDay }}
           >

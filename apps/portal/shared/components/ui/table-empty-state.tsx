@@ -11,7 +11,7 @@ interface IProps {
 const TableEmptyState = ({ message, action, className, colSpan }: IProps) => {
   return (
     <tr>
-      <td className={cn('px-4 py-16 text-center text-muted-foreground text-sm', className)} colSpan={colSpan}>
+      <td className={cn('text-muted-foreground px-4 py-16 text-center text-sm', className)} colSpan={colSpan}>
         <p>{message}</p>
         {action && <div className="mt-3 flex justify-center">{action}</div>}
       </td>

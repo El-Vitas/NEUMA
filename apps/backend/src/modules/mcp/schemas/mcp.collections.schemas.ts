@@ -69,7 +69,7 @@ const cellValueSchema = z.union([conditionValueSchema, relationEditSchema]);
 export const cellValuesSchema = z
   .record(z.string().max(MCP_COLUMN_NAME_MAX_LENGTH), cellValueSchema)
   .refine((values) => Object.keys(values).length <= MCP_COLLECTION_CHANGE_LIMIT, {
-    message: `Give at most ${String(MCP_COLLECTION_CHANGE_LIMIT)} columns at once.`,
+    error: `Give at most ${String(MCP_COLLECTION_CHANGE_LIMIT)} columns at once.`,
   })
   .describe(
     [
@@ -242,7 +242,7 @@ export const queryCollectionInputSchema = z.object({
     .trim()
     .min(1)
     .max(MCP_TIME_ZONE_MAX_LENGTH)
-    .refine(isValidPageTimeZone, { message: 'timeZone is not an IANA zone name, such as America/Santiago.' })
+    .refine(isValidPageTimeZone, { error: 'timeZone is not an IANA zone name, such as America/Santiago.' })
     .optional()
     .describe(
       'The zone whose calendar decides what "today", "this week" or "yesterday" mean and which day a moment belongs to, as an IANA name such as America/Santiago. UTC when left out.',
@@ -286,7 +286,7 @@ export const createRowInputSchema = z.object({
     .trim()
     .min(1)
     .max(MCP_TIME_ZONE_MAX_LENGTH)
-    .refine(isValidPageTimeZone, { message: 'timeZone is not an IANA zone name, such as America/Santiago.' })
+    .refine(isValidPageTimeZone, { error: 'timeZone is not an IANA zone name, such as America/Santiago.' })
     .optional()
     .describe(
       'The zone whose calendar decides what "today" is when the template fills a date, as an IANA name such as America/Santiago. UTC when left out.',

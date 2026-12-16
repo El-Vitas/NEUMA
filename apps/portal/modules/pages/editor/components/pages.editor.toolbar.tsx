@@ -57,7 +57,7 @@ export const PagesEditorToolbar = ({
   return (
     <div
       aria-label={t('formattingTools')}
-      className="flex max-w-[90vw] flex-wrap items-center gap-1 border border-border bg-surface shadow-lg"
+      className="border-border bg-surface flex max-w-[90vw] flex-wrap items-center gap-1 border shadow-lg"
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
@@ -84,7 +84,7 @@ export const PagesEditorToolbar = ({
       ))}
       <PagesEditorTurnIntoMenu conversions={conversions} onConvert={onConvert} />
       <button
-        className="min-h-11 min-w-11 px-3 text-foreground text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
         onClick={onComment}
         onMouseDown={(event) => event.preventDefault()}
         type="button"
@@ -95,7 +95,7 @@ export const PagesEditorToolbar = ({
         <DropdownMenuTrigger asChild>
           <button
             aria-label={t('moreFormattingTools')}
-            className="min-h-11 min-w-11 px-3 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 focus-visible:ring-2 focus-visible:outline-none"
             type="button"
           >
             <MoreHorizontal aria-hidden="true" className="mx-auto size-4" />

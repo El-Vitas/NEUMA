@@ -23,7 +23,7 @@ export const PagesCollectionGalleryCard = ({
 }: IProps) => {
   return (
     <Card
-      className="h-full gap-2 rounded-md border-border/60 p-3 text-sm shadow-xs transition-shadow hover:shadow-sm"
+      className="border-border/60 h-full gap-2 rounded-md p-3 text-sm shadow-xs transition-shadow hover:shadow-sm"
       data-testid="collection-gallery-card"
     >
       <PagesCollectionCardCover row={row} />

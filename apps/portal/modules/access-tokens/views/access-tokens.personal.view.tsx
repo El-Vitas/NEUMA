@@ -33,7 +33,7 @@ export const AccessTokensPersonalView = async ({ tokens }: IProps) => {
         title={t('title')}
       />
       <p className="text-muted-foreground text-sm">
-        {t('connectAt')} <code className="break-all font-mono text-foreground">{config.mcpPublicUrl}</code>
+        {t('connectAt')} <code className="text-foreground font-mono break-all">{config.mcpPublicUrl}</code>
       </p>
       <AccessTokensList tokens={tokens} />
     </section>

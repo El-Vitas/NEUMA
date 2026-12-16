@@ -19,7 +19,7 @@ export const AccessTokensWorkspaceTable = ({ tokens }: IProps) => {
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">{t('count', { count: tokens.length })}</p>
-      <div className="border border-border bg-card">
+      <div className="border-border bg-card border">
         <Table>
           <TableCaption className="sr-only">{t('caption')}</TableCaption>
           <TableHeader>

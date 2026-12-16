@@ -1,4 +1,5 @@
 ---
+
 title: Colecciones y vistas
 summary: Cómo hacer una colección, qué puede guardar cada propiedad, y las seis maneras de mirar las mismas filas.
 order: 4
@@ -24,16 +25,16 @@ propiedades y las vistas. Lo que se toca ahí queda guardado al confirmar, no an
 
 Ocho tipos, y el tipo decide qué se puede responder y qué se puede hacer después con eso.
 
-| Tipo | Qué guarda |
-|---|---|
-| Título | El nombre de la fila, que es el título de su página. Va siempre primero y no se puede quitar |
-| Texto | Lo que se escriba |
-| Número | Una cifra. Es lo único que un gráfico puede sumar o promediar |
-| Selección | Una opción de una lista, con su color |
-| Selección múltiple | Varias opciones de esa lista |
-| Persona | Alguien del espacio |
-| Fecha | Un día |
-| Casilla | Marcada o sin marcar |
+| Tipo               | Qué guarda                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| Título             | El nombre de la fila, que es el título de su página. Va siempre primero y no se puede quitar |
+| Texto              | Lo que se escriba                                                                            |
+| Número             | Una cifra. Es lo único que un gráfico puede sumar o promediar                                |
+| Selección          | Una opción de una lista, con su color                                                        |
+| Selección múltiple | Varias opciones de esa lista                                                                 |
+| Persona            | Alguien del espacio                                                                          |
+| Fecha              | Un día                                                                                       |
+| Casilla            | Marcada o sin marcar                                                                         |
 
 Cambiar el tipo de una propiedad no borra lo que las filas ya respondieron. Lo que no encaje
 con el tipo nuevo hay que volver a responderlo.
@@ -46,14 +47,14 @@ del tablero y en las barras de un gráfico.
 
 Todas miran las mismas filas. Cambiar de vista no cambia ningún dato.
 
-| Vista | Para qué sirve |
-|---|---|
-| Tabla | Comparar filas campo por campo, y responder una celda donde está |
-| Tablero | Mover trabajo de un estado a otro arrastrando |
-| Lista | Leer una tras otra, con lo que guardan en una línea debajo |
-| Galería | Tarjetas grandes cuando lo que importa es ojear |
-| Calendario | Poner cada fila en el día que dice |
-| Gráfico | Contar, sumar o promediar por grupo |
+| Vista      | Para qué sirve                                                   |
+| ---------- | ---------------------------------------------------------------- |
+| Tabla      | Comparar filas campo por campo, y responder una celda donde está |
+| Tablero    | Mover trabajo de un estado a otro arrastrando                    |
+| Lista      | Leer una tras otra, con lo que guardan en una línea debajo       |
+| Galería    | Tarjetas grandes cuando lo que importa es ojear                  |
+| Calendario | Poner cada fila en el día que dice                               |
+| Gráfico    | Contar, sumar o promediar por grupo                              |
 
 Una vista se agrega desde la configuración, se renombra, se duplica con todo lo que tiene
 puesto, y se cambia de clase sin perder lo que la clase nueva entienda. Cada una lleva su
@@ -93,14 +94,14 @@ Sobre las filas hay dos botones que dicen cuántas condiciones llevan puestas si
 «o»—, qué propiedad mira, cómo la compara y contra qué. Los operadores que se ofrecen son los
 que ese tipo admite, y una fecha no «contiene» nada.
 
-| Tipo | Qué puede preguntar |
-|---|---|
-| Título y Texto | es, no es, contiene, no contiene |
-| Número | es, no es, es mayor que, es menor que |
-| Fecha | es, es antes de, es después de |
-| Selección y Persona | es, no es |
-| Selección múltiple | contiene, no contiene |
-| Casilla | es |
+| Tipo                | Qué puede preguntar                   |
+| ------------------- | ------------------------------------- |
+| Título y Texto      | es, no es, contiene, no contiene      |
+| Número              | es, no es, es mayor que, es menor que |
+| Fecha               | es, es antes de, es después de        |
+| Selección y Persona | es, no es                             |
+| Selección múltiple  | contiene, no contiene                 |
+| Casilla             | es                                    |
 
 A eso se suman **está vacío** y **tiene valor**, que están en todos los tipos y no preguntan
 contra qué. Al elegirlos, el campo del valor desaparece.
@@ -128,11 +129,11 @@ por semana o por mes. Sin tramo, un año de trabajo serían trescientos grupos d
 
 Al pie de cada columna de una tabla se elige qué dice de todas sus filas juntas.
 
-| Cálculo | Sobre qué |
-|---|---|
-| Filas, Con valor, Vacías | Cualquier propiedad |
-| Suma, Promedio, Mínimo, Máximo, Mediana | Números |
-| Marcadas | Casillas, como porcentaje |
+| Cálculo                                 | Sobre qué                 |
+| --------------------------------------- | ------------------------- |
+| Filas, Con valor, Vacías                | Cualquier propiedad       |
+| Suma, Promedio, Mínimo, Máximo, Mediana | Números                   |
+| Marcadas                                | Casillas, como porcentaje |
 
 Se cuenta sobre las filas que el filtro dejó pasar, y con la tabla agrupada cada grupo muestra
 su propia cuenta.

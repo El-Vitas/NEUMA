@@ -1,4 +1,5 @@
 ---
+
 title: Collections and views
 summary: How to make a collection, what each property can hold, and the six ways to look at the same rows.
 order: 4
@@ -23,16 +24,16 @@ are changed. What is touched there is saved when you confirm, not before.
 
 Eight types, and the type decides what can be answered and what can be done with it afterwards.
 
-| Type | What it holds |
-|---|---|
-| Title | The row's name, which is its page's title. It always goes first and cannot be removed |
-| Text | Whatever is written |
-| Number | A figure. It is the only thing a chart can add up or average |
-| Select | One option from a list, with its colour |
-| Multi-select | Several options from that list |
-| Person | Somebody in the space |
-| Date | A day |
-| Checkbox | Checked or unchecked |
+| Type         | What it holds                                                                         |
+| ------------ | ------------------------------------------------------------------------------------- |
+| Title        | The row's name, which is its page's title. It always goes first and cannot be removed |
+| Text         | Whatever is written                                                                   |
+| Number       | A figure. It is the only thing a chart can add up or average                          |
+| Select       | One option from a list, with its colour                                               |
+| Multi-select | Several options from that list                                                        |
+| Person       | Somebody in the space                                                                 |
+| Date         | A day                                                                                 |
+| Checkbox     | Checked or unchecked                                                                  |
 
 Changing a property's type does not erase what the rows already answered. Whatever does not fit
 the new type has to be answered again.
@@ -45,14 +46,14 @@ cards and in a chart's bars.
 
 All of them look at the same rows. Changing view changes no data.
 
-| View | What it is for |
-|---|---|
-| Table | Comparing rows field by field, and answering a cell where it stands |
-| Board | Moving work from one state to another by dragging |
-| List | Reading one after another, with what they hold on a line underneath |
-| Gallery | Large cards, for when the point is to browse |
-| Calendar | Putting each row on the day it says |
-| Chart | Counting, adding up or averaging by group |
+| View     | What it is for                                                      |
+| -------- | ------------------------------------------------------------------- |
+| Table    | Comparing rows field by field, and answering a cell where it stands |
+| Board    | Moving work from one state to another by dragging                   |
+| List     | Reading one after another, with what they hold on a line underneath |
+| Gallery  | Large cards, for when the point is to browse                        |
+| Calendar | Putting each row on the day it says                                 |
+| Chart    | Counting, adding up or averaging by group                           |
 
 A view is added from the settings, renamed, duplicated with everything it has set, and changed
 to another kind without losing what the new kind understands. Each one carries its emoji so it
@@ -92,14 +93,14 @@ Above the rows sit two buttons that say how many conditions they carry without b
 «and» or «or» — which property it looks at, how it compares it and against what. The operators
 offered are the ones that type admits, and a date does not «contain» anything.
 
-| Type | What it can ask |
-|---|---|
-| Title and Text | is, is not, contains, does not contain |
-| Number | is, is not, is greater than, is less than |
-| Date | is, is before, is after |
-| Select and Person | is, is not |
-| Multi-select | contains, does not contain |
-| Checkbox | is |
+| Type              | What it can ask                           |
+| ----------------- | ----------------------------------------- |
+| Title and Text    | is, is not, contains, does not contain    |
+| Number            | is, is not, is greater than, is less than |
+| Date              | is, is before, is after                   |
+| Select and Person | is, is not                                |
+| Multi-select      | contains, does not contain                |
+| Checkbox          | is                                        |
 
 On top of those come **is empty** and **has a value**, which every type offers and which ask
 nothing in return. The value field disappears when you choose them.
@@ -129,11 +130,11 @@ one row.
 
 At the foot of each table column you choose what it says about all its rows together.
 
-| Calculation | Over what |
-|---|---|
-| Rows, Filled, Empty | Any property |
-| Sum, Average, Minimum, Maximum, Median | Numbers |
-| Checked | Checkboxes, as a percentage |
+| Calculation                            | Over what                   |
+| -------------------------------------- | --------------------------- |
+| Rows, Filled, Empty                    | Any property                |
+| Sum, Average, Minimum, Maximum, Median | Numbers                     |
+| Checked                                | Checkboxes, as a percentage |
 
 It counts over the rows the filter let through, and with the table grouped each group shows its
 own count.

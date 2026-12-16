@@ -9,11 +9,11 @@ interface IProps {
 
 export const SectionHeader = ({ action, id, subtitle, title }: IProps) => (
   <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
-    <div className="min-w-0 max-w-prose">
-      <h2 className="font-semibold text-foreground text-xl" id={id}>
+    <div className="max-w-prose min-w-0">
+      <h2 className="text-foreground text-xl font-semibold" id={id}>
         {title}
       </h2>
-      {subtitle && <p className="mt-1 text-muted-foreground text-sm">{subtitle}</p>}
+      {subtitle && <p className="text-muted-foreground mt-1 text-sm">{subtitle}</p>}
     </div>
     {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
   </div>

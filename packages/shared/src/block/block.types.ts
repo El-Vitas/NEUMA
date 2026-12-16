@@ -4,8 +4,7 @@ import type { BLOCK_PRINCIPAL_KIND, BLOCK_ROLE_VALUES } from './block.constants.
 export type BlockRole = (typeof BLOCK_ROLE_VALUES)[number];
 
 export type BlockPrincipal =
-  | { kind: typeof BLOCK_PRINCIPAL_KIND.user; userId: string }
-  | { kind: typeof BLOCK_PRINCIPAL_KIND.space };
+  { kind: typeof BLOCK_PRINCIPAL_KIND.user; userId: string } | { kind: typeof BLOCK_PRINCIPAL_KIND.space };
 
 export interface BlockPermissionEntry {
   principal: BlockPrincipal;

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_PROPERTY_TYPE } from '../types/page-schema.types.js';
 import { PAGE_FILTER_ME, PAGE_RELATIVE_DATE } from './page-view.relative.constants.js';
 import {
@@ -25,7 +25,7 @@ const condition = (propertyKey: string, operator: string, value: unknown): PageF
   ({ kind: 'CONDITION', operator, propertyKey, value }) as PageFilter;
 
 describe('reading a relative date', () => {
-  test('reads every fixed word', () => {
+  it('reads every fixed word', () => {
     expect(readPageRelativeDate(PAGE_RELATIVE_DATE.TODAY)).toEqual({ kind: 'DAY', offset: 0 });
     expect(readPageRelativeDate(PAGE_RELATIVE_DATE.YESTERDAY)).toEqual({ kind: 'DAY', offset: -1 });
     expect(readPageRelativeDate(PAGE_RELATIVE_DATE.TOMORROW)).toEqual({ kind: 'DAY', offset: 1 });
@@ -37,12 +37,12 @@ describe('reading a relative date', () => {
     expect(readPageRelativeDate(PAGE_RELATIVE_DATE.NEXT_MONTH)).toEqual({ kind: 'MONTH', offset: 1 });
   });
 
-  test('reads a count of days, in the past or the future', () => {
+  it('reads a count of days, in the past or the future', () => {
     expect(readPageRelativeDate('@past_days:7')).toEqual({ count: 7, kind: 'PAST_DAYS' });
     expect(readPageRelativeDate('@next_days:30')).toEqual({ count: 30, kind: 'NEXT_DAYS' });
   });
 
-  test('refuses what is not a relative date', () => {
+  it('refuses what is not a relative date', () => {
     expect(readPageRelativeDate('2026-10-21')).toBeNull();
     expect(readPageRelativeDate('@someday')).toBeNull();
     expect(readPageRelativeDate('@past_days:0')).toBeNull();
@@ -60,13 +60,13 @@ describe('the days a relative date covers', () => {
     return resolvePageRelativeRange(relative, today);
   };
 
-  test('covers one day for today, yesterday and tomorrow', () => {
+  it('covers one day for today, yesterday and tomorrow', () => {
     expect(range('@today', '2026-10-21')).toEqual({ end: '2026-10-21', start: '2026-10-21' });
     expect(range('@yesterday', '2026-10-21')).toEqual({ end: '2026-10-20', start: '2026-10-20' });
     expect(range('@tomorrow', '2026-10-31')).toEqual({ end: '2026-11-01', start: '2026-11-01' });
   });
 
-  test('covers a week from Monday to Sunday', () => {
+  it('covers a week from Monday to Sunday', () => {
     expect(range('@this_week', '2026-10-21')).toEqual({ end: '2026-10-25', start: '2026-10-19' });
     expect(range('@this_week', '2026-10-25')).toEqual({ end: '2026-10-25', start: '2026-10-19' });
     expect(range('@this_week', '2026-10-19')).toEqual({ end: '2026-10-25', start: '2026-10-19' });
@@ -74,14 +74,14 @@ describe('the days a relative date covers', () => {
     expect(range('@next_week', '2026-10-21')).toEqual({ end: '2026-11-01', start: '2026-10-26' });
   });
 
-  test('covers a whole month, across the turn of the year', () => {
+  it('covers a whole month, across the turn of the year', () => {
     expect(range('@this_month', '2026-10-21')).toEqual({ end: '2026-10-31', start: '2026-10-01' });
     expect(range('@last_month', '2026-01-15')).toEqual({ end: '2025-12-31', start: '2025-12-01' });
     expect(range('@next_month', '2026-12-31')).toEqual({ end: '2027-01-31', start: '2027-01-01' });
     expect(range('@this_month', '2028-02-10')).toEqual({ end: '2028-02-29', start: '2028-02-01' });
   });
 
-  test('counts today among the days of the past and the days ahead', () => {
+  it('counts today among the days of the past and the days ahead', () => {
     expect(range('@past_days:7', '2026-10-21')).toEqual({ end: '2026-10-21', start: '2026-10-15' });
     expect(range('@next_days:3', '2026-10-21')).toEqual({ end: '2026-10-23', start: '2026-10-21' });
   });
@@ -90,7 +90,7 @@ describe('the days a relative date covers', () => {
 describe('resolving a filter for whoever looks at it', () => {
   const now = Date.parse('2026-10-26T02:30:00Z');
 
-  test('turns a relative date into the days it covers in the zone of the viewer', () => {
+  it('turns a relative date into the days it covers in the zone of the viewer', () => {
     const filter = condition('due', PAGE_FILTER_OPERATOR.IS, PAGE_RELATIVE_DATE.THIS_WEEK);
 
     expect(resolvePageFilter(filter, properties, { now, timeZone: 'UTC', viewerId: 'u1' })).toEqual(
@@ -101,7 +101,7 @@ describe('resolving a filter for whoever looks at it', () => {
     );
   });
 
-  test('resolves the time columns of a block the same way', () => {
+  it('resolves the time columns of a block the same way', () => {
     const filter = condition('createdAt', PAGE_FILTER_OPERATOR.IS, PAGE_RELATIVE_DATE.TODAY);
 
     expect(resolvePageFilter(filter, properties, { now, timeZone: 'America/Santiago', viewerId: 'u1' })).toEqual(
@@ -116,7 +116,7 @@ describe('resolving a filter for whoever looks at it', () => {
     ).toEqual(condition('editedAt', PAGE_FILTER_OPERATOR.IS_BEFORE, { end: '2026-10-26', start: '2026-10-26' }));
   });
 
-  test('puts the viewer where the filter says me, in people and in authors', () => {
+  it('puts the viewer where the filter says me, in people and in authors', () => {
     const context = { now, timeZone: 'UTC', viewerId: 'viewer-7' };
 
     expect(resolvePageFilter(condition('owners', 'CONTAINS', PAGE_FILTER_ME), properties, context)).toEqual(
@@ -133,7 +133,7 @@ describe('resolving a filter for whoever looks at it', () => {
     );
   });
 
-  test('gives two viewers of the same filter two different answers', () => {
+  it('gives two viewers of the same filter two different answers', () => {
     const filter = condition('owners', 'CONTAINS', PAGE_FILTER_ME);
 
     const forAda = resolvePageFilter(filter, properties, { now, timeZone: 'UTC', viewerId: 'ada' });
@@ -143,7 +143,7 @@ describe('resolving a filter for whoever looks at it', () => {
     expect(forBo).toEqual(condition('owners', 'CONTAINS', 'bo'));
   });
 
-  test('leaves alone the words that only look like the markers', () => {
+  it('leaves alone the words that only look like the markers', () => {
     const context = { now, timeZone: 'UTC', viewerId: 'viewer-7' };
     const text = condition('notes', 'CONTAINS', PAGE_FILTER_ME);
     const absolute = condition('due', 'IS', '2026-10-21');
@@ -155,7 +155,7 @@ describe('resolving a filter for whoever looks at it', () => {
     );
   });
 
-  test('resolves the conditions inside groups', () => {
+  it('resolves the conditions inside groups', () => {
     const filter: PageFilter = {
       conditions: [
         condition('owners', 'CONTAINS', PAGE_FILTER_ME),
@@ -185,7 +185,7 @@ describe('resolving a filter for whoever looks at it', () => {
 });
 
 describe('checking the markers of a filter', () => {
-  test('accepts the markers where they mean something', () => {
+  it('accepts the markers where they mean something', () => {
     const filter: PageFilter = {
       conditions: [condition('owners', 'CONTAINS', PAGE_FILTER_ME), condition('due', 'IS', '@next_days:5')],
       kind: 'GROUP',
@@ -195,18 +195,18 @@ describe('checking the markers of a filter', () => {
     expect(findInvalidPageFilterToken(filter, properties)).toBeNull();
   });
 
-  test('names a date marker that is not one', () => {
+  it('names a date marker that is not one', () => {
     expect(findInvalidPageFilterToken(condition('due', 'IS', '@someday'), properties)).toContain('@someday');
     expect(findInvalidPageFilterToken(condition('createdAt', 'IS', '@past_days:0'), properties)).toContain(
       '@past_days:0',
     );
   });
 
-  test('names a person marker that is not me', () => {
+  it('names a person marker that is not me', () => {
     expect(findInvalidPageFilterToken(condition('owners', 'CONTAINS', '@you'), properties)).toContain('@you');
   });
 
-  test('leaves other properties alone', () => {
+  it('leaves other properties alone', () => {
     expect(findInvalidPageFilterToken(condition('notes', 'CONTAINS', '@anything'), properties)).toBeNull();
   });
 });

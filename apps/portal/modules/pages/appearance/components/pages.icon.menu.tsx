@@ -60,7 +60,7 @@ export const PagesIconMenu = ({
             {t('search')}
           </label>
           <input
-            className="min-w-0 flex-1 border border-border bg-background p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-border bg-background focus-visible:ring-ring min-w-0 flex-1 border p-2 text-sm outline-none focus-visible:ring-2"
             id="page-icon-search"
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('search')}
@@ -68,7 +68,7 @@ export const PagesIconMenu = ({
           />
           <button
             aria-label={t('random')}
-            className="grid size-11 shrink-0 place-items-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-11 shrink-0 place-items-center focus-visible:ring-2 focus-visible:outline-none"
             disabled={isPending}
             onClick={chooseAtRandom}
             title={t('random')}
@@ -80,7 +80,7 @@ export const PagesIconMenu = ({
         </div>
         <TabsContent value="emoji">
           {options.length === 0 ? (
-            <p className="py-6 text-center text-muted-foreground text-sm">{t('noMatches')}</p>
+            <p className="text-muted-foreground py-6 text-center text-sm">{t('noMatches')}</p>
           ) : (
             <fieldset
               aria-label={t('chooseEmoji')}
@@ -89,7 +89,7 @@ export const PagesIconMenu = ({
               {options.map((entry) => (
                 <button
                   aria-label={entry.names[0] ?? entry.character}
-                  className="flex aspect-square min-h-11 w-full items-center justify-center text-xl hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="hover:bg-muted focus-visible:ring-ring flex aspect-square min-h-11 w-full items-center justify-center text-xl focus-visible:ring-2 focus-visible:outline-none"
                   key={entry.character}
                   onClick={() => onChooseEmoji(entry.character)}
                   type="button"
@@ -102,7 +102,7 @@ export const PagesIconMenu = ({
         </TabsContent>
         <TabsContent value="symbol">
           {symbolNames.length === 0 ? (
-            <p className="py-6 text-center text-muted-foreground text-sm">{t('noMatches')}</p>
+            <p className="text-muted-foreground py-6 text-center text-sm">{t('noMatches')}</p>
           ) : (
             <PagesIconSymbolsGrid
               color={color}
@@ -113,7 +113,7 @@ export const PagesIconMenu = ({
           )}
         </TabsContent>
       </Tabs>
-      <div className="flex flex-col gap-1 border-border border-t pt-3">
+      <div className="border-border flex flex-col gap-1 border-t pt-3">
         {onUpload !== undefined && (
           <>
             <input
@@ -130,7 +130,7 @@ export const PagesIconMenu = ({
               type="file"
             />
             <button
-              className="flex min-h-11 items-center gap-2 px-2 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="hover:bg-muted focus-visible:ring-ring flex min-h-11 items-center gap-2 px-2 text-left text-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
               disabled={isPending}
               onClick={() => fileInputRef.current?.click()}
               type="button"
@@ -142,7 +142,7 @@ export const PagesIconMenu = ({
         )}
         {hasIcon && (
           <button
-            className="flex min-h-11 items-center gap-2 px-2 text-left text-destructive text-sm hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="text-destructive hover:bg-destructive/10 focus-visible:ring-ring flex min-h-11 items-center gap-2 px-2 text-left text-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
             disabled={isPending}
             onClick={onRemove}
             type="button"

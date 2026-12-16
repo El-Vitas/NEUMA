@@ -1,6 +1,6 @@
 // use prisma-8
 model PageFavorite {
-  id        String            @id(map: "PageFavorite_pkey") @default(uuid(7))
+  id        String            @id(map: "PageFavorite_pkey") @onCreate(uuid(7))
   userId    String
   pageId    String
   order     Int               @default(0)

@@ -109,7 +109,7 @@ const isPreservableUnknownNode = (value: unknown): value is PageContentUnknownNo
 };
 
 const unsupportedNodeSchema = z.custom<PageContentUnknownNode>(isPreservableUnknownNode, {
-  message: 'The node must keep the shape an unknown node has in a page document',
+  error: 'The node must keep the shape an unknown node has in a page document',
 });
 
 const pageDateValueSchema = z
@@ -179,7 +179,7 @@ export const BLOCK_CONTENT_SCHEMAS = {
         values: z.record(z.string().min(1).max(PAGE_PROPERTY_KEY_MAX_LENGTH), pagePropertyValueSchema).optional(),
       })
       .strict()
-      .refine(pageTitleIsShortEnough, { message: 'The page title is too long', path: ['title'] }),
+      .refine(pageTitleIsShortEnough, { error: 'The page title is too long', path: ['title'] }),
   },
   [BLOCK_TYPE.paragraph]: { format: annotationsOnlySchema, properties: titleOnlySchema },
   [BLOCK_TYPE.heading]: {
@@ -217,7 +217,7 @@ export const BLOCK_CONTENT_SCHEMAS = {
   [BLOCK_TYPE.toggle]: {
     format: withAnnotations({ open: z.boolean().optional() }),
     properties: titleOnlySchema.refine(titleSummaryIsShortEnough, {
-      message: 'The toggle title is too long',
+      error: 'The toggle title is too long',
       path: ['title'],
     }),
   },

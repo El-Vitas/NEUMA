@@ -65,7 +65,7 @@ export const PortalLayout = ({ children, favorites, role, spaces, themeChoice, u
   }, [pathname]);
 
   return (
-    <div className="fixed inset-0 flex bg-background">
+    <div className="bg-background fixed inset-0 flex">
       <div className="hidden shrink-0 lg:block">
         <Sidebar favorites={favorites} role={role} spaces={spaces} themeChoice={themeChoice} user={user} />
       </div>
@@ -89,7 +89,7 @@ export const PortalLayout = ({ children, favorites, role, spaces, themeChoice, u
       <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar onMenuClick={() => setMobileNavOpen(true)} onSearchClick={() => setCommandBarOpen(true)} />
         <main
-          className="flex-1 overflow-y-auto overflow-x-hidden focus:outline-none"
+          className="flex-1 overflow-x-hidden overflow-y-auto focus:outline-none"
           data-scroll-container="page"
           ref={mainRef}
           tabIndex={-1}

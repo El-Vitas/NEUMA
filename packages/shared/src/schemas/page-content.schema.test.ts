@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import {
   isPageLinkTarget,
   isPageWebAddress,
@@ -10,7 +10,7 @@ import {
 } from './page-content.schema.js';
 
 describe('isPageWebAddress', () => {
-  test('takes an http or https address and nothing else', () => {
+  it('takes an http or https address and nothing else', () => {
     expect(isPageWebAddress('https://example.com/a')).toBe(true);
     expect(isPageWebAddress('http://example.com')).toBe(true);
     expect(isPageWebAddress('javascript:alert(1)')).toBe(false);
@@ -20,14 +20,14 @@ describe('isPageWebAddress', () => {
 });
 
 describe('isPageLinkTarget', () => {
-  test('takes a path of this app and the addresses a page allows', () => {
+  it('takes a path of this app and the addresses a page allows', () => {
     expect(isPageLinkTarget('/spaces/a/pages/b')).toBe(true);
     expect(isPageLinkTarget('https://example.com')).toBe(true);
     expect(isPageLinkTarget('mailto:ana@example.com')).toBe(true);
   });
 
   // Browsers strip tabs and newlines before parsing an address, so "/\t/x" becomes "//x", another site.
-  test('refuses what only looks like a path of this app and leads to another site', () => {
+  it('refuses what only looks like a path of this app and leads to another site', () => {
     expect(isPageLinkTarget('//evil.example')).toBe(false);
     expect(isPageLinkTarget('/\t/evil.example')).toBe(false);
     expect(isPageLinkTarget('/\n/evil.example')).toBe(false);
@@ -37,7 +37,7 @@ describe('isPageLinkTarget', () => {
 });
 
 describe('pageContentSchema', () => {
-  test('accepts an existing document with no block ids anywhere (id-less regression)', () => {
+  it('accepts an existing document with no block ids anywhere (id-less regression)', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -82,7 +82,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts stable block ids on block-level nodes', () => {
+  it('accepts stable block ids on block-level nodes', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -103,7 +103,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a block id beyond its maximum length', () => {
+  it('rejects a block id beyond its maximum length', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -119,7 +119,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a line broken on purpose inside a paragraph', () => {
+  it('accepts a line broken on purpose inside a paragraph', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -138,7 +138,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a broken line standing on its own as a block', () => {
+  it('rejects a broken line standing on its own as a block', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ type: 'hard_break' }],
@@ -148,7 +148,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a code block that says what it is written in and how it is shown', () => {
+  it('accepts a code block that says what it is written in and how it is shown', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -164,7 +164,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('keeps how tall the frame of a drawing was made, within what a screen can show', () => {
+  it('keeps how tall the frame of a drawing was made, within what a screen can show', () => {
     const withFrame = (frameHeight: number) =>
       pageContentSchema.safeParse({
         content: [
@@ -180,7 +180,7 @@ describe('pageContentSchema', () => {
     expect(withFrame(480.5)).toBe(false);
   });
 
-  test('rejects a code block written in a language this version does not know', () => {
+  it('rejects a code block written in a language this version does not know', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { language: 'brainfuck' }, content: [{ text: '+++', type: 'text' }], type: 'code_block' }],
@@ -190,7 +190,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a link kept as a card, with or without what was read from it', () => {
+  it('accepts a link kept as a card, with or without what was read from it', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -206,7 +206,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a card, or its icon, that leads anywhere but a web address', () => {
+  it('rejects a card, or its icon, that leads anywhere but a web address', () => {
     const cardWith = (attrs: Record<string, string>) =>
       pageContentSchema.safeParse({ content: [{ attrs, type: 'bookmark' }], schemaVersion: 1, type: 'doc' }).success;
 
@@ -216,7 +216,7 @@ describe('pageContentSchema', () => {
     expect(cardWith({ url: 'http://example.com' })).toBe(true);
   });
 
-  test('rejects a card that points nowhere', () => {
+  it('rejects a card that points nowhere', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { title: 'Ejemplo' }, type: 'bookmark' }],
@@ -226,7 +226,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a document placed and sized where it is read', () => {
+  it('accepts a document placed and sized where it is read', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -241,7 +241,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts a video and a recording that say how much of the page they take', () => {
+  it('accepts a video and a recording that say how much of the page they take', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -254,7 +254,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a player wider than the page it sits on', () => {
+  it('rejects a player wider than the page it sits on', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { assetId: 'b', width: 1.5 }, type: 'audio' }],
@@ -264,7 +264,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a callout marked with one of the marks on offer', () => {
+  it('accepts a callout marked with one of the marks on offer', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -280,7 +280,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a callout marked with anything else', () => {
+  it('rejects a callout marked with anything else', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -296,7 +296,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a line drawn between two stretches of a page', () => {
+  it('accepts a line drawn between two stretches of a page', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -310,7 +310,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a divider holding anything, since there is nothing to write on a line', () => {
+  it('rejects a divider holding anything, since there is nothing to write on a line', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ text: 'Algo', type: 'text' }], type: 'divider' }],
@@ -320,7 +320,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('refuses an image handed content instead of failing to answer', () => {
+  it('refuses an image handed content instead of failing to answer', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { assetId: 'a' }, content: [{ text: 'Algo', type: 'text' }], type: 'image' }],
@@ -330,7 +330,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a heading remembering that it is folded', () => {
+  it('accepts a heading remembering that it is folded', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -342,7 +342,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts a heading that says nothing about being folded, as every existing one does', () => {
+  it('accepts a heading that says nothing about being folded, as every existing one does', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { level: 2 }, content: [{ text: 'Sin plegar', type: 'text' }], type: 'heading' }],
@@ -352,7 +352,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts a mention inside a paragraph', () => {
+  it('accepts a mention inside a paragraph', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -370,7 +370,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a mention missing its target space id', () => {
+  it('rejects a mention missing its target space id', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -385,7 +385,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('rejects a mention as a top-level block', () => {
+  it('rejects a mention as a top-level block', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { label: 'Q3 Planning', pageId: 'page-1', spaceId: 'space-1' }, type: 'mention' }],
@@ -395,7 +395,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('rejects a mention inside a code block', () => {
+  it('rejects a mention inside a code block', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -410,7 +410,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('accepts a versioned ProseMirror document', () => {
+  it('accepts a versioned ProseMirror document', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ text: 'Welcome', type: 'text' }], type: 'paragraph' }],
@@ -420,7 +420,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts nested lists and blockquotes', () => {
+  it('accepts nested lists and blockquotes', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -444,7 +444,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts headings, ordered lists, code blocks, and valid marks', () => {
+  it('accepts headings, ordered lists, code blocks, and valid marks', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -482,7 +482,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts plain text in code blocks', () => {
+  it('accepts plain text in code blocks', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ text: 'const answer = 42;', type: 'text' }], type: 'code_block' }],
@@ -492,7 +492,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('accepts a remark pointing at a fragment of the text, and the whole block wearing every mark at once', () => {
+  it('accepts a remark pointing at a fragment of the text, and the whole block wearing every mark at once', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -526,7 +526,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects a remark on the text that says nothing about which remark it is', () => {
+  it('rejects a remark on the text that says nothing about which remark it is', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ marks: [{ type: 'comment' }], text: 'Sin id', type: 'text' }], type: 'paragraph' }],
@@ -536,7 +536,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('keeps a block whose type this version does not know, instead of losing the page', () => {
+  it('keeps a block whose type this version does not know, instead of losing the page', () => {
     const parsed = pageContentSchema.safeParse({
       content: [
         { content: [{ text: 'Antes', type: 'text' }], type: 'paragraph' },
@@ -555,7 +555,7 @@ describe('pageContentSchema', () => {
   });
 
   // Regression: without a cap, endless nesting crashed validation instead of being rejected.
-  test('refuses an unknown block nested beyond reason or carrying an endless text, without throwing', () => {
+  it('refuses an unknown block nested beyond reason or carrying an endless text, without throwing', () => {
     const blockWith = (attrs: Record<string, unknown>) => ({
       content: [{ attrs, type: 'diagram' }],
       schemaVersion: 1,
@@ -573,7 +573,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('still rejects a block it does know when it is malformed, rather than taking it as unknown', () => {
+  it('still rejects a block it does know when it is malformed, rather than taking it as unknown', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ attrs: { level: 9 }, content: [{ text: 'Nivel imposible', type: 'text' }], type: 'heading' }],
@@ -594,7 +594,7 @@ describe('pageContentSchema', () => {
   ] as const;
 
   for (const { blockType, markType, name, text } of markedTextThatMustBeRejected) {
-    test(`rejects ${name}`, () => {
+    it(`rejects ${name}`, () => {
       expect(
         pageContentSchema.safeParse({
           content: [{ content: [{ marks: [{ type: markType }], text, type: 'text' }], type: blockType }],
@@ -605,7 +605,7 @@ describe('pageContentSchema', () => {
     });
   }
 
-  test('rejects invalid nesting', () => {
+  it('rejects invalid nesting', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ text: 'Invalid child' }], type: 'bullet_list' }],
@@ -622,7 +622,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('rejects invalid links and raw HTML', () => {
+  it('rejects invalid links and raw HTML', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -646,7 +646,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('rejects text and documents beyond their bounds', () => {
+  it('rejects text and documents beyond their bounds', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ text: 'a'.repeat(20_001), type: 'text' }], type: 'paragraph' }],
@@ -671,12 +671,12 @@ describe('pageContentSchema', () => {
     );
   });
 
-  test('rejects a schema version mismatch and the old block contract', () => {
+  it('rejects a schema version mismatch and the old block contract', () => {
     expect(pageContentSchema.safeParse({ content: [], schemaVersion: 2, type: 'doc' }).success).toBe(false);
     expect(pageContentSchema.safeParse({ blocks: [], schemaVersion: 1 }).success).toBe(false);
   });
 
-  test('accepts tables, toggles, image/file nodes, and allowlisted embeds', () => {
+  it('accepts tables, toggles, image/file nodes, and allowlisted embeds', () => {
     expect(
       pageContentSchema.safeParse({
         content: [
@@ -709,7 +709,7 @@ describe('pageContentSchema', () => {
     ).toBe(true);
   });
 
-  test('rejects malformed table and toggle nesting', () => {
+  it('rejects malformed table and toggle nesting', () => {
     expect(
       pageContentSchema.safeParse({
         content: [{ content: [{ content: [], type: 'paragraph' }], type: 'table' }],
@@ -726,7 +726,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('rejects unbounded table dimensions and metadata', () => {
+  it('rejects unbounded table dimensions and metadata', () => {
     const wideRow = {
       content: Array.from({ length: 11 }, () => ({
         content: [{ content: [{ text: 'Cell', type: 'text' }], type: 'paragraph' }],
@@ -768,7 +768,7 @@ describe('pageContentSchema', () => {
     ).toBe(false);
   });
 
-  test('rejects unsafe embed URLs and filesystem metadata', () => {
+  it('rejects unsafe embed URLs and filesystem metadata', () => {
     for (const url of [
       'javascript:alert(1)',
       'data:text/html,unsafe',
@@ -797,7 +797,7 @@ describe('nested blocks', () => {
   const wrap = (content: unknown[]) => ({ content, schemaVersion: PAGE_CONTENT_SCHEMA_VERSION, type: 'doc' });
   const paragraph = (text: string) => ({ content: [{ text, type: 'text' }], type: 'paragraph' });
 
-  test('accepts a paragraph that holds another paragraph as its child', () => {
+  it('accepts a paragraph that holds another paragraph as its child', () => {
     const document = wrap([
       {
         content: [paragraph('Padre'), { content: [paragraph('Hijo')], type: 'block_children' }],
@@ -808,7 +808,7 @@ describe('nested blocks', () => {
     expect(pageContentSchema.safeParse(document).success).toBe(true);
   });
 
-  test('accepts children nested several levels deep', () => {
+  it('accepts children nested several levels deep', () => {
     const document = wrap([
       {
         content: [
@@ -830,7 +830,7 @@ describe('nested blocks', () => {
     expect(pageContentSchema.safeParse(document).success).toBe(true);
   });
 
-  test('accepts any block type as the parent, not only paragraphs', () => {
+  it('accepts any block type as the parent, not only paragraphs', () => {
     const parents = [
       { attrs: { level: 2 }, content: [{ text: 'Encabezado', type: 'text' }], type: 'heading' },
       { content: [paragraph('Cita')], type: 'blockquote' },
@@ -845,13 +845,13 @@ describe('nested blocks', () => {
     }
   });
 
-  test('rejects a nested block without its children container', () => {
+  it('rejects a nested block without its children container', () => {
     const document = wrap([{ content: [paragraph('Solo')], type: 'nested_block' }]);
 
     expect(pageContentSchema.safeParse(document).success).toBe(false);
   });
 
-  test('rejects a nested block whose children come before the parent', () => {
+  it('rejects a nested block whose children come before the parent', () => {
     const document = wrap([
       {
         content: [{ content: [paragraph('Hijo')], type: 'block_children' }, paragraph('Padre')],
@@ -862,7 +862,7 @@ describe('nested blocks', () => {
     expect(pageContentSchema.safeParse(document).success).toBe(false);
   });
 
-  test('keeps documents written before nesting existed valid', () => {
+  it('keeps documents written before nesting existed valid', () => {
     const document = wrap([paragraph('Contenido antiguo')]);
 
     expect(pageContentSchema.safeParse(document).success).toBe(true);
@@ -876,7 +876,7 @@ describe('collection blocks', () => {
     type: 'doc',
   });
 
-  test('accepts a collection sitting among the blocks of a page', () => {
+  it('accepts a collection sitting among the blocks of a page', () => {
     const page = {
       content: [
         { content: [{ text: 'Antes', type: 'text' }], type: 'paragraph' },
@@ -890,7 +890,7 @@ describe('collection blocks', () => {
     expect(pageContentSchema.safeParse(page).success).toBe(true);
   });
 
-  test('accepts a collection that points at one of its views', () => {
+  it('accepts a collection that points at one of its views', () => {
     expect(
       pageContentSchema.safeParse(
         document({ attrs: { pageId: 'page-1', spaceId: 'space-1', viewName: 'Board' }, type: 'collection' }),
@@ -898,7 +898,7 @@ describe('collection blocks', () => {
     ).toBe(true);
   });
 
-  test('accepts a collection nested under another block', () => {
+  it('accepts a collection nested under another block', () => {
     const nested = {
       content: [
         { content: [{ text: 'Padre', type: 'text' }], type: 'paragraph' },
@@ -910,11 +910,11 @@ describe('collection blocks', () => {
     expect(pageContentSchema.safeParse(document(nested)).success).toBe(true);
   });
 
-  test('refuses a collection that does not say which page it shows', () => {
+  it('refuses a collection that does not say which page it shows', () => {
     expect(pageContentSchema.safeParse(document({ attrs: {}, type: 'collection' })).success).toBe(false);
   });
 
-  test('refuses unknown attributes on a collection', () => {
+  it('refuses unknown attributes on a collection', () => {
     expect(
       pageContentSchema.safeParse(
         document({ attrs: { pageId: 'page-1', spaceId: 'space-1', rogue: true }, type: 'collection' }),
@@ -930,7 +930,7 @@ describe('person, date, and formula nodes', () => {
     type: 'doc',
   });
 
-  test('accepts a person named inside a paragraph', () => {
+  it('accepts a person named inside a paragraph', () => {
     expect(
       pageContentSchema.safeParse(
         paragraphOf({
@@ -941,7 +941,7 @@ describe('person, date, and formula nodes', () => {
     ).toBe(true);
   });
 
-  test('rejects a person whose id is not a uuid', () => {
+  it('rejects a person whose id is not a uuid', () => {
     expect(
       pageContentSchema.safeParse(
         paragraphOf({ attrs: { label: 'Ada Lovelace', userId: 'not-a-uuid' }, type: 'person' }),
@@ -949,7 +949,7 @@ describe('person, date, and formula nodes', () => {
     ).toBe(false);
   });
 
-  test('rejects a person missing a label', () => {
+  it('rejects a person missing a label', () => {
     expect(
       pageContentSchema.safeParse(
         paragraphOf({ attrs: { userId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' }, type: 'person' }),
@@ -957,7 +957,7 @@ describe('person, date, and formula nodes', () => {
     ).toBe(false);
   });
 
-  test('rejects a person carrying an attribute the contract does not know', () => {
+  it('rejects a person carrying an attribute the contract does not know', () => {
     expect(
       pageContentSchema.safeParse(
         paragraphOf({
@@ -968,39 +968,39 @@ describe('person, date, and formula nodes', () => {
     ).toBe(false);
   });
 
-  test('accepts a date named inside a paragraph', () => {
+  it('accepts a date named inside a paragraph', () => {
     expect(pageContentSchema.safeParse(paragraphOf({ attrs: { at: '2026-08-15' }, type: 'date' })).success).toBe(true);
   });
 
-  test('rejects a date shaped wrong', () => {
+  it('rejects a date shaped wrong', () => {
     expect(pageContentSchema.safeParse(paragraphOf({ attrs: { at: '15/08/2026' }, type: 'date' })).success).toBe(false);
   });
 
-  test('rejects a date that is not a real calendar day', () => {
+  it('rejects a date that is not a real calendar day', () => {
     expect(pageContentSchema.safeParse(paragraphOf({ attrs: { at: '2026-02-30' }, type: 'date' })).success).toBe(false);
   });
 
-  test('rejects a date carrying an attribute the contract does not know', () => {
+  it('rejects a date carrying an attribute the contract does not know', () => {
     expect(
       pageContentSchema.safeParse(paragraphOf({ attrs: { at: '2026-08-15', rogue: true }, type: 'date' })).success,
     ).toBe(false);
   });
 
-  test('accepts a formula written inside a paragraph', () => {
+  it('accepts a formula written inside a paragraph', () => {
     expect(
       pageContentSchema.safeParse(paragraphOf({ attrs: { latex: String.raw`\frac{1}{2}` }, type: 'formula' })).success,
     ).toBe(true);
   });
 
-  test('accepts a formula not written yet', () => {
+  it('accepts a formula not written yet', () => {
     expect(pageContentSchema.safeParse(paragraphOf({ attrs: { latex: '' }, type: 'formula' })).success).toBe(true);
   });
 
-  test('rejects a formula missing its latex attribute', () => {
+  it('rejects a formula missing its latex attribute', () => {
     expect(pageContentSchema.safeParse(paragraphOf({ attrs: {}, type: 'formula' })).success).toBe(false);
   });
 
-  test('rejects a formula carrying an attribute the contract does not know', () => {
+  it('rejects a formula carrying an attribute the contract does not know', () => {
     expect(
       pageContentSchema.safeParse(paragraphOf({ attrs: { latex: 'x', rogue: true }, type: 'formula' })).success,
     ).toBe(false);

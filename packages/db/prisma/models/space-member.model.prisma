@@ -1,6 +1,6 @@
 // use prisma-8
 model SpaceMember {
-  id        String            @id(map: "SpaceMember_pkey") @default(uuid(7))
+  id        String            @id(map: "SpaceMember_pkey") @onCreate(uuid(7))
   spaceId   String
   userId    String
   createdAt TimestamptzJsDate @default(now())

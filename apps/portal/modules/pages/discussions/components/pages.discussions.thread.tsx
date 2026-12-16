@@ -57,7 +57,7 @@ export const PagesDiscussionsThread = ({
         {discussion.quote === null ? (
           <p className="text-muted-foreground text-xs">{t('discussions.aboutBlock')}</p>
         ) : (
-          <blockquote className="border-primary/60 border-l-2 pl-2 font-reading text-muted-foreground text-sm italic">
+          <blockquote className="border-primary/60 font-reading text-muted-foreground border-l-2 pl-2 text-sm italic">
             {discussion.quote}
           </blockquote>
         )}

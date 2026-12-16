@@ -72,7 +72,7 @@ export const PagesPropertiesPanel = ({
   const lookups = buildPanelLookups(properties, shownValues, relatedRows, attachments, personOptions);
 
   return (
-    <section aria-label={t('properties.title')} className="max-w-336 border-border border-b pb-2">
+    <section aria-label={t('properties.title')} className="border-border max-w-336 border-b pb-2">
       <p className="text-muted-foreground text-xs sm:hidden">{t('propertiesPanel.narrowScreenHint')}</p>
       <PagesCollectionLookupsProvider lookups={lookups}>
         {visibleProperties.map((property) => (
@@ -108,7 +108,7 @@ export const PagesPropertiesPanel = ({
       )}
       {hasHiddenContent && (
         <button
-          className="min-h-11 text-muted-foreground text-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="text-muted-foreground hover:text-foreground focus-visible:outline-ring min-h-11 text-sm focus-visible:outline-2"
           onClick={() => setIsExpanded((current) => !current)}
           type="button"
         >

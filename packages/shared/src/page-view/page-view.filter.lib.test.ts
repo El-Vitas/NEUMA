@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import type { PagePropertyValue } from '../page-property/page-property.types.js';
 import { PAGE_PROPERTY_LOGICAL_TYPE, PAGE_STATUS_GROUP } from '../page-property/page-property.types.js';
 import { PAGE_PROPERTY_TYPE } from '../types/page-schema.types.js';
@@ -49,12 +49,12 @@ const condition = (
 ): PageFilterCondition => ({ kind: 'CONDITION', operator, propertyKey, value });
 
 describe('filtering rows by a single condition', () => {
-  test('matches a tag property by equality', () => {
+  it('matches a tag property by equality', () => {
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS, 'doing'), row, properties)).toBe(true);
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS, 'done'), row, properties)).toBe(false);
   });
 
-  test('matches text by containment, ignoring case', () => {
+  it('matches text by containment, ignoring case', () => {
     expect(matchesPageFilter(condition('title', PAGE_FILTER_OPERATOR.CONTAINS, 'MIGRATION'), row, properties)).toBe(
       true,
     );
@@ -63,21 +63,21 @@ describe('filtering rows by a single condition', () => {
     );
   });
 
-  test('matches a multi select by the entries it holds', () => {
+  it('matches a multi select by the entries it holds', () => {
     expect(matchesPageFilter(condition('labels', PAGE_FILTER_OPERATOR.CONTAINS, 'urgent'), row, properties)).toBe(true);
     expect(matchesPageFilter(condition('labels', PAGE_FILTER_OPERATOR.CONTAINS, 'design'), row, properties)).toBe(
       false,
     );
   });
 
-  test('compares numbers', () => {
+  it('compares numbers', () => {
     expect(matchesPageFilter(condition('estimate', PAGE_FILTER_OPERATOR.IS_GREATER_THAN, 3), row, properties)).toBe(
       true,
     );
     expect(matchesPageFilter(condition('estimate', PAGE_FILTER_OPERATOR.IS_LESS_THAN, 3), row, properties)).toBe(false);
   });
 
-  test('compares dates', () => {
+  it('compares dates', () => {
     expect(matchesPageFilter(condition('dueDate', PAGE_FILTER_OPERATOR.IS_BEFORE, '2026-09-01'), row, properties)).toBe(
       true,
     );
@@ -86,12 +86,12 @@ describe('filtering rows by a single condition', () => {
     );
   });
 
-  test('matches a checkbox by its state', () => {
+  it('matches a checkbox by its state', () => {
     expect(matchesPageFilter(condition('done', PAGE_FILTER_OPERATOR.IS, false), row, properties)).toBe(true);
     expect(matchesPageFilter(condition('done', PAGE_FILTER_OPERATOR.IS, true), row, properties)).toBe(false);
   });
 
-  test('matches a person list by the people it holds', () => {
+  it('matches a person list by the people it holds', () => {
     expect(matchesPageFilter(condition('owners', PAGE_FILTER_OPERATOR.CONTAINS, 'user-2'), row, properties)).toBe(true);
     expect(matchesPageFilter(condition('owners', PAGE_FILTER_OPERATOR.NOT_CONTAINS, 'user-2'), row, properties)).toBe(
       false,
@@ -101,14 +101,14 @@ describe('filtering rows by a single condition', () => {
     );
   });
 
-  test('matches a relation by the rows it points to', () => {
+  it('matches a relation by the rows it points to', () => {
     expect(matchesPageFilter(condition('related', PAGE_FILTER_OPERATOR.CONTAINS, 'row-1'), row, properties)).toBe(true);
     expect(matchesPageFilter(condition('related', PAGE_FILTER_OPERATOR.NOT_CONTAINS, 'row-1'), row, properties)).toBe(
       false,
     );
   });
 
-  test('matches files only by whether there are any', () => {
+  it('matches files only by whether there are any', () => {
     expect(matchesPageFilter(condition('attachments', PAGE_FILTER_OPERATOR.IS_NOT_EMPTY, null), row, properties)).toBe(
       true,
     );
@@ -119,12 +119,12 @@ describe('filtering rows by a single condition', () => {
 });
 
 describe('filtering rows by status', () => {
-  test('matches one option by its id', () => {
+  it('matches one option by its id', () => {
     expect(matchesPageFilter(condition('stage', PAGE_FILTER_OPERATOR.IS, 'doing001'), row, properties)).toBe(true);
     expect(matchesPageFilter(condition('stage', PAGE_FILTER_OPERATOR.IS_NOT, 'doing001'), row, properties)).toBe(false);
   });
 
-  test('matches a whole group', () => {
+  it('matches a whole group', () => {
     expect(
       matchesPageFilter(
         condition('stage', PAGE_FILTER_OPERATOR.IS_IN_GROUP, PAGE_STATUS_GROUP.IN_PROGRESS),
@@ -152,7 +152,7 @@ describe('filtering rows by status', () => {
 describe('filtering rows by date ranges', () => {
   const trip = { dueDate: { end: '2026-08-20', start: '2026-08-15' } };
 
-  test('a day is in the range when it falls between the ends, ends included', () => {
+  it('a day is in the range when it falls between the ends, ends included', () => {
     expect(matchesPageFilter(condition('dueDate', PAGE_FILTER_OPERATOR.IS, '2026-08-15'), trip, properties)).toBe(true);
     expect(matchesPageFilter(condition('dueDate', PAGE_FILTER_OPERATOR.IS, '2026-08-17'), trip, properties)).toBe(true);
     expect(matchesPageFilter(condition('dueDate', PAGE_FILTER_OPERATOR.IS, '2026-08-21'), trip, properties)).toBe(
@@ -160,7 +160,7 @@ describe('filtering rows by date ranges', () => {
     );
   });
 
-  test('a range is before a day only when it ends before it', () => {
+  it('a range is before a day only when it ends before it', () => {
     expect(
       matchesPageFilter(condition('dueDate', PAGE_FILTER_OPERATOR.IS_BEFORE, '2026-08-21'), trip, properties),
     ).toBe(true);
@@ -169,7 +169,7 @@ describe('filtering rows by date ranges', () => {
     ).toBe(false);
   });
 
-  test('a range is after a day only when it starts after it', () => {
+  it('a range is after a day only when it starts after it', () => {
     expect(matchesPageFilter(condition('dueDate', PAGE_FILTER_OPERATOR.IS_AFTER, '2026-08-14'), trip, properties)).toBe(
       true,
     );
@@ -178,7 +178,7 @@ describe('filtering rows by date ranges', () => {
     );
   });
 
-  test('an instant of creation matches the day it fell on', () => {
+  it('an instant of creation matches the day it fell on', () => {
     expect(matchesPageFilter(condition('createdAt', PAGE_FILTER_OPERATOR.IS, '2026-08-10'), row, properties)).toBe(
       true,
     );
@@ -189,18 +189,18 @@ describe('filtering rows by date ranges', () => {
 });
 
 describe('filtering rows by emptiness', () => {
-  test('treats a missing value as empty', () => {
+  it('treats a missing value as empty', () => {
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS_EMPTY, null), {}, properties)).toBe(true);
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS_NOT_EMPTY, null), {}, properties)).toBe(false);
   });
 
-  test('treats an empty multi select as empty', () => {
+  it('treats an empty multi select as empty', () => {
     expect(
       matchesPageFilter(condition('labels', PAGE_FILTER_OPERATOR.IS_EMPTY, null), { labels: [] }, properties),
     ).toBe(true);
   });
 
-  test('treats an unchecked checkbox as filled, not empty', () => {
+  it('treats an unchecked checkbox as filled, not empty', () => {
     expect(matchesPageFilter(condition('done', PAGE_FILTER_OPERATOR.IS_EMPTY, null), row, properties)).toBe(false);
   });
 });
@@ -209,7 +209,7 @@ describe('filtering rows by nested groups', () => {
   const doingFilter = condition('status', PAGE_FILTER_OPERATOR.IS, 'doing');
   const largeFilter = condition('estimate', PAGE_FILTER_OPERATOR.IS_GREATER_THAN, 8);
 
-  test('requires every condition of an AND group', () => {
+  it('requires every condition of an AND group', () => {
     const filter: PageFilter = {
       conditions: [doingFilter, largeFilter],
       kind: 'GROUP',
@@ -219,7 +219,7 @@ describe('filtering rows by nested groups', () => {
     expect(matchesPageFilter(filter, row, properties)).toBe(false);
   });
 
-  test('accepts any condition of an OR group', () => {
+  it('accepts any condition of an OR group', () => {
     const filter: PageFilter = {
       conditions: [doingFilter, largeFilter],
       kind: 'GROUP',
@@ -229,7 +229,7 @@ describe('filtering rows by nested groups', () => {
     expect(matchesPageFilter(filter, row, properties)).toBe(true);
   });
 
-  test('evaluates a group nested inside another group', () => {
+  it('evaluates a group nested inside another group', () => {
     const filter: PageFilter = {
       conditions: [doingFilter, { conditions: [largeFilter], kind: 'GROUP', operator: PAGE_FILTER_GROUP_OPERATOR.OR }],
       kind: 'GROUP',
@@ -239,7 +239,7 @@ describe('filtering rows by nested groups', () => {
     expect(matchesPageFilter(filter, row, properties)).toBe(true);
   });
 
-  test('lets every row through an empty group', () => {
+  it('lets every row through an empty group', () => {
     const filter: PageFilter = { conditions: [], kind: 'GROUP', operator: PAGE_FILTER_GROUP_OPERATOR.AND };
 
     expect(matchesPageFilter(filter, row, properties)).toBe(true);
@@ -249,7 +249,7 @@ describe('filtering rows by nested groups', () => {
 describe('filtering rows that have no value for the property', () => {
   const bare = {};
 
-  test('does not match a condition that asks for something to be there', () => {
+  it('does not match a condition that asks for something to be there', () => {
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS, 'doing'), bare, properties)).toBe(false);
     expect(matchesPageFilter(condition('title', PAGE_FILTER_OPERATOR.CONTAINS, 'a'), bare, properties)).toBe(false);
     expect(matchesPageFilter(condition('labels', PAGE_FILTER_OPERATOR.CONTAINS, 'urgent'), bare, properties)).toBe(
@@ -273,7 +273,7 @@ describe('filtering rows that have no value for the property', () => {
     ).toBe(false);
   });
 
-  test('matches a condition that asks for something not to be there', () => {
+  it('matches a condition that asks for something not to be there', () => {
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS_NOT, 'doing'), bare, properties)).toBe(true);
     expect(matchesPageFilter(condition('title', PAGE_FILTER_OPERATOR.NOT_CONTAINS, 'a'), bare, properties)).toBe(true);
     expect(matchesPageFilter(condition('owners', PAGE_FILTER_OPERATOR.NOT_CONTAINS, 'user-1'), bare, properties)).toBe(
@@ -289,33 +289,33 @@ describe('filtering rows that have no value for the property', () => {
     ).toBe(true);
   });
 
-  test('reads a checkbox that was never touched as unchecked', () => {
+  it('reads a checkbox that was never touched as unchecked', () => {
     expect(matchesPageFilter(condition('done', PAGE_FILTER_OPERATOR.IS, false), bare, properties)).toBe(true);
     expect(matchesPageFilter(condition('done', PAGE_FILTER_OPERATOR.IS, true), bare, properties)).toBe(false);
   });
 });
 
 describe('filtering rows when the filter cannot be honoured', () => {
-  test('lets rows through when the property does not exist', () => {
+  it('lets rows through when the property does not exist', () => {
     expect(matchesPageFilter(condition('missing', PAGE_FILTER_OPERATOR.IS, 'x'), row, properties)).toBe(true);
   });
 
-  test('lets rows through when the operator does not apply to the property', () => {
+  it('lets rows through when the operator does not apply to the property', () => {
     expect(matchesPageFilter(condition('done', PAGE_FILTER_OPERATOR.CONTAINS, 'x'), row, properties)).toBe(true);
   });
 
-  test('lets rows through when the condition carries no value to compare', () => {
+  it('lets rows through when the condition carries no value to compare', () => {
     expect(matchesPageFilter(condition('status', PAGE_FILTER_OPERATOR.IS, null), row, properties)).toBe(true);
   });
 });
 
 describe('offering operators per logical type', () => {
-  test('offers containment for text and only equality for tags', () => {
+  it('offers containment for text and only equality for tags', () => {
     expect(getPageFilterOperators(PAGE_PROPERTY_LOGICAL_TYPE.TEXT)).toContain(PAGE_FILTER_OPERATOR.CONTAINS);
     expect(getPageFilterOperators(PAGE_PROPERTY_LOGICAL_TYPE.TAG)).not.toContain(PAGE_FILTER_OPERATOR.CONTAINS);
   });
 
-  test('always offers the emptiness operators', () => {
+  it('always offers the emptiness operators', () => {
     const everyLogicalType = Object.values(PAGE_PROPERTY_LOGICAL_TYPE);
 
     for (const logicalType of everyLogicalType) {
@@ -324,7 +324,7 @@ describe('offering operators per logical type', () => {
     }
   });
 
-  test('backs every offered value operator with a predicate', () => {
+  it('backs every offered value operator with a predicate', () => {
     const everyLogicalType = Object.values(PAGE_PROPERTY_LOGICAL_TYPE);
 
     for (const logicalType of everyLogicalType) {

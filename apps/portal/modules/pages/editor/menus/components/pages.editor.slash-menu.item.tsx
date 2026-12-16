@@ -16,7 +16,7 @@ export const PagesEditorSlashMenuItem = ({ id, isSelected, item, onSelect }: IPr
   return (
     <button
       aria-selected={isSelected}
-      className="flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-primary/10 aria-selected:text-primary"
+      className="hover:bg-muted focus-visible:ring-ring aria-selected:bg-primary/10 aria-selected:text-primary flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm focus-visible:ring-2 focus-visible:outline-none"
       id={id}
       onMouseDown={(event) => {
         event.preventDefault();

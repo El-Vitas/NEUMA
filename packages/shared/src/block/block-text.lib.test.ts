@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import {
   maximumFormulaLatexLength,
   maximumPageContentNodes,
@@ -13,7 +13,7 @@ const USER_ID = '0192f3a0-7c1e-7d2a-9b4e-3f5a6b7c8d9e';
 const LONG_LABEL = 'a'.repeat(201);
 
 describe('blockRichTextSchema', () => {
-  test('accepts every mark', () => {
+  it('accepts every mark', () => {
     const richText = [
       { attributes: { strong: true, em: true, strike: true, underline: true, code: true }, insert: 'marked' },
       { attributes: { link: 'https://example.com/a' }, insert: 'link' },
@@ -24,7 +24,7 @@ describe('blockRichTextSchema', () => {
     expect(blockRichTextSchema.safeParse(richText).success).toBe(true);
   });
 
-  test('accepts every inline embed', () => {
+  it('accepts every inline embed', () => {
     const richText = [
       { insert: { mention: { label: 'Plan', pageId: 'p1', spaceId: 's1' } } },
       { insert: { person: { label: 'Ana', userId: USER_ID } } },
@@ -36,36 +36,36 @@ describe('blockRichTextSchema', () => {
     expect(blockRichTextSchema.safeParse(richText).success).toBe(true);
   });
 
-  test('accepts an empty text', () => {
+  it('accepts an empty text', () => {
     expect(blockRichTextSchema.safeParse([]).success).toBe(true);
   });
 
-  test('rejects a mark it does not know and a mark without its value', () => {
+  it('rejects a mark it does not know and a mark without its value', () => {
     expect(blockTextMarksSchema.safeParse({ highlight: true }).success).toBe(false);
     expect(blockTextMarksSchema.safeParse({ strong: false }).success).toBe(false);
     expect(blockTextMarksSchema.safeParse({ text_color: 'pink' }).success).toBe(false);
   });
 
-  test('rejects a link that leaves the allowed protocols or the app', () => {
+  it('rejects a link that leaves the allowed protocols or the app', () => {
     expect(blockTextMarksSchema.safeParse({ link: 'javascript:alert(1)' }).success).toBe(false);
     expect(blockTextMarksSchema.safeParse({ link: '//evil.site' }).success).toBe(false);
     expect(blockTextMarksSchema.safeParse({ link: '/spaces/a/pages/b' }).success).toBe(true);
   });
 
-  test('rejects more marks than one text may carry', () => {
+  it('rejects more marks than one text may carry', () => {
     const marks = { code: true, em: true, strike: true, strong: true, underline: true, link: '/a' };
 
     expect(Object.keys(marks).length).toBeGreaterThan(PAGE_TEXT_MARKS_MOST);
     expect(blockTextMarksSchema.safeParse(marks).success).toBe(false);
   });
 
-  test('rejects a text over the limit, an empty text and a text that holds tags', () => {
+  it('rejects a text over the limit, an empty text and a text that holds tags', () => {
     expect(blockRichTextSchema.safeParse([{ insert: 'a'.repeat(maximumPageTextLength + 1) }]).success).toBe(false);
     expect(blockRichTextSchema.safeParse([{ insert: '' }]).success).toBe(false);
     expect(blockRichTextSchema.safeParse([{ insert: 'before <script>x</script>' }]).success).toBe(false);
   });
 
-  test('rejects embeds that break today limits', () => {
+  it('rejects embeds that break today limits', () => {
     const invalidEmbeds = [
       { mention: { label: LONG_LABEL, pageId: 'p1', spaceId: 's1' } },
       { person: { label: 'Ana', userId: 'not-a-uuid' } },
@@ -80,14 +80,14 @@ describe('blockRichTextSchema', () => {
     }
   });
 
-  test('rejects marks on an embed and unknown keys on a segment', () => {
+  it('rejects marks on an embed and unknown keys on a segment', () => {
     expect(
       blockRichTextSchema.safeParse([{ attributes: { strong: true }, insert: { hard_break: true } }]).success,
     ).toBe(false);
     expect(blockRichTextSchema.safeParse([{ extra: 1, insert: 'a' }]).success).toBe(false);
   });
 
-  test('rejects more segments than a page can hold', () => {
+  it('rejects more segments than a page can hold', () => {
     const richText = Array.from({ length: maximumPageContentNodes + 1 }, () => ({ insert: 'a' }));
 
     expect(blockRichTextSchema.safeParse(richText).success).toBe(false);
@@ -95,7 +95,7 @@ describe('blockRichTextSchema', () => {
 });
 
 describe('blockPlainTextSchema', () => {
-  test('takes plain segments and refuses marks and embeds', () => {
+  it('takes plain segments and refuses marks and embeds', () => {
     expect(blockPlainTextSchema.safeParse([{ insert: '<div>kept as code</div>' }]).success).toBe(true);
     expect(blockPlainTextSchema.safeParse([{ attributes: { strong: true }, insert: 'a' }]).success).toBe(false);
     expect(blockPlainTextSchema.safeParse([{ insert: { hard_break: true } }]).success).toBe(false);
@@ -103,13 +103,13 @@ describe('blockPlainTextSchema', () => {
 });
 
 describe('extractPlainText', () => {
-  test('joins text and ignores marks', () => {
+  it('joins text and ignores marks', () => {
     const richText = [{ insert: 'one ' }, { attributes: { strong: true }, insert: 'two' }];
 
     expect(extractPlainText(richText)).toBe('one two');
   });
 
-  test('reads a mention and a person as their label and a date as its day, as the page search does', () => {
+  it('reads a mention and a person as their label and a date as its day, as the page search does', () => {
     const richText = [
       { insert: { mention: { label: 'Plan', pageId: 'p1', spaceId: 's1' } } },
       { insert: ' ' },
@@ -121,7 +121,7 @@ describe('extractPlainText', () => {
     expect(extractPlainText(richText)).toBe('Plan Ana 2026-10-19');
   });
 
-  test('reads a hard break as a space and a formula as nothing', () => {
+  it('reads a hard break as a space and a formula as nothing', () => {
     const richText: BlockRichText = [
       { insert: 'a' },
       { insert: { hard_break: true } },
@@ -132,7 +132,7 @@ describe('extractPlainText', () => {
     expect(extractPlainText(richText)).toBe('a b');
   });
 
-  test('gives an empty string for an empty text', () => {
+  it('gives an empty string for an empty text', () => {
     expect(extractPlainText([])).toBe('');
   });
 });

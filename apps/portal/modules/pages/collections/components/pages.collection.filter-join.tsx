@@ -21,10 +21,10 @@ export const PagesCollectionFilterJoin = ({ disabled, onChange, operator, positi
   const label = operator === PAGE_FILTER_GROUP_OPERATOR.OR ? t('joinOr') : t('joinAnd');
 
   if (position === 0) {
-    return <span className="w-14 shrink-0 pt-2 text-muted-foreground text-xs">{t('filterWhere')}</span>;
+    return <span className="text-muted-foreground w-14 shrink-0 pt-2 text-xs">{t('filterWhere')}</span>;
   }
   if (position > 1) {
-    return <span className="w-14 shrink-0 pt-2 text-muted-foreground text-xs">{label}</span>;
+    return <span className="text-muted-foreground w-14 shrink-0 pt-2 text-xs">{label}</span>;
   }
 
   return (

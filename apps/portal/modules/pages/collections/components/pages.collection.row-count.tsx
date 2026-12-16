@@ -14,7 +14,7 @@ export const PagesCollectionRowCount = ({ aggregates }: IProps) => {
   const t = useTranslations('pages.collection');
 
   return (
-    <span className="px-1 text-muted-foreground text-xs tabular-nums" data-testid="collection-row-count">
+    <span className="text-muted-foreground px-1 text-xs tabular-nums" data-testid="collection-row-count">
       <Suspense fallback={t('calculating')}>
         <PagesCollectionRowCountValue aggregates={aggregates} />
       </Suspense>

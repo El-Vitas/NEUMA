@@ -39,7 +39,7 @@ export const PagesCollectionFilterGroup = ({ filtering, group, path, properties 
   };
 
   return (
-    <div className={isRoot ? 'space-y-1' : 'min-w-0 flex-1 space-y-1 border border-border bg-muted/30 p-2'}>
+    <div className={isRoot ? 'space-y-1' : 'border-border bg-muted/30 min-w-0 flex-1 space-y-1 border p-2'}>
       {isRoot && group.conditions.length === 0 && <p className="text-muted-foreground text-sm">{t('noFilters')}</p>}
       <ul className="m-0 list-none space-y-1 p-0">
         {group.conditions.map((node, index) => {
@@ -69,7 +69,7 @@ export const PagesCollectionFilterGroup = ({ filtering, group, path, properties 
         >
           <SelectTrigger
             aria-label={t('addFilter')}
-            className="min-h-11 border-transparent px-2 text-muted-foreground shadow-none hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground min-h-11 border-transparent px-2 shadow-none"
             size="sm"
           >
             <Plus aria-hidden="true" className="size-4" />
@@ -85,7 +85,7 @@ export const PagesCollectionFilterGroup = ({ filtering, group, path, properties 
         </Select>
         {canNestFilterGroup(path) && (
           <Button
-            className="min-h-11 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground min-h-11"
             disabled={filtering.isSaving}
             onClick={() => filtering.addGroup(path)}
             size="sm"
@@ -99,7 +99,7 @@ export const PagesCollectionFilterGroup = ({ filtering, group, path, properties 
         {/* Text, not a cross: a cross in the conditions' column would read as removing one of them. */}
         {!isRoot && (
           <Button
-            className="ml-auto min-h-11 text-muted-foreground text-xs hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive ml-auto min-h-11 text-xs"
             disabled={filtering.isSaving}
             onClick={() => filtering.removeNode(path)}
             size="sm"

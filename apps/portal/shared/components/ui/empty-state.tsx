@@ -11,7 +11,7 @@ const EmptyState = ({ message, action, className }: IProps) => {
   return (
     <div
       className={cn(
-        'flex h-full min-h-64 flex-col items-center justify-center gap-3 px-4 py-16 text-center text-muted-foreground text-sm',
+        'text-muted-foreground flex h-full min-h-64 flex-col items-center justify-center gap-3 px-4 py-16 text-center text-sm',
         className,
       )}
     >

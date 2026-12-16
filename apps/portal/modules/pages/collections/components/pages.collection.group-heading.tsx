@@ -15,10 +15,10 @@ interface IProps {
 
 export const PagesCollectionGroupHeading = ({ color, count, groupKey, label, unassignedLabel }: IProps) => {
   return (
-    <h3 className="flex items-center gap-2 pb-2 font-medium text-foreground text-sm">
+    <h3 className="text-foreground flex items-center gap-2 pb-2 text-sm font-medium">
       <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', readPageOptionDotClass(color))} />
       {groupKey === UNASSIGNED_GROUP_KEY ? unassignedLabel : label}
-      <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
+      <span className="text-muted-foreground font-normal tabular-nums">{count}</span>
     </h3>
   );
 };

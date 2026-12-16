@@ -44,7 +44,7 @@ export const DataTable = <TData extends RowData>({
         <div className="relative">
           <Table>
             {title && <caption className="sr-only">{title}</caption>}
-            <TableHeader className="sticky top-0 z-10 bg-card">
+            <TableHeader className="bg-card sticky top-0 z-10">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
@@ -66,7 +66,7 @@ export const DataTable = <TData extends RowData>({
               {rowModel.rows.length > 0 ? (
                 rowModel.rows.map((row) => (
                   <TableRow
-                    className="cursor-pointer bg-transparent transition-colors hover:bg-primary/10"
+                    className="hover:bg-primary/10 cursor-pointer bg-transparent transition-colors"
                     data-state={row.getIsSelected() && 'selected'}
                     key={row.id}
                   >
@@ -96,8 +96,8 @@ export const DataTable = <TData extends RowData>({
           </Table>
 
           {isLoading && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-muted/30">
-              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+            <div className="bg-muted/30 absolute inset-0 z-10 flex items-center justify-center">
+              <Loader2 className="text-muted-foreground size-6 animate-spin" />
             </div>
           )}
         </div>

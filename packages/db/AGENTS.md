@@ -16,11 +16,11 @@ The data model is the Prisma 8 **contract**: one `.prisma` file per model and pe
 
 ### Naming
 
-| Type | Pattern | Examples |
-|---|---|---|
-| Model | `{entity}.model.prisma` | `user.model.prisma` |
-| Enum | `{name}.enum.prisma` | `user-role.enum.prisma` |
-| Seed | `{domain}.seed.ts` | `users.seed.ts` |
+| Type  | Pattern                 | Examples                |
+| ----- | ----------------------- | ----------------------- |
+| Model | `{entity}.model.prisma` | `user.model.prisma`     |
+| Enum  | `{name}.enum.prisma`    | `user-role.enum.prisma` |
+| Seed  | `{domain}.seed.ts`      | `users.seed.ts`         |
 
 ### Rules
 
@@ -51,6 +51,9 @@ The data model is the Prisma 8 **contract**: one `.prisma` file per model and pe
   baseline, refused unless the schema matches exactly) and then applies what is pending. It reads
   `MIGRATION_DATABASE_URL`, or `DATABASE_URL` when that is unset. The migrate image runs the same script.
 - `bun run db:verify` checks the live database against the contract.
+- **A database migrated before Prisma 8.0.0-rc.43** keeps a signature no migration names, and the deploy stops with
+  `MIGRATION.SIGNATURE_NOT_IN_GRAPH`. Back it up and run once, from this folder, then deploy:
+  `bunx prisma db sign --db <owner url> --contract 20261024T0501_refresh_session --no-advance-ref`.
 
 ## Client
 

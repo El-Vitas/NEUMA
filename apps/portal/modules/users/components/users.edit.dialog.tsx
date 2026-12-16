@@ -63,7 +63,7 @@ export const UsersEditDialog = ({ user }: IProps) => {
       <DialogTrigger asChild>
         <button
           aria-label={t('editNamed', { name: user.name })}
-          className="flex size-8 items-center justify-center rounded-none text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-none"
           type="button"
         >
           <Pencil aria-hidden="true" className="size-4" />

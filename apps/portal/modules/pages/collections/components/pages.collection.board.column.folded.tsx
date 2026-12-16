@@ -35,7 +35,7 @@ export const PagesCollectionBoardColumnFolded = ({
         'flex w-11 shrink-0 flex-col items-center gap-2 rounded-lg py-3',
         readPageOptionSurfaceClass(group.color),
         columnDrag.carried === group.key && 'opacity-50',
-        columnDrag.carried !== null && columnDrag.target === group.key && 'ring-2 ring-primary',
+        columnDrag.carried !== null && columnDrag.target === group.key && 'ring-primary ring-2',
       )}
       data-testid="board-column-collapsed"
       onClick={onUnfold}
@@ -52,7 +52,7 @@ export const PagesCollectionBoardColumnFolded = ({
       type="button"
     >
       <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', readPageOptionDotClass(group.color))} />
-      <span className="font-medium text-muted-foreground text-xs tabular-nums">
+      <span className="text-muted-foreground text-xs font-medium tabular-nums">
         <PagesCollectionGroupCount
           aggregates={aggregates}
           drawn={group.rows.length}
@@ -61,7 +61,7 @@ export const PagesCollectionBoardColumnFolded = ({
         />
       </span>
       {/* Vertical: a 44px strip cannot fit the name written horizontally. */}
-      <span className="truncate font-medium text-foreground text-sm [writing-mode:vertical-rl]">{label}</span>
+      <span className="text-foreground truncate text-sm font-medium [writing-mode:vertical-rl]">{label}</span>
     </button>
   );
 };

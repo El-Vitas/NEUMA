@@ -34,7 +34,7 @@ export const PagesSchemaSettingsViewDates = ({ editor, onGo, view }: IProps) => 
 
   return (
     <div className="space-y-2">
-      <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{t('calendarDateProperty')}</p>
+      <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{t('calendarDateProperty')}</p>
       <Select
         disabled={editor.isSaving}
         onValueChange={(value) => editor.placeViewByDate(view.name, value === PAGE_VIEW_NO_GROUP ? null : value)}

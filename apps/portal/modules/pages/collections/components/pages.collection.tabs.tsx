@@ -33,7 +33,7 @@ export const PagesCollectionTabs = ({ activeViewName, label, quickFilter = null,
                 'inline-flex min-h-11 items-center rounded-md px-3 text-sm transition-colors',
                 FOCUS_RING_CLASS,
                 view.name === activeViewName
-                  ? 'bg-muted font-medium text-foreground'
+                  ? 'bg-muted text-foreground font-medium'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )}
               href={buildCollectionViewHref(view.name, { quickFilter, search })}

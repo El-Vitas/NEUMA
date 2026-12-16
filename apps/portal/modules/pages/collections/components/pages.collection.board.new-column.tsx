@@ -47,8 +47,8 @@ export const PagesCollectionBoardNewColumn = ({
     return (
       <Button
         className={cn(
-          'w-40 shrink-0 justify-start rounded-lg text-muted-foreground hover:text-foreground',
-          isColumnTarget && 'ring-2 ring-primary',
+          'text-muted-foreground hover:text-foreground w-40 shrink-0 justify-start rounded-lg',
+          isColumnTarget && 'ring-primary ring-2',
         )}
         data-testid="board-new-column"
         disabled={disabled}
@@ -78,7 +78,7 @@ export const PagesCollectionBoardNewColumn = ({
       aria-label={t('newColumnName')}
       // biome-ignore lint/a11y/noAutofocus: the field answers the click that just opened it
       autoFocus
-      className="w-40 shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-foreground text-sm outline-none"
+      className="border-border bg-surface text-foreground w-40 shrink-0 rounded-lg border px-3 py-2 text-sm outline-none"
       disabled={disabled}
       onBlur={(event) => addIfNamed(event.target.value)}
       onKeyDown={answerKey}

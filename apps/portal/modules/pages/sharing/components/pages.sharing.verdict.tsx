@@ -20,14 +20,14 @@ export const PagesSharingVerdict = ({ isConfirmed, onConfirmedChange, scope, ver
 
   if (verdict === 'lockout') {
     return (
-      <p className="border border-destructive/40 bg-destructive/10 p-3 text-destructive text-sm" role="alert">
+      <p className="border-destructive/40 bg-destructive/10 text-destructive border p-3 text-sm" role="alert">
         {t('verdictLockout')}
       </p>
     );
   }
 
   return (
-    <div className="space-y-2 border border-warning/30 bg-warning/10 p-3 text-sm">
+    <div className="border-warning/30 bg-warning/10 space-y-2 border p-3 text-sm">
       <p className="text-warning">
         {verdict === 'losesAccess' ? t('verdictLosesAccess', { scope }) : t('verdictLosesManagement')}
       </p>

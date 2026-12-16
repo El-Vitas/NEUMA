@@ -34,7 +34,7 @@ export const PagesCollectionBoardHiddenGroups = ({ aggregates, columns, groupByK
       <DropdownMenuTrigger asChild>
         <Button
           aria-label={t('hiddenGroups', { count: columns.hiddenColumns.length })}
-          className="min-h-11 rounded-md text-muted-foreground"
+          className="text-muted-foreground min-h-11 rounded-md"
           data-testid="board-hidden-groups"
           disabled={columns.isBusy}
           size="sm"

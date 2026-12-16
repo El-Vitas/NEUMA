@@ -44,13 +44,13 @@ export const PagesCollectionTimelineRow = ({
 
   return (
     <div
-      className="flex border-border/60 border-b"
+      className="border-border/60 flex border-b"
       data-index={index}
       data-testid="timeline-row"
       style={{ height: PAGE_TIMELINE_ROW_HEIGHT }}
     >
       <div
-        className="sticky left-0 z-10 flex shrink-0 items-center bg-surface px-2 text-sm"
+        className="bg-surface sticky left-0 z-10 flex shrink-0 items-center px-2 text-sm"
         style={{ width: PAGE_TIMELINE_LABEL_WIDTH }}
       >
         <PagesSidePanelLink className="block truncate underline-offset-2 hover:underline" pageId={row.id}>

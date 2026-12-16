@@ -44,7 +44,7 @@ export const PagesEditorAttachmentUpload = ({ error, isPending, onFileSelected, 
       <button
         aria-busy={isPending}
         aria-label={t('upload')}
-        className="min-h-11 min-w-11 px-3 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
         disabled={isPending}
         onClick={() => inputRef.current?.click()}
         type="button"
@@ -58,12 +58,12 @@ export const PagesEditorAttachmentUpload = ({ error, isPending, onFileSelected, 
       )}
       {error !== null && (
         <div className="flex items-center gap-2">
-          <span className="wrap-break-word text-destructive text-xs" role="alert">
+          <span className="text-destructive text-xs wrap-break-word" role="alert">
             {errorMessage}
           </span>
           {error === 'request' && (
             <button
-              className="min-h-11 px-2 text-foreground text-xs underline underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-foreground hover:text-primary focus-visible:ring-ring min-h-11 px-2 text-xs underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
               disabled={isPending}
               onClick={onRetry}
               type="button"

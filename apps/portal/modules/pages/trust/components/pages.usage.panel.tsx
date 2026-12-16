@@ -57,7 +57,7 @@ export const PagesUsagePanel = ({ pageId }: IProps) => {
     <Popover onOpenChange={readTheReport}>
       <PopoverTrigger
         aria-label={t('title')}
-        className="flex min-h-11 min-w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex min-h-11 min-w-11 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none"
         type="button"
       >
         <Eye aria-hidden="true" className="size-4" />
@@ -93,7 +93,7 @@ export const PagesUsagePanel = ({ pageId }: IProps) => {
                 key={`${viewer.id}:${viewer.viewedAt.toISOString()}`}
               >
                 <span className="truncate">{viewer.name}</span>
-                <span className="shrink-0 text-muted-foreground text-xs">{formatMoment(viewer.viewedAt)}</span>
+                <span className="text-muted-foreground shrink-0 text-xs">{formatMoment(viewer.viewedAt)}</span>
               </li>
             ))}
           </ul>

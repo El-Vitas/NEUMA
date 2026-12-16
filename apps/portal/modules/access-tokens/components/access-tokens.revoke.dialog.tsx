@@ -44,7 +44,7 @@ export const AccessTokensRevokeDialog = ({ revoke, tokenId, tokenName }: IProps)
       <DialogTrigger asChild>
         <Button
           aria-label={t('revokeOf', { name: tokenName })}
-          className="min-h-11 text-destructive hover:bg-destructive/10"
+          className="text-destructive hover:bg-destructive/10 min-h-11"
           type="button"
           variant="ghost"
         >

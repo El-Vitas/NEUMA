@@ -12,8 +12,8 @@ const PageHeader = ({ title, subtitle, action, className }: IProps) => {
   return (
     <div className={cn('flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center', className)}>
       <div className="min-w-0">
-        <h1 className="font-bold font-display text-3xl text-foreground tracking-tight sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted-foreground text-sm">{subtitle}</p>}
+        <h1 className="font-display text-foreground text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+        {subtitle && <p className="text-muted-foreground mt-1 text-sm">{subtitle}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>

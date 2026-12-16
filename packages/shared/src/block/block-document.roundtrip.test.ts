@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_CONTENT_NODE_TYPES, type PageContent, pageContentSchema } from '../schemas/page-content.schema.js';
 import { parseBlockContent } from './block-content.lib.js';
 import {
@@ -183,12 +183,12 @@ const NODE_CASES: Readonly<Record<string, readonly unknown[]>> = {
 
 describe('round trip: one document per node type', () => {
   for (const [name, nodes] of Object.entries(NODE_CASES)) {
-    test(name, () => {
+    it(name, () => {
       expectRoundTrip(documentWithIds(...nodes));
     });
   }
 
-  test('an unknown node written by a newer version is kept as it arrived', () => {
+  it('an unknown node written by a newer version is kept as it arrived', () => {
     const unknown = {
       attrs: { id: 'future-1', shape: { sides: [3, 4] } },
       content: ['raw', 1, null],
@@ -198,7 +198,7 @@ describe('round trip: one document per node type', () => {
     expectRoundTrip(documentWithIds(paragraph(text('antes')), unknown, paragraph(text('después'))));
   });
 
-  test('every known node type has a case', () => {
+  it('every known node type has a case', () => {
     const covered = new Set(Object.keys(NODE_CASES));
     const wrappersAndParts = [
       'list_item',
@@ -221,18 +221,18 @@ describe('round trip: one document per node type', () => {
 
 describe('round trip: marks and inline nodes', () => {
   for (const [name, mark] of Object.entries(MARK_CASES)) {
-    test(`mark ${name}`, () => {
+    it(`mark ${name}`, () => {
       expectRoundTrip(documentWithIds(paragraph(text('a '), text('marcado', [mark]), text(' z'))));
     });
   }
 
   for (const [name, node] of Object.entries(INLINE_CASES)) {
-    test(`inline ${name}`, () => {
+    it(`inline ${name}`, () => {
       expectRoundTrip(documentWithIds(paragraph(text('a '), node, text(' z'))));
     });
   }
 
-  test('five marks on one text keep the editor order', () => {
+  it('five marks on one text keep the editor order', () => {
     const marks = [
       MARK_CASES['code'],
       MARK_CASES['comment'],
@@ -244,7 +244,7 @@ describe('round trip: marks and inline nodes', () => {
     expectRoundTrip(documentWithIds(paragraph(text('mucho', marks))));
   });
 
-  test('marks written in another order come back in the editor order', () => {
+  it('marks written in another order come back in the editor order', () => {
     const content = documentWithIds(
       paragraph(text('x', [MARK_CASES['underline'], MARK_CASES['strong'], MARK_CASES['code']])),
     );
@@ -256,7 +256,7 @@ describe('round trip: marks and inline nodes', () => {
     );
   });
 
-  test('adjacent texts with the same marks stay as separate texts', () => {
+  it('adjacent texts with the same marks stay as separate texts', () => {
     expectRoundTrip(
       documentWithIds(
         paragraph(text('uno'), text('dos'), text('tres', [MARK_CASES['em']]), text('cuatro', [MARK_CASES['em']])),
@@ -264,7 +264,7 @@ describe('round trip: marks and inline nodes', () => {
     );
   });
 
-  test('marks inside a heading, a list item and a table cell', () => {
+  it('marks inside a heading, a list item and a table cell', () => {
     const marked = text('fuerte', [MARK_CASES['strong']]);
 
     expectRoundTrip(
@@ -278,7 +278,7 @@ describe('round trip: marks and inline nodes', () => {
 });
 
 describe('round trip: lists', () => {
-  test('adjacent lists of different kinds stay different lists', () => {
+  it('adjacent lists of different kinds stay different lists', () => {
     expectRoundTrip(
       documentWithIds(
         bulletList(listItem(paragraph(text('a'))), listItem(paragraph(text('b')))),
@@ -289,7 +289,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('two adjacent lists of the same kind stay two lists', () => {
+  it('two adjacent lists of the same kind stay two lists', () => {
     expectRoundTrip(
       documentWithIds(
         bulletList(listItem(paragraph(text('a')))),
@@ -300,7 +300,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('two adjacent lists of the same kind keep their own colors', () => {
+  it('two adjacent lists of the same kind keep their own colors', () => {
     expectRoundTrip(
       documentWithIds(
         { attrs: { textColor: 'red' }, content: [listItem(paragraph(text('a')))], type: 'bullet_list' },
@@ -313,7 +313,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('an ordered list keeps a custom start, and two in a row keep theirs', () => {
+  it('an ordered list keeps a custom start, and two in a row keep theirs', () => {
     expectRoundTrip(
       documentWithIds(
         orderedList(5, listItem(paragraph(text('a'))), listItem(paragraph(text('b')))),
@@ -324,7 +324,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('lists nested inside list items, three levels down', () => {
+  it('lists nested inside list items, three levels down', () => {
     const inner = orderedList(
       3,
       listItem(paragraph(text('profundo')), taskList(taskItem(true, paragraph(text('tarea'))))),
@@ -340,7 +340,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('a list item holding other blocks after its first paragraph', () => {
+  it('a list item holding other blocks after its first paragraph', () => {
     expectRoundTrip(
       documentWithIds(
         bulletList(
@@ -354,7 +354,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('a task item whose first child is not a paragraph', () => {
+  it('a task item whose first child is not a paragraph', () => {
     expectRoundTrip(
       documentWithIds(
         taskList(taskItem(false, heading(2, 'Sin párrafo'), paragraph(text('detrás'))), taskItem(true, IMAGE_NODE)),
@@ -362,7 +362,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('a task item with no id on its first paragraph keeps it without one', () => {
+  it('a task item with no id on its first paragraph keeps it without one', () => {
     expectRoundTrip(
       document(
         taskList({ attrs: { checked: true, id: 'task-1' }, content: [paragraph(text('x'))], type: 'task_item' }),
@@ -370,7 +370,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('a first paragraph with its own id and colors', () => {
+  it('a first paragraph with its own id and colors', () => {
     expectRoundTrip(
       documentWithIds(
         bulletList(listItem({ attrs: { ...ANNOTATIONS }, content: [text('con atributos')], type: 'paragraph' })),
@@ -378,7 +378,7 @@ describe('round trip: lists', () => {
     );
   });
 
-  test('checked and unchecked task items', () => {
+  it('checked and unchecked task items', () => {
     expectRoundTrip(
       documentWithIds(
         taskList(
@@ -392,7 +392,7 @@ describe('round trip: lists', () => {
 });
 
 describe('round trip: tables', () => {
-  test('header row, header column, spans and column widths', () => {
+  it('header row, header column, spans and column widths', () => {
     expectRoundTrip(
       documentWithIds(
         table(
@@ -411,7 +411,7 @@ describe('round trip: tables', () => {
     );
   });
 
-  test('a cell holding a list and an image', () => {
+  it('a cell holding a list and an image', () => {
     expectRoundTrip(
       documentWithIds(
         table(
@@ -432,7 +432,7 @@ describe('round trip: tables', () => {
 });
 
 describe('round trip: containers', () => {
-  test('a toggle with a summary and children of several kinds', () => {
+  it('a toggle with a summary and children of several kinds', () => {
     expectRoundTrip(
       documentWithIds({
         attrs: { open: true, summary: 'Detalles' },
@@ -446,7 +446,7 @@ describe('round trip: containers', () => {
     );
   });
 
-  test('columns holding lists', () => {
+  it('columns holding lists', () => {
     expectRoundTrip(
       documentWithIds({
         content: [
@@ -458,7 +458,7 @@ describe('round trip: containers', () => {
     );
   });
 
-  test('a synced block, a collection reference and a subpage among text', () => {
+  it('a synced block, a collection reference and a subpage among text', () => {
     expectRoundTrip(
       documentWithIds(paragraph(text('antes')), SYNCED_NODE, COLLECTION_NODE, SUBPAGE_NODE, paragraph(text('después'))),
     );
@@ -466,13 +466,13 @@ describe('round trip: containers', () => {
 });
 
 describe('round trip: nested blocks', () => {
-  test('a paragraph with children', () => {
+  it('a paragraph with children', () => {
     expectRoundTrip(
       documentWithIds(nestedBlock(paragraph(text('Padre')), [paragraph(text('Uno')), paragraph(text('Dos'))])),
     );
   });
 
-  test('the wrapper and the children wrapper keep their own attributes', () => {
+  it('the wrapper and the children wrapper keep their own attributes', () => {
     expectRoundTrip(
       documentWithIds(
         nestedBlock(
@@ -485,7 +485,7 @@ describe('round trip: nested blocks', () => {
     );
   });
 
-  test('a toggle that holds its own children and receives more', () => {
+  it('a toggle that holds its own children and receives more', () => {
     expectRoundTrip(
       documentWithIds(
         nestedBlock({ attrs: { summary: 'Toggle' }, content: [paragraph(text('propio'))], type: 'toggle' }, [
@@ -496,7 +496,7 @@ describe('round trip: nested blocks', () => {
     );
   });
 
-  test('a list as the first block, with children after it', () => {
+  it('a list as the first block, with children after it', () => {
     expectRoundTrip(
       documentWithIds(
         nestedBlock(
@@ -511,7 +511,7 @@ describe('round trip: nested blocks', () => {
     );
   });
 
-  test('a nested block inside another nested block, inside the children of a third', () => {
+  it('a nested block inside another nested block, inside the children of a third', () => {
     const inner = nestedBlock(paragraph(text('medio')), [paragraph(text('hoja'))], { textColor: 'blue' });
     const outer = nestedBlock(
       inner,
@@ -523,7 +523,7 @@ describe('round trip: nested blocks', () => {
     expectRoundTrip(documentWithIds(nestedBlock(outer, [nestedBlock(paragraph(text('x')), [paragraph(text('y'))])])));
   });
 
-  test('a nested block whose block is not text', () => {
+  it('a nested block whose block is not text', () => {
     expectRoundTrip(
       documentWithIds(
         nestedBlock(IMAGE_NODE, [paragraph(text('pie'))]),
@@ -532,7 +532,7 @@ describe('round trip: nested blocks', () => {
     );
   });
 
-  test('a nested block holding an unknown node', () => {
+  it('a nested block holding an unknown node', () => {
     expectRoundTrip(
       documentWithIds(nestedBlock({ attrs: { id: 'future-9' }, type: 'sparkline' }, [paragraph(text('hijo'))])),
     );
@@ -540,7 +540,7 @@ describe('round trip: nested blocks', () => {
 });
 
 describe('round trip: colors', () => {
-  test('every kind of node carries colors, list wrappers included', () => {
+  it('every kind of node carries colors, list wrappers included', () => {
     const everyKind = Object.values(NODE_CASES).flat();
     const nested = nestedBlock(paragraph(text('Padre')), [paragraph(text('Hijo'))]);
 
@@ -549,7 +549,7 @@ describe('round trip: colors', () => {
     expectRoundTrip(content);
   });
 
-  test('a page with a list, a table and nested lists, all annotated', () => {
+  it('a page with a list, a table and nested lists, all annotated', () => {
     const content = documentWithIds(
       ...[
         bulletList(listItem(paragraph(text('a')), orderedList(2, listItem(paragraph(text('b')))))),
@@ -563,7 +563,7 @@ describe('round trip: colors', () => {
 });
 
 describe('round trip: documents without ids', () => {
-  test('come back with the same content once ids are set aside', () => {
+  it('come back with the same content once ids are set aside', () => {
     const content = document(
       paragraph(text('sin id')),
       bulletList(listItem(paragraph(text('a'))), listItem(paragraph(text('b')))),
@@ -577,7 +577,7 @@ describe('round trip: documents without ids', () => {
     expect(withoutNodeIds(rebuilt)).toEqual(withoutNodeIds(content));
   });
 
-  test('the rebuilt document gives every block the id it was derived', () => {
+  it('the rebuilt document gives every block the id it was derived', () => {
     const content = document(paragraph(text('uno')), paragraph(text('dos')));
 
     const { blocks, page } = unwrap(documentToBlocks(toInput(content)));
@@ -588,7 +588,7 @@ describe('round trip: documents without ids', () => {
     );
   });
 
-  test('ordered lists with no attributes at all stay apart and keep no order', () => {
+  it('ordered lists with no attributes at all stay apart and keep no order', () => {
     const content = document(
       orderedList(undefined, listItem(paragraph(text('a')))),
       orderedList(undefined, listItem(paragraph(text('b')))),
@@ -600,7 +600,7 @@ describe('round trip: documents without ids', () => {
     expect(withoutNodeIds(rebuilt)).toEqual(withoutNodeIds(content));
   });
 
-  test('an empty attrs object is not kept', () => {
+  it('an empty attrs object is not kept', () => {
     const content = document({ attrs: {}, content: [], type: 'paragraph' });
 
     const { blocks, page } = unwrap(documentToBlocks(toInput(content)));
@@ -629,7 +629,7 @@ describe('round trip: size and real documents', () => {
     return count;
   };
 
-  test('a document at the schema node cap', () => {
+  it('a document at the schema node cap', () => {
     const count = findLargestSectionCount();
 
     expect(count).toBeGreaterThan(10);
@@ -638,7 +638,7 @@ describe('round trip: size and real documents', () => {
   });
 
   for (const [name, content] of Object.entries(REALISTIC_DOCUMENTS)) {
-    test(name, () => {
+    it(name, () => {
       expectRoundTrip(content);
     });
   }
@@ -713,11 +713,11 @@ describe('round trip: seeded random documents', () => {
     .map((nodes) => pageContentSchema.safeParse({ content: nodes, schemaVersion: 1, type: 'doc' }))
     .filter((parsed) => parsed.success);
 
-  test('enough of the generated documents are valid pages to mean something', () => {
+  it('enough of the generated documents are valid pages to mean something', () => {
     expect(documents.length).toBeGreaterThan(RANDOM_DOCUMENT_MINIMUM_VALID);
   });
 
-  test('every valid one comes back as it went, with and without ids', () => {
+  it('every valid one comes back as it went, with and without ids', () => {
     for (const parsed of documents) {
       expectRoundTrip(documentWithIds(...parsed.data.content));
       const { blocks, page } = unwrap(documentToBlocks(toInput(parsed.data)));

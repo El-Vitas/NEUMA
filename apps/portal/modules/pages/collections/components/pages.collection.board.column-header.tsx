@@ -74,7 +74,7 @@ export const PagesCollectionBoardColumnHeader = ({
         aria-label={t('collection.renameColumnTo', { column: label })}
         // biome-ignore lint/a11y/noAutofocus: the field answers the menu choice that just opened it
         autoFocus
-        className="min-w-0 flex-1 rounded-sm bg-background/70 px-2 py-0.5 font-medium text-foreground text-sm outline-none"
+        className="bg-background/70 text-foreground min-w-0 flex-1 rounded-sm px-2 py-0.5 text-sm font-medium outline-none"
         defaultValue={group.label}
         disabled={columns?.isBusy}
         onBlur={(event) => onRename(event.target.value)}
@@ -89,7 +89,7 @@ export const PagesCollectionBoardColumnHeader = ({
         aria-label={t('collection.columnLimitFor', { column: label })}
         // biome-ignore lint/a11y/noAutofocus: the field answers the menu choice that just opened it
         autoFocus
-        className="min-w-0 flex-1 rounded-sm bg-background/70 px-2 py-0.5 font-medium text-foreground text-sm outline-none"
+        className="bg-background/70 text-foreground min-w-0 flex-1 rounded-sm px-2 py-0.5 text-sm font-medium outline-none"
         defaultValue={limit === null ? '' : String(limit)}
         disabled={columns?.isBusy}
         min={1}
@@ -114,7 +114,7 @@ export const PagesCollectionBoardColumnHeader = ({
       {columns !== null && (
         <button
           aria-label={t('collection.moveColumn', { column: label })}
-          className="-ml-1 cursor-grab text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="text-muted-foreground hover:text-foreground focus-visible:outline-ring -ml-1 cursor-grab focus-visible:outline-2"
           data-testid="board-column-handle"
           draggable
           onDragEnd={onDragEnd}
@@ -126,7 +126,7 @@ export const PagesCollectionBoardColumnHeader = ({
         </button>
       )}
       <h3 className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-        <span className="flex min-w-0 items-center gap-1.5 rounded-sm bg-background/70 px-2 py-0.5 font-medium text-foreground">
+        <span className="bg-background/70 text-foreground flex min-w-0 items-center gap-1.5 rounded-sm px-2 py-0.5 font-medium">
           <span
             aria-hidden="true"
             className={cn('size-2 shrink-0 rounded-full', readPageOptionDotClass(group.color))}
@@ -159,7 +159,7 @@ export const PagesCollectionBoardColumnHeader = ({
       {canEdit && (
         <Button
           aria-label={t('collection.newRowIn', { column: label })}
-          className="size-8 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground size-8"
           disabled={isCreating}
           onClick={onNameStart}
           size="icon"

@@ -20,9 +20,7 @@ export type CreatedAccessToken = z.infer<typeof createdAccessTokenSchema>;
 export type AccessTokenExpiry = (typeof ACCESS_TOKEN_EXPIRY_VALUES)[number];
 
 export type AccessTokenExpiryResolution =
-  | { readonly kind: 'AT'; readonly expiresAt: Date }
-  | { readonly kind: 'MISSING' }
-  | { readonly kind: 'NEVER' };
+  { readonly kind: 'AT'; readonly expiresAt: Date } | { readonly kind: 'MISSING' } | { readonly kind: 'NEVER' };
 
 export type AccessTokenAccessInput = z.input<typeof accessTokenAccessSchema>;
 

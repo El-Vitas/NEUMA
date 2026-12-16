@@ -59,6 +59,8 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // NestJS declares its options and DTOs as classes and documents passing them as object literals.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'local/enforce-type-imports': 'off',
       'no-unused-vars': 'off',

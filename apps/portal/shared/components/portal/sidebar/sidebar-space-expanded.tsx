@@ -67,7 +67,7 @@ export const SidebarSpaceExpanded = ({
             aria-expanded={isExpanded}
             aria-label={isExpanded ? t('collapseSpace', { name: space.name }) : t('expandSpace', { name: space.name })}
             className={cn(
-              'grid min-h-11 min-w-8 place-items-center text-sidebar-foreground/60 hover:text-sidebar-foreground',
+              'text-sidebar-foreground/60 hover:text-sidebar-foreground grid min-h-11 min-w-8 place-items-center',
               FOCUS_RING_CLASS,
             )}
             onClick={onToggle}
@@ -81,10 +81,10 @@ export const SidebarSpaceExpanded = ({
         <Link
           aria-current={isCurrentSpace ? 'page' : undefined}
           className={cn(
-            'relative flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sidebar-foreground/80 text-sm hover:text-sidebar-foreground',
+            'text-sidebar-foreground/80 hover:text-sidebar-foreground relative flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm',
             FOCUS_RING_CLASS,
-            isCurrentSpace && 'font-medium text-sidebar-foreground',
-            'data-[sidebar-page-drop-target=nest]:bg-primary/15 data-[sidebar-page-drop-target=nest]:outline data-[sidebar-page-drop-target=nest]:outline-primary/60',
+            isCurrentSpace && 'text-sidebar-foreground font-medium',
+            'data-[sidebar-page-drop-target=nest]:bg-primary/15 data-[sidebar-page-drop-target=nest]:outline-primary/60 data-[sidebar-page-drop-target=nest]:outline',
             spaceDrop.draggedSpaceId === space.id && 'opacity-40',
           )}
           draggable={canCreatePages}
@@ -95,7 +95,7 @@ export const SidebarSpaceExpanded = ({
           onDragStart={(event) => spaceDrop.handleSpaceDragStart(event, space.id)}
           onDrop={(event) => spaceDrop.handleSpaceDrop(event, space.id)}
         >
-          {isCurrentSpace && <span aria-hidden="true" className="absolute inset-y-2 -left-8 w-1 bg-primary" />}
+          {isCurrentSpace && <span aria-hidden="true" className="bg-primary absolute inset-y-2 -left-8 w-1" />}
           <SidebarTreeIcon fallback={BookOpen} icon={space.icon} />
           <span className="min-w-0 truncate">{space.name}</span>
           <SidebarSpaceKindMark kind={space.kind} />
@@ -105,7 +105,7 @@ export const SidebarSpaceExpanded = ({
             <DropdownMenuTrigger
               aria-label={t('spaceActions', { name: space.name })}
               className={cn(
-                'grid size-11 shrink-0 place-items-center text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground lg:opacity-0 lg:group-hover/space:opacity-100 lg:focus-visible:opacity-100',
+                'text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground grid size-11 shrink-0 place-items-center lg:opacity-0 lg:group-hover/space:opacity-100 lg:focus-visible:opacity-100',
                 FOCUS_RING_CLASS,
               )}
             >
@@ -137,7 +137,7 @@ export const SidebarSpaceExpanded = ({
             <button
               aria-label={pagesT('createPage')}
               className={cn(
-                'grid size-11 shrink-0 place-items-center text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground lg:opacity-0 lg:group-hover/space:opacity-100 lg:focus-visible:opacity-100',
+                'text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground grid size-11 shrink-0 place-items-center lg:opacity-0 lg:group-hover/space:opacity-100 lg:focus-visible:opacity-100',
                 FOCUS_RING_CLASS,
               )}
               title={pagesT('createPage')}

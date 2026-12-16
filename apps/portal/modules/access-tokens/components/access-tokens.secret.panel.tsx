@@ -36,10 +36,10 @@ export const AccessTokensSecretPanel = ({ mcpUrl, secret }: IProps) => {
 
   return (
     <section aria-labelledby={headingId} className="space-y-8">
-      <div className="flex gap-3 border border-border bg-surface-container-low p-4" role="note">
-        <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+      <div className="border-border bg-surface-container-low flex gap-3 border p-4" role="note">
+        <TriangleAlert aria-hidden="true" className="text-primary mt-0.5 size-5 shrink-0" />
         <div className="space-y-1">
-          <h2 className="font-semibold text-foreground" id={headingId}>
+          <h2 className="text-foreground font-semibold" id={headingId}>
             {t('secret.title')}
           </h2>
           <p className="text-muted-foreground text-sm">{t('secret.description')}</p>
@@ -66,7 +66,7 @@ export const AccessTokensSecretPanel = ({ mcpUrl, secret }: IProps) => {
         </p>
         <textarea
           aria-describedby={configHintId}
-          className="h-48 w-full resize-none border border-border bg-surface-container-low p-3 font-mono text-xs"
+          className="border-border bg-surface-container-low h-48 w-full resize-none border p-3 font-mono text-xs"
           id={configId}
           onFocus={(event) => event.currentTarget.select()}
           readOnly

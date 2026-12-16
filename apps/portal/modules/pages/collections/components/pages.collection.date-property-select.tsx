@@ -27,7 +27,7 @@ export const PagesCollectionDatePropertySelect = ({
   value,
 }: IProps) => (
   <div className="space-y-1">
-    <p className="px-1 text-muted-foreground text-xs uppercase tracking-wide">{heading}</p>
+    <p className="text-muted-foreground px-1 text-xs tracking-wide uppercase">{heading}</p>
     <Select
       disabled={disabled}
       onValueChange={(chosen) => onChange(chosen === PAGE_VIEW_NO_GROUP ? null : chosen)}

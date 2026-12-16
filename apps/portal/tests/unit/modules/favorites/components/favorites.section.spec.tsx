@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { AnchorHTMLAttributes } from 'react';
 import type { FavoritePage } from '@/shared/types/favorites.types';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 
 let hookState: {
   favorites: readonly FavoritePage[];
@@ -19,11 +19,7 @@ mock.module('@/modules/favorites/hooks/use.favorites', () => ({
 }));
 
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
+  Link: MockNavigationLink,
 }));
 
 const { FavoritesSection } = await import('@/modules/favorites/components/favorites.section');

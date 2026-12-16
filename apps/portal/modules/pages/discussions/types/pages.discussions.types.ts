@@ -59,8 +59,7 @@ export type DiscussionsStatus = 'failed' | 'loading' | 'ready';
 
 /** `reason` is one of the action failure reasons, ready to be worded by the screen. */
 export type DiscussionsOutcome<Value> =
-  | { readonly isOk: true; readonly value: Value }
-  | { readonly isOk: false; readonly reason: string };
+  { readonly isOk: true; readonly value: Value } | { readonly isOk: false; readonly reason: string };
 
 export interface PageDiscussionsApi {
   readonly discussions: readonly DiscussionView[];

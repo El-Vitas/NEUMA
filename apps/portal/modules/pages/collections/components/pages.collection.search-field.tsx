@@ -49,7 +49,7 @@ export const PagesCollectionSearchField = ({ activeViewName, quickFilter, search
       >
         <Button
           aria-label={t('searchRows')}
-          className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground size-9 shrink-0"
           disabled={isReading}
           size="icon"
           type="submit"
@@ -68,7 +68,7 @@ export const PagesCollectionSearchField = ({ activeViewName, quickFilter, search
         {search !== '' && (
           <Button
             aria-label={t('searchClear')}
-            className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground size-9 shrink-0"
             onClick={() => {
               setTyped('');
               searchFor('');

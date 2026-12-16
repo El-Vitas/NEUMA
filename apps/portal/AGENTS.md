@@ -102,7 +102,7 @@ Three rules decide what goes where:
 
 - **A submodule is a concern, not a size.** Six files that are all one idea earn
   their own folder; sixty files that are three ideas do not stay in one. Split by
-  what the code is *about* — the editor, the trash, the attachments — never by
+  what the code is _about_ — the editor, the trash, the attachments — never by
   what layer it belongs to.
 - **What two submodules both need belongs to the module's core**, not copied into
   each and not reached for sideways. If `editor/` and `appearance/` both need
@@ -111,25 +111,25 @@ Three rules decide what goes where:
   big to read. Most submodules are one level and should stay that way.
 
 A submodule may import from its own module's core and from `shared/`. Reaching
-into another *module* stays forbidden, exactly as before.
+into another _module_ stays forbidden, exactly as before.
 
 ## Naming Convention
 
 Dot-separated. No kebab-case. Hierarchy reads left to right: broader → narrower.
 
-| Type           | Pattern                                      | Examples                                            |
-| -------------- | -------------------------------------------- | --------------------------------------------------- |
-| Types          | `{entity}.types.ts`                          | `auth.types.ts`, `portal.types.ts`                   |
-| Constants      | `{entity}.constants.ts`                      | `auth.constants.ts`, `table.constants.ts`           |
-| Lib            | `{entity}.lib.ts`                            | `auth.lib.ts`, `account.lib.ts`                     |
-| Schemas        | `{entity}.schemas.ts`                        | `auth.schemas.ts`, `profile.schemas.ts`               |
-| Hooks          | `{entity}.hooks.ts`                          | `auth.hooks.ts`, `portal.hooks.ts`             |
-| Views          | `{entity}.view.tsx`                          | `auth.login.view.tsx`, `account.view.tsx`      |
-| Components     | `{entity}.{component}.tsx`                   | `auth.login.form.tsx`, `user.table.tsx`                |
+| Type           | Pattern                                      | Examples                                         |
+| -------------- | -------------------------------------------- | ------------------------------------------------ |
+| Types          | `{entity}.types.ts`                          | `auth.types.ts`, `portal.types.ts`               |
+| Constants      | `{entity}.constants.ts`                      | `auth.constants.ts`, `table.constants.ts`        |
+| Lib            | `{entity}.lib.ts`                            | `auth.lib.ts`, `account.lib.ts`                  |
+| Schemas        | `{entity}.schemas.ts`                        | `auth.schemas.ts`, `profile.schemas.ts`          |
+| Hooks          | `{entity}.hooks.ts`                          | `auth.hooks.ts`, `portal.hooks.ts`               |
+| Views          | `{entity}.view.tsx`                          | `auth.login.view.tsx`, `account.view.tsx`        |
+| Components     | `{entity}.{component}.tsx`                   | `auth.login.form.tsx`, `user.table.tsx`          |
 | Sub-components | `{entity}.{component}.{sub}.tsx`             | `user.table.section.tsx`, `user.form.dialog.tsx` |
-| Queries        | `{entity}.queries.ts` (in `server/queries/`) | `account.queries.ts`, `user.queries.ts`               |
-| Actions        | `{entity}.actions.ts` (in `server/actions/`) | `profile.actions.ts`, `auth.actions.ts`               |
-| Server lib     | `{entity}.server.ts` (in `server/lib/`)      | `auth.server.ts`, `permissions.server.ts`           |
+| Queries        | `{entity}.queries.ts` (in `server/queries/`) | `account.queries.ts`, `user.queries.ts`          |
+| Actions        | `{entity}.actions.ts` (in `server/actions/`) | `profile.actions.ts`, `auth.actions.ts`          |
+| Server lib     | `{entity}.server.ts` (in `server/lib/`)      | `auth.server.ts`, `permissions.server.ts`        |
 
 > Sub-component dot-suffix creates a visual hierarchy: `order.table.section.tsx` is
 > clearly part of `order.table.tsx`, without nested folders.
@@ -185,13 +185,13 @@ tests/
 
 ### What & How
 
-| What | Tool |
-|---|---|
-| Client Components | RTL + MSW |
-| Sync Server Components | RTL |
-| Async Server Components | ❌ (E2E) |
-| Server Actions | Logic function in isolation |
-| Pure functions, schemas, constants | Direct Vitest, no MSW |
+| What                               | Tool                        |
+| ---------------------------------- | --------------------------- |
+| Client Components                  | RTL + MSW                   |
+| Sync Server Components             | RTL                         |
+| Async Server Components            | ❌ (E2E)                    |
+| Server Actions                     | Logic function in isolation |
+| Pure functions, schemas, constants | Direct Vitest, no MSW       |
 
 ### Rules
 
