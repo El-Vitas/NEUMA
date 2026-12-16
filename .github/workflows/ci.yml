@@ -43,7 +43,8 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: docker.io/library/postgres:18.4-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+        # AWS mirror of the official image: the same digest, without depending on Docker Hub.
+        image: public.ecr.aws/docker/library/postgres:18.4-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
         env:
           POSTGRES_USER: neuma
           POSTGRES_PASSWORD: neuma-ci
@@ -98,7 +99,8 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: docker.io/library/postgres:18.4-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+        # AWS mirror of the official image: the same digest, without depending on Docker Hub.
+        image: public.ecr.aws/docker/library/postgres:18.4-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
         env:
           POSTGRES_USER: neuma
           POSTGRES_PASSWORD: neuma-ci
