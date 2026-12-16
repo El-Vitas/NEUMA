@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org/). The rules for choosing a number are in `AGENTS.md`.
 
+## 1.0.1
+
+### Fixed
+
+- Restoring a page version could erase the version with the latest writing when the live save ran in the middle of it.
+
 ## 1.0.0
 
 First numbered release.
