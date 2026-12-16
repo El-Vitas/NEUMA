@@ -88,7 +88,11 @@ describe('block handle', () => {
     const { container, view } = mountEditor();
 
     hoverBlock(view, 'Segundo');
-    findHandle(container)?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    // happy-dom reports the DOM selection synchronously and as text, which a browser never does for a whole block.
+    const muteSelectionChange = (event: Event): void => event.stopImmediatePropagation();
+    window.addEventListener('selectionchange', muteSelectionChange, true);
+    findHandle(container)?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    window.removeEventListener('selectionchange', muteSelectionChange, true);
 
     const selection = view.state.selection;
     const hoveredPosition = pageEditorBlockHandleKey.getState(view.state);
