@@ -3,7 +3,7 @@
 /// One refresh token of one device (ADR 018). The row id is the token's `jti`; every token a login or a renewal
 /// issues belongs to the family of that login. A used row stays until it expires so presenting it again is noticed.
 model RefreshSession {
-  id           String             @id(map: "RefreshSession_pkey") @default(uuid(7))
+  id           String             @id(map: "RefreshSession_pkey") @onCreate(uuid(7))
   userId       String
   familyId     String
   /// The row issued when this one was exchanged; null while the token has not been used.

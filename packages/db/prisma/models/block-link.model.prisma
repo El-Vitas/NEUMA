@@ -3,7 +3,7 @@
 /// Directed link between blocks (mention, subpage reference, synced block), reconciled in the write transaction.
 /// `sourcePageId` is the page holding the source block, so backlinks list pages. `kind` is validated by the app.
 model BlockLink {
-  id            String            @id(map: "BlockLink_pkey") @default(uuid(7))
+  id            String            @id(map: "BlockLink_pkey") @onCreate(uuid(7))
   sourceBlockId String
   targetBlockId String
   sourcePageId  String

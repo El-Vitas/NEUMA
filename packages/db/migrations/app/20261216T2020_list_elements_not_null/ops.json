@@ -1,0 +1,331 @@
+[
+  {
+    "id": "checkConstraint.AccessToken.AccessToken_allSpacesPermissions_elem_not_null_7c19cebc",
+    "label": "Add check constraint \"AccessToken_allSpacesPermissions_elem_not_null_7c19cebc\" on \"AccessToken\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "AccessToken_allSpacesPermissions_elem_not_null_7c19cebc",
+        "table": "AccessToken"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AccessToken_allSpacesPermissions_elem_not_null_7c19cebc\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AccessToken_allSpacesPermissions_elem_not_null_7c19cebc",
+          "public",
+          "\"public\".\"AccessToken\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AccessToken_allSpacesPermissions_elem_not_null_7c19cebc\" on \"AccessToken\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"AccessToken_allSpacesPermissions_elem_not_null_7c19cebc\"",
+        "sql": "ALTER TABLE \"public\".\"AccessToken\" ADD CONSTRAINT \"AccessToken_allSpacesPermissions_elem_not_null_7c19cebc\" CHECK (array_position(\"allSpacesPermissions\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"AccessToken_allSpacesPermissions_elem_not_null_7c19cebc\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "AccessToken_allSpacesPermissions_elem_not_null_7c19cebc",
+          "public",
+          "\"public\".\"AccessToken\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.AccessTokenGrant.AccessTokenGrant_permissions_elem_not_null_318e2952",
+    "label": "Add check constraint \"AccessTokenGrant_permissions_elem_not_null_318e2952\" on \"AccessTokenGrant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "AccessTokenGrant_permissions_elem_not_null_318e2952",
+        "table": "AccessTokenGrant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AccessTokenGrant_permissions_elem_not_null_318e2952\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AccessTokenGrant_permissions_elem_not_null_318e2952",
+          "public",
+          "\"public\".\"AccessTokenGrant\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AccessTokenGrant_permissions_elem_not_null_318e2952\" on \"AccessTokenGrant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"AccessTokenGrant_permissions_elem_not_null_318e2952\"",
+        "sql": "ALTER TABLE \"public\".\"AccessTokenGrant\" ADD CONSTRAINT \"AccessTokenGrant_permissions_elem_not_null_318e2952\" CHECK (array_position(\"permissions\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"AccessTokenGrant_permissions_elem_not_null_318e2952\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "AccessTokenGrant_permissions_elem_not_null_318e2952",
+          "public",
+          "\"public\".\"AccessTokenGrant\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.AccessTokenPageGrant.AccessTokenPageGrant_permissions_elem_not_null_318e2952",
+    "label": "Add check constraint \"AccessTokenPageGrant_permissions_elem_not_null_318e2952\" on \"AccessTokenPageGrant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "AccessTokenPageGrant_permissions_elem_not_null_318e2952",
+        "table": "AccessTokenPageGrant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AccessTokenPageGrant_permissions_elem_not_null_318e2952\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AccessTokenPageGrant_permissions_elem_not_null_318e2952",
+          "public",
+          "\"public\".\"AccessTokenPageGrant\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AccessTokenPageGrant_permissions_elem_not_null_318e2952\" on \"AccessTokenPageGrant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"AccessTokenPageGrant_permissions_elem_not_null_318e2952\"",
+        "sql": "ALTER TABLE \"public\".\"AccessTokenPageGrant\" ADD CONSTRAINT \"AccessTokenPageGrant_permissions_elem_not_null_318e2952\" CHECK (array_position(\"permissions\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"AccessTokenPageGrant_permissions_elem_not_null_318e2952\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "AccessTokenPageGrant_permissions_elem_not_null_318e2952",
+          "public",
+          "\"public\".\"AccessTokenPageGrant\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.AgentAction.AgentAction_blockIds_elem_not_null_f1ff1a53",
+    "label": "Add check constraint \"AgentAction_blockIds_elem_not_null_f1ff1a53\" on \"AgentAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "AgentAction_blockIds_elem_not_null_f1ff1a53",
+        "table": "AgentAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AgentAction_blockIds_elem_not_null_f1ff1a53\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AgentAction_blockIds_elem_not_null_f1ff1a53",
+          "public",
+          "\"public\".\"AgentAction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AgentAction_blockIds_elem_not_null_f1ff1a53\" on \"AgentAction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"AgentAction_blockIds_elem_not_null_f1ff1a53\"",
+        "sql": "ALTER TABLE \"public\".\"AgentAction\" ADD CONSTRAINT \"AgentAction_blockIds_elem_not_null_f1ff1a53\" CHECK (array_position(\"blockIds\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"AgentAction_blockIds_elem_not_null_f1ff1a53\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "AgentAction_blockIds_elem_not_null_f1ff1a53",
+          "public",
+          "\"public\".\"AgentAction\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Block.Block_children_elem_not_null_07427b58",
+    "label": "Add check constraint \"Block_children_elem_not_null_07427b58\" on \"Block\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Block_children_elem_not_null_07427b58",
+        "table": "Block"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Block_children_elem_not_null_07427b58\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Block_children_elem_not_null_07427b58",
+          "public",
+          "\"public\".\"Block\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Block_children_elem_not_null_07427b58\" on \"Block\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Block_children_elem_not_null_07427b58\"",
+        "sql": "ALTER TABLE \"public\".\"Block\" ADD CONSTRAINT \"Block_children_elem_not_null_07427b58\" CHECK (array_position(\"children\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Block_children_elem_not_null_07427b58\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Block_children_elem_not_null_07427b58",
+          "public",
+          "\"public\".\"Block\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.PageSchemaView.PageSchemaView_manualOrder_elem_not_null_60de38de",
+    "label": "Add check constraint \"PageSchemaView_manualOrder_elem_not_null_60de38de\" on \"PageSchemaView\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "PageSchemaView_manualOrder_elem_not_null_60de38de",
+        "table": "PageSchemaView"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PageSchemaView_manualOrder_elem_not_null_60de38de\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageSchemaView_manualOrder_elem_not_null_60de38de",
+          "public",
+          "\"public\".\"PageSchemaView\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PageSchemaView_manualOrder_elem_not_null_60de38de\" on \"PageSchemaView\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"PageSchemaView_manualOrder_elem_not_null_60de38de\"",
+        "sql": "ALTER TABLE \"public\".\"PageSchemaView\" ADD CONSTRAINT \"PageSchemaView_manualOrder_elem_not_null_60de38de\" CHECK (array_position(\"manualOrder\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"PageSchemaView_manualOrder_elem_not_null_60de38de\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "PageSchemaView_manualOrder_elem_not_null_60de38de",
+          "public",
+          "\"public\".\"PageSchemaView\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Space.Space_rootPageIds_elem_not_null_054e7529",
+    "label": "Add check constraint \"Space_rootPageIds_elem_not_null_054e7529\" on \"Space\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Space_rootPageIds_elem_not_null_054e7529",
+        "table": "Space"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Space_rootPageIds_elem_not_null_054e7529\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Space_rootPageIds_elem_not_null_054e7529",
+          "public",
+          "\"public\".\"Space\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Space_rootPageIds_elem_not_null_054e7529\" on \"Space\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Space_rootPageIds_elem_not_null_054e7529\"",
+        "sql": "ALTER TABLE \"public\".\"Space\" ADD CONSTRAINT \"Space_rootPageIds_elem_not_null_054e7529\" CHECK (array_position(\"rootPageIds\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Space_rootPageIds_elem_not_null_054e7529\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Space_rootPageIds_elem_not_null_054e7529",
+          "public",
+          "\"public\".\"Space\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

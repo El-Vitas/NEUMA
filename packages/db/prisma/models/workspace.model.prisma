@@ -1,11 +1,11 @@
 // use prisma-8
 model Workspace {
-  id               String                     @id(map: "Workspace_pkey") @default(uuid(7))
-  singletonKey     String                     @default("default")
+  id               String            @id(map: "Workspace_pkey") @onCreate(uuid(7))
+  singletonKey     String            @default("default")
   name             String
-  pageViewsEnabled Boolean                    @default(true)
-  createdAt        TimestamptzJsDate          @default(now())
-  updatedAt        temporal.updatedAtJsDate()
+  pageViewsEnabled Boolean           @default(true)
+  createdAt        TimestamptzJsDate @default(now())
+  updatedAt        TimestamptzJsDate @onCreate(now()) @onUpdate(now())
 
   members          WorkspaceMember[]
   spaces           Space[]
