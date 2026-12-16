@@ -34,5 +34,5 @@ const namesEachPrincipalOnce = (entries: readonly z.infer<typeof blockPermission
 export const blockPermissionsSchema = z
   .array(blockPermissionEntrySchema)
   .max(BLOCK_PERMISSION_ENTRY_LIMIT)
-  .refine(namesEachPrincipalOnce, { message: 'Each user and the space can appear only once in the permissions.' })
+  .refine(namesEachPrincipalOnce, { error: 'Each user and the space can appear only once in the permissions.' })
   .nullable();

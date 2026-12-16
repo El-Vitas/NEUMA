@@ -79,11 +79,11 @@ export const pageQueryRequestSchema = z
       .string()
       .min(1)
       .max(64)
-      .refine(isValidPageTimeZone, { message: 'Time zone is not an IANA zone name' })
+      .refine(isValidPageTimeZone, { error: 'Time zone is not an IANA zone name' })
       .optional(),
     viewId: z.string().min(1).max(64).optional(),
   })
   .strict()
   .refine((request) => new Set(request.reducers.map((reducer) => reducer.id)).size === request.reducers.length, {
-    message: 'Reducer ids must be unique',
+    error: 'Reducer ids must be unique',
   });

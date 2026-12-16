@@ -35,11 +35,11 @@ export const accessTokenAccessSchema = z
     spaces: z.array(spaceGrantSchema).max(ACCESS_TOKEN_SPACE_GRANT_LIMIT),
   })
   .refine((access) => namesEachOnce(access.spaces.map((grant) => grant.spaceId)), {
-    message: 'Each space can have only one rule.',
+    error: 'Each space can have only one rule.',
     path: ['spaces'],
   })
   .refine((access) => namesEachOnce(access.pages.map((grant) => grant.pageId)), {
-    message: 'Each page can have only one rule.',
+    error: 'Each page can have only one rule.',
     path: ['pages'],
   })
-  .refine(hasAccessTokenAnyPermission, { message: 'The token must give at least one permission somewhere.' });
+  .refine(hasAccessTokenAnyPermission, { error: 'The token must give at least one permission somewhere.' });

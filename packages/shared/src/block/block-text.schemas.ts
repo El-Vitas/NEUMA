@@ -33,7 +33,7 @@ export const blockTextMarksSchema = z
     [BLOCK_TEXT_MARK.comment]: pageBlockIdSchema.optional(),
   })
   .strict()
-  .refine(hasFewEnoughMarks, { message: 'Too many marks on one text' });
+  .refine(hasFewEnoughMarks, { error: 'Too many marks on one text' });
 
 /** An embed is one key naming the inline node, so a Y.Text can hold it as a single embedded object. */
 export const blockTextEmbedSchema = z.union([
@@ -48,7 +48,7 @@ const blockTextContentSchema = z
   .string()
   .min(1)
   .max(maximumPageTextLength)
-  .refine((text) => !PAGE_TEXT_TAG_PATTERN.test(text), { message: 'Text cannot hold HTML tags' });
+  .refine((text) => !PAGE_TEXT_TAG_PATTERN.test(text), { error: 'Text cannot hold HTML tags' });
 
 const blockTextSegmentSchema = z.union([
   z.object({ attributes: blockTextMarksSchema.optional(), insert: blockTextContentSchema }).strict(),

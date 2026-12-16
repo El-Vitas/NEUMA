@@ -830,7 +830,7 @@ const isBoundedPageJson = (value: unknown): value is PageContentJson => {
 };
 
 const pageJsonSchema = z.custom<PageContentJson>(isBoundedPageJson, {
-  message: 'Unknown block holds something nested too deep, or a text too long',
+  error: 'Unknown block holds something nested too deep, or a text too long',
 });
 
 // Kept inert as it arrived. A known type is excluded even when malformed: being wrong is not being new.
