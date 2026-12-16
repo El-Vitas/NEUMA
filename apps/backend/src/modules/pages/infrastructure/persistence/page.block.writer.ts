@@ -342,14 +342,17 @@ export class PageBlockWriter {
     const viewer = toViewer(workspaceId, userId, role);
     const page = await this.findPage(pageId, viewer);
     if (page === null) return null;
-    await this.versionRepository.record(pageId, userId, { fold: false });
-    if ((await this.applyContent(pageId, viewer, content, false)) === 'DENIED') return null;
-    if (readBlockTitle(page.block.properties) !== title) {
-      const renamed = await this.apply(viewer, page.block.spaceId, [buildTitleOperation(pageId, title)]);
-      if (!renamed) return null;
-    }
-    await this.versionRepository.record(pageId, userId, { fold: false });
-    return this.readSummary(pageId, viewer);
+    const isRestored = await this.versionRepository.withoutFolding(pageId, async () => {
+      await this.versionRepository.record(pageId, userId, { fold: false });
+      if ((await this.applyContent(pageId, viewer, content, false)) === 'DENIED') return false;
+      if (readBlockTitle(page.block.properties) !== title) {
+        const renamed = await this.apply(viewer, page.block.spaceId, [buildTitleOperation(pageId, title)]);
+        if (!renamed) return false;
+      }
+      await this.versionRepository.record(pageId, userId, { fold: false });
+      return true;
+    });
+    return isRestored ? this.readSummary(pageId, viewer) : null;
   }
 
   private async changePage(
