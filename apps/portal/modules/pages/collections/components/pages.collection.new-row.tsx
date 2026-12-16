@@ -35,12 +35,12 @@ export const PagesCollectionNewRow = ({ disabled, label, onCancel, onConfirm }: 
   };
 
   return (
-    <Card className="mt-1 gap-2 rounded-md border-border/60 p-3 shadow-xs">
+    <Card className="border-border/60 mt-1 gap-2 rounded-md p-3 shadow-xs">
       <input
         aria-label={label}
         // biome-ignore lint/a11y/noAutofocus: the field answers the click that just opened it
         autoFocus
-        className="w-full bg-transparent font-medium text-foreground text-sm outline-none placeholder:text-muted-foreground"
+        className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm font-medium outline-none"
         disabled={disabled}
         onBlur={confirmIfNamed}
         onChange={(event) => setTitle(event.target.value)}

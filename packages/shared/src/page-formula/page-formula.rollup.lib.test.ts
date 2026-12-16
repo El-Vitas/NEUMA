@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_PROPERTY_TYPE } from '../types/page-schema.types.js';
 import { PAGE_VIEW_CALCULATION } from '../page-view/page-view.types.js';
 import {
@@ -44,7 +44,7 @@ const roll = (
 ): PageFormulaValue => valueOf(computePageRollup({ calculation, target, values }));
 
 describe('which calculations a rollup offers', () => {
-  test('offers the footer calculations of the target plus showing the original values', () => {
+  it('offers the footer calculations of the target plus showing the original values', () => {
     const forNumbers = listPageRollupCalculationsFor(PAGE_PROPERTY_TYPE.NUMBER);
 
     expect(forNumbers).toContain(PAGE_VIEW_CALCULATION.SUM);
@@ -53,12 +53,12 @@ describe('which calculations a rollup offers', () => {
     expect(forNumbers).not.toContain(PAGE_VIEW_CALCULATION.NONE);
   });
 
-  test('offers the earliest and latest date only for dates', () => {
+  it('offers the earliest and latest date only for dates', () => {
     expect(listPageRollupCalculationsFor(PAGE_PROPERTY_TYPE.DATE)).toContain(PAGE_VIEW_CALCULATION.MAXIMUM);
     expect(listPageRollupCalculationsFor(PAGE_PROPERTY_TYPE.RICH_TEXT)).not.toContain(PAGE_VIEW_CALCULATION.MAXIMUM);
   });
 
-  test('gives the type of the result', () => {
+  it('gives the type of the result', () => {
     expect(readPageRollupResultType(PAGE_VIEW_CALCULATION.COUNT_ALL, PAGE_PROPERTY_TYPE.RICH_TEXT)).toBe('NUMBER');
     expect(readPageRollupResultType(PAGE_VIEW_CALCULATION.PERCENT_FILLED, PAGE_PROPERTY_TYPE.DATE)).toBe('NUMBER');
     expect(readPageRollupResultType(PAGE_VIEW_CALCULATION.MAXIMUM, PAGE_PROPERTY_TYPE.DATE)).toBe('DATE');
@@ -68,7 +68,7 @@ describe('which calculations a rollup offers', () => {
 });
 
 describe('computing a rollup', () => {
-  test('counts the related rows, with a value and without one', () => {
+  it('counts the related rows, with a value and without one', () => {
     const values = [3, undefined, 8, undefined];
 
     expect(roll(PAGE_VIEW_CALCULATION.COUNT_ALL, numberTarget, values)).toBe(4);
@@ -78,7 +78,7 @@ describe('computing a rollup', () => {
     expect(roll(PAGE_VIEW_CALCULATION.PERCENT_EMPTY, numberTarget, values)).toBe(0.5);
   });
 
-  test('adds, averages and takes the ends of numbers', () => {
+  it('adds, averages and takes the ends of numbers', () => {
     const values = [3, 1, 8, 4];
 
     expect(roll(PAGE_VIEW_CALCULATION.SUM, numberTarget, values)).toBe(16);
@@ -88,18 +88,18 @@ describe('computing a rollup', () => {
     expect(roll(PAGE_VIEW_CALCULATION.MEDIAN, numberTarget, values)).toBe(3.5);
   });
 
-  test('takes the earliest and latest of dates', () => {
+  it('takes the earliest and latest of dates', () => {
     const values = [{ start: '2026-10-20' }, { start: '2026-10-05' }, undefined, { start: '2026-11-01' }];
 
     expect(roll(PAGE_VIEW_CALCULATION.MINIMUM, dateTarget, values)).toEqual({ start: '2026-10-05' });
     expect(roll(PAGE_VIEW_CALCULATION.MAXIMUM, dateTarget, values)).toEqual({ start: '2026-11-01' });
   });
 
-  test('reads the checked portion of a checkbox', () => {
+  it('reads the checked portion of a checkbox', () => {
     expect(roll(PAGE_VIEW_CALCULATION.PERCENT_CHECKED, checkboxTarget, [true, false, true, true])).toBe(0.75);
   });
 
-  test('answers a count of zero and an empty average when there are no related rows', () => {
+  it('answers a count of zero and an empty average when there are no related rows', () => {
     expect(roll(PAGE_VIEW_CALCULATION.COUNT_ALL, numberTarget, [])).toBe(0);
     expect(roll(PAGE_VIEW_CALCULATION.SUM, numberTarget, [])).toBe(0);
     expect(roll(PAGE_VIEW_CALCULATION.AVERAGE, numberTarget, [])).toBeNull();
@@ -108,12 +108,12 @@ describe('computing a rollup', () => {
     expect(roll(PAGE_VIEW_CALCULATION.MAXIMUM, dateTarget, [])).toBeNull();
   });
 
-  test('shows the original values by name', () => {
+  it('shows the original values by name', () => {
     expect(roll(PAGE_ROLLUP_SHOW_ORIGINAL, numberTarget, [3, undefined, 8])).toEqual([3, 8]);
     expect(roll(PAGE_ROLLUP_SHOW_ORIGINAL, selectTarget, ['o2', 'o1', undefined])).toEqual(['Cerrada', 'Abierta']);
   });
 
-  test('refuses a calculation the target does not offer', () => {
+  it('refuses a calculation the target does not offer', () => {
     const outcome = computePageRollup({
       calculation: PAGE_VIEW_CALCULATION.SUM,
       target: selectTarget,

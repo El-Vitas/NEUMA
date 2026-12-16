@@ -36,7 +36,7 @@ export const PagesHistoryDetail = ({ canRestore, history, onRestore, spaceId }: 
   return (
     <section aria-label={t('previewLabel', { version: history.document.version })} className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="wrap-break-word min-w-0 font-semibold">{history.document.title}</h3>
+        <h3 className="min-w-0 font-semibold wrap-break-word">{history.document.title}</h3>
         {canRestore ? (
           <Button className="min-h-11" onClick={onRestore} type="button">
             {t('restore')}
@@ -45,7 +45,7 @@ export const PagesHistoryDetail = ({ canRestore, history, onRestore, spaceId }: 
           <p className="text-muted-foreground text-sm">{t('readOnlyNote')}</p>
         )}
       </div>
-      <div className="max-h-[60vh] overflow-y-auto border border-border p-3">
+      <div className="border-border max-h-[60vh] overflow-y-auto border p-3">
         <PagesHistoryPreview document={history.document} spaceId={spaceId} />
       </div>
     </section>

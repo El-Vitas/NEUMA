@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import type { PagePropertyValues } from '../page-property/page-property.types.js';
 import { PAGE_PROPERTY_TYPE } from '../types/page-schema.types.js';
 import { PAGE_FORMULA_STEP_BUDGET } from './page-formula.constants.js';
@@ -78,14 +78,14 @@ const errorCodeOf = (source: string, values: PagePropertyValues = {}): string =>
 };
 
 describe('arithmetic, comparison and logic', () => {
-  test('follows the usual precedence and parentheses', () => {
+  it('follows the usual precedence and parentheses', () => {
     expect(valueOf('1 + 2 * 3')).toBe(7);
     expect(valueOf('(1 + 2) * 3')).toBe(9);
     expect(valueOf('-4 + 10 % 4')).toBe(-2);
     expect(valueOf('10 / 4')).toBe(2.5);
   });
 
-  test('compares and combines conditions with words or symbols', () => {
+  it('compares and combines conditions with words or symbols', () => {
     expect(valueOf('1 < 2 and not (3 == 4)')).toBe(true);
     expect(valueOf('1 > 2 or 2 >= 2')).toBe(true);
     expect(valueOf('true && false')).toBe(false);
@@ -93,23 +93,23 @@ describe('arithmetic, comparison and logic', () => {
     expect(valueOf('"a" != "b"')).toBe(true);
   });
 
-  test('chooses with if', () => {
+  it('chooses with if', () => {
     expect(valueOf('if(prop("Precio") > 100, "caro", "barato")', { price: 150 })).toBe('caro');
     expect(valueOf('if(prop("Precio") > 100, "caro", "barato")', { price: 50 })).toBe('barato');
   });
 
-  test('reads properties by their label', () => {
+  it('reads properties by their label', () => {
     expect(valueOf('prop("Precio") * prop("Cantidad")', { price: 12, quantity: 3 })).toBe(36);
   });
 
-  test('refuses to divide by zero', () => {
+  it('refuses to divide by zero', () => {
     expect(errorCodeOf('1 / 0')).toBe('FORMULA_DIVISION_BY_ZERO');
     expect(errorCodeOf('5 % 0')).toBe('FORMULA_DIVISION_BY_ZERO');
   });
 });
 
 describe('empty values', () => {
-  test('pass through arithmetic and ordering but not through equality or empty()', () => {
+  it('pass through arithmetic and ordering but not through equality or empty()', () => {
     expect(valueOf('prop("Precio") + 1')).toBeNull();
     expect(valueOf('prop("Precio") > 1')).toBeNull();
     expect(valueOf('prop("Precio") == 0')).toBe(false);
@@ -117,7 +117,7 @@ describe('empty values', () => {
     expect(valueOf('empty(prop("Precio"))', { price: 3 })).toBe(false);
   });
 
-  test('count as false in conditions and as nothing in text', () => {
+  it('count as false in conditions and as nothing in text', () => {
     expect(valueOf('if(prop("Precio") > 1, "a", "b")')).toBe('b');
     expect(valueOf('concat("x", prop("Notas"), "y")')).toBe('xy');
     expect(valueOf('not prop("Lista")', {})).toBe(true);
@@ -125,14 +125,14 @@ describe('empty values', () => {
 });
 
 describe('text', () => {
-  test('changes case, trims and measures', () => {
+  it('changes case, trims and measures', () => {
     expect(valueOf('upper("abc")')).toBe('ABC');
     expect(valueOf('lower("ABC")')).toBe('abc');
     expect(valueOf('trim("  hi ")')).toBe('hi');
     expect(valueOf('length("hello")')).toBe(5);
   });
 
-  test('searches and replaces', () => {
+  it('searches and replaces', () => {
     expect(valueOf('contains("hello world", "lo w")')).toBe(true);
     expect(valueOf('startsWith("hello", "he")')).toBe(true);
     expect(valueOf('endsWith("hello", "lo")')).toBe(true);
@@ -142,24 +142,24 @@ describe('text', () => {
     expect(valueOf('slice("abcdef", 2)')).toBe('cdef');
   });
 
-  test('joins text with + and concat, and formats other values', () => {
+  it('joins text with + and concat, and formats other values', () => {
     expect(valueOf('"a" + "b"')).toBe('ab');
     expect(valueOf('concat("n=", 3)')).toBe('n=3');
     expect(valueOf('format(1.5)')).toBe('1.5');
     expect(valueOf('format(true)')).toBe('true');
   });
 
-  test('reads option names, not ids', () => {
+  it('reads option names, not ids', () => {
     expect(valueOf('prop("Etapa")', { stage: 'opt-1' })).toBe('En curso');
   });
 
-  test('does not treat a regular expression as special', () => {
+  it('does not treat a regular expression as special', () => {
     expect(valueOf('replaceAll("a.b.c", ".", "-")')).toBe('a-b-c');
   });
 });
 
 describe('numbers', () => {
-  test('rounds, bounds and converts', () => {
+  it('rounds, bounds and converts', () => {
     expect(valueOf('round(2.567, 2)')).toBe(2.57);
     expect(valueOf('round(2.5)')).toBe(3);
     expect(valueOf('floor(2.9)')).toBe(2);
@@ -173,33 +173,33 @@ describe('numbers', () => {
     expect(valueOf('toNumber("42")')).toBe(42);
   });
 
-  test('reports an argument that has no answer', () => {
+  it('reports an argument that has no answer', () => {
     expect(errorCodeOf('sqrt(-1)')).toBe('FORMULA_INVALID_ARGUMENT');
     expect(errorCodeOf('toNumber("abc")')).toBe('FORMULA_INVALID_ARGUMENT');
   });
 });
 
 describe('dates', () => {
-  test('adds and subtracts calendar units', () => {
+  it('adds and subtracts calendar units', () => {
     expect(valueOf('dateAdd(date("2026-10-20"), 3, "days")')).toEqual({ start: '2026-10-23' });
     expect(valueOf('dateSubtract(date("2026-10-20"), 1, "weeks")')).toEqual({ start: '2026-10-13' });
     expect(valueOf('dateAdd(date("2026-01-31"), 1, "months")')).toEqual({ start: '2026-02-28' });
     expect(valueOf('dateAdd(date("2026-10-20"), 1, "years")')).toEqual({ start: '2027-10-20' });
   });
 
-  test('counts whole units between two dates', () => {
+  it('counts whole units between two dates', () => {
     expect(valueOf('dateBetween(date("2026-10-25"), date("2026-10-20"), "days")')).toBe(5);
     expect(valueOf('dateBetween(date("2026-10-20"), date("2026-10-25"), "days")')).toBe(-5);
     expect(valueOf('dateBetween(date("2026-12-15"), date("2026-10-20"), "months")')).toBe(1);
   });
 
-  test('is relative to the clock and the zone of the viewer', () => {
+  it('is relative to the clock and the zone of the viewer', () => {
     expect(valueOf('today()')).toEqual({ start: '2026-10-20' });
     expect(valueOf('now()')).toEqual({ start: '2026-10-21T02:30:00.000Z' });
     expect(valueOf('dateBetween(prop("Entrega"), today(), "days")', { due: { start: '2026-10-25' } })).toBe(5);
   });
 
-  test('takes parts of a date', () => {
+  it('takes parts of a date', () => {
     const values = { due: { start: '2026-10-21' } };
 
     expect(valueOf('year(prop("Entrega"))', values)).toBe(2026);
@@ -209,36 +209,36 @@ describe('dates', () => {
     expect(valueOf('formatDate(prop("Entrega"), "DD/MM/YYYY")', values)).toBe('21/10/2026');
   });
 
-  test('reads the hour of an instant in the zone of the viewer', () => {
+  it('reads the hour of an instant in the zone of the viewer', () => {
     expect(valueOf('hour(now())')).toBe(23);
     expect(valueOf('minute(now())')).toBe(30);
   });
 
-  test('takes the start and end of a range', () => {
+  it('takes the start and end of a range', () => {
     const values = { due: { end: '2026-10-30', start: '2026-10-25' } };
 
     expect(valueOf('start(prop("Entrega"))', values)).toEqual({ start: '2026-10-25' });
     expect(valueOf('end(prop("Entrega"))', values)).toEqual({ start: '2026-10-30' });
   });
 
-  test('converts to and from a timestamp', () => {
+  it('converts to and from a timestamp', () => {
     expect(valueOf('timestamp(date("2026-10-21T00:00:00Z"))')).toBe(Date.parse('2026-10-21T00:00:00Z'));
     expect(valueOf('fromTimestamp(0)')).toEqual({ start: '1970-01-01T00:00:00.000Z' });
   });
 
-  test('rejects text that is not a date', () => {
+  it('rejects text that is not a date', () => {
     expect(errorCodeOf('date("tomorrow")')).toBe('FORMULA_INVALID_ARGUMENT');
     expect(errorCodeOf('dateAdd(date("2026-10-20"), 1, "hours")')).toBe('FORMULA_INVALID_ARGUMENT');
   });
 
-  test('passes an empty date along', () => {
+  it('passes an empty date along', () => {
     expect(valueOf('year(prop("Entrega"))')).toBeNull();
     expect(valueOf('dateAdd(prop("Entrega"), 1, "days")')).toBeNull();
   });
 });
 
 describe('lists', () => {
-  test('reads, measures and joins a multi-select by option names', () => {
+  it('reads, measures and joins a multi-select by option names', () => {
     const values = { tags: ['tag-a', 'tag-b'] };
 
     expect(valueOf('length(prop("Etiquetas"))', values)).toBe(2);
@@ -249,11 +249,11 @@ describe('lists', () => {
 });
 
 describe('formulas that read other computed properties', () => {
-  test('use the value computed for the row', () => {
+  it('use the value computed for the row', () => {
     expect(valueOf('prop("Total") * 2')).toBe(200);
   });
 
-  test('become an error when what they read is one', () => {
+  it('become an error when what they read is one', () => {
     const parsed = parsePageFormula('prop("Total") * 2', properties);
     const outcome = evaluatePageFormula(parsed.getValue().ast, buildScope({}, failedComputed), context);
 
@@ -263,14 +263,14 @@ describe('formulas that read other computed properties', () => {
 });
 
 describe('work limit', () => {
-  test('stops a formula that walks over more than the budget', () => {
+  it('stops a formula that walks over more than the budget', () => {
     const longText = 'x'.repeat(PAGE_FORMULA_STEP_BUDGET - 100);
 
     expect(errorCodeOf('upper(prop("Notas")) + lower(prop("Notas"))', { notes: longText })).toBe('FORMULA_WORK_LIMIT');
     expect(errorCodeOf('upper(prop("Notas"))', { notes: longText })).toBe('OK');
   });
 
-  test('stops a text that grows past the limit', () => {
+  it('stops a text that grows past the limit', () => {
     const text = 'y'.repeat(6000);
 
     expect(errorCodeOf('prop("Notas") + prop("Notas")', { notes: text })).toBe('FORMULA_WORK_LIMIT');
@@ -278,7 +278,7 @@ describe('work limit', () => {
 });
 
 describe('tracing a formula', () => {
-  test('gives the value of each part that is not a plain constant, in the order they are evaluated', () => {
+  it('gives the value of each part that is not a plain constant, in the order they are evaluated', () => {
     const source = 'if(prop("Precio") > 3, "caro", "barato")';
     const definition = parsePageFormula(source, properties).getValue();
 
@@ -292,7 +292,7 @@ describe('tracing a formula', () => {
     expect(trace.map((step) => (step.outcome.isOk ? step.outcome.value : 'error'))).toEqual([5, true, 'caro']);
   });
 
-  test('shows where a part fails', () => {
+  it('shows where a part fails', () => {
     const definition = parsePageFormula('1 / prop("Precio")', properties).getValue();
 
     const trace = tracePageFormula(definition, buildScope({ price: 0 }), context);
@@ -303,7 +303,7 @@ describe('tracing a formula', () => {
 });
 
 describe('saving a formula', () => {
-  test('infers the type of the result and the properties it reads', () => {
+  it('infers the type of the result and the properties it reads', () => {
     const numeric = parsePageFormula('prop("Precio") * prop("Cantidad")', properties).getValue();
     const textual = parsePageFormula('concat(prop("Nombre"), "!")', properties).getValue();
     const flag = parsePageFormula('prop("Precio") > 1', properties).getValue();
@@ -316,14 +316,14 @@ describe('saving a formula', () => {
     expect(date.resultType).toBe('DATE');
   });
 
-  test('marks the formulas that depend on the clock', () => {
+  it('marks the formulas that depend on the clock', () => {
     expect(parsePageFormula('now()', properties).getValue().isClockDependent).toBe(true);
     expect(parsePageFormula('today()', properties).getValue().isClockDependent).toBe(true);
     expect(parsePageFormula('hour(prop("Entrega"))', properties).getValue().isClockDependent).toBe(true);
     expect(parsePageFormula('prop("Precio") + 1', properties).getValue().isClockDependent).toBe(false);
   });
 
-  test('reports a syntax error with its position', () => {
+  it('reports a syntax error with its position', () => {
     const error = parsePageFormula('1 + * 2', properties).getError();
 
     expect(error.code).toBe('FORMULA_SYNTAX');
@@ -334,7 +334,7 @@ describe('saving a formula', () => {
     expect(parsePageFormula('1 2', properties).getError().code).toBe('FORMULA_SYNTAX');
   });
 
-  test('suggests the closest names for an unknown function or property', () => {
+  it('suggests the closest names for an unknown function or property', () => {
     const unknownFunction = parsePageFormula('uper("a")', properties).getError();
     const unknownProperty = parsePageFormula('prop("Precios")', properties).getError();
 
@@ -344,12 +344,12 @@ describe('saving a formula', () => {
     expect(unknownProperty.suggestions).toContain('Precio');
   });
 
-  test('does not find a function in what every object inherits', () => {
+  it('does not find a function in what every object inherits', () => {
     expect(parsePageFormula('constructor("a")', properties).getError().code).toBe('FORMULA_UNKNOWN_FUNCTION');
     expect(parsePageFormula('toString(1)', properties).getError().code).toBe('FORMULA_UNKNOWN_FUNCTION');
   });
 
-  test('refuses types that do not fit', () => {
+  it('refuses types that do not fit', () => {
     expect(parsePageFormula('"a" + 1', properties).getError().code).toBe('FORMULA_TYPE_MISMATCH');
     expect(parsePageFormula('if(true, 1, "x")', properties).getError().code).toBe('FORMULA_TYPE_MISMATCH');
     expect(parsePageFormula('if(1, 1, 2)', properties).getError().code).toBe('FORMULA_TYPE_MISMATCH');
@@ -358,7 +358,7 @@ describe('saving a formula', () => {
     expect(parsePageFormula('prop("Etiquetas")', properties).getError().code).toBe('FORMULA_TYPE_MISMATCH');
   });
 
-  test('refuses a formula that is too long, too big or too deep', () => {
+  it('refuses a formula that is too long, too big or too deep', () => {
     expect(parsePageFormula(`"${'a'.repeat(2000)}"`, properties).getError().code).toBe('FORMULA_TOO_LARGE');
     expect(parsePageFormula(Array.from({ length: 300 }, () => '1').join(' + '), properties).getError().code).toBe(
       'FORMULA_TOO_LARGE',
@@ -368,20 +368,20 @@ describe('saving a formula', () => {
     );
   });
 
-  test('fails the cell, not the query, when a date moves outside the dates that exist', () => {
+  it('fails the cell, not the query, when a date moves outside the dates that exist', () => {
     expect(errorCodeOf('dateAdd(now(), 1000000000, "days")')).toBe('FORMULA_INVALID_ARGUMENT');
     expect(errorCodeOf('dateAdd(now(), 1000000000, "years")')).toBe('FORMULA_INVALID_ARGUMENT');
     expect(errorCodeOf('dateSubtract(date("2026-10-20"), 1000000000, "months")')).toBe('FORMULA_INVALID_ARGUMENT');
   });
 
-  test('refuses a replacement that would grow past the text limit without building it', () => {
+  it('refuses a replacement that would grow past the text limit without building it', () => {
     const big = 'a'.repeat(1000);
 
     expect(errorCodeOf(`replaceAll("${big}", "a", "${'b'.repeat(20)}")`)).toBe('FORMULA_WORK_LIMIT');
     expect(errorCodeOf(`replaceAll("${big}", "a", "${'b'.repeat(5)}")`)).toBe('OK');
   });
 
-  test('never throws for any mix of functions and awkward arguments', () => {
+  it('never throws for any mix of functions and awkward arguments', () => {
     const functionNames = Object.keys(PAGE_FORMULA_DATE_RUNNERS);
     const awkward = ['0', '-1', '1e308', '-1e308', '1000000000', '9007199254740993', 'now()', 'today()', '""', '"x"'];
     const units = ['"days"', '"months"', '"years"', '"hours"', '"minutes"', '"weeks"', '"bogus"'];
@@ -399,7 +399,7 @@ describe('saving a formula', () => {
     }
   });
 
-  test('gives a nested formula the type its pieces agree on', () => {
+  it('gives a nested formula the type its pieces agree on', () => {
     const definition = parsePageFormula('if(contains(prop("Nombre"), "a"), 1, 2) + 1', properties).getValue();
 
     expect(definition.resultType).toBe('NUMBER');

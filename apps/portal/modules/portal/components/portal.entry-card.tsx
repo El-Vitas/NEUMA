@@ -12,11 +12,11 @@ interface IProps {
 export const PortalEntryCard = ({ icon: Icon, title, description, href }: IProps) => {
   return (
     <Link
-      className={`flex min-h-11 flex-col gap-2 border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 ${FOCUS_RING_CLASS}`}
+      className={`border-border bg-card hover:border-primary/40 hover:bg-primary/5 flex min-h-11 flex-col gap-2 border p-6 shadow-sm transition-colors ${FOCUS_RING_CLASS}`}
       href={href}
     >
-      <span className="flex items-center gap-3 font-display font-semibold text-foreground text-lg">
-        <Icon aria-hidden="true" className="size-5 text-primary" />
+      <span className="font-display text-foreground flex items-center gap-3 text-lg font-semibold">
+        <Icon aria-hidden="true" className="text-primary size-5" />
         {title}
       </span>
       <span className="text-muted-foreground text-sm">{description}</span>

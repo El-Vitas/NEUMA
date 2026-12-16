@@ -17,7 +17,7 @@ export const PagesSchemaSettingsConfigUniqueId = ({ editor, property }: IProps) 
   return (
     <div className="space-y-1 px-2 text-sm">
       <div className="flex items-center justify-between gap-2">
-        <span className="shrink-0 text-muted-foreground">{t('uniqueIdPrefix')}</span>
+        <span className="text-muted-foreground shrink-0">{t('uniqueIdPrefix')}</span>
         <Input
           aria-label={t('uniqueIdPrefix')}
           className="w-44"

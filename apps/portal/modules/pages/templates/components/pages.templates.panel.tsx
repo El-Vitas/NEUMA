@@ -31,13 +31,13 @@ export const PagesTemplatesPanel = ({ collectionId, listing, onClose, properties
     <DialogPrimitive.Root modal={false} onOpenChange={(open) => !open && onClose()} open>
       <DialogPrimitive.Portal container={themeRoot ?? undefined}>
         <DialogPrimitive.Content
-          className="data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed top-0 right-0 z-50 flex h-dvh max-h-dvh w-full max-w-96 flex-col border-border border-l bg-surface shadow-lg outline-none duration-200 ease-out data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:duration-0"
+          className="data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right border-border bg-surface data-[state=closed]:animate-out data-[state=open]:animate-in fixed top-0 right-0 z-50 flex h-dvh max-h-dvh w-full max-w-96 flex-col border-l shadow-lg duration-200 ease-out outline-none motion-reduce:duration-0"
           data-testid="templates-panel"
           onFocusOutside={(event) => event.preventDefault()}
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
-          <div className="flex shrink-0 items-center gap-1 border-border border-b p-2">
-            <DialogPrimitive.Title className="min-w-0 flex-1 truncate px-1 font-medium text-foreground text-sm">
+          <div className="border-border flex shrink-0 items-center gap-1 border-b p-2">
+            <DialogPrimitive.Title className="text-foreground min-w-0 flex-1 truncate px-1 text-sm font-medium">
               {t('panelTitle')}
             </DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
@@ -46,7 +46,7 @@ export const PagesTemplatesPanel = ({ collectionId, listing, onClose, properties
               </Button>
             </DialogPrimitive.Close>
           </div>
-          <DialogPrimitive.Description className="px-3 pt-3 text-muted-foreground text-xs">
+          <DialogPrimitive.Description className="text-muted-foreground px-3 pt-3 text-xs">
             {t('panelHelp')}
           </DialogPrimitive.Description>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">

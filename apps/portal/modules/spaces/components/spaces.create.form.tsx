@@ -65,7 +65,7 @@ export const SpacesCreateForm = () => {
   };
 
   return (
-    <form className="grid gap-6 border bg-surface p-4 sm:p-6" onSubmit={handleSubmit}>
+    <form className="bg-surface grid gap-6 border p-4 sm:p-6" onSubmit={handleSubmit}>
       <div className="space-y-2">
         <Label htmlFor="space-name">{t('name')}</Label>
         <Input

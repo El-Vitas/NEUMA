@@ -67,7 +67,7 @@ export const PagesCollectionTimelineDateSettings = ({
       <PopoverTrigger asChild>
         <Button
           aria-label={t('timelineDates')}
-          className="min-h-11 rounded-md text-muted-foreground"
+          className="text-muted-foreground min-h-11 rounded-md"
           size="sm"
           type="button"
           variant="ghost"

@@ -22,24 +22,24 @@ export const SearchResultCard = ({ locale, result }: IProps) => {
   const parentDisplay = resolveSearchResultParentDisplay(result);
 
   return (
-    <article className="space-y-3 border border-border bg-card p-4 shadow-sm">
+    <article className="border-border bg-card space-y-3 border p-4 shadow-sm">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="mt-1 grid size-5 shrink-0 place-items-center text-[1.25rem] text-muted-foreground"
+          className="text-muted-foreground mt-1 grid size-5 shrink-0 place-items-center text-[1.25rem]"
         >
           <PageIconGlyph icon={result.icon ?? null} />
         </span>
         <div className="min-w-0 flex-1">
           <h2>
             <Link
-              className={`wrap-break-word font-medium text-foreground underline-offset-4 hover:underline ${FOCUS_RING_CLASS}`}
+              className={`text-foreground font-medium wrap-break-word underline-offset-4 hover:underline ${FOCUS_RING_CLASS}`}
               href={href}
             >
               {result.title}
             </Link>
           </h2>
-          <div className="mt-2 flex flex-wrap gap-2 text-muted-foreground text-sm">
+          <div className="text-muted-foreground mt-2 flex flex-wrap gap-2 text-sm">
             <Badge variant="outline">{t(`sourceTypes.${result.sourceType}`)}</Badge>
             {spaceDisplay.kind === 'known' && (
               <span className="font-medium">{tCommon('spaceLabel', { space: spaceDisplay.spaceName })}</span>
@@ -54,7 +54,7 @@ export const SearchResultCard = ({ locale, result }: IProps) => {
           </div>
         </div>
       </div>
-      <p className="wrap-break-word text-muted-foreground text-sm/6">
+      <p className="text-muted-foreground text-sm/6 wrap-break-word">
         {/* Pieces can repeat the same text, so the index is part of the key. */}
         {result.snippet.map((part, at) =>
           part.highlighted ? (

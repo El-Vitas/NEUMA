@@ -15,7 +15,7 @@ export const PagesPropertiesLinkValue = ({ isLinked, text, type }: IProps) => {
   if (!isLinked || !isSafeAddress) return <span className="underline decoration-dotted">{text}</span>;
   return (
     <a
-      className="break-all underline underline-offset-2 hover:text-foreground"
+      className="hover:text-foreground break-all underline underline-offset-2"
       href={readPropertyLinkHref(type, text)}
       rel="noopener noreferrer"
       target={type === PAGE_PROPERTY_TYPE.URL ? '_blank' : undefined}

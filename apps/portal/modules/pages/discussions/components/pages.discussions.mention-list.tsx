@@ -18,12 +18,12 @@ export const PagesDiscussionsMentionList = ({ id, onChoose, options, selectedInd
   return (
     <div
       aria-label={t('discussions.mentionPeople')}
-      className="absolute inset-x-0 bottom-full z-10 mb-1 max-h-48 overflow-y-auto border border-border bg-popover text-popover-foreground shadow-md"
+      className="border-border bg-popover text-popover-foreground absolute inset-x-0 bottom-full z-10 mb-1 max-h-48 overflow-y-auto border shadow-md"
       id={id}
       role="listbox"
     >
       {options.length === 0 && (
-        <p className="px-3 py-2 text-muted-foreground text-sm">{t('discussions.mentionNobody')}</p>
+        <p className="text-muted-foreground px-3 py-2 text-sm">{t('discussions.mentionNobody')}</p>
       )}
       {options.map((person, index) => (
         <div

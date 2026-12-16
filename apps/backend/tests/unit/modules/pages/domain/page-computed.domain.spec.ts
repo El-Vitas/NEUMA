@@ -142,7 +142,7 @@ describe('evaluateComputedCells', () => {
 
     const failure = cells.get('zero')?.get('reader');
     expect(failure?.isOk).toBe(false);
-    if (failure !== undefined && !failure.isOk) expect(failure.error.code).toBe('FORMULA_DEPENDENCY_ERROR');
+    expect(failure?.isOk === false && failure.error.code).toBe('FORMULA_DEPENDENCY_ERROR');
     expect(cellValue(cells.get('two')?.get('reader'))).toBe(1.5);
   });
 
@@ -167,10 +167,8 @@ describe('evaluateComputedCells', () => {
 
     const failure = cells.get('broken')?.get('doubled');
     expect(failure?.isOk).toBe(false);
-    if (failure !== undefined && !failure.isOk) {
-      expect(failure.error.code).toBe('FORMULA_INVALID_ARGUMENT');
-      expect(failure.error.message).not.toContain('internal detail');
-    }
+    expect(failure?.isOk === false && failure.error.code).toBe('FORMULA_INVALID_ARGUMENT');
+    expect(failure?.isOk === false && failure.error.message).not.toContain('internal detail');
     expect(cellValue(cells.get('fine')?.get('doubled'))).toBe(8);
   });
 

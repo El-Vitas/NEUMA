@@ -19,11 +19,11 @@ export const DocsView = async ({ entries }: IProps) => {
         {entries.map((entry) => (
           <li key={entry.slug}>
             <Link
-              className="block border border-border bg-surface-low p-4 transition-colors hover:border-foreground/30"
+              className="border-border bg-surface-low hover:border-foreground/30 block border p-4 transition-colors"
               href={ROUTES.PORTAL_DOC(entry.slug)}
             >
-              <h2 className="font-semibold text-base text-foreground">{entry.title}</h2>
-              <p className="mt-1 text-muted-foreground text-sm">{entry.summary}</p>
+              <h2 className="text-foreground text-base font-semibold">{entry.title}</h2>
+              <p className="text-muted-foreground mt-1 text-sm">{entry.summary}</p>
             </Link>
           </li>
         ))}

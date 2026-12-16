@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
 import type { PageTreeStore } from '@/modules/pages/tree/types/pages.tree.types';
 import type { PortalLayoutSpace, PortalSidebarPage } from '@/modules/portal/types/portal.types';
 import en from '../../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../../mocks/navigation.link.mock';
 
 let pathname = '/spaces/engineering/pages/architecture';
 
@@ -13,11 +13,7 @@ mock.module('next/navigation', () => ({
 }));
 
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, href, ...props }: { readonly children: ReactNode; readonly href: string }) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
+  Link: MockNavigationLink,
   usePathname: () => pathname,
   useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
 }));

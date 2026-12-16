@@ -67,13 +67,13 @@ export const ProfileForm = ({ user }: IProps) => {
   };
 
   return (
-    <div className="border border-border bg-card p-6">
+    <div className="border-border bg-card border p-6">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold">{t('personalInformation')}</h3>
         <Dialog onOpenChange={setOpen} open={open}>
           <DialogTrigger asChild>
             <button
-              className="inline-flex items-center gap-2 rounded-none border border-border bg-background px-3 py-1.5 text-foreground text-sm hover:bg-accent"
+              className="border-border bg-background text-foreground hover:bg-accent inline-flex items-center gap-2 rounded-none border px-3 py-1.5 text-sm"
               type="button"
             >
               <Pencil className="size-3.5" />
@@ -89,11 +89,11 @@ export const ProfileForm = ({ user }: IProps) => {
             <div className="space-y-6">
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block font-medium text-foreground text-sm" htmlFor="name">
+                  <label className="text-foreground block text-sm font-medium" htmlFor="name">
                     {t('name')}
                   </label>
                   <input
-                    className="h-9 w-full rounded-none border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 h-9 w-full rounded-none border px-3 text-base focus:ring-1 focus:outline-none"
                     id="name"
                     onChange={(e) => setName(e.target.value)}
                     value={name}
@@ -101,7 +101,7 @@ export const ProfileForm = ({ user }: IProps) => {
                 </div>
                 <DialogFooter>
                   <button
-                    className="inline-flex h-9 items-center rounded-none bg-primary px-4 font-semibold text-primary-foreground text-sm hover:bg-primary/90 disabled:opacity-50"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center rounded-none px-4 text-sm font-semibold disabled:opacity-50"
                     disabled={!name.trim() || name === user.name}
                     onClick={handleUpdateName}
                     type="button"
@@ -111,15 +111,15 @@ export const ProfileForm = ({ user }: IProps) => {
                 </DialogFooter>
               </div>
 
-              <div className="space-y-4 border-border border-t pt-4">
-                <h4 className="font-medium text-foreground text-sm">{t('changePassword')}</h4>
+              <div className="border-border space-y-4 border-t pt-4">
+                <h4 className="text-foreground text-sm font-medium">{t('changePassword')}</h4>
                 <div className="space-y-1.5">
-                  <label className="block font-medium text-foreground text-sm" htmlFor="current-password">
+                  <label className="text-foreground block text-sm font-medium" htmlFor="current-password">
                     {t('currentPassword')}
                   </label>
                   <input
                     autoComplete="current-password"
-                    className="h-9 w-full rounded-none border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 h-9 w-full rounded-none border px-3 text-base focus:ring-1 focus:outline-none"
                     id="current-password"
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     type="password"
@@ -127,12 +127,12 @@ export const ProfileForm = ({ user }: IProps) => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block font-medium text-foreground text-sm" htmlFor="new-password">
+                  <label className="text-foreground block text-sm font-medium" htmlFor="new-password">
                     {t('newPassword')}
                   </label>
                   <input
                     autoComplete="new-password"
-                    className="h-9 w-full rounded-none border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 h-9 w-full rounded-none border px-3 text-base focus:ring-1 focus:outline-none"
                     id="new-password"
                     minLength={PASSWORD_MIN_LENGTH}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -145,7 +145,7 @@ export const ProfileForm = ({ user }: IProps) => {
                 </div>
                 <DialogFooter>
                   <button
-                    className="inline-flex h-9 items-center rounded-none bg-primary px-4 font-semibold text-primary-foreground text-sm hover:bg-primary/90 disabled:opacity-50"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center rounded-none px-4 text-sm font-semibold disabled:opacity-50"
                     disabled={!currentPassword.trim() || newPassword.trim().length < PASSWORD_MIN_LENGTH}
                     onClick={handleUpdatePassword}
                     type="button"

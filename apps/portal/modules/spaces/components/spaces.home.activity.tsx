@@ -18,18 +18,18 @@ export const SpacesHomeActivity = ({ activity, locale, spaceId }: IProps) => {
   if (activity.length === 0) return <p className="text-muted-foreground text-sm">{t('noActivity')}</p>;
 
   return (
-    <ul aria-label={t('activity')} className="divide-y divide-border border border-border bg-card">
+    <ul aria-label={t('activity')} className="divide-border border-border bg-card divide-y border">
       {activity.map((entry) => (
         <li key={entry.id}>
           <Link
-            className={`flex min-h-11 flex-col gap-0.5 px-3 py-2 text-sm hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${FOCUS_RING_CLASS}`}
+            className={`hover:bg-muted flex min-h-11 flex-col gap-0.5 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${FOCUS_RING_CLASS}`}
             href={ROUTES.PORTAL_SPACE_PAGE(spaceId, entry.id)}
           >
             <span className="flex min-w-0 items-center gap-2">
               <SidebarTreeIcon icon={entry.icon} />
               <span className="min-w-0 truncate">{entry.title}</span>
             </span>
-            <span className="shrink-0 text-muted-foreground text-xs">
+            <span className="text-muted-foreground shrink-0 text-xs">
               {entry.editedBy === null
                 ? formatSearchResultDate(locale, entry.editedAt.toISOString())
                 : t('editedBy', {

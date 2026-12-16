@@ -23,11 +23,11 @@ export const PagesSchemaSettingsFooter = ({ editor }: IProps) => {
 
   return (
     /* The bottom padding accounts for the system bar on mobile. */
-    <div className="shrink-0 space-y-2 border-border border-t p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-      {whatIsMissing !== null && <p className="px-1 text-muted-foreground text-xs">{whatIsMissing}</p>}
+    <div className="border-border shrink-0 space-y-2 border-t p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      {whatIsMissing !== null && <p className="text-muted-foreground px-1 text-xs">{whatIsMissing}</p>}
       {whatIsMissing === null && editor.hasUnsavedChanges && (
-        <p className="flex items-center gap-1.5 px-1 text-muted-foreground text-xs">
-          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />
+        <p className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs">
+          <span aria-hidden="true" className="bg-primary size-1.5 shrink-0 rounded-full" />
           {t('unsavedChanges')}
         </p>
       )}

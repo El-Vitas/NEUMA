@@ -40,16 +40,16 @@ export const PagesSchemaSettingsOption = ({ editor, onGo, option, property }: IP
         key={option.id}
         onBlur={(event) => editor.renameOption(property.key, option.id, event.target.value)}
       />
-      <p className="px-2 text-muted-foreground text-xs">{t('renameOptionKeepsRows')}</p>
-      <div className="space-y-1 border-border border-t pt-3">
-        <p className="px-2 pb-1 text-muted-foreground text-xs uppercase tracking-wide">
+      <p className="text-muted-foreground px-2 text-xs">{t('renameOptionKeepsRows')}</p>
+      <div className="border-border space-y-1 border-t pt-3">
+        <p className="text-muted-foreground px-2 pb-1 text-xs tracking-wide uppercase">
           {t('optionColorFor', { option: option.value })}
         </p>
         {PAGE_OPTION_COLOR_VALUES.map((candidate) => (
           <button
             aria-pressed={candidate === option.color}
             className={cn(
-              'flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-muted',
+              'hover:bg-muted flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm',
               FOCUS_RING_CLASS,
             )}
             disabled={editor.isSaving}
@@ -59,16 +59,16 @@ export const PagesSchemaSettingsOption = ({ editor, onGo, option, property }: IP
           >
             <span
               aria-hidden="true"
-              className={cn('size-4 shrink-0 rounded-sm border border-border/60', readPageOptionColorClass(candidate))}
+              className={cn('border-border/60 size-4 shrink-0 rounded-sm border', readPageOptionColorClass(candidate))}
             />
-            <span className="flex-1 text-foreground">{t(`colors.${candidate}`)}</span>
-            {candidate === option.color && <Check aria-hidden="true" className="size-4 text-foreground" />}
+            <span className="text-foreground flex-1">{t(`colors.${candidate}`)}</span>
+            {candidate === option.color && <Check aria-hidden="true" className="text-foreground size-4" />}
           </button>
         ))}
       </div>
       <div className="border-border border-t pt-3">
         <Button
-          className="min-h-11 w-full justify-start text-destructive hover:text-destructive"
+          className="text-destructive hover:text-destructive min-h-11 w-full justify-start"
           disabled={editor.isSaving || !isRemovable}
           onClick={() => {
             editor.removeOption(property.key, option.id);
@@ -80,7 +80,7 @@ export const PagesSchemaSettingsOption = ({ editor, onGo, option, property }: IP
           <Trash2 aria-hidden="true" className="size-4" />
           {t('removeOption', { option: option.value })}
         </Button>
-        {!isRemovable && <p className="px-2 pt-1 text-muted-foreground text-xs">{t('statusKeepsAnOptionPerGroup')}</p>}
+        {!isRemovable && <p className="text-muted-foreground px-2 pt-1 text-xs">{t('statusKeepsAnOptionPerGroup')}</p>}
       </div>
     </div>
   );

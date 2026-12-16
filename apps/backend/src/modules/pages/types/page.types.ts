@@ -107,10 +107,7 @@ export interface PageWriteAuthorizer {
 }
 
 export type PageContentWriteError =
-  | PageAccessDeniedError
-  | PageContentValidationError
-  | PageLifecycleError
-  | PageLockedError;
+  PageAccessDeniedError | PageContentValidationError | PageLifecycleError | PageLockedError;
 
 export interface PageContentWriter {
   readonly pageId: string;
@@ -323,9 +320,7 @@ export interface PageVersionListing {
 }
 
 export type PageRestoreVersionOutcome =
-  | (typeof PAGE_RESTORE_VERSION_OUTCOME)['missing']
-  | null
-  | { readonly page: PageSummary };
+  (typeof PAGE_RESTORE_VERSION_OUTCOME)['missing'] | null | { readonly page: PageSummary };
 
 export interface PageRepositoryContract {
   readonly countDescendantsByLifecycle: (

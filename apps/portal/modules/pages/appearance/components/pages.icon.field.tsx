@@ -86,7 +86,7 @@ export const PagesIconField = ({ canEdit, icon, onIconChange, pageId, spaceId, t
             aria-busy={isPending}
             aria-label={accessibleLabel}
             className={cn(
-              'relative flex size-16 items-center justify-center text-4xl hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'hover:bg-muted focus-visible:ring-ring relative flex size-16 items-center justify-center text-4xl focus-visible:ring-2 focus-visible:outline-none',
               icon === null && 'text-muted-foreground',
               isPending && 'opacity-50',
             )}

@@ -6,7 +6,7 @@ interface IProps {
 }
 
 const ListRowGroup = ({ ariaLabel, children }: IProps) => (
-  <ul aria-label={ariaLabel} className="divide-y divide-border border-border border-y">
+  <ul aria-label={ariaLabel} className="divide-border border-border divide-y border-y">
     {children}
   </ul>
 );

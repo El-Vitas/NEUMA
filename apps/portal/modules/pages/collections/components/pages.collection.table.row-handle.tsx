@@ -36,7 +36,7 @@ export const PagesCollectionTableRowHandle = ({ rowId, scope, title }: IProps) =
   return (
     <button
       aria-label={t('moveRow', { title })}
-      className="mr-1 -ml-1 inline-flex cursor-grab align-middle text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      className="text-muted-foreground hover:text-foreground focus-visible:outline-ring mr-1 -ml-1 inline-flex cursor-grab align-middle focus-visible:outline-2"
       data-testid="table-row-handle"
       disabled={ordering.isBusy}
       draggable

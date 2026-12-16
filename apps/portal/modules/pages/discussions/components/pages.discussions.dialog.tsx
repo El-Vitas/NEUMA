@@ -135,9 +135,9 @@ export const PagesDiscussionsDialog = ({
           </Button>
         )}
         {canStart && blockId !== null && (
-          <div className="space-y-2 border-border border-t pt-3">
+          <div className="border-border space-y-2 border-t pt-3">
             {fragmentQuote !== null && (
-              <blockquote className="border-primary/60 border-l-2 pl-2 font-reading text-muted-foreground text-sm italic">
+              <blockquote className="border-primary/60 font-reading text-muted-foreground border-l-2 pl-2 text-sm italic">
                 {fragmentQuote}
               </blockquote>
             )}

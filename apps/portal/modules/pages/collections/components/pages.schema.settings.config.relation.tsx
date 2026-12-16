@@ -24,8 +24,8 @@ export const PagesSchemaSettingsConfigRelation = ({ collections, editor, propert
     return (
       <div className="space-y-1 px-2 text-sm">
         <p className="flex items-center justify-between gap-2">
-          <span className="shrink-0 text-muted-foreground">{t('relationTarget')}</span>
-          <span className="truncate text-foreground">{target?.title ?? t('relationTargetHidden')}</span>
+          <span className="text-muted-foreground shrink-0">{t('relationTarget')}</span>
+          <span className="text-foreground truncate">{target?.title ?? t('relationTargetHidden')}</span>
         </p>
         <p className="text-muted-foreground text-xs">
           {mirrorPropertyKey === null ? t('relationOneWay') : t('relationTwoWayActive')}
@@ -37,7 +37,7 @@ export const PagesSchemaSettingsConfigRelation = ({ collections, editor, propert
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 px-2 text-sm">
-        <span className="shrink-0 text-muted-foreground">{t('relationTarget')}</span>
+        <span className="text-muted-foreground shrink-0">{t('relationTarget')}</span>
         <Select
           disabled={editor.isSaving}
           onValueChange={(collectionId) =>
@@ -66,7 +66,7 @@ export const PagesSchemaSettingsConfigRelation = ({ collections, editor, propert
         />
         {t('relationTwoWay')}
       </label>
-      <p className="px-2 text-muted-foreground text-xs">{t('relationTwoWayHint')}</p>
+      <p className="text-muted-foreground px-2 text-xs">{t('relationTwoWayHint')}</p>
     </div>
   );
 };

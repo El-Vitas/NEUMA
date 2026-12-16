@@ -45,7 +45,7 @@ export const AccessTokensEditForm = ({ role, spaces, token }: IProps) => {
   return (
     <form className="space-y-8" onSubmit={submit}>
       {token.hiddenPlaceCount > 0 && (
-        <p className="border border-border bg-surface-container-low p-3 text-foreground text-sm" role="note">
+        <p className="border-border bg-surface-container-low text-foreground border p-3 text-sm" role="note">
           {t('form.hiddenPlacesWarning', { count: token.hiddenPlaceCount })}
         </p>
       )}

@@ -60,7 +60,7 @@ export const PagesCollectionBoardColumnMenu = ({
       <DropdownMenuTrigger asChild>
         <Button
           aria-label={t('columnActions', { column: label })}
-          className="size-8 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground size-8"
           data-testid="board-column-menu"
           disabled={columns.isBusy}
           size="icon"
@@ -79,7 +79,7 @@ export const PagesCollectionBoardColumnMenu = ({
           <DropdownMenuSubTrigger>
             <span
               aria-hidden="true"
-              className={cn('size-4 shrink-0 rounded-sm border border-border/60', readPageOptionColorClass(color))}
+              className={cn('border-border/60 size-4 shrink-0 rounded-sm border', readPageOptionColorClass(color))}
             />
             {t('columnColor')}
           </DropdownMenuSubTrigger>
@@ -92,7 +92,7 @@ export const PagesCollectionBoardColumnMenu = ({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'size-4 shrink-0 rounded-sm border border-border/60',
+                    'border-border/60 size-4 shrink-0 rounded-sm border',
                     readPageOptionColorClass(candidate),
                   )}
                 />

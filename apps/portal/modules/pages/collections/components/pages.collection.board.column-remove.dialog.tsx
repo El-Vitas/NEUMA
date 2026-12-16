@@ -37,7 +37,7 @@ export const PagesCollectionBoardColumnRemoveDialog = ({ isBusy, label, onClose,
           <DialogDescription>
             {t('removeColumnBody')}
             {rowCount > 0 && (
-              <span className="mt-2 block font-medium text-foreground">
+              <span className="text-foreground mt-2 block font-medium">
                 {t('removeColumnRows', { count: rowCount })}
               </span>
             )}

@@ -48,10 +48,10 @@ export const SidebarAccount = ({ collapsed, themeChoice, user }: IProps) => {
         <DropdownMenuTrigger asChild>
           <button
             aria-label={user.name}
-            className={`flex min-h-11 w-full items-center gap-3 px-2 text-left text-sidebar-foreground ${FOCUS_RING_CLASS}`}
+            className={`text-sidebar-foreground flex min-h-11 w-full items-center gap-3 px-2 text-left ${FOCUS_RING_CLASS}`}
             type="button"
           >
-            <span className="flex size-7 shrink-0 items-center justify-center bg-primary font-semibold text-primary-foreground text-xs">
+            <span className="bg-primary text-primary-foreground flex size-7 shrink-0 items-center justify-center text-xs font-semibold">
               {user.name.charAt(0)}
             </span>
             {!collapsed && <span className="min-w-0 truncate text-sm">{user.name}</span>}

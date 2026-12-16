@@ -37,7 +37,7 @@ export const PagesCollectionCalendarEntry = ({ canEdit, date, moving, slot }: IP
     <Card
       aria-label={canEdit ? t('collection.entryMoveHint', { title: slot.row.title }) : undefined}
       className={cn(
-        'h-6 justify-center gap-0 rounded-sm border-0 bg-muted px-1.5 py-0 text-xs shadow-none',
+        'bg-muted h-6 justify-center gap-0 rounded-sm border-0 px-1.5 py-0 text-xs shadow-none',
         !slot.isFirstDay && '-ml-1 rounded-l-none',
         !slot.isLastDay && '-mr-1 rounded-r-none',
         canEdit && 'cursor-grab active:cursor-grabbing',

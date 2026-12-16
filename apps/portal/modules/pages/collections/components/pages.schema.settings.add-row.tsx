@@ -40,7 +40,7 @@ export const PagesSchemaSettingsAddRow = ({
   };
 
   return (
-    <div className="space-y-2 border-border border-t pt-3">
+    <div className="border-border space-y-2 border-t pt-3">
       <Input
         aria-label={nameLabel}
         disabled={disabled}
@@ -73,7 +73,7 @@ export const PagesSchemaSettingsAddRow = ({
           <Plus aria-hidden="true" className="size-4" />
         </Button>
       </div>
-      {isTaken && <p className="px-1 text-muted-foreground text-xs">{takenWarning}</p>}
+      {isTaken && <p className="text-muted-foreground px-1 text-xs">{takenWarning}</p>}
     </div>
   );
 };

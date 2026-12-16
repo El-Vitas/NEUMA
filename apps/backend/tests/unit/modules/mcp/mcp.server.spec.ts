@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test as it, setSystemTime } from 'bun:test';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import {
   ACCESS_TOKEN_PERMISSIONS,
@@ -304,7 +304,7 @@ const fetchAddress = async (address: string, dependencies = createDependencies()
   (await connectClient(dependencies)).callTool({ arguments: { address }, name: 'fetch' });
 
 describe('MCP read contract', () => {
-  test('offers a read-only token the read tools only, starting with the one to use first', async () => {
+  it('offers a read-only token the read tools only, starting with the one to use first', async () => {
     const client = await connectClient(createDependencies());
 
     const result = await client.listTools();
@@ -324,20 +324,20 @@ describe('MCP read contract', () => {
     ]);
   });
 
-  test('tells the agent what the brain is before it calls anything', async () => {
+  it('tells the agent what the brain is before it calls anything', async () => {
     const client = await connectClient(createDependencies());
 
     expect(client.getInstructions()).toBe(writeMcpServerInstructions(PORTAL));
   });
 
-  test('tells the agent which links are Neuma links, and that its tasks live there', async () => {
+  it('tells the agent which links are Neuma links, and that its tasks live there', async () => {
     const client = await connectClient(createDependencies());
 
     expect(client.getInstructions()).toContain(`Links that start with ${PORTAL}`);
     expect(client.getInstructions()).toContain('tasks');
   });
 
-  test('lists spaces using the resolved authenticated principal', async () => {
+  it('lists spaces using the resolved authenticated principal', async () => {
     const calls: string[] = [];
     const dependencies: McpServerDependencies = {
       ...createDependencies(),
@@ -374,7 +374,7 @@ describe('MCP read contract', () => {
     expect(calls).toEqual(['principal', 'principal', 'workspace:user-1:WORKER', `spaces:workspace-1:user-1:WORKER`]);
   });
 
-  test('tells the agent its token no longer works when there is no authenticated principal', async () => {
+  it('tells the agent its token no longer works when there is no authenticated principal', async () => {
     const client = await connectClient(createDependencies(null));
 
     const result = await client.callTool({ arguments: {}, name: 'list_spaces' });
@@ -383,7 +383,7 @@ describe('MCP read contract', () => {
     expect(result.content).toEqual([{ text: MCP_UNAUTHENTICATED_MESSAGE, type: 'text' }]);
   });
 
-  test('reports operational failures without exposing them to the client', async () => {
+  it('reports operational failures without exposing them to the client', async () => {
     const { client, reportedErrors } = await createErrorReportingClient({
       spacesService: { listAccessible: () => Promise.reject(new Error('database unavailable')) },
     });
@@ -394,7 +394,7 @@ describe('MCP read contract', () => {
     expect(reportedErrors).toHaveLength(1);
   });
 
-  test('tells how every call ended, whether it went through, was refused or failed', async () => {
+  it('tells how every call ended, whether it went through, was refused or failed', async () => {
     const finished: string[] = [];
     const client = await connectClient({
       ...createDependencies(),
@@ -411,7 +411,7 @@ describe('MCP read contract', () => {
 });
 
 describe('MCP search', () => {
-  test('searches blocks and page titles as the person, within what the token reads, with the filters asked for', async () => {
+  it('searches blocks and page titles as the person, within what the token reads, with the filters asked for', async () => {
     const blockQueries: PageBlockSearchQuery[] = [];
     const pageQueries: SearchQuery[] = [];
     const client = await connectClient({
@@ -453,7 +453,7 @@ describe('MCP search', () => {
     expect(pageQueries[0]).toMatchObject({ sourceType: 'PAGE', spaceId: SPACE, tokenScope: readsEverywhere });
   });
 
-  test('answers with each block, its page, section and link, and the pages that only matched by title', async () => {
+  it('answers with each block, its page, section and link, and the pages that only matched by title', async () => {
     const client = await connectClient(createDependencies());
 
     const result = await client.callTool({ arguments: { query: 'run' }, name: 'search' });
@@ -489,7 +489,7 @@ describe('MCP search', () => {
     expect(textOf(result)).toContain('More blocks with cursor: next-block-cursor');
   });
 
-  test('never names the page above a hit, which the token may not be allowed to read', async () => {
+  it('never names the page above a hit, which the token may not be allowed to read', async () => {
     const client = await connectClient(createDependencies());
 
     const result = await client.callTool({ arguments: { query: 'run' }, name: 'search' });
@@ -497,7 +497,7 @@ describe('MCP search', () => {
     expect(JSON.stringify(result)).not.toContain(CLOSED_PARENT_TITLE);
   });
 
-  test('searches under a page only when the agent can see that page, and says nothing about it otherwise', async () => {
+  it('searches under a page only when the agent can see that page, and says nothing about it otherwise', async () => {
     const client = await connectClient(createDependencies());
 
     const refused = await client.callTool({ arguments: { pageId: HIDDEN_PAGE, query: 'run' }, name: 'search' });
@@ -505,14 +505,14 @@ describe('MCP search', () => {
     expect(refused.content).toEqual([{ text: MCP_INACCESSIBLE_MESSAGE, type: 'text' }]);
   });
 
-  test('rejects an empty or oversized query', async () => {
+  it('rejects an empty or oversized query', async () => {
     const client = await connectClient(createDependencies());
 
     expectInputValidationError(await client.callTool({ arguments: { query: '' }, name: 'search' }));
     expectInputValidationError(await client.callTool({ arguments: { query: 'x'.repeat(201) }, name: 'search' }));
   });
 
-  test('does not search without an authenticated principal', async () => {
+  it('does not search without an authenticated principal', async () => {
     let searched = false;
     const client = await connectClient({
       ...createDependencies(null),
@@ -531,7 +531,7 @@ describe('MCP search', () => {
     expect(searched).toBe(false);
   });
 
-  test('reports an unexpected search failure without exposing it', async () => {
+  it('reports an unexpected search failure without exposing it', async () => {
     const { client, reportedErrors } = await createErrorReportingClient({
       searchService: {
         ...createDependencies().searchService,
@@ -547,7 +547,7 @@ describe('MCP search', () => {
 });
 
 describe('MCP fetch', () => {
-  test('opens a page by its link as Markdown, each block with its id, with what hangs under it', async () => {
+  it('opens a page by its link as Markdown, each block with its id, with what hangs under it', async () => {
     const result = await fetchAddress(`${PORTAL}/es/spaces/${SPACE}/pages/${PAGE}`);
 
     expect(result.isError).not.toBe(true);
@@ -573,7 +573,7 @@ describe('MCP fetch', () => {
     expect(textOf(result)).toContain(`<!-- block:${BLOCK} -->\nRun this first`);
   });
 
-  test('never names a page the agent cannot see, even when the page it opened mentions it', async () => {
+  it('never names a page the agent cannot see, even when the page it opened mentions it', async () => {
     const result = await fetchAddress(PAGE);
     const labelAsWords = MCP_REDACTED_REFERENCE_LABEL.replaceAll(/[[\]]/g, '\\$&');
 
@@ -582,7 +582,7 @@ describe('MCP fetch', () => {
     expect(JSON.stringify(result)).not.toContain(HIDDEN_PAGE);
   });
 
-  test('opens the block a link points at, with its section and its page', async () => {
+  it('opens the block a link points at, with its section and its page', async () => {
     const result = await fetchAddress(`/spaces/${SPACE}/pages/${PAGE}#${BLOCK}`);
 
     expect(result.structuredContent).toMatchObject({
@@ -597,20 +597,20 @@ describe('MCP fetch', () => {
     expect(textOf(result)).toContain(`Block ${BLOCK} (paragraph) in Runbook › Setup`);
   });
 
-  test('opens a block by its id alone, finding the page it is on', async () => {
+  it('opens a block by its id alone, finding the page it is on', async () => {
     const result = await fetchAddress(BLOCK);
 
     expect(result.structuredContent).toMatchObject({ block: { id: BLOCK }, page: { id: PAGE } });
   });
 
-  test('says when the linked block is gone, and hands over the page it was on', async () => {
+  it('says when the linked block is gone, and hands over the page it was on', async () => {
     const result = await fetchAddress(`${PAGE}#${MISSING}`);
 
     expect(result.structuredContent).toMatchObject({ note: MCP_BLOCK_NOT_FOUND_NOTE, page: { id: PAGE } });
     expect(textOf(result).startsWith(MCP_BLOCK_NOT_FOUND_NOTE)).toBe(true);
   });
 
-  test('does not reveal whether an inaccessible page exists', async () => {
+  it('does not reveal whether an inaccessible page exists', async () => {
     const missing = await fetchAddress(MISSING);
     const inaccessible = await fetchAddress(`/spaces/${SPACE}/pages/33333333-3333-4333-8333-333333333333`);
 
@@ -618,7 +618,7 @@ describe('MCP fetch', () => {
     expect(inaccessible.content).toEqual(missing.content);
   });
 
-  test('refuses a page the token does not reach, though its owner could open it', async () => {
+  it('refuses a page the token does not reach, though its owner could open it', async () => {
     const elsewhere = { permissions: [ACCESS_TOKEN_PERMISSIONS.pagesRead], spaceId: 'another-space' };
     const closed = { ...principal, access: { allSpaces: [], pages: [], spaces: [elsewhere] } };
     const result = await fetchAddress(PAGE, createDependencies(closed));
@@ -626,13 +626,13 @@ describe('MCP fetch', () => {
     expect(result.content).toEqual([{ text: MCP_INACCESSIBLE_MESSAGE, type: 'text' }]);
   });
 
-  test('says what it takes when the address is not a Neuma link or id', async () => {
+  it('says what it takes when the address is not a Neuma link or id', async () => {
     const result = await fetchAddress('https://example.com/whatever');
 
     expect(result.content).toEqual([{ text: MCP_UNREADABLE_ADDRESS_MESSAGE, type: 'text' }]);
   });
 
-  test('does not report expected inaccessible errors', async () => {
+  it('does not report expected inaccessible errors', async () => {
     const { client, reportedErrors } = await createErrorReportingClient();
 
     await client.callTool({ arguments: { address: MISSING }, name: 'fetch' });
@@ -640,7 +640,7 @@ describe('MCP fetch', () => {
     expect(reportedErrors).toHaveLength(0);
   });
 
-  test('says a page cannot be read when its content is outside the foundation contract', async () => {
+  it('says a page cannot be read when its content is outside the foundation contract', async () => {
     const unreadable = { ...page, content: { content: [], schemaVersion: 2, type: 'doc' } };
     const result = await fetchAddress(PAGE, {
       ...createDependencies(),
@@ -663,7 +663,7 @@ describe('MCP fetch — whether a page can be trusted', () => {
     setSystemTime();
   });
 
-  test('says who vouched for a page, when, and until when', async () => {
+  it('says who vouched for a page, when, and until when', async () => {
     const verified = {
       ...page,
       verificationExpiresAt: new Date('2026-12-31T23:59:59.999Z'),
@@ -684,7 +684,7 @@ describe('MCP fetch — whether a page can be trusted', () => {
     expect(textOf(result)).toContain('Verified by Ana Pérez (u-1) on 2026-09-01, valid until 2026-12-31.');
   });
 
-  test('tells an expired verification apart from none, so the agent reads the page as possibly out of date', async () => {
+  it('tells an expired verification apart from none, so the agent reads the page as possibly out of date', async () => {
     const expired = {
       ...page,
       verificationExpiresAt: new Date('2026-03-31T23:59:59.999Z'),
@@ -702,7 +702,7 @@ describe('MCP fetch — whether a page can be trusted', () => {
     expect(textOf(plainResult)).toContain('Not verified.');
   });
 
-  test('says a page is locked and who owns it', async () => {
+  it('says a page is locked and who owns it', async () => {
     const result = await fetchAddress(
       PAGE,
       servingPage({ ...page, lockedAt: new Date('2026-09-02T00:00:00.000Z'), owner: ana }),
@@ -715,7 +715,7 @@ describe('MCP fetch — whether a page can be trusted', () => {
 });
 
 describe('MCP fetch — rows, comments and long pages', () => {
-  test('gives a row its properties, named by the columns of its collection, empty ones included', async () => {
+  it('gives a row its properties, named by the columns of its collection, empty ones included', async () => {
     const row = { ...page, parentId: MISSING, propertyValues: { status: 'status-0', tags: ['tags-0', 'tags-1'] } };
     const result = await fetchAddress(
       PAGE,
@@ -741,7 +741,7 @@ describe('MCP fetch — rows, comments and long pages', () => {
     expect(textOf(result)).toContain('- Responsable (owner, RICH_TEXT): (empty)');
   });
 
-  test('names the person a row is assigned to, not just their id', async () => {
+  it('names the person a row is assigned to, not just their id', async () => {
     const row = { ...page, parentId: MISSING, propertyValues: { assignee: ['u-1'] } };
     const result = await fetchAddress(
       PAGE,
@@ -753,7 +753,7 @@ describe('MCP fetch — rows, comments and long pages', () => {
     expect(textOf(result)).toContain('- Asignada a (assignee, PERSON): Ana Pérez (u-1)');
   });
 
-  test('keeps the properties of a row from a token that reads pages but not collections', async () => {
+  it('keeps the properties of a row from a token that reads pages but not collections', async () => {
     const row = { ...page, parentId: MISSING, propertyValues: { status: 'En curso' } };
     const pagesOnly = {
       ...principal,
@@ -771,7 +771,7 @@ describe('MCP fetch — rows, comments and long pages', () => {
     expect(textOf(result)).not.toContain('En curso');
   });
 
-  test('names only the first pages under a page and says how many more there are', async () => {
+  it('names only the first pages under a page and says how many more there are', async () => {
     const many = Array.from({ length: MCP_FETCH_CHILD_LIMIT + 5 }, (_unused, index) => ({
       hasChildren: false,
       id: `child-${String(index)}`,
@@ -789,19 +789,19 @@ describe('MCP fetch — rows, comments and long pages', () => {
     expect(textOf(result)).toContain(`…and 5 more: list_pages with parentPageId ${PAGE}`);
   });
 
-  test('says first that a page is in the trash', async () => {
+  it('says first that a page is in the trash', async () => {
     const result = await fetchAddress(PAGE, servingPage({ ...page, lifecycle: 'TRASHED' }));
 
     expect(textOf(result).startsWith(MCP_FETCHED_IN_TRASH_NOTE)).toBe(true);
   });
 
-  test('says nothing of properties for a page that is not a row', async () => {
+  it('says nothing of properties for a page that is not a row', async () => {
     const result = await fetchAddress(PAGE);
 
     expect(result.structuredContent).not.toHaveProperty('page.properties');
   });
 
-  test('hands over what was said in the open discussions, and leaves out the deleted comments', async () => {
+  it('hands over what was said in the open discussions, and leaves out the deleted comments', async () => {
     const createdAt = '2026-09-01T10:00:00.000Z';
     const discussion: DiscussionView = {
       anchorMarkId: null,
@@ -853,7 +853,7 @@ describe('MCP fetch — rows, comments and long pages', () => {
     expect(textOf(result)).not.toContain('Comment c2');
   });
 
-  test('hands a long page over in parts, and the cursor leads to the next one', async () => {
+  it('hands a long page over in parts, and the cursor leads to the next one', async () => {
     const paragraph = (at: number) => ({
       attrs: { id: `44444444-4444-4444-8444-${String(at).padStart(12, '0')}` },
       content: [{ text: 'x'.repeat(10_000), type: 'text' }],
@@ -877,7 +877,7 @@ describe('MCP fetch — rows, comments and long pages', () => {
 });
 
 describe('MCP search — by block type', () => {
-  test('passes the block type asked for to the block search', async () => {
+  it('passes the block type asked for to the block search', async () => {
     const received: PageBlockSearchQuery[] = [];
     const client = await connectClient({
       ...createDependencies(),
@@ -897,7 +897,7 @@ describe('MCP search — by block type', () => {
 });
 
 describe('MCP search — verified pages, author and when it was edited', () => {
-  test('passes the same filters to the search of blocks and of titles', async () => {
+  it('passes the same filters to the search of blocks and of titles', async () => {
     const blockQueries: PageBlockSearchQuery[] = [];
     const pageQueries: SearchQuery[] = [];
     const client = await connectClient({
@@ -925,7 +925,7 @@ describe('MCP search — verified pages, author and when it was edited', () => {
     expect(pageQueries[0]).toMatchObject(filters);
   });
 
-  test('marks what comes from a verified page', async () => {
+  it('marks what comes from a verified page', async () => {
     const result = await (await connectClient(createDependencies())).callTool({
       arguments: { query: 'run' },
       name: 'search',
@@ -940,7 +940,7 @@ describe('MCP search — verified pages, author and when it was edited', () => {
 });
 
 describe('MCP list_pages', () => {
-  test('lists the pages under a page the agent can see, with links', async () => {
+  it('lists the pages under a page the agent can see, with links', async () => {
     const client = await connectClient(createDependencies());
 
     const result = await client.callTool({ arguments: { parentPageId: PAGE }, name: 'list_pages' });
@@ -959,7 +959,7 @@ describe('MCP list_pages', () => {
     });
   });
 
-  test('gives each row of a collection its properties, people by name', async () => {
+  it('gives each row of a collection its properties, people by name', async () => {
     const task = (at: number, status: string) => ({
       hasChildren: false,
       id: `task-${String(at)}`,
@@ -984,7 +984,7 @@ describe('MCP list_pages', () => {
     expect(textOf(result)).toContain('Estado: done');
   });
 
-  test('lists a long level in parts, and the cursor leads to the rest', async () => {
+  it('lists a long level in parts, and the cursor leads to the rest', async () => {
     const many = Array.from({ length: 7 }, (_unused, at) => ({
       hasChildren: false,
       id: `p-${String(at)}`,
@@ -1013,7 +1013,7 @@ describe('MCP list_pages', () => {
     expect(textOf(rest)).toContain('Página 6');
   });
 
-  test('answers a page it cannot see as if it did not exist', async () => {
+  it('answers a page it cannot see as if it did not exist', async () => {
     const client = await connectClient(createDependencies());
 
     const result = await client.callTool({ arguments: { parentPageId: HIDDEN_PAGE }, name: 'list_pages' });
@@ -1021,7 +1021,7 @@ describe('MCP list_pages', () => {
     expect(result.content).toEqual([{ text: MCP_INACCESSIBLE_MESSAGE, type: 'text' }]);
   });
 
-  test('asks where to list from when told nowhere', async () => {
+  it('asks where to list from when told nowhere', async () => {
     const client = await connectClient(createDependencies());
 
     const result = await client.callTool({ arguments: {}, name: 'list_pages' });

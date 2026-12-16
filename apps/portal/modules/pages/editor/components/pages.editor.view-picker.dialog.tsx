@@ -36,7 +36,7 @@ export const PagesEditorViewPickerDialog = ({ onCancel, onChoose, views }: IProp
                 type="button"
                 variant="ghost"
               >
-                <span className="font-medium text-foreground text-sm">{view.name}</span>
+                <span className="text-foreground text-sm font-medium">{view.name}</span>
                 <span className="text-muted-foreground text-xs">{t(`collection.viewTypes.${view.type}`)}</span>
               </Button>
             </li>

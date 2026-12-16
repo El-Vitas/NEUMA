@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [
     {
       "path": "../../plugins/no-constants-outside-dir.grit",
@@ -71,14 +71,13 @@
         "useImportType": "error",
         "useExportType": "error",
         "noNestedTernary": "warn",
-        "noCommonJs": "error"
+        "noCommonJs": "error",
+        "useImportsFirst": "error"
       },
       "performance": {
         "noBarrelFile": "error"
       },
-      "nursery": {
-        "useImportsFirst": "error"
-      }
+      "nursery": {}
     }
   },
   "overrides": [

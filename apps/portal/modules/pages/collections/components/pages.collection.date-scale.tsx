@@ -18,13 +18,13 @@ export const PagesCollectionDateScale = ({ disabled, label, onChange, scales, va
   const t = useTranslations('pages.collection');
 
   return (
-    <fieldset className="m-0 flex items-center rounded-md border-0 bg-muted p-0.5">
+    <fieldset className="bg-muted m-0 flex items-center rounded-md border-0 p-0.5">
       <legend className="sr-only">{label}</legend>
       {scales.map((scale) => (
         <button
           aria-pressed={scale === value}
           className={cn(
-            'min-h-8 rounded-sm px-2 text-muted-foreground text-xs hover:text-foreground disabled:opacity-60',
+            'text-muted-foreground hover:text-foreground min-h-8 rounded-sm px-2 text-xs disabled:opacity-60',
             scale === value && 'bg-background text-foreground shadow-xs',
           )}
           data-testid={`date-scale-${scale.toLowerCase()}`}

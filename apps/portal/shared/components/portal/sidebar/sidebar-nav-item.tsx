@@ -18,7 +18,7 @@ export const SidebarNavItem = ({ item, isActive, collapsed, onNavigate }: IProps
     aria-current={isActive ? 'page' : undefined}
     aria-label={collapsed ? item.label : undefined}
     className={cn(
-      'group relative flex items-center gap-3 rounded-none px-3 py-2 font-semibold text-sm',
+      'group relative flex items-center gap-3 rounded-none px-3 py-2 text-sm font-semibold',
       FOCUS_RING_CLASS,
       collapsed ? 'mx-auto size-11 justify-center px-0' : '',
       isActive
@@ -30,7 +30,7 @@ export const SidebarNavItem = ({ item, isActive, collapsed, onNavigate }: IProps
     title={collapsed ? item.label : undefined}
   >
     {isActive && (
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 my-auto h-6 w-1.5 rounded-r bg-primary" />
+      <span aria-hidden="true" className="bg-primary absolute inset-y-0 left-0 my-auto h-6 w-1.5 rounded-r" />
     )}
     <item.icon aria-hidden="true" className="size-5 shrink-0" />
     {!collapsed && <span>{item.label}</span>}

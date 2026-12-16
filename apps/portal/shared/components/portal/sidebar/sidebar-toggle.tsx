@@ -17,7 +17,7 @@ export const SidebarToggle = ({ collapsed, onToggle }: IProps) => {
       aria-label={collapsed ? t('expandMenu') : t('collapseMenu')}
       className={cn(
         /** Above the resize strip, which covers almost all of this button and would turn presses into drags. */
-        'absolute top-20 -right-4 z-30 flex size-11 items-center justify-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground/70 shadow-sm hover:bg-sidebar-accent hover:text-sidebar-foreground',
+        'border-sidebar-border bg-sidebar text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground absolute top-20 -right-4 z-30 flex size-11 items-center justify-center rounded-full border shadow-sm',
         FOCUS_RING_CLASS,
       )}
       onClick={onToggle}

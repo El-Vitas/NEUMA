@@ -18,7 +18,7 @@ export const PagesEditorTurnIntoItems = ({ conversions, onSelect }: IProps) => {
         <DropdownMenuItem key={conversion.id} onSelect={() => onSelect(conversion)}>
           <span className="flex-1">{t(`blockTypes.${conversion.labelKey}`)}</span>
           {conversion.losesContent && (
-            <span className="ms-2 text-muted-foreground text-xs">{t('turnIntoLosesContent')}</span>
+            <span className="text-muted-foreground ms-2 text-xs">{t('turnIntoLosesContent')}</span>
           )}
         </DropdownMenuItem>
       ))}

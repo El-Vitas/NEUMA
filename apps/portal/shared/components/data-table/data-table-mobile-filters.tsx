@@ -35,11 +35,11 @@ export const DataTableMobileFacetedFilter = <TData extends RowData, TValue>({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="font-medium text-muted-foreground text-xs">{title}</span>
+      <span className="text-muted-foreground text-xs font-medium">{title}</span>
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger asChild>
           <Button
-            className="h-9 w-full justify-start rounded-none border font-normal text-foreground"
+            className="text-foreground h-9 w-full justify-start rounded-none border font-normal"
             onClick={() => setOpen((o) => !o)}
             size="sm"
             variant="outline"
@@ -53,7 +53,7 @@ export const DataTableMobileFacetedFilter = <TData extends RowData, TValue>({
             <button
               className={cn(
                 'flex w-full items-center gap-2 rounded-none px-3 py-2 text-sm transition-colors',
-                selectedCount === 0 ? 'bg-primary/20 font-medium text-primary' : 'hover:bg-muted',
+                selectedCount === 0 ? 'bg-primary/20 text-primary font-medium' : 'hover:bg-muted',
               )}
               onClick={() => {
                 onReset();
@@ -72,7 +72,7 @@ export const DataTableMobileFacetedFilter = <TData extends RowData, TValue>({
                 <button
                   className={cn(
                     'flex w-full items-center gap-2 rounded-none px-3 py-2 text-sm transition-colors',
-                    isSelected ? 'bg-primary/20 font-medium text-primary' : 'hover:bg-muted',
+                    isSelected ? 'bg-primary/20 text-primary font-medium' : 'hover:bg-muted',
                   )}
                   key={option.value}
                   onClick={() => onItemSelect(option.value, isSelected)}

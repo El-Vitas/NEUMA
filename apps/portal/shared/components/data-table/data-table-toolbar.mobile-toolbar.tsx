@@ -33,7 +33,7 @@ export const MobileToolbar = <TData extends RowData>({
   <div className="flex w-full flex-col md:hidden">
     <div className="flex items-center justify-between px-3 py-2">
       <Button
-        className="h-9 rounded-none text-foreground"
+        className="text-foreground h-9 rounded-none"
         onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
         size="sm"
         variant="outline"
@@ -41,7 +41,7 @@ export const MobileToolbar = <TData extends RowData>({
         <Filter className="size-4" />
         Filtros
         {isFiltered && (
-          <span className="ml-1 inline-flex size-4 items-center justify-center rounded-full bg-primary font-medium text-[10px] text-primary-foreground">
+          <span className="bg-primary text-primary-foreground ml-1 inline-flex size-4 items-center justify-center rounded-full text-[10px] font-medium">
             {columns.filter((col) => col.getFilterValue() !== undefined).length}
           </span>
         )}

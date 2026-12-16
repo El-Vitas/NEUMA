@@ -26,7 +26,7 @@ export const PagesDiscussionsComment = ({ comment, currentUserId, onEdit, onRemo
 
   if (comment.isDeleted) {
     return (
-      <li className="border border-border border-dashed p-3 text-muted-foreground text-sm italic">
+      <li className="border-border text-muted-foreground border border-dashed p-3 text-sm italic">
         {t('discussions.deletedComment')}
       </li>
     );
@@ -42,9 +42,9 @@ export const PagesDiscussionsComment = ({ comment, currentUserId, onEdit, onRemo
   };
 
   return (
-    <li className="border border-border bg-surface-low p-3" data-comment-id={comment.id}>
+    <li className="border-border bg-surface-low border p-3" data-comment-id={comment.id}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-medium text-foreground text-sm">{comment.authorName}</span>
+        <span className="text-foreground text-sm font-medium">{comment.authorName}</span>
         <span className="text-muted-foreground text-xs">
           {Number.isNaN(writtenAt.getTime())
             ? ''

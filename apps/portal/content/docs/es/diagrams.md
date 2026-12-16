@@ -1,4 +1,5 @@
 ---
+
 title: Diagramas
 summary: Cómo escribir un diagrama dentro de una página, qué tipos hay y qué dibujos puedes usar en ellos.
 order: 1
@@ -60,10 +61,10 @@ separadas por dos puntos: el libro y el nombre del dibujo.
 
 Hay dos libros disponibles:
 
-| Libro | Qué trae | Cuándo usarlo |
-|---|---|---|
-| `logos` | Las marcas de productos conocidos, con sus colores propios | Para nombrar tecnologías y servicios |
-| `mdi` | Dibujos de uso general de un solo color, que siguen el tema de la página | Para todo lo demás, y siempre que deba verse bien en claro y en oscuro |
+| Libro   | Qué trae                                                                 | Cuándo usarlo                                                          |
+| ------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `logos` | Las marcas de productos conocidos, con sus colores propios               | Para nombrar tecnologías y servicios                                   |
+| `mdi`   | Dibujos de uso general de un solo color, que siguen el tema de la página | Para todo lo demás, y siempre que deba verse bien en claro y en oscuro |
 
 Los dibujos los sirve este mismo espacio de trabajo: nombrar una estampa nunca hace que tu
 navegador le pida nada a un servidor ajeno, y todo sigue funcionando sin salida a internet. Si

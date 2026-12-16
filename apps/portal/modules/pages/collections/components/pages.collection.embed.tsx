@@ -36,16 +36,16 @@ export const PagesCollectionEmbed = async ({
   title,
   view,
 }: IProps) => (
-  <section aria-label={title} className="my-4 space-y-3 border-border border-s ps-4">
+  <section aria-label={title} className="border-border my-4 space-y-3 border-s ps-4">
     <div className="flex items-baseline gap-2">
       <Link
-        className="flex items-center gap-2 font-medium text-foreground text-sm hover:underline"
+        className="text-foreground flex items-center gap-2 text-sm font-medium hover:underline"
         href={ROUTES.PORTAL_SPACE_PAGE(spaceId, schema.pageId)}
       >
-        <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        <FileText aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         {title}
       </Link>
-      <span className="text-muted-foreground text-xs uppercase tracking-wide">{view.name}</span>
+      <span className="text-muted-foreground text-xs tracking-wide uppercase">{view.name}</span>
     </div>
     <PagesCollectionLookupsProvider lookups={lookups}>
       {

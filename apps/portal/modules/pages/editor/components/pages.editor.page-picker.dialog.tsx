@@ -51,11 +51,11 @@ export const PagesEditorPagePickerDialog = ({ exceptPageId, isOpen, onCancel, on
         {matches.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t('noMentionCandidates')}</p>
         ) : (
-          <ul aria-label={wording.candidates} className="max-h-72 divide-y divide-border overflow-y-auto">
+          <ul aria-label={wording.candidates} className="divide-border max-h-72 divide-y overflow-y-auto">
             {matches.map((destination) => (
               <li key={destination.id}>
                 <button
-                  className="min-h-11 w-full px-3 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="hover:bg-muted focus-visible:ring-ring min-h-11 w-full px-3 text-left text-sm focus-visible:ring-2 focus-visible:outline-none"
                   onClick={() => {
                     setQuery('');
                     onChoose(destination);

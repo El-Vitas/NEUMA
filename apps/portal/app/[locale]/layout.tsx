@@ -44,7 +44,7 @@ const LocaleContent = async ({ children }: Readonly<{ children: React.ReactNode 
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <div className={`contents text-foreground ${readThemeClass(theme.reading)}`} data-theme-root="true">
+      <div className={`text-foreground contents ${readThemeClass(theme.reading)}`} data-theme-root="true">
         <NuqsProvider>{children}</NuqsProvider>
       </div>
     </NextIntlClientProvider>

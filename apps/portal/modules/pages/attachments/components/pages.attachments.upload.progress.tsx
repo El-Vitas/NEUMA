@@ -9,8 +9,8 @@ export const PagesAttachmentsUploadProgress = () => {
   return (
     <div className="space-y-1">
       <progress aria-label={t('uploadProgress')} className="sr-only" />
-      <div aria-hidden="true" className="h-2 w-full overflow-hidden bg-muted">
-        <div className="size-full animate-pulse bg-primary motion-reduce:animate-none" />
+      <div aria-hidden="true" className="bg-muted h-2 w-full overflow-hidden">
+        <div className="bg-primary size-full animate-pulse motion-reduce:animate-none" />
       </div>
       <p aria-live="polite" className="text-muted-foreground text-xs" role="status">
         {t('uploading')}

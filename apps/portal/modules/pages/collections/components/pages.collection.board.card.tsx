@@ -63,7 +63,7 @@ export const PagesCollectionBoardCard = ({
     <Card
       aria-label={canEdit ? t('collection.cardMoveHint', { title: row.title }) : undefined}
       className={cn(
-        'mt-1 gap-2 rounded-md border-border/60 p-3 text-sm shadow-xs transition-shadow first:mt-0 hover:shadow-sm',
+        'border-border/60 mt-1 gap-2 rounded-md p-3 text-sm shadow-xs transition-shadow first:mt-0 hover:shadow-sm',
         canEdit && 'cursor-grab active:cursor-grabbing',
         drag.draggingRowId === row.id && 'opacity-40',
       )}

@@ -53,7 +53,7 @@ export const PagesTrashDeleteForeverDialog = ({ onClose, onDeleted, page }: IPro
           <DialogTitle>{t('trashScreen.deleteForeverTitle')}</DialogTitle>
           <DialogDescription>
             {t('trashScreen.deleteForeverBody')}
-            <span className="mt-2 block font-medium text-destructive">{t('trashScreen.attachmentsWarning')}</span>
+            <span className="text-destructive mt-2 block font-medium">{t('trashScreen.attachmentsWarning')}</span>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

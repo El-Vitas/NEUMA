@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_PROPERTY_TYPE, PAGE_PROPERTY_TYPE_VALUES } from '../types/page-schema.types.js';
 import { DEFAULT_PAGE_PROPERTY_CONFIG } from './page-property.config.lib.js';
 import {
@@ -41,13 +41,13 @@ const withConfig = (changes: Partial<typeof DEFAULT_PAGE_PROPERTY_CONFIG>): Page
 });
 
 describe('page property registry', () => {
-  test('defines every property type exactly once', () => {
+  it('defines every property type exactly once', () => {
     const definedTypes = PAGE_PROPERTY_TYPE_VALUES.map((type) => getPagePropertyDefinition(type).type);
 
     expect(definedTypes).toEqual([...PAGE_PROPERTY_TYPE_VALUES]);
   });
 
-  test('maps each property type to the logical type its filters will use', () => {
+  it('maps each property type to the logical type its filters will use', () => {
     const logicalTypeOf = (type: (typeof PAGE_PROPERTY_TYPE_VALUES)[number]) =>
       getPagePropertyDefinition(type).logicalType;
 
@@ -73,7 +73,7 @@ describe('page property registry', () => {
 });
 
 describe('page property capabilities', () => {
-  test('the selection types and status carry options', () => {
+  it('the selection types and status carry options', () => {
     const typesRequiringOptions = PAGE_PROPERTY_TYPE_VALUES.filter(pagePropertyRequiresOptions);
 
     expect(typesRequiringOptions).toEqual([
@@ -83,14 +83,14 @@ describe('page property capabilities', () => {
     ]);
   });
 
-  test('only the person type needs the member directory', () => {
+  it('only the person type needs the member directory', () => {
     const typesNeedingDirectory = PAGE_PROPERTY_TYPE_VALUES.filter(pagePropertyRequiresPersonDirectory);
 
     expect(typesNeedingDirectory).toEqual([PAGE_PROPERTY_TYPE.PERSON]);
   });
 
   // Free text is excluded (one column per answer). A row with several answers sits in a column for each (ADR 025).
-  test('a board groups by whatever has a fixed set of answers, a day, a number or a state', () => {
+  it('a board groups by whatever has a fixed set of answers, a day, a number or a state', () => {
     const groupableTypes = PAGE_PROPERTY_TYPE_VALUES.filter(canPagePropertyGroupBoard);
 
     expect(groupableTypes).toEqual([
@@ -106,13 +106,13 @@ describe('page property capabilities', () => {
     ]);
   });
 
-  test('only the title type identifies the page', () => {
+  it('only the title type identifies the page', () => {
     const titleTypes = PAGE_PROPERTY_TYPE_VALUES.filter(isTitlePageProperty);
 
     expect(titleTypes).toEqual([PAGE_PROPERTY_TYPE.TITLE]);
   });
 
-  test('the server fills creation, edition, the unique id, formulas and rollups', () => {
+  it('the server fills creation, edition, the unique id, formulas and rollups', () => {
     const systemTypes = PAGE_PROPERTY_TYPE_VALUES.filter(isPagePropertySystemManaged);
 
     expect(systemTypes).toEqual([
@@ -126,7 +126,7 @@ describe('page property capabilities', () => {
     ]);
   });
 
-  test('required is offered for what can be left empty', () => {
+  it('required is offered for what can be left empty', () => {
     const requirable = PAGE_PROPERTY_TYPE_VALUES.filter(canPagePropertyBeRequired);
 
     expect(requirable).toEqual([
@@ -146,26 +146,26 @@ describe('page property capabilities', () => {
 });
 
 describe('page property default values', () => {
-  test('starts a multi select empty, a person empty and a checkbox unchecked', () => {
+  it('starts a multi select empty, a person empty and a checkbox unchecked', () => {
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.MULTI_SELECT, emptyContext)).toEqual([]);
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, emptyContext)).toEqual([]);
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.CHECKBOX, emptyContext)).toBe(false);
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.NUMBER, emptyContext)).toBe(0);
   });
 
-  test('starts a select on the id of its first option', () => {
+  it('starts a select on the id of its first option', () => {
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, optionsContext)).toBe('todo0001');
   });
 
-  test('starts a select without options on an empty value', () => {
+  it('starts a select without options on an empty value', () => {
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, emptyContext)).toBe('');
   });
 
-  test('starts a status on its first to-do option, wherever it sits in the list', () => {
+  it('starts a status on its first to-do option, wherever it sits in the list', () => {
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.STATUS, statusContext)).toBe('todo0001');
   });
 
-  test('starts every text-like property empty', () => {
+  it('starts every text-like property empty', () => {
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.TITLE, emptyContext)).toBe('');
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.RICH_TEXT, emptyContext)).toBe('');
     expect(getDefaultPagePropertyValue(PAGE_PROPERTY_TYPE.URL, emptyContext)).toBe('');
@@ -173,24 +173,24 @@ describe('page property default values', () => {
 });
 
 describe('page property value validation', () => {
-  test('requires a non-empty title within the allowed length', () => {
+  it('requires a non-empty title within the allowed length', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.TITLE, 'Roadmap', emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.TITLE, '   ', emptyContext)).toBe(false);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.TITLE, 'a'.repeat(201), emptyContext)).toBe(false);
   });
 
-  test('accepts any string as rich text', () => {
+  it('accepts any string as rich text', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.RICH_TEXT, '', emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.RICH_TEXT, 7, emptyContext)).toBe(false);
   });
 
-  test('restricts a select to the ids of its declared options and never to their names', () => {
+  it('restricts a select to the ids of its declared options and never to their names', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, 'todo0001', optionsContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, 'to_do', optionsContext)).toBe(false);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, 'nothere1', optionsContext)).toBe(false);
   });
 
-  test('restricts a multi select to unique declared ids', () => {
+  it('restricts a multi select to unique declared ids', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.MULTI_SELECT, ['todo0001', 'doing001'], optionsContext)).toBe(
       true,
     );
@@ -200,12 +200,12 @@ describe('page property value validation', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.MULTI_SELECT, ['nothere1'], optionsContext)).toBe(false);
   });
 
-  test('restricts a status to the ids of its options', () => {
+  it('restricts a status to the ids of its options', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.STATUS, 'done0001', statusContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.STATUS, 'Done', statusContext)).toBe(false);
   });
 
-  test('restricts a person to a list of known members, one unless the property allows more', () => {
+  it('restricts a person to a list of known members, one unless the property allows more', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, ['user-1'], personContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, ['user-3'], personContext)).toBe(false);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, ['user-1'], emptyContext)).toBe(false);
@@ -213,14 +213,14 @@ describe('page property value validation', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, ['user-1', 'user-2'], personContext)).toBe(false);
   });
 
-  test('lets a person property that allows several name them without repeating one', () => {
+  it('lets a person property that allows several name them without repeating one', () => {
     const several = { ...personContext, config: { ...DEFAULT_PAGE_PROPERTY_CONFIG, allowsMultiple: true } };
 
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, ['user-1', 'user-2'], several)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.PERSON, ['user-1', 'user-1'], several)).toBe(false);
   });
 
-  test('requires a date or a range, and refuses a bare string', () => {
+  it('requires a date or a range, and refuses a bare string', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.DATE, { start: '2026-08-11' }, emptyContext)).toBe(true);
     expect(
       isValidPagePropertyValue(PAGE_PROPERTY_TYPE.DATE, { end: '2026-08-12', start: '2026-08-11' }, emptyContext),
@@ -229,7 +229,7 @@ describe('page property value validation', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.DATE, '2026-08-11', emptyContext)).toBe(false);
   });
 
-  test('requires a finite number with no more decimals than configured', () => {
+  it('requires a finite number with no more decimals than configured', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.NUMBER, 42, emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.NUMBER, Number.POSITIVE_INFINITY, emptyContext)).toBe(false);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.NUMBER, '42', emptyContext)).toBe(false);
@@ -244,12 +244,12 @@ describe('page property value validation', () => {
     ).toBe(true);
   });
 
-  test('requires a boolean checkbox', () => {
+  it('requires a boolean checkbox', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.CHECKBOX, false, emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.CHECKBOX, 'false', emptyContext)).toBe(false);
   });
 
-  test('requires well-formed urls, emails and phones, and lets them be empty', () => {
+  it('requires well-formed urls, emails and phones, and lets them be empty', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.URL, 'https://neuma.example', emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.URL, 'neuma.example', emptyContext)).toBe(false);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.EMAIL, 'ana@neuma.example', emptyContext)).toBe(true);
@@ -259,7 +259,7 @@ describe('page property value validation', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.URL, '', emptyContext)).toBe(true);
   });
 
-  test('requires a relation to be a list of unique row ids within the limit', () => {
+  it('requires a relation to be a list of unique row ids within the limit', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.RELATION, ['row-1', 'row-2'], emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.RELATION, ['row-1', 'row-1'], emptyContext)).toBe(false);
     expect(
@@ -271,21 +271,21 @@ describe('page property value validation', () => {
     ).toBe(false);
   });
 
-  test('allows ten files at most', () => {
+  it('allows ten files at most', () => {
     const files = (count: number) => Array.from({ length: count }, (_, index) => `file-${String(index)}`);
 
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.FILES, files(10), emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.FILES, files(11), emptyContext)).toBe(false);
   });
 
-  test('refuses any value the server alone writes', () => {
+  it('refuses any value the server alone writes', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.CREATED_TIME, { start: '2026-08-11' }, emptyContext)).toBe(
       false,
     );
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.EDITED_BY, 'user-1', personContext)).toBe(false);
   });
 
-  test('a stored unique id is a positive whole number', () => {
+  it('a stored unique id is a positive whole number', () => {
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.UNIQUE_ID, 12, emptyContext)).toBe(true);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.UNIQUE_ID, 0, emptyContext)).toBe(false);
     expect(isValidPagePropertyValue(PAGE_PROPERTY_TYPE.UNIQUE_ID, 1.5, emptyContext)).toBe(false);
@@ -293,11 +293,11 @@ describe('page property value validation', () => {
 });
 
 describe('page property emptiness', () => {
-  test('a missing value is empty for every type', () => {
+  it('a missing value is empty for every type', () => {
     expect(isPagePropertyValueEmpty(PAGE_PROPERTY_TYPE.URL, undefined)).toBe(true);
   });
 
-  test('says what empty means for each shape', () => {
+  it('says what empty means for each shape', () => {
     expect(isPagePropertyValueEmpty(PAGE_PROPERTY_TYPE.RICH_TEXT, '   ')).toBe(true);
     expect(isPagePropertyValueEmpty(PAGE_PROPERTY_TYPE.PERSON, [])).toBe(true);
     expect(isPagePropertyValueEmpty(PAGE_PROPERTY_TYPE.RELATION, ['row-1'])).toBe(false);
@@ -307,35 +307,35 @@ describe('page property emptiness', () => {
 });
 
 describe('page property display', () => {
-  test('replaces underscores and hyphens with spaces and capitalizes the first letter', () => {
+  it('replaces underscores and hyphens with spaces and capitalizes the first letter', () => {
     expect(humanizeSelectOption('in_progress')).toBe('In progress');
     expect(humanizeSelectOption('high-priority')).toBe('High priority');
   });
 
-  test('capitalizes a single-word option', () => {
+  it('capitalizes a single-word option', () => {
     expect(humanizeSelectOption('done')).toBe('Done');
   });
 
-  test('works for options nobody anticipated', () => {
+  it('works for options nobody anticipated', () => {
     expect(humanizeSelectOption('AWAITING_CUSTOMER_REPLY')).toBe('Awaiting customer reply');
   });
 
-  test('returns an empty string for an empty option', () => {
+  it('returns an empty string for an empty option', () => {
     expect(humanizeSelectOption('')).toBe('');
   });
 
-  test('shows the name of the option a row stores the id of', () => {
+  it('shows the name of the option a row stores the id of', () => {
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, 'todo0001', optionsContext)).toBe('To do');
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.MULTI_SELECT, ['todo0001', 'doing001'], optionsContext)).toBe(
       'To do, Doing',
     );
   });
 
-  test('shows nothing for an id the property no longer has', () => {
+  it('shows nothing for an id the property no longer has', () => {
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.SELECT, 'gone0000', optionsContext)).toBe('');
   });
 
-  test('shows a range with an arrow and a unique id with its prefix', () => {
+  it('shows a range with an arrow and a unique id with its prefix', () => {
     expect(
       formatPagePropertyValue(PAGE_PROPERTY_TYPE.DATE, { end: '2026-08-12', start: '2026-08-11' }, emptyContext),
     ).toBe('2026-08-11 → 2026-08-12');
@@ -343,7 +343,7 @@ describe('page property display', () => {
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.UNIQUE_ID, 7, emptyContext)).toBe('7');
   });
 
-  test('renders the remaining types as plain text', () => {
+  it('renders the remaining types as plain text', () => {
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.NUMBER, 42, emptyContext)).toBe('42');
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.CHECKBOX, true, emptyContext)).toBe('true');
     expect(formatPagePropertyValue(PAGE_PROPERTY_TYPE.RICH_TEXT, 'notes', emptyContext)).toBe('notes');

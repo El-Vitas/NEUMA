@@ -39,8 +39,7 @@ export type SharingAccessState =
 
 /** What the dialog is about to save: its own entries, or no declaration so the block follows what is above. */
 export type SharingDraft =
-  | { readonly kind: 'inherit' }
-  | { readonly entries: readonly SharingEntry[]; readonly kind: 'own' };
+  { readonly kind: 'inherit' } | { readonly entries: readonly SharingEntry[]; readonly kind: 'own' };
 
 /** Told to whoever opened the dialog once a change was saved, so a lock can be shown or taken away. */
 export interface SharingChange {

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { applyPageViewOperation } from './page-view.operations.lib.js';
 import { diffPageViewConfigurations } from './page-view.operations.diff.lib.js';
 import type { PageViewOperationContext, PageViewState } from './page-view.operations.types.js';
@@ -28,11 +28,11 @@ const replay = (before: PageViewConfiguration, after: PageViewConfiguration): Pa
 };
 
 describe('diffing two configurations into operations', () => {
-  test('says nothing when nothing changed', () => {
+  it('says nothing when nothing changed', () => {
     expect(diffPageViewConfigurations(base, base)).toEqual([]);
   });
 
-  test('turns a changed scalar into a set of that key alone', () => {
+  it('turns a changed scalar into a set of that key alone', () => {
     const operations = diffPageViewConfigurations(base, { ...base, groupBy: 'status', frozenColumns: 2 });
 
     expect(operations).toEqual([
@@ -41,7 +41,7 @@ describe('diffing two configurations into operations', () => {
     ]);
   });
 
-  test('turns the entries of a map into one operation per key that changed', () => {
+  it('turns the entries of a map into one operation per key that changed', () => {
     const before = { ...base, columnWidths: { a: 100, b: 200 } };
     const after = { ...base, columnWidths: { a: 100, b: 250, c: 300 } };
 
@@ -93,7 +93,7 @@ describe('diffing two configurations into operations', () => {
     ],
   ];
 
-  test.each(cases)('replays %s to the same result', (_name, before, after) => {
+  it.each(cases)('replays %s to the same result', (_name, before, after) => {
     expect(replay(before, after)).toEqual(after);
   });
 
@@ -111,7 +111,7 @@ describe('diffing two configurations into operations', () => {
     operator: 'AND',
   });
 
-  test('inserts, updates and removes filter nodes by their ids and leaves the others alone', () => {
+  it('inserts, updates and removes filter nodes by their ids and leaves the others alone', () => {
     const before = { ...base, filter: group('root', condition('c1', 'a', 'x'), condition('c2', 'b', 'y')) };
     const after = { ...base, filter: group('root', condition('c1', 'a', 'z'), condition('c3', 'c', 'w')) };
 
@@ -123,7 +123,7 @@ describe('diffing two configurations into operations', () => {
     expect(replay(before, after).filter).toMatchObject({ conditions: [{ id: 'c1', value: 'z' }, { value: 'w' }] });
   });
 
-  test('inserts a whole filter when the view had none, and removes it when it is cleared', () => {
+  it('inserts a whole filter when the view had none, and removes it when it is cleared', () => {
     const filter = group('root', condition('c1', 'a', 'x'));
 
     expect(diffPageViewConfigurations(base, { ...base, filter }).map((operation) => operation.command)).toEqual([
@@ -134,7 +134,7 @@ describe('diffing two configurations into operations', () => {
     ]);
   });
 
-  test('gives ids to the nodes the editor added without one, so they can be told apart', () => {
+  it('gives ids to the nodes the editor added without one, so they can be told apart', () => {
     const before = { ...base, filter: group('root', condition('c1', 'a', 'x')) };
     const after = { ...base, filter: group('root', condition('c1', 'a', 'x'), condition(undefined, 'b', 'y')) };
 

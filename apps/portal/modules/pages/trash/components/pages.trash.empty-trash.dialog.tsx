@@ -53,7 +53,7 @@ export const PagesTrashEmptyTrashDialog = ({ disabled = false }: IProps) => {
           <DialogTitle>{t('trashScreen.emptyTrashTitle')}</DialogTitle>
           <DialogDescription>
             {t('trashScreen.emptyTrashBody')}
-            <span className="mt-2 block font-medium text-destructive">{t('trashScreen.attachmentsWarning')}</span>
+            <span className="text-destructive mt-2 block font-medium">{t('trashScreen.attachmentsWarning')}</span>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

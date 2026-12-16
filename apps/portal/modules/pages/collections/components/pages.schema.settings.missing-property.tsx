@@ -16,7 +16,7 @@ export const PagesSchemaSettingsMissingProperty = ({ heading, isSaving, message,
 
   return (
     <div className="space-y-2">
-      <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{heading}</p>
+      <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{heading}</p>
       <div className="space-y-2 px-2">
         <p className="text-muted-foreground text-xs">{message}</p>
         <Button

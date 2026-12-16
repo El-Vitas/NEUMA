@@ -25,7 +25,7 @@ export const TableActionsCell = ({ actions }: IProps) => {
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t('openActions')}
-          className="flex size-8 items-center justify-center rounded-none text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-none disabled:opacity-50"
           disabled={isPending}
           type="button"
         >

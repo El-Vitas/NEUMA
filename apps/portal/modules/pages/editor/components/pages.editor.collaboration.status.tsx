@@ -32,7 +32,7 @@ export const PagesEditorCollaborationStatus = ({ participants, status }: IProps)
             <li key={participant.clientId}>
               <span
                 aria-hidden="true"
-                className="flex size-8 items-center justify-center rounded-full border-2 bg-background font-medium text-foreground text-xs"
+                className="bg-background text-foreground flex size-8 items-center justify-center rounded-full border-2 text-xs font-medium"
                 style={{ borderColor: participant.color ?? undefined }}
                 title={participant.name}
               >

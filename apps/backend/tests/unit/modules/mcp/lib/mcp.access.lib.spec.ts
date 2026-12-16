@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { ACCESS_TOKEN_PERMISSIONS, USER_ROLE } from '@neuma/shared';
 import {
   buildMcpSearchScope,
@@ -36,30 +36,30 @@ const tool = (name: string, requires: McpToolDefinition['requires']): McpToolDef
 });
 
 describe('qué espacios ve un token', () => {
-  test('sees every space its owner sees when it reads everywhere, except the ones it closes', () => {
+  it('sees every space its owner sees when it reads everywhere, except the ones it closes', () => {
     expect(canMcpPrincipalSeeSpace(everythingButHr, 'product', noReach)).toBe(true);
     expect(canMcpPrincipalSeeSpace(everythingButHr, 'hr', noReach)).toBe(false);
   });
 
-  test('sees only the spaces it was given', () => {
+  it('sees only the spaces it was given', () => {
     expect(canMcpPrincipalSeeSpace(readOnlyProduct, 'product', noReach)).toBe(true);
     expect(canMcpPrincipalSeeSpace(readOnlyProduct, 'engineering', noReach)).toBe(false);
   });
 
-  test('sees the space of a page it was given, and no other', () => {
+  it('sees the space of a page it was given, and no other', () => {
     const reach = { allowedPageIds: ['spec'], closedPageIds: [], spaceIdsWithAllowedPages: ['product'] };
 
     expect(canMcpPrincipalSeeSpace(onlyOnePage, 'product', reach)).toBe(true);
     expect(canMcpPrincipalSeeSpace(onlyOnePage, 'engineering', reach)).toBe(false);
   });
 
-  test('sees a space where it can only read collections', () => {
+  it('sees a space where it can only read collections', () => {
     expect(canMcpPrincipalSeeSpace(onlyCollectionsInProduct, 'product', noReach)).toBe(true);
   });
 });
 
 describe('cómo se prueba cada regla de página', () => {
-  test('asks each page rule whether it lets the page be read', () => {
+  it('asks each page rule whether it lets the page be read', () => {
     const principal = principalWith({
       pages: [
         { pageId: 'hr', permissions: [] },
@@ -78,7 +78,7 @@ describe('cómo se prueba cada regla de página', () => {
 });
 
 describe('dónde busca un token', () => {
-  test('searches everything its owner sees when it reads pages everywhere', () => {
+  it('searches everything its owner sees when it reads pages everywhere', () => {
     expect(buildMcpSearchScope(readEverywhere, noReach)).toEqual({
       allowedPageIds: [],
       closedPageIds: [],
@@ -88,7 +88,7 @@ describe('dónde busca un token', () => {
     });
   });
 
-  test('closes the spaces and pages its rules close, and opens the pages they open', () => {
+  it('closes the spaces and pages its rules close, and opens the pages they open', () => {
     const reach = {
       allowedPageIds: ['holidays'],
       closedPageIds: ['hr', 'salaries'],
@@ -104,7 +104,7 @@ describe('dónde busca un token', () => {
     });
   });
 
-  test('searches nowhere when it reads pages nowhere', () => {
+  it('searches nowhere when it reads pages nowhere', () => {
     expect(buildMcpSearchScope(onlyCollectionsInProduct, noReach)).toEqual({
       allowedPageIds: [],
       closedPageIds: [],
@@ -122,7 +122,7 @@ describe('qué herramientas se le ofrecen', () => {
     tool('create_page', [ACCESS_TOKEN_PERMISSIONS.pagesWrite]),
   ];
 
-  test('offers only the tools the token holds a permission for, pages included', () => {
+  it('offers only the tools the token holds a permission for, pages included', () => {
     expect(listMcpToolsOffered(tools, readOnlyProduct).map((offered) => offered.name)).toEqual([
       'list_spaces',
       'read_page',
@@ -133,7 +133,7 @@ describe('qué herramientas se le ofrecen', () => {
     ]);
   });
 
-  test('does not offer writing tools to a token whose owner can only read', () => {
+  it('does not offer writing tools to a token whose owner can only read', () => {
     const client = {
       ...principalWith({ allSpaces: [ACCESS_TOKEN_PERMISSIONS.pagesWrite, read] }),
       role: USER_ROLE.CLIENT,
@@ -142,7 +142,7 @@ describe('qué herramientas se le ofrecen', () => {
     expect(listMcpToolsOffered(tools, client).map((offered) => offered.name)).not.toContain('create_page');
   });
 
-  test('offers every tool when there is no principal to go by', () => {
+  it('offers every tool when there is no principal to go by', () => {
     expect(listMcpToolsOffered(tools, null)).toHaveLength(tools.length);
   });
 });

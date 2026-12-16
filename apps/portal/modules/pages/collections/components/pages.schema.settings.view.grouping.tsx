@@ -46,7 +46,7 @@ export const PagesSchemaSettingsViewGrouping = ({ editor, onGo, view }: IProps) 
 
   return (
     <div className="space-y-2">
-      <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{t('groupBy')}</p>
+      <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{t('groupBy')}</p>
       <Select
         disabled={editor.isSaving}
         onValueChange={(value) => editor.groupViewBy(view.name, value === PAGE_VIEW_NO_GROUP ? null : value)}
@@ -86,7 +86,7 @@ export const PagesSchemaSettingsViewGrouping = ({ editor, onGo, view }: IProps) 
       )}
       {configuration.groupBy !== null && (
         <label
-          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-foreground text-sm hover:bg-muted"
+          className="text-foreground hover:bg-muted flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-sm"
           htmlFor={emptyGroupsFieldId}
         >
           <Checkbox

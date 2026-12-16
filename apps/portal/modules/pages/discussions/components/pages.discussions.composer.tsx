@@ -104,7 +104,7 @@ export const PagesDiscussionsComposer = ({
           aria-autocomplete="list"
           aria-controls={found === null ? undefined : listId}
           aria-label={label}
-          className="min-h-20 w-full rounded-none border border-input bg-transparent p-3 font-reading text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+          className="border-input font-reading placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 min-h-20 w-full rounded-none border bg-transparent p-3 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]"
           onChange={(event) => {
             const next = { ...draft, text: event.target.value };
             setDraft(next);

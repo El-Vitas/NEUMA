@@ -134,7 +134,7 @@ export const PagesCollectionTableCell = ({
       <button
         aria-label={t('properties.editCell', { property: property.label })}
         className={cn(
-          '-mx-2 flex min-h-11 w-full items-center rounded-none px-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+          'hover:bg-muted focus-visible:outline-ring -mx-2 flex min-h-11 w-full items-center rounded-none px-2 text-left focus-visible:outline-2',
           controlClass,
           alignmentClass,
         )}

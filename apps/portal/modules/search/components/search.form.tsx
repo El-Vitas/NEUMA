@@ -69,7 +69,7 @@ export const SearchForm = ({ initialFilters, initialValues, spaces }: IProps) =>
           <div className="relative">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
             />
             <Input
               className="min-h-11 pl-9 text-base"
@@ -87,7 +87,7 @@ export const SearchForm = ({ initialFilters, initialValues, spaces }: IProps) =>
         </Button>
       </div>
       <div className="space-y-3">
-        <h2 className="font-medium text-foreground text-sm">{filtersT('title')}</h2>
+        <h2 className="text-foreground text-sm font-medium">{filtersT('title')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-2">
             <Label htmlFor="search-space">{filtersT('spaceLabel')}</Label>

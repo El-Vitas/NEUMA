@@ -73,7 +73,7 @@ export const PagesTrashConfirmDialog = ({ onClose, onTrashed, page, spaceId }: I
           <DialogDescription>
             {t('trashScreen.trashConfirmBody')}
             {displayedChildPageCount !== null && displayedChildPageCount > 0 && (
-              <span className="mt-2 block font-medium text-foreground">
+              <span className="text-foreground mt-2 block font-medium">
                 {t('trashScreen.childPagesWillBeTrashedWarning', { count: displayedChildPageCount })}
               </span>
             )}

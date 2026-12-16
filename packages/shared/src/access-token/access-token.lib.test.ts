@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { USER_ROLE } from '../types/user-role.types.js';
 import {
   ACCESS_TOKEN_LEVELS,
@@ -27,33 +27,33 @@ const none = listAccessTokenLevelPermissions(ACCESS_TOKEN_LEVELS.none);
 const pageAt = (spaceId: string, ...lineage: string[]): AccessTokenPlace => ({ lineage, spaceId });
 
 describe('los niveles de acceso', () => {
-  test('each level includes the one below it', () => {
+  it('each level includes the one below it', () => {
     const full = listAccessTokenLevelPermissions(ACCESS_TOKEN_LEVELS.full);
 
     expect(read.every((permission) => readWrite.includes(permission))).toBe(true);
     expect(readWrite.every((permission) => full.includes(permission))).toBe(true);
   });
 
-  test('names a set of permissions by its level, whatever order it came in', () => {
+  it('names a set of permissions by its level, whatever order it came in', () => {
     expect(readAccessTokenLevel([...readWrite].reverse())).toBe(ACCESS_TOKEN_LEVELS.readWrite);
   });
 
-  test('calls an empty set no access', () => {
+  it('calls an empty set no access', () => {
     expect(readAccessTokenLevel([])).toBe(ACCESS_TOKEN_LEVELS.none);
     expect(none).toEqual([]);
   });
 
-  test('calls a set that matches no level custom', () => {
+  it('calls a set that matches no level custom', () => {
     expect(readAccessTokenLevel([ACCESS_TOKEN_PERMISSIONS.collectionsWrite])).toBe(ACCESS_TOKEN_LEVELS.custom);
   });
 });
 
 describe('lo que alguien puede dar', () => {
-  test('lets anyone give reading', () => {
+  it('lets anyone give reading', () => {
     expect(canRoleGrantAccessTokenPermission(USER_ROLE.CLIENT, ACCESS_TOKEN_PERMISSIONS.pagesRead)).toBe(true);
   });
 
-  test('lets someone who only reads give exactly the reading permissions and nothing else', () => {
+  it('lets someone who only reads give exactly the reading permissions and nothing else', () => {
     const givenByReader = ACCESS_TOKEN_PERMISSION_VALUES.filter((permission) =>
       canRoleGrantAccessTokenPermission(USER_ROLE.CLIENT, permission),
     );
@@ -61,12 +61,12 @@ describe('lo que alguien puede dar', () => {
     expect(givenByReader).toEqual([ACCESS_TOKEN_PERMISSIONS.pagesRead, ACCESS_TOKEN_PERMISSIONS.collectionsRead]);
   });
 
-  test('does not let someone who only reads give writing', () => {
+  it('does not let someone who only reads give writing', () => {
     expect(canRoleGrantAccessTokenPermission(USER_ROLE.CLIENT, ACCESS_TOKEN_PERMISSIONS.pagesWrite)).toBe(false);
     expect(canRoleGrantAccessTokenPermission(USER_ROLE.WORKER, ACCESS_TOKEN_PERMISSIONS.pagesWrite)).toBe(true);
   });
 
-  test('keeps managing pages apart from writing them, given only by someone who writes and only in full access', () => {
+  it('keeps managing pages apart from writing them, given only by someone who writes and only in full access', () => {
     const { pagesManage } = ACCESS_TOKEN_PERMISSIONS;
 
     expect(canRoleGrantAccessTokenPermission(USER_ROLE.CLIENT, pagesManage)).toBe(false);
@@ -77,19 +77,19 @@ describe('lo que alguien puede dar', () => {
 });
 
 describe('el nombre de un token', () => {
-  test('accepts a name that says something and fits', () => {
+  it('accepts a name that says something and fits', () => {
     expect(isAccessTokenNameAcceptable('Claude en mi portátil')).toBe(true);
     expect(isAccessTokenNameAcceptable('a'.repeat(ACCESS_TOKEN_NAME_MAX_LENGTH))).toBe(true);
   });
 
-  test('refuses an empty name, one too long, and one with control characters', () => {
+  it('refuses an empty name, one too long, and one with control characters', () => {
     expect(isAccessTokenNameAcceptable('')).toBe(false);
     expect(isAccessTokenNameAcceptable('a'.repeat(ACCESS_TOKEN_NAME_MAX_LENGTH + 1))).toBe(false);
     expect(isAccessTokenNameAcceptable('Claude\nadmin')).toBe(false);
     expect(isAccessTokenNameAcceptable('Claude\u001b[31m')).toBe(false);
   });
 
-  test('refuses a name with invisible characters, and keeps the one that joins an emoji', () => {
+  it('refuses a name with invisible characters, and keeps the one that joins an emoji', () => {
     const turnsTextAround = String.fromCodePoint(0x202e);
     const takesNoRoom = String.fromCodePoint(0x200b);
     const joinsAnEmoji = String.fromCodePoint(0x200d);
@@ -101,7 +101,7 @@ describe('el nombre de un token', () => {
     expect(womanTechnologist).toContain(joinsAnEmoji);
   });
 
-  test('refuses the emoji joiner when it does not stand between two emojis', () => {
+  it('refuses the emoji joiner when it does not stand between two emojis', () => {
     const joinsAnEmoji = String.fromCodePoint(0x200d);
     const womanWithSkinTone = String.fromCodePoint(0x1f469, 0x1f3fd, 0x200d, 0x1f4bb);
     const rainbowFlag = String.fromCodePoint(0x1f3f3, 0xfe0f, 0x200d, 0x1f308);
@@ -113,7 +113,7 @@ describe('el nombre de un token', () => {
     expect(isAccessTokenNameAcceptable(`Equipo ${rainbowFlag}`)).toBe(true);
   });
 
-  test('treats names that read the same as the same name', () => {
+  it('treats names that read the same as the same name', () => {
     expect(isAccessTokenNameTaken('claude  en MI portátil', ['Claude en mi portátil'])).toBe(true);
     expect(isAccessTokenNameTaken('Claude en el servidor', ['Claude en mi portátil'])).toBe(false);
   });
@@ -129,15 +129,15 @@ describe('la regla más cercana manda', () => {
     spaces: [{ permissions: none, spaceId: 'finance' }],
   };
 
-  test('uses what is given in all spaces where nothing closer says otherwise', () => {
+  it('uses what is given in all spaces where nothing closer says otherwise', () => {
     expect(readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('product', 'roadmap'))).toEqual(read);
   });
 
-  test('excludes a whole space with a rule that gives nothing', () => {
+  it('excludes a whole space with a rule that gives nothing', () => {
     expect(readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('finance', 'budget'))).toEqual([]);
   });
 
-  test('excludes a page and everything under it', () => {
+  it('excludes a page and everything under it', () => {
     expect(readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('product', 'hr'))).toEqual([]);
     expect(readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('product', 'salaries', 'hr'))).toEqual([]);
     expect(readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('product', 'bonus', 'salaries', 'hr'))).toEqual(
@@ -145,14 +145,14 @@ describe('la regla más cercana manda', () => {
     );
   });
 
-  test('reopens a page inside an excluded one, because it is the closer rule', () => {
+  it('reopens a page inside an excluded one, because it is the closer rule', () => {
     expect(readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('product', 'hr-holidays', 'hr'))).toEqual(read);
     expect(
       readAccessTokenPermissionsAt(everywhereReadingButHr, pageAt('product', 'summer', 'hr-holidays', 'hr')),
     ).toEqual(read);
   });
 
-  test('narrows inside a space instead of adding to what all spaces give', () => {
+  it('narrows inside a space instead of adding to what all spaces give', () => {
     const writingEverywhereReadingFinance: AccessTokenAccess = {
       allSpaces: readWrite,
       pages: [],
@@ -162,7 +162,7 @@ describe('la regla más cercana manda', () => {
     expect(readAccessTokenPermissionsAt(writingEverywhereReadingFinance, pageAt('finance', 'budget'))).toEqual(read);
   });
 
-  test('gives nothing where no rule reaches', () => {
+  it('gives nothing where no rule reaches', () => {
     const onlyOnePage: AccessTokenAccess = {
       allSpaces: [],
       pages: [{ pageId: 'spec', permissions: read }],
@@ -182,14 +182,14 @@ describe('lo que un token puede hacer, hoy', () => {
     spaces: [{ permissions: readWrite, spaceId: 'product' }],
   };
 
-  test('acts only where it was given that permission', () => {
+  it('acts only where it was given that permission', () => {
     const write = ACCESS_TOKEN_PERMISSIONS.pagesWrite;
 
     expect(canAccessTokenAct(writingInProduct, USER_ROLE.WORKER, pageAt('product', 'a'), write)).toBe(true);
     expect(canAccessTokenAct(writingInProduct, USER_ROLE.WORKER, pageAt('engineering', 'b'), write)).toBe(false);
   });
 
-  test('stops writing the moment its owner can no longer write', () => {
+  it('stops writing the moment its owner can no longer write', () => {
     expect(
       canAccessTokenAct(
         writingInProduct,
@@ -200,7 +200,7 @@ describe('lo que un token puede hacer, hoy', () => {
     ).toBe(false);
   });
 
-  test('lists every permission it holds anywhere, to know which tools to offer', () => {
+  it('lists every permission it holds anywhere, to know which tools to offer', () => {
     const granted = listAccessTokenGrantedPermissions({
       allSpaces: [],
       pages: [{ pageId: 'spec', permissions: [ACCESS_TOKEN_PERMISSIONS.collectionsWrite] }],
@@ -212,7 +212,7 @@ describe('lo que un token puede hacer, hoy', () => {
     expect(granted).not.toContain(ACCESS_TOKEN_PERMISSIONS.pagesTrash);
   });
 
-  test('knows when every rule gives nothing', () => {
+  it('knows when every rule gives nothing', () => {
     expect(hasAccessTokenAnyPermission({ allSpaces: [], pages: [{ pageId: 'hr', permissions: [] }], spaces: [] })).toBe(
       false,
     );

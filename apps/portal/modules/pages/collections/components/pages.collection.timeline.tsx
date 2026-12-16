@@ -167,7 +167,7 @@ export const PagesCollectionTimeline = ({
             />
             <Button
               aria-label={t('timelineAddRow')}
-              className="min-h-11 rounded-md text-muted-foreground"
+              className="text-muted-foreground min-h-11 rounded-md"
               onClick={() => setIsNaming(true)}
               size="sm"
               type="button"
@@ -179,7 +179,7 @@ export const PagesCollectionTimeline = ({
         )}
       </div>
       {timeline.isTruncated && (
-        <output className="block px-1 text-muted-foreground text-xs">
+        <output className="text-muted-foreground block px-1 text-xs">
           {t('timelineTruncated', { count: rows.length })}
         </output>
       )}
@@ -196,7 +196,7 @@ export const PagesCollectionTimeline = ({
       )}
       <section
         aria-label={t('timelineRows')}
-        className="overflow-x-auto rounded-md border border-border/60"
+        className="border-border/60 overflow-x-auto rounded-md border"
         data-testid="timeline-scroller"
       >
         <div style={{ minWidth: '100%', width: PAGE_TIMELINE_LABEL_WIDTH + totalWidth }}>
@@ -207,7 +207,7 @@ export const PagesCollectionTimeline = ({
             totalWidth={totalWidth}
           />
           {entries.length === 0 ? (
-            <p className="px-3 py-8 text-center text-muted-foreground text-sm">{t('timelineEmptyWindow')}</p>
+            <p className="text-muted-foreground px-3 py-8 text-center text-sm">{t('timelineEmptyWindow')}</p>
           ) : (
             <PagesCollectionTimelineRows
               canEdit={canEdit}

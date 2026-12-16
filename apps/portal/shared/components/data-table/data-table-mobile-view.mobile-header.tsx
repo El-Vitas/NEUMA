@@ -11,7 +11,7 @@ interface MobileHeaderProps<TData extends RowData> {
 export const MobileHeader = <TData extends RowData>({ table }: MobileHeaderProps<TData>) => {
   const t = useTranslations('common');
   return (
-    <div className="flex items-center gap-3 border-border border-b bg-muted/30 px-4 py-3">
+    <div className="border-border bg-muted/30 flex items-center gap-3 border-b px-4 py-3">
       <Checkbox
         aria-label={t('selectAllRows')}
         checked={table.getIsAllPageRowsSelected()}

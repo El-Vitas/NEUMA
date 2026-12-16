@@ -25,11 +25,11 @@ export const SettingsNav = ({ items }: IProps) => {
               <Link
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-11 items-center whitespace-nowrap border-l-2 px-3 text-sm',
+                  'flex min-h-11 items-center border-l-2 px-3 text-sm whitespace-nowrap',
                   FOCUS_RING_CLASS,
                   isActive
-                    ? 'border-primary bg-primary/10 font-semibold text-primary'
-                    : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+                    ? 'border-primary bg-primary/10 text-primary font-semibold'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground border-transparent',
                 )}
                 href={item.href}
               >

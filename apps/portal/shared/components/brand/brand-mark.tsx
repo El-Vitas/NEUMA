@@ -8,7 +8,7 @@ interface IProps {
 export const BrandMark = ({ className }: IProps) => (
   <span
     className={cn(
-      'flex size-8 items-center justify-center rounded-none bg-sidebar-primary/20 font-mono font-semibold text-sidebar-foreground text-sm',
+      'bg-sidebar-primary/20 text-sidebar-foreground flex size-8 items-center justify-center rounded-none font-mono text-sm font-semibold',
       className,
     )}
   >

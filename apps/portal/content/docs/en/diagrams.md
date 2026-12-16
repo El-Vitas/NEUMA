@@ -1,4 +1,5 @@
 ---
+
 title: Diagrams
 summary: How to write a diagram inside a page, which kinds there are, and which pictures you can use in them.
 order: 1
@@ -59,10 +60,10 @@ by a colon: the book and the name of the picture.
 
 Two books are available:
 
-| Book | What it holds | When to use it |
-|---|---|---|
-| `logos` | The marks of known products, in their own colours | To name technologies and services |
-| `mdi` | General purpose single-colour pictures that follow the page's theme | For everything else, and whenever it must read in both light and dark |
+| Book    | What it holds                                                       | When to use it                                                        |
+| ------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `logos` | The marks of known products, in their own colours                   | To name technologies and services                                     |
+| `mdi`   | General purpose single-colour pictures that follow the page's theme | For everything else, and whenever it must read in both light and dark |
 
 The pictures are served by this workspace itself: naming a stamp never makes your browser ask
 anything of somebody else's server, and everything keeps working with no way out to the

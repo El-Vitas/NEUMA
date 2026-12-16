@@ -18,7 +18,7 @@ export const ImageWithFallback = ({ alt, className, fallbackClassName, ...props 
     return (
       <div
         aria-label={typeof alt === 'string' && alt.length > 0 ? alt : t('imageUnavailable')}
-        className={cn('flex items-center justify-center bg-muted text-muted-foreground', className, fallbackClassName)}
+        className={cn('bg-muted text-muted-foreground flex items-center justify-center', className, fallbackClassName)}
         role="img"
       >
         <ImageOff aria-hidden="true" className="size-6" />

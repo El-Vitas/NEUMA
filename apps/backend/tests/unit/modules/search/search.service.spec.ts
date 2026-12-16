@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { SearchService } from '@/modules/search/search.service';
 import type {
   PageBlockSearchQuery,
@@ -49,7 +49,7 @@ const repositoryAnswering = (
 });
 
 describe('SearchService', () => {
-  test('finds nothing for an empty query, without asking the repository', async () => {
+  it('finds nothing for an empty query, without asking the repository', async () => {
     const requests: SearchCandidateRequest[] = [];
     const service = new SearchService(repositoryAnswering(() => [candidate('a', 1)], requests));
 
@@ -58,7 +58,7 @@ describe('SearchService', () => {
     expect(requests).toEqual([]);
   });
 
-  test('finds no pages for a content type other than pages', async () => {
+  it('finds no pages for a content type other than pages', async () => {
     const requests: SearchCandidateRequest[] = [];
     const service = new SearchService(repositoryAnswering(() => [candidate('a', 1)], requests));
 
@@ -66,7 +66,7 @@ describe('SearchService', () => {
     expect(requests).toEqual([]);
   });
 
-  test('answers a page of blocks with the heading path and a single statement', async () => {
+  it('answers a page of blocks with the heading path and a single statement', async () => {
     const requests: SearchCandidateRequest[] = [];
     const service = new SearchService(repositoryAnswering(() => [candidate('a', 1)], requests));
 
@@ -79,7 +79,7 @@ describe('SearchService', () => {
     expect(requests[0]?.granularity).toBe('block');
   });
 
-  test('answers pages as results of the page, stood for by their best block', async () => {
+  it('answers pages as results of the page, stood for by their best block', async () => {
     const service = new SearchService(repositoryAnswering(() => [candidate('a', 1)]));
 
     const page = await service.search({ ...blockQuery, contentType: 'PAGE' });
@@ -87,7 +87,7 @@ describe('SearchService', () => {
     expect(page.items[0]).toMatchObject({ sourceId: 'page-of-a', sourceType: 'PAGE', title: 'Roadmap' });
   });
 
-  test('hands out a cursor on the last result when more were fetched than a page holds', async () => {
+  it('hands out a cursor on the last result when more were fetched than a page holds', async () => {
     const rows = [candidate('a', 3), candidate('b', 2), candidate('c', 1)];
     const service = new SearchService(repositoryAnswering(() => rows));
 
@@ -97,7 +97,7 @@ describe('SearchService', () => {
     expect(decodeSearchCursor(page.nextCursor)).toEqual({ id: 'b', matching: 'words', rank: 2 });
   });
 
-  test('starts the next statement from the cursor it was given', async () => {
+  it('starts the next statement from the cursor it was given', async () => {
     const requests: SearchCandidateRequest[] = [];
     const service = new SearchService(repositoryAnswering(() => [], requests));
     const cursor = Buffer.from(JSON.stringify({ id: 'b', matching: 'words', rank: 2 })).toString('base64url');
@@ -107,7 +107,7 @@ describe('SearchService', () => {
     expect(requests[0]?.cursor).toEqual({ id: 'b', rank: 2 });
   });
 
-  test('looks for a typo only when the words found nothing', async () => {
+  it('looks for a typo only when the words found nothing', async () => {
     const requests: SearchCandidateRequest[] = [];
     const service = new SearchService(
       repositoryAnswering((request) => (request.matching === 'typo' ? [candidate('a', 0.6)] : []), requests),
@@ -119,7 +119,7 @@ describe('SearchService', () => {
     expect(page.items.map((item) => item.blockId)).toEqual(['a']);
   });
 
-  test('asks again from where it stopped when the rows fetched were hidden from the viewer', async () => {
+  it('asks again from where it stopped when the rows fetched were hidden from the viewer', async () => {
     const hiddenRow: SearchCandidate = {
       ...candidate('hidden', 5),
       chain: [{ depth: 1, id: 'secret', permissions: [] }],

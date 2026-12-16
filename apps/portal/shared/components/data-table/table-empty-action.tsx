@@ -16,7 +16,7 @@ export const TableEmptyAction = ({ isEmpty, hasActiveFilter, clearHref, createHr
   if (hasActiveFilter) {
     return (
       <Link
-        className="inline-flex items-center gap-2 border border-border bg-background px-4 py-2 font-medium text-foreground text-sm hover:bg-accent"
+        className="border-border bg-background text-foreground hover:bg-accent inline-flex items-center gap-2 border px-4 py-2 text-sm font-medium"
         href={clearHref}
       >
         {t('resetFilters')}
@@ -26,7 +26,7 @@ export const TableEmptyAction = ({ isEmpty, hasActiveFilter, clearHref, createHr
 
   return (
     <Link
-      className="inline-flex items-center gap-2 bg-primary px-4 py-2 font-medium text-primary-foreground text-sm hover:bg-primary/90"
+      className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium"
       href={createHref}
     >
       {createLabel}

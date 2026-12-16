@@ -39,7 +39,7 @@ export const SpacesHomeView = async ({
   return (
     <main className="min-h-full space-y-8 p-4 sm:p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="flex min-w-0 items-center gap-2 font-bold text-2xl">
+        <h1 className="flex min-w-0 items-center gap-2 text-2xl font-bold">
           {/* Rendered here because an icon component cannot be passed across the client boundary. */}
           {space.icon === null ? (
             <BookOpen aria-hidden="true" className="size-6 shrink-0" />
@@ -51,7 +51,7 @@ export const SpacesHomeView = async ({
         <div className="flex items-center gap-2">
           {canCreatePage && (
             <Link
-              className={`inline-flex min-h-11 items-center gap-2 px-3 text-muted-foreground text-sm hover:text-foreground ${FOCUS_RING_CLASS}`}
+              className={`text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-2 px-3 text-sm ${FOCUS_RING_CLASS}`}
               href={ROUTES.PORTAL_SPACE_SETTINGS(space.id)}
             >
               <Settings aria-hidden="true" className="size-4" />
@@ -62,26 +62,26 @@ export const SpacesHomeView = async ({
         </div>
       </header>
 
-      {space.description !== null && <p className="max-w-prose text-muted-foreground">{space.description}</p>}
+      {space.description !== null && <p className="text-muted-foreground max-w-prose">{space.description}</p>}
 
       <section className="space-y-3">
-        <h2 className="font-medium text-foreground text-sm">{t('mainPages')}</h2>
+        <h2 className="text-foreground text-sm font-medium">{t('mainPages')}</h2>
         <SpacesHomePages pages={selectSpaceHomeMainPages(mainPages)} spaceId={space.id} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-medium text-foreground text-sm">{t('activity')}</h2>
+        <h2 className="text-foreground text-sm font-medium">{t('activity')}</h2>
         <SpacesHomeActivity activity={selectSpaceHomeActivity(activity)} locale={locale} spaceId={space.id} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-medium text-foreground text-sm">{t('members')}</h2>
+        <h2 className="text-foreground text-sm font-medium">{t('members')}</h2>
         <SpacesHomeMembers members={members} />
       </section>
 
       {canShare && (
         <section className="space-y-3">
-          <h2 className="font-medium text-foreground text-sm">{tPrivacy('shareLabel')}</h2>
+          <h2 className="text-foreground text-sm font-medium">{tPrivacy('shareLabel')}</h2>
           <SpacesShareForm assignableMembers={members} spaceId={space.id} />
         </section>
       )}

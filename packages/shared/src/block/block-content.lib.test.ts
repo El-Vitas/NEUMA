@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_DOCUMENT_NODES } from '../page-document/page-document.structure.js';
 import {
   maximumTableColumns,
@@ -99,14 +99,14 @@ const SAMPLES: Readonly<Record<BlockType, Sample>> = {
 };
 
 describe('block types', () => {
-  test('has a schema and a sample for every type', () => {
+  it('has a schema and a sample for every type', () => {
     const byName = (first: string, second: string): number => first.localeCompare(second);
     expect(Object.keys(BLOCK_CONTENT_SCHEMAS).sort(byName)).toEqual([...BLOCK_TYPE_VALUES].sort(byName));
     expect(Object.keys(SAMPLES).sort(byName)).toEqual([...BLOCK_TYPE_VALUES].sort(byName));
     expect(blockContentSchema.options).toHaveLength(BLOCK_TYPE_VALUES.length);
   });
 
-  test.each(BLOCK_TYPE_VALUES)('%s accepts a realistic sample', (type) => {
+  it.each(BLOCK_TYPE_VALUES)('%s accepts a realistic sample', (type) => {
     const sample = SAMPLES[type];
 
     const result = parseBlockContent(type, sample.properties, sample.format);
@@ -116,7 +116,7 @@ describe('block types', () => {
     expect(parsed).toEqual({ format: sample.format, properties: sample.properties, type });
   });
 
-  test.each(BLOCK_TYPE_VALUES)('%s rejects an unknown key in properties and in format', (type) => {
+  it.each(BLOCK_TYPE_VALUES)('%s rejects an unknown key in properties and in format', (type) => {
     const sample = SAMPLES[type];
 
     const inProperties = parseBlockContent(type, { ...sample.properties, surprise: 1 }, sample.format);
@@ -126,14 +126,14 @@ describe('block types', () => {
     expect(inFormat.getError().issues.map((issue) => issue.field)).toContain('format.surprise');
   });
 
-  test('takes a missing format as an empty one', () => {
+  it('takes a missing format as an empty one', () => {
     expect(parseBlockContent('divider', {}, null).isOk()).toBe(true);
     expect(parseBlockContent('divider', {}, undefined).isOk()).toBe(true);
   });
 });
 
 describe('parseBlockContent errors', () => {
-  test('names the field that failed', () => {
+  it('names the field that failed', () => {
     const result = parseBlockContent('heading', { level: 4, title }, {});
 
     expect(result.getError()).toEqual({
@@ -143,14 +143,14 @@ describe('parseBlockContent errors', () => {
     });
   });
 
-  test('names the segment inside a rich text', () => {
+  it('names the segment inside a rich text', () => {
     const result = parseBlockContent('paragraph', { title: [{ insert: 'ok' }, { insert: '' }] }, {});
 
     expect(result.isFail()).toBe(true);
     expect(result.getError().issues.every((issue) => issue.field.startsWith('properties.title.1'))).toBe(true);
   });
 
-  test('refuses a type it does not know', () => {
+  it('refuses a type it does not know', () => {
     const result = parseBlockContent('hologram', {}, {});
 
     expect(result.getError()).toEqual({
@@ -160,7 +160,7 @@ describe('parseBlockContent errors', () => {
     });
   });
 
-  test('refuses an embed outside its provider hosts and a bad format value', () => {
+  it('refuses an embed outside its provider hosts and a bad format value', () => {
     const embed = parseBlockContent('embed', { provider: 'youtube', url: 'https://evil.example/x' }, {});
     const color = parseBlockContent('paragraph', { title }, { textColor: 'pink' });
 
@@ -168,7 +168,7 @@ describe('parseBlockContent errors', () => {
     expect(color.getError().issues[0]?.field).toBe('format.textColor');
   });
 
-  test('refuses a toggle title over the summary limit and a page title over the page limit', () => {
+  it('refuses a toggle title over the summary limit and a page title over the page limit', () => {
     const longTitle = [{ insert: 'a'.repeat(maximumToggleSummaryLength + 1) }];
     const longPageTitle = [{ insert: 'a'.repeat(PAGE_TITLE_MAX_LENGTH + 1) }];
 
@@ -178,13 +178,13 @@ describe('parseBlockContent errors', () => {
     );
   });
 
-  test('counts a page title across its segments', () => {
+  it('counts a page title across its segments', () => {
     const halves = [{ insert: 'a'.repeat(PAGE_TITLE_MAX_LENGTH) }, { insert: 'b' }];
 
     expect(parseBlockContent('page', { title: halves }, {}).isFail()).toBe(true);
   });
 
-  test('refuses a table cell that spans more than a table can hold or has a bad width', () => {
+  it('refuses a table cell that spans more than a table can hold or has a bad width', () => {
     const tooWide = parseBlockContent('table_cell', { colspan: maximumTableColumns + 1 }, {});
     const badWidth = parseBlockContent('table_cell', {}, { colwidth: [maximumTableColumnWidth + 1] });
 
@@ -195,7 +195,7 @@ describe('parseBlockContent errors', () => {
 });
 
 describe('unsupported block', () => {
-  test('keeps the raw node of a type it does not know', () => {
+  it('keeps the raw node of a type it does not know', () => {
     const node = { attrs: { mode: 'wide' }, content: [{ nested: { deep: true } }], type: 'timeline' };
 
     const result = parseBlockContent('unsupported', { node }, {});
@@ -203,13 +203,13 @@ describe('unsupported block', () => {
     expect(result.getValue().properties).toEqual({ node });
   });
 
-  test('refuses a node whose type is known, because being wrong is not being new', () => {
+  it('refuses a node whose type is known, because being wrong is not being new', () => {
     const result = parseBlockContent('unsupported', { node: { attrs: {}, type: 'paragraph' } }, {});
 
     expect(result.getError().issues[0]?.field).toBe('properties.node');
   });
 
-  test('refuses a node nested too deep to be kept safely', () => {
+  it('refuses a node nested too deep to be kept safely', () => {
     let deepest: Record<string, unknown> = { leaf: true };
     for (let level = 0; level < 40; level += 1) deepest = { inner: deepest };
 
@@ -220,18 +220,18 @@ describe('unsupported block', () => {
 });
 
 describe('readBlockText', () => {
-  test('reads the title of a block that has one', () => {
+  it('reads the title of a block that has one', () => {
     const content = parseBlockContent('heading', { level: 1, title }, {}).getValue();
 
     expect(readBlockText(content)).toBe('Hello world');
   });
 
-  test('reads nothing from a table row or cell, whose text lives in their child blocks', () => {
+  it('reads nothing from a table row or cell, whose text lives in their child blocks', () => {
     expect(readBlockText(parseBlockContent('table_row', {}, {}).getValue())).toBe('');
     expect(readBlockText(parseBlockContent('table_cell', {}, {}).getValue())).toBe('');
   });
 
-  test('reads nothing from a block that only holds others', () => {
+  it('reads nothing from a block that only holds others', () => {
     const content = parseBlockContent('callout', {}, {}).getValue();
 
     expect(readBlockText(content)).toBe('');
@@ -241,11 +241,11 @@ describe('readBlockText', () => {
 describe('document nodes', () => {
   const documentNodeTypes = [...new Set([...PAGE_CONTENT_NODE_TYPES, ...Object.keys(PAGE_DOCUMENT_NODES)])];
 
-  test.each(documentNodeTypes)('%s is a block type or a documented structural wrapper', (nodeType) => {
+  it.each(documentNodeTypes)('%s is a block type or a documented structural wrapper', (nodeType) => {
     expect(Object.keys(BLOCK_NODE_DISPOSITION)).toContain(nodeType);
   });
 
-  test('every block disposition points at real block types and every type but the page has a source node', () => {
+  it('every block disposition points at real block types and every type but the page has a source node', () => {
     const targets = Object.values(BLOCK_NODE_DISPOSITION).flatMap((disposition) =>
       disposition.kind === BLOCK_NODE_DISPOSITION_KIND.block ? disposition.blockTypes : [],
     );
@@ -254,7 +254,7 @@ describe('document nodes', () => {
     expect(BLOCK_TYPE_VALUES.filter((type) => !targets.includes(type))).toEqual([BLOCK_TYPE.page]);
   });
 
-  test('a header cell is a table_cell block flagged as header', () => {
+  it('a header cell is a table_cell block flagged as header', () => {
     expect(BLOCK_NODE_DISPOSITION.table_cell).toEqual({
       blockTypes: [BLOCK_TYPE.tableCell],
       kind: BLOCK_NODE_DISPOSITION_KIND.block,
@@ -262,7 +262,7 @@ describe('document nodes', () => {
     expect(BLOCK_NODE_DISPOSITION.table_header).toEqual(BLOCK_NODE_DISPOSITION.table_cell);
   });
 
-  test('every wrapper and inline disposition says where its information goes', () => {
+  it('every wrapper and inline disposition says where its information goes', () => {
     const described = Object.values(BLOCK_NODE_DISPOSITION).filter(
       (disposition) => disposition.kind !== BLOCK_NODE_DISPOSITION_KIND.block,
     );

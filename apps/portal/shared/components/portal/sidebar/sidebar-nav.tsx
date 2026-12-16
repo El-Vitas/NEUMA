@@ -25,7 +25,7 @@ export const SidebarNav = ({ collapsed, role, onNavigate }: SidebarNavProps) => 
       {filterNavSectionsByRole(role).map((section) => (
         <div key={section.labelKey}>
           {!collapsed && (
-            <p className="px-3 pb-1 font-semibold text-[11px] text-sidebar-foreground/50 uppercase tracking-wide">
+            <p className="text-sidebar-foreground/50 px-3 pb-1 text-[11px] font-semibold tracking-wide uppercase">
               {t(section.labelKey)}
             </p>
           )}

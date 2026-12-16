@@ -137,7 +137,7 @@ export const PortalCommandBar = ({ onOpenChange, open }: IProps) => {
           </CommandItem>
         </CommandGroup>
       </CommandList>
-      <p className="border-t px-3 py-2 text-muted-foreground text-xs">{t('keyboardHelp')}</p>
+      <p className="text-muted-foreground border-t px-3 py-2 text-xs">{t('keyboardHelp')}</p>
     </CommandDialog>
   );
 };

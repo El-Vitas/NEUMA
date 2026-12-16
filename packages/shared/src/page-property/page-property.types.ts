@@ -11,15 +11,7 @@ export type PagePropertyValue = string | number | boolean | readonly string[] | 
 export type PagePropertyValues = Readonly<Record<string, PagePropertyValue>>;
 
 export type PagePropertyLogicalType =
-  | 'TEXT'
-  | 'NUMBER'
-  | 'BOOLEAN'
-  | 'DATE'
-  | 'TAG'
-  | 'MULTI_TAG'
-  | 'STATUS'
-  | 'RELATION'
-  | 'FILES';
+  'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'TAG' | 'MULTI_TAG' | 'STATUS' | 'RELATION' | 'FILES';
 
 export const PAGE_PROPERTY_LOGICAL_TYPE = {
   TEXT: 'TEXT',

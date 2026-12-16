@@ -463,12 +463,7 @@ type PageBlockNode<Type extends string, Content> = {
 
 /** An unknown block is kept as readable JSON and never read into. */
 export type PageContentJson =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly PageContentJson[]
-  | { readonly [key: string]: PageContentJson };
+  string | number | boolean | null | readonly PageContentJson[] | { readonly [key: string]: PageContentJson };
 
 /** Written by a newer version: kept as it arrived. */
 export type PageContentUnknownNode = {

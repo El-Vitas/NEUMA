@@ -25,7 +25,7 @@ export const PagesCollectionQuickFilter = ({ activeViewName, quickFilter, schema
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          className="min-h-11 rounded-md text-muted-foreground"
+          className="text-muted-foreground min-h-11 rounded-md"
           data-testid="quick-filter"
           size="sm"
           type="button"
@@ -38,7 +38,7 @@ export const PagesCollectionQuickFilter = ({ activeViewName, quickFilter, schema
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(46rem,calc(100vw-2rem))]">
-        <p className="mb-2 text-muted-foreground text-xs">{t('quickFilterHint')}</p>
+        <p className="text-muted-foreground mb-2 text-xs">{t('quickFilterHint')}</p>
         <PagesCollectionFilterEditor filtering={filtering} properties={schema.properties} />
       </PopoverContent>
     </Popover>

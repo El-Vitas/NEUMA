@@ -1,6 +1,5 @@
 type ResultState<T, E> =
-  | { readonly isSuccess: true; readonly value: T }
-  | { readonly isSuccess: false; readonly error: E };
+  { readonly isSuccess: true; readonly value: T } | { readonly isSuccess: false; readonly error: E };
 
 export class Result<T, E = Error> {
   private constructor(private readonly state: ResultState<T, E>) {}

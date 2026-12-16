@@ -102,11 +102,11 @@ export const DataTableSliderFilter = <TData extends RowData>({ column, title }: 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button className="rounded-none border-dashed font-normal text-foreground" size="sm" variant="outline">
+        <Button className="text-foreground rounded-none border-dashed font-normal" size="sm" variant="outline">
           {columnFilterValue ? (
             <button
               aria-label={`${t('clear')} ${title}`}
-              className="rounded-none opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="focus-visible:ring-ring rounded-none opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:outline-none"
               onClick={onReset}
               type="button"
             >
@@ -127,7 +127,7 @@ export const DataTableSliderFilter = <TData extends RowData>({ column, title }: 
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-auto flex-col gap-4">
         <div className="flex flex-col gap-3">
-          <p className="font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{title}</p>
+          <p className="leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{title}</p>
           <div className="flex items-center gap-4">
             <Label className="sr-only" htmlFor={`${id}-from`}>
               {t('from')}
@@ -148,7 +148,7 @@ export const DataTableSliderFilter = <TData extends RowData>({ column, title }: 
                 value={range[0]?.toString()}
               />
               {unit && (
-                <span className="absolute inset-y-0 right-0 flex items-center rounded-r-md bg-accent px-2 text-muted-foreground text-sm">
+                <span className="bg-accent text-muted-foreground absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 text-sm">
                   {unit}
                 </span>
               )}
@@ -172,7 +172,7 @@ export const DataTableSliderFilter = <TData extends RowData>({ column, title }: 
                 value={range[1]?.toString()}
               />
               {unit && (
-                <span className="absolute inset-y-0 right-0 flex items-center rounded-r-md bg-accent px-2 text-muted-foreground text-sm">
+                <span className="bg-accent text-muted-foreground absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 text-sm">
                   {unit}
                 </span>
               )}

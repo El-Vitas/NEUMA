@@ -144,20 +144,20 @@ export const PagesHeaderEmojiField = ({
       />
       {isOpen &&
         (candidates.length === 0 ? (
-          <p className="absolute top-full left-0 z-10 mt-1 border border-border bg-surface px-3 py-2 text-muted-foreground text-sm">
+          <p className="border-border bg-surface text-muted-foreground absolute top-full left-0 z-10 mt-1 border px-3 py-2 text-sm">
             {t('none')}
           </p>
         ) : (
           <div
             aria-label={t('candidates')}
-            className="absolute top-full left-0 z-10 mt-1 max-h-64 w-64 overflow-y-auto border border-border bg-surface p-1 shadow-lg"
+            className="border-border bg-surface absolute top-full left-0 z-10 mt-1 max-h-64 w-64 overflow-y-auto border p-1 shadow-lg"
             id={listboxId}
             role="listbox"
           >
             {candidates.map((candidate, index) => (
               <button
                 aria-selected={index === selectedIndex}
-                className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-primary/10 aria-selected:text-primary"
+                className="hover:bg-muted focus-visible:ring-ring aria-selected:bg-primary/10 aria-selected:text-primary flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm focus-visible:ring-2 focus-visible:outline-none"
                 id={`${listboxId}-${index}`}
                 key={candidate.character}
                 onClick={() => chooseEmoji(candidate.character)}

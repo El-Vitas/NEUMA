@@ -42,7 +42,7 @@ export const PagesCollectionTimelineRows = ({
       {todayOffset !== null && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 z-5 w-px bg-destructive"
+          className="bg-destructive pointer-events-none absolute inset-y-0 z-5 w-px"
           data-testid="timeline-today"
           style={{ left: PAGE_TIMELINE_LABEL_WIDTH + todayOffset + pixelsPerDay / 2 }}
         />

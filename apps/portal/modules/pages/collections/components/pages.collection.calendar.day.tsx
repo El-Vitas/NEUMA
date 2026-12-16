@@ -35,7 +35,7 @@ export const PagesCollectionCalendarDay = ({
     <section
       aria-label={dayLabel}
       className={cn(
-        'flex flex-col gap-1 border-border/60 border-t border-l p-1 transition-colors',
+        'border-border/60 flex flex-col gap-1 border-t border-l p-1 transition-colors',
         isTall ? 'min-h-64' : 'min-h-24',
         cell.isOfTheMonth ? 'bg-background' : 'bg-muted/30',
         isTarget && 'hover:bg-primary/10',
@@ -56,7 +56,7 @@ export const PagesCollectionCalendarDay = ({
           className={cn(
             'px-1 text-xs tabular-nums',
             cell.isOfTheMonth ? 'text-foreground' : 'text-muted-foreground',
-            isToday && 'rounded-full bg-primary px-1.5 font-medium text-primary-foreground',
+            isToday && 'bg-primary text-primary-foreground rounded-full px-1.5 font-medium',
           )}
         >
           {Number(cell.date.slice(-2))}
@@ -64,7 +64,7 @@ export const PagesCollectionCalendarDay = ({
         {canEdit && (
           <Button
             aria-label={t('collection.addRowOn', { day: dayLabel })}
-            className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground size-7 shrink-0"
             onClick={onCreate}
             size="icon"
             type="button"

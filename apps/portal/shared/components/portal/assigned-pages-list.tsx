@@ -15,12 +15,12 @@ export const AssignedPagesList = async () => {
 
   return (
     <section aria-label={t('title')} className="space-y-3">
-      <h2 className="font-medium text-foreground text-sm">{t('title')}</h2>
-      <ul className="divide-y divide-border border border-border bg-card">
+      <h2 className="text-foreground text-sm font-medium">{t('title')}</h2>
+      <ul className="divide-border border-border bg-card divide-y border">
         {pages.map((page) => (
           <li key={page.id}>
             <Link
-              className={`flex min-h-11 items-center gap-2 px-3 py-2 text-sm hover:bg-muted ${FOCUS_RING_CLASS}`}
+              className={`hover:bg-muted flex min-h-11 items-center gap-2 px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
               href={ROUTES.PORTAL_SPACE_PAGE(page.spaceId, page.id)}
             >
               <SidebarTreeIcon icon={page.icon ?? null} />

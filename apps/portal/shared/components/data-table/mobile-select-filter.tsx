@@ -21,14 +21,14 @@ export const MobileSelectFilter = <TData extends RowData>({ column, title }: Mob
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="font-medium text-muted-foreground text-xs">{title}</span>
+      <span className="text-muted-foreground text-xs font-medium">{title}</span>
       <Select
         onValueChange={(value) => {
           column.setFilterValue(value || undefined);
         }}
         value={singleValue ? String(singleValue) : ''}
       >
-        <SelectTrigger className="h-9 w-full rounded-none border text-foreground">
+        <SelectTrigger className="text-foreground h-9 w-full rounded-none border">
           <SelectValue placeholder={title} />
         </SelectTrigger>
         <SelectContent>

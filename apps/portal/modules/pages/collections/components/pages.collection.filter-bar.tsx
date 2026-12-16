@@ -24,7 +24,7 @@ export const PagesCollectionFilterBar = ({ activeViewName, schema, spaceId }: IP
     <div className="flex flex-wrap items-center gap-2">
       <Popover>
         <PopoverTrigger asChild>
-          <Button className="min-h-11 rounded-md text-muted-foreground" size="sm" type="button" variant="ghost">
+          <Button className="text-muted-foreground min-h-11 rounded-md" size="sm" type="button" variant="ghost">
             <Filter aria-hidden="true" className="size-4" />
             {filtering.conditionCount === 0 ? t('filter') : t('filterCount', { count: filtering.conditionCount })}
           </Button>
@@ -35,7 +35,7 @@ export const PagesCollectionFilterBar = ({ activeViewName, schema, spaceId }: IP
       </Popover>
       <Popover>
         <PopoverTrigger asChild>
-          <Button className="min-h-11 rounded-md text-muted-foreground" size="sm" type="button" variant="ghost">
+          <Button className="text-muted-foreground min-h-11 rounded-md" size="sm" type="button" variant="ghost">
             <ArrowUpDown aria-hidden="true" className="size-4" />
             {filtering.sorts.length === 0 ? t('sort') : t('sortCount', { count: filtering.sorts.length })}
           </Button>

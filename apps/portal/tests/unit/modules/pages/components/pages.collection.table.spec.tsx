@@ -2,7 +2,7 @@ import { describe, expect, it, mock } from 'bun:test';
 import { type PageViewWireOperation, readPageViewOperation } from '@neuma/shared';
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   EMPTY_PAGE_VIEW_AGGREGATES,
   NO_PAGE_AGGREGATES,
@@ -16,6 +16,7 @@ import type {
   PageViewGroup,
 } from '@/modules/pages/collections/types/pages.schema.types';
 import en from '../../../../../messages/en.json';
+import { MockNavigationLink } from '../../../../mocks/navigation.link.mock';
 import { asPropertyOptions, defaultConfig } from '../lib/pages.options.fixture';
 import { buildView } from '../lib/pages.views.fixture';
 
@@ -35,9 +36,7 @@ const readWrittenOperation = () => {
 
 mock.module('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 mock.module('@/i18n/navigation', () => ({
-  Link: ({ children, scroll: _scroll, ...rest }: ComponentProps<'a'> & { scroll?: boolean }) => (
-    <a {...rest}>{children}</a>
-  ),
+  Link: MockNavigationLink,
   useRouter: () => ({ refresh: () => undefined }),
 }));
 mock.module('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));

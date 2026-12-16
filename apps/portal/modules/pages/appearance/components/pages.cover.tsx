@@ -109,7 +109,7 @@ export const PagesCover = ({ controller }: IProps) => {
         picture
       )}
       {isRepositioning && (
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-background/90 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="bg-background/90 absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted-foreground text-sm">{t('repositionHelp')}</p>
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
             <PrimaryButton onClick={stopReposition} type="button" variant="secondary">

@@ -28,11 +28,11 @@ export const DataTableExport = ({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {variant === 'icon' ? (
-          <Button className="h-9 rounded-none px-2 text-foreground" size="sm" variant="outline">
+          <Button className="text-foreground h-9 rounded-none px-2" size="sm" variant="outline">
             <Download className="size-4" />
           </Button>
         ) : (
-          <Button className="h-9 rounded-none text-foreground" size="sm" variant="outline">
+          <Button className="text-foreground h-9 rounded-none" size="sm" variant="outline">
             <Download className="mr-1.5 size-4" />
             {t('export')}
           </Button>

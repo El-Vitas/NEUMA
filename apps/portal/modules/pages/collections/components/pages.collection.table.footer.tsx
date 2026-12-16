@@ -67,7 +67,7 @@ export const PagesCollectionTableFooter = ({
             >
               <SelectTrigger
                 aria-label={t('calculateFor', { property: property.label })}
-                className="w-full rounded-none border-transparent bg-transparent px-2 text-muted-foreground text-xs shadow-none hover:border-border data-[size=default]:h-11 dark:bg-transparent"
+                className="text-muted-foreground hover:border-border w-full rounded-none border-transparent bg-transparent px-2 text-xs shadow-none data-[size=default]:h-11 dark:bg-transparent"
                 data-testid="collection-calculation"
               >
                 <SelectValue>

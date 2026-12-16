@@ -33,7 +33,7 @@ export const PagesPropertiesFilesField = ({
         const checkboxId = `${fieldId}-${attachment.id}`;
         return (
           <label
-            className="flex min-h-11 cursor-pointer items-center gap-2 text-foreground text-sm"
+            className="text-foreground flex min-h-11 cursor-pointer items-center gap-2 text-sm"
             htmlFor={checkboxId}
             key={attachment.id}
           >

@@ -5,7 +5,7 @@ export const PagesCollectionBoardMissingGrouping = async () => {
   const t = await getTranslations('pages');
   return (
     <output
-      className="block border border-warning/30 bg-warning/10"
+      className="border-warning/30 bg-warning/10 block border"
       data-testid="collection-board-missing-grouping-property"
     >
       <EmptyState message={t('collection.missingGroupingProperty')} />

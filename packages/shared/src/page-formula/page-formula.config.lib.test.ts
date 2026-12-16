@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import { PAGE_PROPERTY_TYPE } from '../types/page-schema.types.js';
 import {
   readPageComputedConfig,
@@ -21,7 +21,7 @@ const rollup: PageRollupDefinition = {
 };
 
 describe('what a formula or rollup property stores', () => {
-  test('keeps a formula as it was saved', () => {
+  it('keeps a formula as it was saved', () => {
     const formula = parsePageFormula('prop("Precio") * 2', properties).getValue();
 
     const stored = writePageComputedConfig(PAGE_PROPERTY_TYPE.FORMULA, { formula, rollup: null });
@@ -31,23 +31,23 @@ describe('what a formula or rollup property stores', () => {
     expect(read.rollup).toBeNull();
   });
 
-  test('keeps a rollup as it was saved', () => {
+  it('keeps a rollup as it was saved', () => {
     const stored = writePageComputedConfig(PAGE_PROPERTY_TYPE.ROLLUP, { formula: null, rollup });
 
     expect(readPageComputedConfig(JSON.parse(JSON.stringify(stored))).rollup).toEqual(rollup);
   });
 
-  test('stores nothing for any other type', () => {
+  it('stores nothing for any other type', () => {
     expect(writePageComputedConfig(PAGE_PROPERTY_TYPE.NUMBER, { formula: null, rollup: null })).toBeNull();
   });
 
-  test('reads what is damaged or missing as nothing, so a stored property still opens', () => {
+  it('reads what is damaged or missing as nothing, so a stored property still opens', () => {
     expect(readPageComputedConfig(null)).toEqual({ formula: null, rollup: null });
     expect(readPageComputedConfig({ formula: { source: 3 } })).toEqual({ formula: null, rollup: null });
     expect(readPageComputedConfig({ rollup: { calculation: 'SUM' } })).toEqual({ formula: null, rollup: null });
   });
 
-  test('asks a formula to have a formula, a rollup to have a rollup, and nothing else to have either', () => {
+  it('asks a formula to have a formula, a rollup to have a rollup, and nothing else to have either', () => {
     const formula = parsePageFormula('1', properties).getValue();
 
     expect(validatePageComputedConfig(PAGE_PROPERTY_TYPE.FORMULA, { formula: null, rollup: null })).not.toBeNull();

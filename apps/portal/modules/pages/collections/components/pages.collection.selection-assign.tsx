@@ -30,7 +30,7 @@ export const PagesCollectionSelectionAssign = ({ onAssign, personOptions, proper
 
   return (
     <div className="space-y-2">
-      <p className="px-1 text-muted-foreground text-xs">{t('bulkAssignHint', { count: rowCount })}</p>
+      <p className="text-muted-foreground px-1 text-xs">{t('bulkAssignHint', { count: rowCount })}</p>
       <Select onValueChange={chooseProperty} value={chosen?.key ?? ''}>
         <SelectTrigger aria-label={t('bulkWhich')} className="w-full">
           <SelectValue placeholder={t('bulkWhich')} />

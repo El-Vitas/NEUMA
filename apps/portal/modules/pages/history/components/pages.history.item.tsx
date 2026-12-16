@@ -22,14 +22,14 @@ export const PagesHistoryItem = ({ isSelected, onSelect, summary }: IProps) => {
       <button
         aria-current={isSelected ? 'true' : undefined}
         className={cn(
-          'flex min-h-11 w-full flex-col items-start gap-0.5 border border-transparent px-3 py-2 text-left hover:bg-muted',
+          'hover:bg-muted flex min-h-11 w-full flex-col items-start gap-0.5 border border-transparent px-3 py-2 text-left',
           FOCUS_RING_CLASS,
           isSelected && 'border-border bg-muted',
         )}
         onClick={() => onSelect(summary.version)}
         type="button"
       >
-        <span className="w-full truncate font-medium text-sm">{summary.author?.name ?? t('unknownAuthor')}</span>
+        <span className="w-full truncate text-sm font-medium">{summary.author?.name ?? t('unknownAuthor')}</span>
         <time
           className="text-muted-foreground text-xs"
           dateTime={summary.createdAt.toISOString()}

@@ -1,4 +1,5 @@
 ---
+
 title: Formulas
 summary: How to write a mathematical formula inside a page, and what you can write in one.
 order: 2
@@ -32,16 +33,16 @@ flowchart LR
 
 ## What you can write
 
-| What you want | How it is written | What comes out |
-|---|---|---|
-| Powers and subscripts | `x^2`, `a_1` | raised and lowered |
-| Fraction | `\frac{a}{b}` | one over the other |
-| Root | `\sqrt{x}`, `\sqrt[3]{x}` | square or any index |
-| Sum | `\sum_{i=1}^{n}` | with its limits |
-| Integral | `\int_0^\infty` | with its limits |
-| Greek letters | `\alpha`, `\beta`, `\pi`, `\Omega` | α, β, π, Ω |
-| Matrix | `\begin{pmatrix} a & b \\ c & d \end{pmatrix}` | in brackets |
-| Words inside | `\text{if } x > 0` | in ordinary type |
+| What you want         | How it is written                              | What comes out      |
+| --------------------- | ---------------------------------------------- | ------------------- |
+| Powers and subscripts | `x^2`, `a_1`                                   | raised and lowered  |
+| Fraction              | `\frac{a}{b}`                                  | one over the other  |
+| Root                  | `\sqrt{x}`, `\sqrt[3]{x}`                      | square or any index |
+| Sum                   | `\sum_{i=1}^{n}`                               | with its limits     |
+| Integral              | `\int_0^\infty`                                | with its limits     |
+| Greek letters         | `\alpha`, `\beta`, `\pi`, `\Omega`             | α, β, π, Ω          |
+| Matrix                | `\begin{pmatrix} a & b \\ c & d \end{pmatrix}` | in brackets         |
+| Words inside          | `\text{if } x > 0`                             | in ordinary type    |
 
 ### Examples
 

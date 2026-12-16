@@ -25,8 +25,8 @@ export const DataTableMobileView = <TData extends RowData>({
 
   if (!hasRowSelection && rows.length === 0) {
     return (
-      <div className="border border-border bg-card md:hidden">
-        <div className="flex flex-col items-center py-12 text-center text-muted-foreground text-sm">
+      <div className="border-border bg-card border md:hidden">
+        <div className="text-muted-foreground flex flex-col items-center py-12 text-center text-sm">
           <p>{message}</p>
           {emptyAction && <div className="mt-3">{emptyAction}</div>}
         </div>
@@ -35,12 +35,12 @@ export const DataTableMobileView = <TData extends RowData>({
   }
 
   return (
-    <div className="divide-y divide-border border border-border bg-card md:hidden">
+    <div className="divide-border border-border bg-card divide-y border md:hidden">
       {hasRowSelection && <MobileHeader table={table} />}
       {rows.length > 0 ? (
         rows.map((row) => <MobileRowCard key={row.id} row={row} />)
       ) : (
-        <div className="flex flex-col items-center py-12 text-center text-muted-foreground text-sm">
+        <div className="text-muted-foreground flex flex-col items-center py-12 text-center text-sm">
           <p>{message}</p>
           {emptyAction && <div className="mt-3">{emptyAction}</div>}
         </div>

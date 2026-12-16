@@ -30,7 +30,7 @@ export const PagesSchemaSettingsViewChart = ({ editor, view }: IProps) => {
   return (
     <>
       <div className="space-y-2">
-        <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{t('chartKind')}</p>
+        <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{t('chartKind')}</p>
         <Select
           disabled={editor.isSaving}
           onValueChange={(value) => editor.drawViewAs(view.name, readPageChartKind(value))}
@@ -49,7 +49,7 @@ export const PagesSchemaSettingsViewChart = ({ editor, view }: IProps) => {
         </Select>
       </div>
       <div className="space-y-2">
-        <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{t('chartMeasure')}</p>
+        <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{t('chartMeasure')}</p>
         <Select
           disabled={editor.isSaving}
           onValueChange={(value) =>
@@ -77,7 +77,7 @@ export const PagesSchemaSettingsViewChart = ({ editor, view }: IProps) => {
       </div>
       {configuration.chartMeasure !== PAGE_CHART_MEASURE.COUNT && numbers.length > 1 && (
         <div className="space-y-2">
-          <p className="px-2 text-muted-foreground text-xs uppercase tracking-wide">{t('chartValueProperty')}</p>
+          <p className="text-muted-foreground px-2 text-xs tracking-wide uppercase">{t('chartValueProperty')}</p>
           <Select
             disabled={editor.isSaving}
             onValueChange={(value) => editor.measureViewBy(view.name, configuration.chartMeasure, value)}

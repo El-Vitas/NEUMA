@@ -23,14 +23,14 @@ export const SearchInput = ({
   return (
     <div className={cn('relative', wrapperClassName)}>
       <Search
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+        className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
         style={{ width: iconSize, height: iconSize }}
       />
       <input
         className={cn(
-          'h-9 w-full rounded-none border border-border bg-background pr-3 pl-9 text-foreground text-sm',
+          'border-border bg-background text-foreground h-9 w-full rounded-none border pr-3 pl-9 text-sm',
           'placeholder:text-muted-foreground',
-          'focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20',
+          'focus:border-primary/50 focus:ring-primary/20 focus:ring-1 focus:outline-none',
           className,
         )}
         onChange={(e) => onChange(e.target.value)}

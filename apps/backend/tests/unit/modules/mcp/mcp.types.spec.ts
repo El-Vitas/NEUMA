@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test as it } from 'bun:test';
 import type { McpPage } from '../../../../src/modules/mcp/types/mcp.types';
 
 const page: McpPage = {
@@ -23,7 +23,7 @@ const page: McpPage = {
 };
 
 describe('MCP page type', () => {
-  test('exposes canonical structured content to MCP consumers', () => {
+  it('exposes canonical structured content to MCP consumers', () => {
     expect(page.content).toEqual({
       content: [{ content: [{ text: 'Run this first', type: 'text' }], type: 'paragraph' }],
       schemaVersion: 1,

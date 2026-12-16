@@ -24,12 +24,12 @@ export const LocalCacheRejectedChange = ({ item, onDiscard, onRetry }: IProps) =
   };
 
   return (
-    <li className="space-y-2 border-warning/30 border-t pt-2" data-testid="rejected-change">
+    <li className="border-warning/30 space-y-2 border-t pt-2" data-testid="rejected-change">
       <p className="text-muted-foreground text-xs">{t(`causes.${item.cause}`)}</p>
       {text === '' ? (
         <p className="text-sm italic">{t('noText')}</p>
       ) : (
-        <pre className="wrap-break-word whitespace-pre-wrap bg-surface p-2 text-sm" data-testid="rejected-change-text">
+        <pre className="bg-surface p-2 text-sm wrap-break-word whitespace-pre-wrap" data-testid="rejected-change-text">
           {text}
         </pre>
       )}

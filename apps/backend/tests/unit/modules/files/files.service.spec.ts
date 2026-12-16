@@ -81,7 +81,7 @@ describe('FilesService', () => {
     const result = await service.download('asset-id', 'workspace-id', 'viewer-id', USER_ROLE.CLIENT);
 
     expect(result.isFail()).toBe(true);
-    if (result.isFail()) expect(result.getError()).toBeInstanceOf(FileAccessDeniedError);
+    expect(result.isFail() && result.getError()).toBeInstanceOf(FileAccessDeniedError);
   });
 
   it('marks the asset deleted and cleans storage for an authorized delete', async () => {
@@ -130,7 +130,7 @@ describe('FilesService', () => {
     const result = await service.create(buildCreateInput());
 
     expect(result.isFail()).toBe(true);
-    if (result.isFail()) expect(result.getError()).toBeInstanceOf(FileAccessDeniedError);
+    expect(result.isFail() && result.getError()).toBeInstanceOf(FileAccessDeniedError);
     expect(saved).toBe(false);
   });
 
@@ -145,7 +145,7 @@ describe('FilesService', () => {
     const result = await service.create(buildCreateInput());
 
     expect(result.isFail()).toBe(true);
-    if (result.isFail()) expect(result.getError()).toBeInstanceOf(FileStorageError);
+    expect(result.isFail() && result.getError()).toBeInstanceOf(FileStorageError);
     expect(logs).toHaveLength(2);
     expect(logs.map((entry) => entry.operation)).toEqual(['file_asset_create', 'file_asset_storage_cleanup']);
     expect(logs.every((entry) => entry.errorType === 'Error')).toBe(true);
@@ -164,7 +164,7 @@ describe('FilesService', () => {
     const result = await service.download('asset-id', 'workspace-id', 'viewer-id', USER_ROLE.CLIENT);
 
     expect(result.isFail()).toBe(true);
-    if (result.isFail()) expect(result.getError()).toBeInstanceOf(FileStorageError);
+    expect(result.isFail() && result.getError()).toBeInstanceOf(FileStorageError);
     expectSingleStorageFailureLog(logs, 'file_asset_download');
   });
 
@@ -179,7 +179,7 @@ describe('FilesService', () => {
     const result = await service.delete('asset-id', 'workspace-id', 'editor-id', USER_ROLE.WORKER);
 
     expect(result.isFail()).toBe(true);
-    if (result.isFail()) expect(result.getError()).toBeInstanceOf(FileStorageError);
+    expect(result.isFail() && result.getError()).toBeInstanceOf(FileStorageError);
     expectSingleStorageFailureLog(logs, 'file_asset_delete');
   });
 
@@ -192,7 +192,7 @@ describe('FilesService', () => {
     const result = await service.listByPage('page-id', 'workspace-id', 'viewer-id', USER_ROLE.WORKER);
 
     expect(result.isOk()).toBe(true);
-    if (result.isOk()) expect(result.getValue()).toEqual(metadata);
+    expect(result.isOk() && result.getValue()).toEqual(metadata);
   });
 
   it('denies listing attachments when the repository cannot prove page access', async () => {
@@ -201,6 +201,6 @@ describe('FilesService', () => {
     const result = await service.listByPage('page-id', 'workspace-id', 'outsider-id', USER_ROLE.WORKER);
 
     expect(result.isFail()).toBe(true);
-    if (result.isFail()) expect(result.getError()).toBeInstanceOf(FileAccessDeniedError);
+    expect(result.isFail() && result.getError()).toBeInstanceOf(FileAccessDeniedError);
   });
 });

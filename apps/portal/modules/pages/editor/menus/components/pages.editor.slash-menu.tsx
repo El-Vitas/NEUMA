@@ -22,7 +22,7 @@ export const PagesEditorSlashMenu = ({ emptyMessage, id, items, label, onSelect,
   const menuId = id ?? generatedMenuId;
 
   if (items.length === 0) {
-    return <p className="border border-border bg-surface px-3 py-2 text-muted-foreground text-sm">{emptyMessage}</p>;
+    return <p className="border-border bg-surface text-muted-foreground border px-3 py-2 text-sm">{emptyMessage}</p>;
   }
 
   const itemsWithId = items.map((item, index) => ({
@@ -37,10 +37,10 @@ export const PagesEditorSlashMenu = ({ emptyMessage, id, items, label, onSelect,
   const ungrouped = itemsWithId.filter(({ item }) => item.group === undefined);
 
   return (
-    <div aria-label={label} className="border border-border bg-surface p-1 shadow-lg" id={menuId} role="listbox">
+    <div aria-label={label} className="border-border bg-surface border p-1 shadow-lg" id={menuId} role="listbox">
       {groupsInOrder.map(({ entries, group }) => (
         <div key={group}>
-          <p className="px-3 pt-2 pb-1 text-muted-foreground text-xs uppercase tracking-wide">{t(group)}</p>
+          <p className="text-muted-foreground px-3 pt-2 pb-1 text-xs tracking-wide uppercase">{t(group)}</p>
           {entries.map(({ id: optionId, index, item }) => (
             <PagesEditorSlashMenuItem
               id={optionId}

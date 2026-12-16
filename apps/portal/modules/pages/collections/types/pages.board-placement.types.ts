@@ -29,11 +29,7 @@ export interface BoardPlacementInput {
 
 /** Why the browser cannot say where a card goes and the view has to be read again (ADR 026, ADR 029). */
 export type BoardRequeryReason =
-  | 'search'
-  | 'server-only-property'
-  | 'unknown-group'
-  | 'unsupported-grouping'
-  | 'viewer-marker';
+  'search' | 'server-only-property' | 'unknown-group' | 'unsupported-grouping' | 'viewer-marker';
 
 export interface BoardColumnAddress {
   readonly bandKey: string;

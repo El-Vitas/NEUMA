@@ -71,7 +71,7 @@ export const EntityTable = <TData extends RowData>({
         action={
           newButton ? (
             <a
-              className="inline-flex items-center gap-2 rounded-none bg-primary px-4 py-2 font-medium text-primary-foreground text-sm hover:bg-primary/90"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-none px-4 py-2 text-sm font-medium"
               href={newButton.href}
             >
               <Plus className="size-4" />

@@ -74,18 +74,31 @@ const createNotices = () => {
   return { notices, refreshes };
 };
 
+const WritesProviders = ({
+  children,
+  notices,
+  session,
+}: {
+  readonly children: ReactNode;
+  readonly notices: ReturnType<typeof createNotices>['notices'];
+  readonly session: PagesCollectionCacheSession;
+}) => (
+  <PAGE_COLLECTION_NOTICES_CONTEXT value={notices}>
+    <PAGE_COLLECTION_CACHE_CONTEXT value={session}>
+      <PagesCollectionWritesProvider collectionId="collection-1">{children}</PagesCollectionWritesProvider>
+    </PAGE_COLLECTION_CACHE_CONTEXT>
+  </PAGE_COLLECTION_NOTICES_CONTEXT>
+);
+
 const renderWrites = async (session: PagesCollectionCacheSession, fixture = createNotices()) => {
-  const Wrapper = ({ children }: { children: ReactNode }) => (
-    <PAGE_COLLECTION_NOTICES_CONTEXT value={fixture.notices}>
-      <PAGE_COLLECTION_CACHE_CONTEXT value={session}>
-        <PagesCollectionWritesProvider collectionId="collection-1">{children}</PagesCollectionWritesProvider>
-      </PAGE_COLLECTION_CACHE_CONTEXT>
-    </PAGE_COLLECTION_NOTICES_CONTEXT>
-  );
   const rendered = renderHook(
     () => ({ store: useContext(PAGE_ROW_STORE_CONTEXT), writes: useContext(PAGE_VIEW_WRITES_CONTEXT) }),
     {
-      wrapper: Wrapper,
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <WritesProviders notices={fixture.notices} session={session}>
+          {children}
+        </WritesProviders>
+      ),
     },
   );
   await act(async () => {
