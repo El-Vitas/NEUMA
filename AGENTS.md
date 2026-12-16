@@ -259,6 +259,20 @@ Comments explain **why**, not **what**. They are written in **English**, are sho
 
 ---
 
+## Versioning
+
+One version for the whole project, `MAJOR.MINOR.PATCH` (semantic versioning), the same in every `package.json` and in
+`MCP_SERVER_INFO`.
+
+- **MAJOR:** an upgrade needs a manual step or breaks the API, the MCP tools or stored data.
+- **MINOR:** a new capability that upgrades on its own.
+- **PATCH:** fixes and dependency upgrades that upgrade on their own.
+
+A release: add its section to `CHANGELOG.md`, set the version with `bun pm pkg set version=X.Y.Z` in the root and every
+workspace, update `MCP_SERVER_INFO`, merge `develop` into `main`, and tag that merge `vX.Y.Z`.
+
+---
+
 ## PR Discipline
 
 - Small, focused changes only.
