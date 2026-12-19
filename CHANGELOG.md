@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org/). The rules for choosing a number are in `AGENTS.md`.
 
-## Unreleased
+## 1.1.0
 
 ### Added
 
@@ -18,8 +18,8 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 - The sidebar draws a page to the right of its parent, and siblings line up whether or not they have pages inside (#51).
 - A mention or a subpage block shows the icon of the page, symbols included, and an emoji no longer covers the title
   (#45, #46, #49).
-- A collection table names its first column as the collection does, and cuts a long row title instead of drawing it
-  over the next column (#43, #44).
+- A collection table names its first column as the collection does, gives it the leftover width, and no longer draws a
+  long row title over the next column (#43, #44).
 - Blocks written by an agent on an empty page take the place of its empty line (#47).
 - Diagrams draw every product logo, and the icons of flowchart nodes (#48).
 
