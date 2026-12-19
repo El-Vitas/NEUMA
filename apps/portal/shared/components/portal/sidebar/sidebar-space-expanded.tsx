@@ -1,7 +1,7 @@
 'use client';
 
 import type { UserRole } from '@neuma/shared';
-import { BookOpen, ChevronRight, Download, MoreHorizontal, PenLine, Plus, Smile } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, ListChecks, MoreHorizontal, PenLine, Plus, Smile } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
 import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
+import { useSidebarPageSelection } from '@/shared/hooks/use.sidebar-page-selection.hook';
 import { useSidebarSpaceDrop } from '@/shared/hooks/use.sidebar-space-drop.hook';
 import { StartPageMenu } from '../start-page-menu';
 import { SidebarPageTree } from './sidebar-page-tree';
@@ -57,6 +58,18 @@ export const SidebarSpaceExpanded = ({
   const treeView = usePagesTreeSpace(space.id);
   const hasPages = treeView.entries.length > 0;
   const childrenId = `sidebar-space-pages-${space.id}`;
+  const selection = useSidebarPageSelection();
+
+  /** A folded space hides its selection, so folding ends it instead of leaving pages picked out of sight. */
+  const toggleSpace = (): void => {
+    if (isExpanded) selection.stop();
+    onToggle();
+  };
+
+  const startSelection = (): void => {
+    if (!isExpanded) onToggle();
+    selection.start();
+  };
 
   return (
     <div className="group/space">
@@ -70,7 +83,7 @@ export const SidebarSpaceExpanded = ({
               'text-sidebar-foreground/60 hover:text-sidebar-foreground grid min-h-11 min-w-8 place-items-center',
               FOCUS_RING_CLASS,
             )}
-            onClick={onToggle}
+            onClick={toggleSpace}
             type="button"
           >
             <ChevronRight aria-hidden="true" className={cn('size-4 transition-transform', isExpanded && 'rotate-90')} />
@@ -120,6 +133,12 @@ export const SidebarSpaceExpanded = ({
                 <Smile aria-hidden="true" className="size-4" />
                 {t('changeSpaceIcon')}
               </DropdownMenuItem>
+              {hasPages && (
+                <DropdownMenuItem onSelect={startSelection}>
+                  <ListChecks aria-hidden="true" className="size-4" />
+                  {pagesT('selection.enter')}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 disabled={isExporting}
                 onSelect={() =>
@@ -149,7 +168,14 @@ export const SidebarSpaceExpanded = ({
         )}
       </div>
       {hasPages && isExpanded && (
-        <SidebarPageTree id={childrenId} onNavigate={onNavigate} role={role} spaceId={space.id} treeView={treeView} />
+        <SidebarPageTree
+          id={childrenId}
+          onNavigate={onNavigate}
+          role={role}
+          selection={selection}
+          spaceId={space.id}
+          treeView={treeView}
+        />
       )}
       {isIconDialogOpen && (
         <SidebarSpaceIconDialog

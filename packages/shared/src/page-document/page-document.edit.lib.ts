@@ -191,6 +191,26 @@ const placeTarget = (place: PageBlockPlace): string | null => {
   return null;
 };
 
+/** A page nobody has written on holds a single empty paragraph. */
+const isBlankPage = ({ content }: PageContent): boolean => {
+  const [only, ...others] = content;
+  return (
+    others.length === 0 && isPageDocumentNode(only) && only.type === 'paragraph' && (only.content ?? []).length === 0
+  );
+};
+
+/** On a blank page the new blocks take the place of its empty line instead of leaving it above or below them. */
+export const writePageBlocks = (
+  content: PageContent,
+  place: PageBlockPlace,
+  nodes: Nodes,
+): Result<PageContent, string> =>
+  insertPageBlocks(
+    placeTarget(place) === null && isBlankPage(content) ? { ...content, content: [] } : content,
+    place,
+    nodes,
+  );
+
 /** A named block already carried inside a named parent is not moved twice. */
 const listTopmostBlocks = (content: PageContent, blockIds: readonly string[]): readonly Node[] => {
   const named = collectIds(content.content).filter((blockId) => blockIds.includes(blockId));

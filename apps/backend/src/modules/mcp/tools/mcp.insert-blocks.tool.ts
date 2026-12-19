@@ -1,4 +1,4 @@
-import { ACCESS_TOKEN_PERMISSIONS, insertPageBlocks } from '@neuma/shared';
+import { ACCESS_TOKEN_PERMISSIONS, writePageBlocks } from '@neuma/shared';
 import { MCP_DIAGRAM_LOGOS_NOTE, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { readMcpBlockPlace } from '../lib/mcp.block-update.lib';
@@ -29,7 +29,7 @@ const insertBlocks = async (
     tool: MCP_TOOL_NAMES.insertBlocks,
   };
   const content = await record(request, () =>
-    writeMcpContent(dependencies, call, opened.page, (current) => insertPageBlocks(current, place, prepared.nodes)),
+    writeMcpContent(dependencies, call, opened.page, (current) => writePageBlocks(current, place, prepared.nodes)),
   );
   const written = listMcpWrittenBlockIds(content, prepared.nodes);
   return describeMcpWrittenBlocks(dependencies, call, { ...opened, content }, written);

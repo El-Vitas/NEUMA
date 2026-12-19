@@ -10,13 +10,22 @@ interface IProps {
   readonly openFullPageLabel: string;
   readonly row: PageRow;
   readonly spaceId: string;
+  /** How the words fit their place, such as cut with an ellipsis; left out, they wrap. */
+  readonly textClassName?: string;
   readonly untitledLabel: string;
 }
 
-export const PagesCollectionRowTitle = ({ className, openFullPageLabel, row, spaceId, untitledLabel }: IProps) => {
+export const PagesCollectionRowTitle = ({
+  className,
+  openFullPageLabel,
+  row,
+  spaceId,
+  textClassName,
+  untitledLabel,
+}: IProps) => {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
-      <PagesSidePanelLink className="min-w-0 underline-offset-2 hover:underline" pageId={row.id}>
+      <PagesSidePanelLink className={cn('min-w-0 underline-offset-2 hover:underline', textClassName)} pageId={row.id}>
         {row.title.length > 0 ? row.title : untitledLabel}
       </PagesSidePanelLink>
       <Link

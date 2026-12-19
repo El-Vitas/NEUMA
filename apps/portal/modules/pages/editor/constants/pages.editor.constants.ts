@@ -88,8 +88,9 @@ export const PAGE_EDITOR_SURFACE_CLASS_NAME = [
   '[&_.ProseMirror_hr]:my-6 [&_.ProseMirror_hr]:border-border [&_.ProseMirror_hr]:border-t',
   // Excludes blocks that are a link as a whole (card, document, subpage); they draw themselves.
   '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-collection]_a)]:text-primary',
-  '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-collection]_a)]:underline',
-  '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-collection]_a)]:underline-offset-4',
+  // A mention underlines only its name, so an emoji beside it is not underlined too.
+  '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-mention]):not([data-page-collection]_a)]:underline',
+  '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-mention]):not([data-page-collection]_a)]:underline-offset-4',
   '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-collection]_a)]:decoration-primary/50',
   '[&_.ProseMirror_a:not([data-page-bookmark]):not([data-page-file]):not([data-page-subpage]):not([data-page-collection]_a)]:hover:decoration-primary',
   '[&_.ProseMirror_[data-code-block]_pre]:mt-0',

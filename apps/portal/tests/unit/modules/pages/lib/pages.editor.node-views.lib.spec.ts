@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { PageLifecycle } from '@neuma/shared';
 import { pageContentSchema } from '@neuma/shared';
+import { waitFor } from '@testing-library/react';
 import type { PageIcon } from '@/modules/pages/appearance/types/pages.icon.types';
 import { createPageEditorNodeViews } from '@/modules/pages/editor/blocks/lib/pages.editor.node-views.lib';
 import { pageEditorSchema } from '@/modules/pages/editor/lib/pages.editor.schema';
@@ -61,6 +62,54 @@ describe('createPageEditorNodeViews mention', () => {
 
     expect(link.textContent).toContain('🚀');
     expect(link.querySelector('svg')).toBeNull();
+  });
+
+  it('underlines the name and not the emoji beside it', () => {
+    const link = renderMentionLink(
+      buildMentionDocument('33333333-3333-4333-8333-333333333333', 'target-page-id', 'Target Page'),
+      () => ({ kind: 'emoji', value: '🚀' }),
+    );
+    const [emoji, name] = link.children;
+
+    expect(name?.classList.contains('underline')).toBe(true);
+    expect(emoji?.classList.contains('underline')).toBe(false);
+    expect(link.classList.contains('underline')).toBe(false);
+  });
+
+  it('draws the symbol the mentioned page wears, in its colour', async () => {
+    const link = renderMentionLink(
+      buildMentionDocument('33333333-3333-4333-8333-333333333333', 'target-page-id', 'Target Page'),
+      () => ({ color: 'purple', kind: 'symbol', name: 'handshake' }),
+    );
+    const mark = link.querySelector('svg');
+
+    await waitFor(() => expect(mark?.children).toHaveLength(5));
+    expect(mark?.getAttribute('class')).toContain('text-violet-500');
+  });
+
+  it('draws the plain page mark for a symbol this version does not have', () => {
+    const link = renderMentionLink(
+      buildMentionDocument('33333333-3333-4333-8333-333333333333', 'target-page-id', 'Target Page'),
+      () => ({ color: 'default', kind: 'symbol', name: 'not-a-symbol' }),
+    );
+
+    expect(link.querySelector('svg')?.children.length).toBeGreaterThan(0);
+  });
+
+  it('shows the icon of the page in a subpage block too', () => {
+    const subpage = pageEditorSchema.nodes.subpage?.createChecked({
+      label: 'Child',
+      pageId: 'child-page-id',
+      spaceId: '33333333-3333-4333-8333-333333333333',
+    });
+    if (subpage === undefined) throw new Error('subpage node missing');
+    const nodeViews = createPageEditorNodeViews(pageEditorTestLabels, {
+      readPageIcon: () => ({ kind: 'emoji', value: '🚀' }),
+    });
+
+    const view = nodeViews.subpage?.(subpage, {} as never, () => undefined);
+
+    expect(view?.dom.textContent).toBe('🚀Child');
   });
 
   it('falls back to the plain page mark when the mentioned page is not at hand', () => {

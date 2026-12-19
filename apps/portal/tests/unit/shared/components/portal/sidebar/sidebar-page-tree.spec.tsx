@@ -115,6 +115,7 @@ mock.module('@/shared/components/ui/dropdown-menu', () => ({
 }));
 
 const { SidebarPageTree } = await import('@/shared/components/portal/sidebar/sidebar-page-tree');
+const { useSidebarPageSelection } = await import('@/shared/hooks/use.sidebar-page-selection.hook');
 const { usePagesTreeSpace } = await import('@/modules/pages/tree/hooks/use.pages.tree');
 const { PagesTreeStoreStub, buildSeededPageTreeStore } = await import(
   '../../../../modules/pages/stubs/pages.tree.stubs'
@@ -164,7 +165,17 @@ const trashedPage: PortalSidebarPage = {
 
 const TreeUnderTest = ({ role }: { readonly role: 'ADMIN' | 'CLIENT' }) => {
   const treeView = usePagesTreeSpace(spaceId);
-  return <SidebarPageTree id="sidebar-page-tree" role={role} spaceId={spaceId} treeView={treeView} />;
+  const selection = useSidebarPageSelection();
+  return (
+    <SidebarPageTree id="sidebar-page-tree" role={role} selection={selection} spaceId={spaceId} treeView={treeView} />
+  );
+};
+
+/** The menu of the first page starts a selection that already holds that page. */
+const startSelectionFromTheFirstPage = (): void => {
+  const [firstPageEntry] = screen.getAllByRole('button', { name: 'Select' });
+  if (firstPageEntry === undefined) throw new Error('no page offers to be selected');
+  fireEvent.click(firstPageEntry);
 };
 
 const pageTreeEntry = (overrides: Partial<PageTreeEntry> & Pick<PageTreeEntry, 'id' | 'title'>): PageTreeEntry => ({
@@ -474,26 +485,26 @@ describe('SidebarPageTree', () => {
       renderSidebarPageTree([parentPage, siblingPage]);
 
       expect(screen.queryByRole('checkbox')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Select pages' })).toBeNull();
     });
 
-    it('counts pages as they are picked, and clicking a row selects it instead of navigating', () => {
+    it('starts with the page whose menu was used, and counts pages as they are picked', () => {
       renderSidebarPageTree([parentPage, siblingPage]);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Select pages' }));
-      expect(screen.getAllByText('No pages selected').length).toBeGreaterThan(0);
-
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Select "Parent page"' }));
+      startSelectionFromTheFirstPage();
       expect(screen.getAllByText('One page selected').length).toBeGreaterThan(0);
 
       fireEvent.click(screen.getByRole('checkbox', { name: 'Select "Sibling page"' }));
       expect(screen.getAllByText('2 pages selected').length).toBeGreaterThan(0);
+
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Clear the selection of "Parent page"' }));
+      expect(screen.getAllByText('One page selected').length).toBeGreaterThan(0);
     });
 
     it('drops the selection without acting on it when cancelled', () => {
       renderSidebarPageTree([parentPage, siblingPage]);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Select pages' }));
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Select "Parent page"' }));
+      startSelectionFromTheFirstPage();
       fireEvent.click(screen.getByRole('button', { name: 'Cancel selection' }));
 
       expect(screen.queryByRole('checkbox')).toBeNull();
@@ -504,8 +515,7 @@ describe('SidebarPageTree', () => {
     it('sends every selected page to the trash together, and reports how many went through', async () => {
       renderSidebarPageTree([parentPage, siblingPage]);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Select pages' }));
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Select "Parent page"' }));
+      startSelectionFromTheFirstPage();
       fireEvent.click(screen.getByRole('checkbox', { name: 'Select "Sibling page"' }));
       fireEvent.click(screen.getByRole('button', { name: 'Move to trash' }));
 
@@ -525,8 +535,7 @@ describe('SidebarPageTree', () => {
     it('moves every selected page to the chosen destination at once', async () => {
       renderSidebarPageTree([parentPage, siblingPage]);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Select pages' }));
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Select "Parent page"' }));
+      startSelectionFromTheFirstPage();
       fireEvent.click(screen.getByRole('button', { name: 'Move' }));
 
       fireEvent.click(await screen.findByRole('option', { name: 'Sibling page' }));

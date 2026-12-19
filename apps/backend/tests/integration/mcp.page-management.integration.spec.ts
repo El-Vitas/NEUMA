@@ -375,7 +375,7 @@ describe('MCP page management (Integration)', () => {
   });
 
   describe('páginas enteras', () => {
-    it('renames, gives an emoji and locks a page; a locked page refuses new blocks', async () => {
+    it('renames, gives an emoji or a symbol and locks a page; a locked page refuses new blocks', async () => {
       const pageId = await freshPage('Viejo nombre');
       const secret = await fullToken();
 
@@ -394,6 +394,19 @@ describe('MCP page management (Integration)', () => {
       expect(page.lockedAt).not.toBeNull();
       expect(page.lifecycle).toBe(PageLifecycle.ACTIVE);
       expect(readMcpText(refused)).toBe(MCP_PAGE_LOCKED_MESSAGE);
+
+      const otherPageId = await freshPage('Con símbolo');
+      await call(secret, 'update_page', { icon: { color: 'purple', symbol: 'network' }, page: otherPageId });
+      const unknownSymbol = await call(secret, 'update_page', {
+        icon: { symbol: 'presupuesto' },
+        page: otherPageId,
+        title: 'No debe quedar',
+      });
+
+      const otherPage = await storedPage(otherPageId);
+      expect(otherPage.icon).toEqual({ color: 'purple', kind: 'symbol', name: 'network' });
+      expect(otherPage.title).toBe('Con símbolo');
+      expect(readMcpText(unknownSymbol)).toContain('wallet');
     });
 
     it('refuses to lock, vouch for or give an owner without the permission to manage that page, changing nothing', async () => {

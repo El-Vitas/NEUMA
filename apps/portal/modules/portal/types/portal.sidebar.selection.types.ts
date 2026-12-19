@@ -3,7 +3,8 @@ export interface PortalSidebarPageSelectionController {
   readonly clearSelection: () => void;
   readonly isActive: boolean;
   readonly selectedIds: ReadonlySet<string>;
-  readonly start: () => void;
+  /** Starts with these pages already picked. */
+  readonly start: (pageIds?: readonly string[]) => void;
   readonly stop: () => void;
   readonly toggle: (pageId: string) => void;
 }

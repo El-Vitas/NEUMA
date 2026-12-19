@@ -1,13 +1,11 @@
 'use client';
 
 import { canEditContent, type UserRole } from '@neuma/shared';
-import { ListChecks } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { usePathname } from '@/i18n/navigation';
-import { cn } from '@/lib/utils';
 import { PagesChildrenQuestionDialog } from '@/modules/pages/components/pages.children.question.dialog';
 import { usePagesExport } from '@/modules/pages/export/hooks/use.pages.export';
 import { duplicatePageAction, restorePageAction } from '@/modules/pages/server/actions/pages.actions';
@@ -23,12 +21,13 @@ import {
   shouldLoadPortalSidebarChildren,
 } from '@/modules/portal/lib/portal.sidebar.lib';
 import { summarizePortalSidebarSelectionOutcome } from '@/modules/portal/lib/portal.sidebar.selection.lib';
-import type { PortalPageBatchOutcome } from '@/modules/portal/types/portal.sidebar.selection.types';
+import type {
+  PortalPageBatchOutcome,
+  PortalSidebarPageSelectionController,
+} from '@/modules/portal/types/portal.sidebar.selection.types';
 import type { PortalSidebarPage } from '@/modules/portal/types/portal.types';
-import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
 import { usePagesStart } from '@/shared/hooks/use.pages-start.hook';
 import { useSidebarPageDrag } from '@/shared/hooks/use.sidebar-page-drag.hook';
-import { useSidebarPageSelection } from '@/shared/hooks/use.sidebar-page-selection.hook';
 import { callAction, hasActionError, isActionSuccess } from '@/shared/lib/action-result';
 import { ROUTES } from '@/shared/routes/constants/routes.constants';
 import { SidebarPageBatchMoveDialog } from './sidebar-page-batch-move-dialog';
@@ -44,11 +43,12 @@ interface IProps {
   readonly id: string;
   readonly onNavigate?: () => void;
   readonly role: UserRole;
+  readonly selection: PortalSidebarPageSelectionController;
   readonly spaceId: string;
   readonly treeView: PagesTreeSpaceView;
 }
 
-export const SidebarPageTree = ({ id, onNavigate, role, spaceId, treeView }: IProps) => {
+export const SidebarPageTree = ({ id, onNavigate, role, selection, spaceId, treeView }: IProps) => {
   const pages: readonly PortalSidebarPage[] = treeView.entries;
   const t = useTranslations('pages');
   const tDuplicate = useTranslations('pages.duplicate');
@@ -65,7 +65,6 @@ export const SidebarPageTree = ({ id, onNavigate, role, spaceId, treeView }: IPr
   const undoingPageIdRef = useRef<string | null>(null);
   const restoreNotice = usePageRestoreNotice();
   const drag = useSidebarPageDrag(pages, spaceId);
-  const selection = useSidebarPageSelection();
   const [activeBatchDialog, setActiveBatchDialog] = useState<'move' | 'trash' | null>(null);
   const spacePath = ROUTES.PORTAL_SPACE(spaceId);
   const selectedPageId = useMemo(
@@ -214,19 +213,6 @@ export const SidebarPageTree = ({ id, onNavigate, role, spaceId, treeView }: IPr
       <div aria-live="polite" className="sr-only">
         {selection.announcement}
       </div>
-      {canEdit && !selection.isActive && (
-        <button
-          className={cn(
-            'text-sidebar-foreground/55 hover:text-sidebar-foreground flex min-h-11 w-full items-center gap-2 px-2 text-xs',
-            FOCUS_RING_CLASS,
-          )}
-          onClick={selection.start}
-          type="button"
-        >
-          <ListChecks aria-hidden="true" className="size-3.5" />
-          {t('selection.enter')}
-        </button>
-      )}
       {selection.isActive && (
         <SidebarPageSelectionToolbar
           disabled={isPending || isExporting}
@@ -262,6 +248,7 @@ export const SidebarPageTree = ({ id, onNavigate, role, spaceId, treeView }: IPr
             onRequestExport={requestExport}
             onRequestIcon={setPageToMark}
             onRequestRename={setPageToRename}
+            onRequestSelection={(page) => selection.start([page.id])}
             onRequestTrash={requestTrash}
             onToggle={togglePage}
             onToggleSelected={selection.toggle}

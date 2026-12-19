@@ -94,6 +94,10 @@ export const MCP_COLUMNS_MAX = 4;
 
 export const MCP_PAGE_ICON_MAX_LENGTH = 16;
 
+export const MCP_PAGE_SYMBOL_MAX_LENGTH = 64;
+
+export const MCP_PAGE_SYMBOLS_SUGGESTED_MAX = 8;
+
 export const MCP_BLOCKS_PER_WRITE = 100;
 
 export const MCP_BLOCK_TEXT_MAX_LENGTH = maximumPageTextLength;
