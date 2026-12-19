@@ -20,7 +20,7 @@ export const MCP_ACCESS_TOKEN_CLIENT_ID = 'neuma-access-token';
 
 export const MCP_DEFAULT_HTTP_METHOD = 'POST';
 
-export const MCP_SERVER_INFO = { name: 'neuma', version: '1.1.0' } as const;
+export const MCP_SERVER_INFO = { name: 'neuma', version: '1.1.1' } as const;
 
 /** Renaming one breaks the configuration of anyone already using it. */
 export const MCP_TOOL_NAMES = {
