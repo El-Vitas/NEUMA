@@ -136,7 +136,7 @@ Cada decisión queda escrita como ADR en `docs/architecture/adr/`, con las alter
 - **Las sesiones se pueden revocar** ([ADR 018](docs/architecture/adr/018-revoke-sessions-with-a-token-version.md)). Cerrar sesión o cambiar la contraseña termina todas las sesiones abiertas, con un número de versión en la cuenta en vez de una lista de tokens.
 - **Cada ejecución de las pruebas de integración tiene su propia base** ([ADR 011](docs/architecture/adr/011-isolate-integration-tests-by-database.md)), así que las pruebas corren contra un PostgreSQL real sin pisarse.
 
-Las convenciones se hacen cumplir, no solo se escriben. Reglas propias de ESLint, plugins de GritQL y dependency-cruiser revisan los límites entre módulos y la organización de archivos. El CI corre formato, lint, tipos, las pruebas y un escaneo de gitleaks sobre todo el historial, con las acciones fijadas por SHA y las imágenes por digest.
+Las convenciones se hacen cumplir, no solo se escriben. Reglas propias de ESLint, plugins de GritQL y dependency-cruiser revisan los límites entre módulos y la organización de archivos. Las pruebas de propiedades prueban miles de entradas contra las reglas que siempre deben cumplirse, y los modelos TLA+ y Lean de `formal/` revisan las partes donde el orden de los eventos puede perder datos o donde una regla de permisos debe valer para toda entrada. El CI corre formato, lint, tipos, las pruebas, los modelos formales y un escaneo de gitleaks sobre todo el historial, con las acciones fijadas por SHA y las imágenes por digest.
 
 ## Estructura
 
@@ -152,7 +152,8 @@ Las convenciones se hacen cumplir, no solo se escriben. Reglas propias de ESLint
 
 ## Desarrollo local
 
-Requiere Bun 1.4 y Docker o Podman para PostgreSQL.
+Requiere Bun 1.5 y Docker o Podman para PostgreSQL. `bun run formal:check` además necesita Java 11 o superior y
+[elan](https://github.com/leanprover/elan) (ver `formal/README.md`).
 
 ```bash
 bun install
@@ -170,9 +171,19 @@ El seed crea tres usuarios, `admin@example.com`, `worker@example.com` y `client@
 
 ```bash
 bun run dev          # backend y portal en modo watch
-bun run check        # formato, lint y tipos de todo el monorepo
-bun run test:ramless  # pruebas de todos los workspaces
+bun run check        # formato, lint y tipos de todo el monorepo, unos 10 segundos (bun check y bun lint)
+bun run test:ramless  # pruebas de todos los workspaces, de a uno, para máquinas con poca memoria
+                     # o por workspace: `bun run test` en apps/backend o apps/portal, `bun test` en packages/shared
+bun run formal:check # modelos TLA+ y Lean de las partes riesgosas (formal/)
 bun run rules:query  # consultar las reglas de negocio
+```
+
+Las pruebas de integración del backend corren cerca de un tercio más rápido contra un PostgreSQL desechable que no
+espera a escribir en disco:
+
+```bash
+eval "$(bash docker/db/start-test-database.sh)"   # imprime TEST_DATABASE_URL y TEST_DATABASE_ADMIN_URL
+cd apps/backend && bun run test
 ```
 
 ## Con Docker
