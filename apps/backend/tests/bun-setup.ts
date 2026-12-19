@@ -19,7 +19,7 @@ const databaseName = generateTestDatabaseName();
 const testDbUrl = buildTestDatabaseUrl(testEnv.TEST_DATABASE_URL, databaseName);
 
 process.env.DATABASE_URL = testDbUrl;
-// Every seeded person costs a hash and a login; the lowest cost bcrypt allows keeps the same code path in a millisecond.
+// Every seeded person costs a hash and a login; the lowest cost bcrypt allows takes a millisecond.
 process.env.BCRYPT_SALT_ROUNDS = TEST_BCRYPT_SALT_ROUNDS;
 
 const isTimeoutSignal = (error: unknown): boolean =>
