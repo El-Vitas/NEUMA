@@ -1,0 +1,11 @@
+import BlockPermissions
+
+open BlockPermissions
+
+#print axioms closed_space_is_none
+#print axioms nothing_declared_gives_the_ceiling
+#print axioms never_above_what_a_grant_can_give
+#print axioms a_client_never_edits
+#print axioms silent_blocks_in_front_change_nothing
+#print axioms nearest_declaring_block_decides
+#print axioms abilities_nest

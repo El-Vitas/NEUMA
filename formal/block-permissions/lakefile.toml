@@ -1,0 +1,9 @@
+name = "block_permissions"
+defaultTargets = ["BlockPermissions", "vectors"]
+
+[[lean_lib]]
+name = "BlockPermissions"
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"

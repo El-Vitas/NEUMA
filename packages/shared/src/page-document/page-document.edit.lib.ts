@@ -7,7 +7,7 @@ import {
   PAGE_DOCUMENT_LIST_ITEMS,
 } from './page-document.constants.js';
 import { isPageDocumentNode, listPageDocumentChildren, readPageDocumentBlockId } from './page-document.node.lib.js';
-import type { PageBlockPlace, PageDocumentNodeShape } from './page-document.types.js';
+import type { PageBlockPlace, PageDocumentBody, PageDocumentNodeShape } from './page-document.types.js';
 
 type Node = PageDocumentNodeShape;
 type Nodes = readonly unknown[];
@@ -79,7 +79,7 @@ const editAround = (
   return null;
 };
 
-const withBlocks = (content: PageContent, nodes: Nodes): Result<PageContent, string> => {
+const withBlocks = (content: PageDocumentBody, nodes: Nodes): Result<PageContent, string> => {
   const parsed = pageContentSchema.safeParse({
     ...content,
     content: nodes.length === 0 ? [PAGE_DOCUMENT_EMPTY_PARAGRAPH] : nodes,
@@ -89,7 +89,7 @@ const withBlocks = (content: PageContent, nodes: Nodes): Result<PageContent, str
   return Result.fail(`The page would not be valid after this change: ${problems}`);
 };
 
-const editPage = (content: PageContent, blockId: string, edit: SiblingsEdit): Result<PageContent, string> => {
+const editPage = (content: PageDocumentBody, blockId: string, edit: SiblingsEdit): Result<PageContent, string> => {
   const edited = editAround(content.content, blockId, null, edit);
   if (edited === null) return Result.fail(describeMissingPageBlock(blockId));
   return edited.isFail() ? Result.fail(edited.getError()) : withBlocks(content, edited.getValue());
@@ -103,7 +103,7 @@ const spliceIn = (siblings: Nodes, position: number, nodes: Nodes): Nodes => [
 
 const firstInnerPosition = (holder: Node): number => (PAGE_BLOCK_ITEM_TYPES.includes(holder.type) ? 1 : 0);
 
-const insertInside = (content: PageContent, blockId: string, at: 'end' | 'start', nodes: Nodes) =>
+const insertInside = (content: PageDocumentBody, blockId: string, at: 'end' | 'start', nodes: Nodes) =>
   editPage(content, blockId, (siblings, index) => {
     const holder = siblings[index];
     if (!isPageDocumentNode(holder) || !PAGE_DOCUMENT_BLOCK_HOLDERS.includes(holder.type))
@@ -121,7 +121,7 @@ const insertInside = (content: PageContent, blockId: string, at: 'end' | 'start'
     );
   });
 
-const insertBeside = (content: PageContent, blockId: string, offset: number, nodes: Nodes) =>
+const insertBeside = (content: PageDocumentBody, blockId: string, offset: number, nodes: Nodes) =>
   editPage(content, blockId, (siblings, index, holder) => {
     const fitted = fitInto(holder, nodes);
     return fitted.isFail() ? fitted : Result.ok(spliceIn(siblings, index + offset, fitted.getValue()));
@@ -136,11 +136,7 @@ const listTakenIds = (present: Nodes, nodes: Nodes, leaving: Nodes = []): readon
 const describeTakenIds = (taken: readonly string[]): string =>
   `The page already has a block ${taken.join(', ')}: new blocks need ids of their own, or none.`;
 
-export const insertPageBlocks = (
-  content: PageContent,
-  place: PageBlockPlace,
-  nodes: Nodes,
-): Result<PageContent, string> => {
+const insertBlocks = (content: PageDocumentBody, place: PageBlockPlace, nodes: Nodes): Result<PageContent, string> => {
   const taken = listTakenIds(content.content, nodes);
   if (taken.length > 0) return Result.fail(describeTakenIds(taken));
   if ('inside' in place) return insertInside(content, place.inside, place.at, nodes);
@@ -149,6 +145,12 @@ export const insertPageBlocks = (
   const blocks = place.at === 'start' ? [...nodes, ...content.content] : [...content.content, ...nodes];
   return withBlocks(content, blocks);
 };
+
+export const insertPageBlocks = (
+  content: PageContent,
+  place: PageBlockPlace,
+  nodes: Nodes,
+): Result<PageContent, string> => insertBlocks(content, place, nodes);
 
 /** The replacement keeps the original id so links to it keep working. */
 export const replacePageBlock = (content: PageContent, blockId: string, node: unknown): Result<PageContent, string> =>
@@ -173,14 +175,19 @@ const removeOne = (nodes: Nodes, blockId: string): Result<Nodes, string> =>
   editAround(nodes, blockId, null, (siblings, index) => Result.ok(siblings.filter((_, at) => at !== index))) ??
   Result.ok(nodes);
 
-/** All-or-nothing. The page is validated once, after every removal, not at each intermediate step. */
-export const removePageBlocks = (content: PageContent, blockIds: readonly string[]): Result<PageContent, string> => {
+/** What is left of the page, which may be nothing: the caller decides whether that needs an empty line. */
+const removeBlocks = (content: PageContent, blockIds: readonly string[]): Result<Nodes, string> => {
   const missing = missingIds(content, blockIds);
   if (missing.length > 0) return Result.fail(describeMissingPageBlock(missing.join(', ')));
-  const removed = blockIds.reduce<Result<Nodes, string>>(
+  return blockIds.reduce<Result<Nodes, string>>(
     (current, blockId) => (current.isFail() ? current : removeOne(current.getValue(), blockId)),
     Result.ok(content.content),
   );
+};
+
+/** All-or-nothing. The page is validated once, after every removal, not at each intermediate step. */
+export const removePageBlocks = (content: PageContent, blockIds: readonly string[]): Result<PageContent, string> => {
+  const removed = removeBlocks(content, blockIds);
   return removed.isFail() ? Result.fail(removed.getError()) : withBlocks(content, removed.getValue());
 };
 
@@ -231,9 +238,10 @@ export const movePageBlocks = (
   const carried = new Set(nodes.flatMap((node) => collectIds([node])));
   if (target !== null && carried.has(target))
     return Result.fail(`Block ${target} is inside what is being moved: choose a place outside it.`);
-  const removed = removePageBlocks(
+  const removed = removeBlocks(
     content,
     nodes.flatMap((node) => idOf(node) ?? []),
   );
-  return removed.isFail() ? removed : insertPageBlocks(removed.getValue(), place, nodes);
+  if (removed.isFail()) return Result.fail(removed.getError());
+  return insertBlocks({ ...content, content: removed.getValue() }, place, nodes);
 };

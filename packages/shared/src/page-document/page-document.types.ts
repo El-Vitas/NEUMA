@@ -1,4 +1,7 @@
-import type { PageContentJson, PageMark } from '../schemas/page-content.schema.js';
+import type { PageContent, PageContentJson, PageMark } from '../schemas/page-content.schema.js';
+
+/** A page in the middle of an edit: it may hold no blocks yet, and is checked again before it leaves. */
+export type PageDocumentBody = Omit<PageContent, 'content'> & { readonly content: readonly unknown[] };
 
 /** Read by shape, not by type name, so an unknown block is still readable. */
 export interface PageDocumentNodeShape {

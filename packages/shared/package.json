@@ -14,11 +14,11 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "format": "biome format --write .",
     "format:check": "biome format .",
-    "lint": "bun lint --no-script --allow-unsupported --fix src",
-    "lint:check": "bun lint --no-script --allow-unsupported src",
+    "lint": "bun lint --no-script --allow-unsupported --fix src tests",
+    "lint:check": "bun lint --no-script --allow-unsupported src tests",
     "typecheck": "bun check --no-script --incremental",
     "check": "bun run format:check && bun run lint:check && bun run typecheck",
     "format:ramless": "RAYON_NUM_THREADS=1 biome format --write .",
@@ -31,6 +31,7 @@
     "@neuma/eslint-rules": "workspace:*",
     "@types/bun": "^1.4.5",
     "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.76.0"
   },
