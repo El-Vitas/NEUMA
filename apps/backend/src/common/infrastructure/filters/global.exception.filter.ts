@@ -1,5 +1,5 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Injectable } from '@nestjs/common';
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 import { Logger } from 'nestjs-pino';
 import { INTERNAL_ERROR_CODE, INTERNAL_ERROR_MESSAGE } from '../../constants/error.constants';
 import { HTTP_STATUS_CODE_MAP } from '../../constants/http.status.constants';
@@ -14,8 +14,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
-    const response = ctx.getResponse<FastifyReply>();
-    const request = ctx.getRequest<FastifyRequest>();
+    const response = ctx.getResponse<NodeResponse>();
+    const request = ctx.getRequest<NodeRequest>();
 
     const envelope = this.buildEnvelope(exception);
 
@@ -83,7 +83,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   }
 
   /** Domain and HTTP exceptions are expected outcomes, not logged, so they do not drown out real failures. */
-  private logUnhandled(exception: unknown, request: FastifyRequest, envelope: Envelope): void {
+  private logUnhandled(exception: unknown, request: NodeRequest, envelope: Envelope): void {
     const isDomain = exception instanceof DomainError;
     const isHttp = exception instanceof HttpException;
     if (isDomain || isHttp) return;

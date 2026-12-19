@@ -16,7 +16,6 @@
     "format": "turbo run format",
     "check": "sherif && turbo run check",
     "format:ramless": "turbo run format:ramless --concurrency=1",
-    "check:ramless": "sherif && turbo run check:ramless --concurrency=1",
     "test:ramless": "turbo run test:ramless --concurrency=1",
     "sherif": "sherif",
     "jscpd": "jscpd",
@@ -41,7 +40,7 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-7": "npm:typescript@^7.0.2"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "overrides": {
     "postcss": "^8.5.10",
     "qs": "^6.15.2",

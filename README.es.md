@@ -116,7 +116,7 @@ La lista completa de lo que NEUMA debe hacer, con lo que ya está probado, está
 flowchart LR
   person["Persona en el portal<br/>Next.js, caché en IndexedDB"] -->|REST y canal en vivo| services
   agent["Agente de IA"] -->|MCP con un token de alcance limitado| services
-  subgraph backend["Backend: NestJS sobre Fastify y Bun"]
+  subgraph backend["Backend: NestJS sobre su adaptador Node y Bun"]
     services["Un solo conjunto de servicios<br/>permisos, versiones, auditoría"]
   end
   services --> db[("PostgreSQL 18<br/>bloques y búsqueda de texto completo")]
@@ -142,7 +142,7 @@ Las convenciones se hacen cumplir, no solo se escriben. Reglas propias de ESLint
 
 | Workspace | Qué es | Puerto |
 |---|---|---|
-| `apps/backend` | API NestJS 11 sobre Fastify y Bun, el servidor MCP y el canal en vivo del editor | 3000 |
+| `apps/backend` | API NestJS 12 sobre su adaptador Node y Bun, el servidor MCP y el canal en vivo del editor | 3000 |
 | `apps/portal` | Next.js 16 (App Router), React 19 y Tailwind 4 | 3010 |
 | `packages/db` | Contrato de Prisma ORM 8, migraciones y seed para PostgreSQL 18 | — |
 | `packages/shared` | Tipos, esquemas y lógica compartida entre backend y portal | — |
@@ -171,7 +171,6 @@ El seed crea tres usuarios, `admin@example.com`, `worker@example.com` y `client@
 ```bash
 bun run dev          # backend y portal en modo watch
 bun run check        # formato, lint y tipos de todo el monorepo
-bun run check:ramless  # lo mismo, de a una tarea, para máquinas con poca memoria
 bun run test:ramless  # pruebas de todos los workspaces
 bun run rules:query  # consultar las reglas de negocio
 ```

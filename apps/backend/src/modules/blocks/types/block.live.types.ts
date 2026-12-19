@@ -1,5 +1,5 @@
-import type { WebsocketHandler } from '@fastify/websocket';
 import type { Result, UserRole } from '@neuma/shared';
+import type { WebSocket } from 'ws';
 import type { BlockAccessDeniedError } from '../domain/block.error';
 import type { BlockChainRow, MessageWindow, PresenceEntry, PresenceReport } from '../domain/block.live.domain.types';
 import type { BlockLiveUnauthorizedError } from '../domain/block.live.error';
@@ -82,7 +82,7 @@ export interface BlockLiveSyncReader {
   readonly sync: (request: BlockSyncRequest, reader: BlockReader) => Promise<BlockSyncResult>;
 }
 
-export type BlockLiveRawSocket = Parameters<WebsocketHandler>[0];
+export type BlockLiveRawSocket = WebSocket;
 
 /** What the live channel needs of a socket to send to it and to close it. */
 export type BlockLiveWritableSocket = Pick<BlockLiveRawSocket, 'bufferedAmount' | 'close' | 'readyState' | 'send'>;

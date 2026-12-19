@@ -129,7 +129,7 @@ export const MCP_ID_MAX_LENGTH = 128;
 /** What the portal's upload accepts, as base64 text: four characters carry three bytes. */
 export const MCP_UPLOAD_BASE64_MAX_LENGTH = Math.ceil(MAX_FILE_SIZE / 3) * 4;
 
-/** Fastify refuses bodies over 1 MiB by default: the MCP route takes a file in base64 plus the rest of the call. */
+/** The API refuses JSON bodies over 1 MiB: the MCP route takes a file in base64 plus the rest of the call. */
 export const MCP_REQUEST_BODY_LIMIT_BYTES = MCP_UPLOAD_BASE64_MAX_LENGTH + 64 * 1024;
 
 /** What a caller without anything shaped like a token may send: a tool call without a file fits well inside it. */

@@ -11,8 +11,8 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import type { NodeResponse } from '@nestjs/platform-node';
 import { API_SEGMENTS, RESOURCE_ROUTES, type User } from '@neuma/shared';
-import type { FastifyReply } from 'fastify';
 import { HTTP_STATUS_CREATED } from '../../common/constants/http.constants';
 import { Action, Resource } from '../../common/constants/permission.constants';
 import { canRenameUser } from '../../common/domain/workspace.domain';
@@ -52,7 +52,7 @@ export class UsersController {
   @Post()
   @Permissions({ action: Action.Create, resource: Resource.User })
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  async createUser(@Body() dto: CreateUserDto, @Res({ passthrough: true }) response: FastifyReply): Promise<User> {
+  async createUser(@Body() dto: CreateUserDto, @Res({ passthrough: true }) response: NodeResponse): Promise<User> {
     const result = await this.usersService.createUser(dto);
     if (result.isFail()) {
       throw result.getError();

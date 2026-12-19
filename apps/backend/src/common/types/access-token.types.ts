@@ -1,5 +1,5 @@
+import type { NodeRequest } from '@nestjs/platform-node';
 import type { AccessTokenAccess, AccessTokenPlace, UserRole } from '@neuma/shared';
-import type { FastifyRequest } from 'fastify';
 
 /** The role is the owner's current one, not the one at creation time. */
 export interface AccessTokenPrincipal {
@@ -15,7 +15,7 @@ export interface AccessTokenPrincipalResolver {
   readonly resolvePrincipal: (secret: string) => Promise<AccessTokenPrincipal | null>;
 }
 
-export type AccessTokenRequest = FastifyRequest & { accessTokenPrincipal?: AccessTokenPrincipal };
+export type AccessTokenRequest = NodeRequest & { accessTokenPrincipal?: AccessTokenPrincipal };
 
 export interface AccessTokenRefusalLogger {
   readonly warn: (fields: Record<string, unknown>, message: string) => void;
