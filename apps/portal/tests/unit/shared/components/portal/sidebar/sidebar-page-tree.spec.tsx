@@ -274,6 +274,25 @@ describe('SidebarPageTree', () => {
     expect(await screen.findByRole('link', { name: 'Child page' })).toBeDefined();
   });
 
+  it('lists the children of the page that is already open when the tree first draws', async () => {
+    pathname = '/spaces/engineering/pages/parent-page';
+    const store = buildSeededPageTreeStore(
+      spaceId,
+      [{ ...parentPage, hasChildren: true }],
+      async (_space, requests) => [
+        {
+          entries: requests.map(() =>
+            pageTreeEntry({ id: 'child-page', parentId: 'parent-page', title: 'Child page' }),
+          ),
+          total: 1,
+        },
+      ],
+    );
+    renderSidebarPageTreeWithStore(store);
+
+    expect(await screen.findByRole('link', { name: 'Child page' })).toBeDefined();
+  });
+
   it('offers to show more when the pages loaded are not all of them, and loads the next window', async () => {
     const store = buildSeededPageTreeStore(spaceId, [], async () => [
       { entries: [pageTreeEntry({ id: 'second-page', order: 1, title: 'Second page' })], total: 2 },

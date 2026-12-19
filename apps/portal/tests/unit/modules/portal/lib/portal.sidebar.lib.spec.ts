@@ -7,6 +7,7 @@ import {
   hasPortalSidebarPageChildren,
   resolvePortalSpaceKind,
   shouldLoadPortalSidebarChildren,
+  shouldLoadPortalSidebarOpenPageChildren,
   shouldOfferPortalSidebarNextWindow,
 } from '@/modules/portal/lib/portal.sidebar.lib';
 import type { PortalSidebarPage } from '@/modules/portal/types/portal.types';
@@ -133,5 +134,27 @@ describe('shouldLoadPortalSidebarChildren', () => {
 
   it('does not ask when the page is being closed', () => {
     expect(shouldLoadPortalSidebarChildren(pages, new Set(['b']), 'b')).toBe(false);
+  });
+});
+
+describe('shouldLoadPortalSidebarOpenPageChildren', () => {
+  const pages = [
+    sidebarPage('a', null, true),
+    sidebarPage('a1', 'a'),
+    sidebarPage('b', null, true),
+    sidebarPage('c', null),
+  ];
+
+  it('asks for the children of the open page when none were read', () => {
+    expect(shouldLoadPortalSidebarOpenPageChildren(pages, 'b')).toBe(true);
+  });
+
+  it('does not ask again once its children are in the tree', () => {
+    expect(shouldLoadPortalSidebarOpenPageChildren(pages, 'a')).toBe(false);
+  });
+
+  it('does not ask for a page without children, nor when no page is open', () => {
+    expect(shouldLoadPortalSidebarOpenPageChildren(pages, 'c')).toBe(false);
+    expect(shouldLoadPortalSidebarOpenPageChildren(pages, null)).toBe(false);
   });
 });
