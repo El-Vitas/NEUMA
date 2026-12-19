@@ -1,0 +1,48 @@
+name: Formal models
+
+# Runs only when a model or the code it mirrors changes, so the other pushes do not pay for it.
+on:
+  push:
+    branches: [develop, main]
+    paths: &paths
+      - 'formal/**'
+      - 'packages/shared/src/block/**'
+      - 'packages/shared/tests/block/**'
+      - 'apps/backend/src/modules/pages/infrastructure/persistence/**'
+      - '.github/workflows/formal.yml'
+  pull_request:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formal:
+    name: TLA+ and Lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/neuma-formal
+            ~/.elan
+          key: formal-${{ hashFiles('formal/*/lean-toolchain', 'formal/run-tlc.sh') }}
+      - run: bash formal/run-tlc.sh
+      - name: Install Lean
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+            sh elan-init.sh -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: bash formal/run-lean.sh
