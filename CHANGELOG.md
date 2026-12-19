@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org/). The rules for choosing a number are in `AGENTS.md`.
 
-## Unreleased
+## 1.1.1
 
 ### Added
 
