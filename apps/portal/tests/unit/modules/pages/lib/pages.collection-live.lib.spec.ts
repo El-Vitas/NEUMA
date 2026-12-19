@@ -23,12 +23,15 @@ describe('createCollectionRefreshCoalescer', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('refreshes again for a notice that comes after the burst', () => {
+  it('refreshes again for a notice that comes after the burst', async () => {
     const refresh = jest.fn();
     const coalescer = createCollectionRefreshCoalescer(refresh, 150);
 
     coalescer.request();
     jest.advanceTimersByTime(150);
+    // The first refresh finishes in a microtask; a notice that arrives before that counts as part of the burst.
+    await Promise.resolve();
+    await Promise.resolve();
     coalescer.request();
     jest.advanceTimersByTime(150);
 

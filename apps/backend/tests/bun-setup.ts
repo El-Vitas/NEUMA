@@ -7,6 +7,7 @@ import { assertDatabaseReachable, withBoundedTimeout } from './helpers/database.
 import { PostgresAdapter } from './infrastructure/adapters/postgres.adapter';
 import { buildTestDatabaseUrl, generateTestDatabaseName } from './utils/test-database.utils';
 
+const TEST_BCRYPT_SALT_ROUNDS = '4';
 const DATABASE_REACHABILITY_TIMEOUT_MS = 5000;
 const MIGRATION_TIMEOUT_MS = 120_000;
 const DATABASE_TEARDOWN_TIMEOUT_MS = 15_000;
@@ -18,6 +19,8 @@ const databaseName = generateTestDatabaseName();
 const testDbUrl = buildTestDatabaseUrl(testEnv.TEST_DATABASE_URL, databaseName);
 
 process.env.DATABASE_URL = testDbUrl;
+// Every seeded person costs a hash and a login; the lowest cost bcrypt allows takes a millisecond.
+process.env.BCRYPT_SALT_ROUNDS = TEST_BCRYPT_SALT_ROUNDS;
 
 const isTimeoutSignal = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'signal' in error && error.signal === 'SIGTERM';

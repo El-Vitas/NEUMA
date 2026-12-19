@@ -1,10 +1,13 @@
 name: CI
 
+# A change is tested once, in its pull request, before it is merged. A push to develop only runs the quick check, as
+# a safety net for two pull requests that pass alone and clash once together. main gets no run of its own: it holds
+# exactly what the release pull request already tested.
 on:
   push:
-    branches: [develop, main]
+    branches: [develop]
   pull_request:
-    branches: [main]
+    branches: [develop, main]
   workflow_dispatch:
 
 permissions:
@@ -38,7 +41,7 @@ jobs:
 
   test-backend:
     name: Backend tests
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -69,13 +72,22 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bunx turbo run build --filter=@neuma/db --filter=@neuma/shared
+      # The test database is thrown away, so it does not need to survive a crash: skipping the disk flushes makes
+      # the integration suite markedly faster.
+      - name: Make the test database faster
+        run: >-
+          PGPASSWORD=neuma-ci psql -h localhost -U neuma -d postgres
+          -c "ALTER SYSTEM SET fsync = off"
+          -c "ALTER SYSTEM SET synchronous_commit = off"
+          -c "ALTER SYSTEM SET full_page_writes = off"
+          -c "SELECT pg_reload_conf()"
       # Timing budgets depend on the runner's speed; they run on demand in the performance job.
       - run: bun test tests/unit tests/integration --timeout 30000 --path-ignore-patterns='**/*.performance.integration.spec.ts'
         working-directory: apps/backend
 
   test-portal:
     name: Portal and shared tests
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

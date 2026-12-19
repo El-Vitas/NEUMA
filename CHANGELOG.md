@@ -4,8 +4,27 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 ## Unreleased
 
+### Added
+
+- Property tests (`fast-check`) for the block permissions, the page block edits and the file byte ranges.
+- A TLA+ model of restoring a version while the live save runs (`formal/`, `bun run formal:check`), checked in CI. It
+  finds the 1.0.1 bug when the fix is off and passes with it.
+- A Lean model of the block permissions, with proofs that hold for every viewer and every chain of blocks (a client
+  never edits, the nearest block that declares decides). The tests compare `resolveBlockRole` with 798 cases the model
+  prints.
+- `docker/db/start-test-database.sh`: a throwaway PostgreSQL for the backend tests that runs the integration suite
+  about a third faster. CI makes its test database fast the same way.
+
 ### Changed
 
+- The backend tests hash passwords at the lowest bcrypt cost, since every seeded person costs a hash and a login. With
+  the faster test database, the suite runs in about 2 minutes instead of 5.
+- The formal models have their own workflow, which runs only when a model or the code it mirrors changes.
+- CI tests a change once, in its pull request to `develop` or `main`, before it is merged. A push to `develop` runs only
+  the quick check, and `main` has no run of its own because it holds what the release pull request already tested.
+  Before, the same code was tested three times per release and a pull request to `develop` was not tested at all.
+- The tests of `packages/shared` live in `tests/`, mirroring `src/`, as the repository rule asks; `dist/` no longer
+  carries compiled tests.
 - The backend runs on NestJS's own Node adapter instead of Fastify. Uploads, the live editing channel and the MCP
   route keep their behaviour; `fastify` and its three plugins left the dependencies.
 - Bun is 1.5.0 in the repository, the images and CI.
@@ -17,6 +36,7 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 ### Fixed
 
+- Moving every block of a page to the start or the end of the same page no longer leaves an empty line behind.
 - The page that is open lists its child pages in the sidebar as soon as it loads, without closing and reopening it
   (#53).
 

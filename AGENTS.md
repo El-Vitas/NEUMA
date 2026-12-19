@@ -237,6 +237,19 @@ Comments explain **why**, not **what**. They are written in **English**, are sho
 
 ---
 
+## Verification Beyond Tests
+
+- **Property tests first.** A pure function with a rule that must hold for many inputs gets a `fast-check` test in
+  `tests/`, named `*.properties.test.ts` (shared) or `*.properties.spec.ts` (backend, portal).
+- **Formal models for what tests cannot see.** When a change touches code where the order of events can lose data
+  (versions, saves, restores, moves, sessions, tokens, the live channel), or a security rule that must hold for every
+  input (block permissions), read `.agents/skills/formal-models/SKILL.md` and `formal/README.md`. Add or update the
+  TLA+ or Lean model, and run `bun run formal:check`.
+- **A fix for a race is not done without its model.** The model must find the bug with the fix off.
+- **Run the change before saying it works.** `.agents/skills/verify/SKILL.md` lists the commands and the flows.
+
+---
+
 ## Business Rules
 
 - Business rules live in `docs/business-rules/` as YAML files (one per feature).

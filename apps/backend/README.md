@@ -23,6 +23,7 @@ The already emitted Prisma contract is committed in `packages/db/src/contract`, 
 bun run dev            # bun --watch src/main.ts  → http://localhost:3000
 bun run start          # bun src/main.ts (production)
 bun run test           # bun test (unit + integration; requires Postgres)
+                       # for a fast throwaway database: eval "$(bash ../../docker/db/start-test-database.sh)"
 bun run check          # depcruise + biome + eslint + tsc --noEmit (TS 7)
 ```
 

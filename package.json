@@ -26,7 +26,8 @@
     "rules:add": "bun packages/rules-cli/rules-cli.mjs add",
     "rules:dump": "bun packages/rules-cli/rules-cli.mjs dump",
     "rules:delete": "bun packages/rules-cli/rules-cli.mjs delete",
-    "rules:clean": "bun packages/rules-cli/clean-history.mjs"
+    "rules:clean": "bun packages/rules-cli/clean-history.mjs",
+    "formal:check": "bash formal/run-tlc.sh && bash formal/run-lean.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

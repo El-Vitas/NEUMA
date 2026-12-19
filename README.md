@@ -136,7 +136,7 @@ Every decision is written down as an ADR in `docs/architecture/adr/`, with the a
 - **Sessions can be revoked** ([ADR 018](docs/architecture/adr/018-revoke-sessions-with-a-token-version.md)). Signing out or changing the password ends every open session, through a version number on the account instead of a list of tokens.
 - **Each integration test run gets its own database** ([ADR 011](docs/architecture/adr/011-isolate-integration-tests-by-database.md)), so the tests run against a real PostgreSQL without stepping on each other.
 
-The conventions are enforced, not only written. Custom ESLint rules, GritQL plugins and dependency-cruiser check module boundaries and file layout. CI runs format, lint, types, the test suites and a gitleaks scan over the whole history, with actions pinned by SHA and images by digest.
+The conventions are enforced, not only written. Custom ESLint rules, GritQL plugins and dependency-cruiser check module boundaries and file layout. Property tests try thousands of inputs against the rules that must always hold, and TLA+ and Lean models in `formal/` check the parts where the order of events can lose data or a permission rule must hold for every input. CI runs format, lint, types, the test suites, the formal models and a gitleaks scan over the whole history, with actions pinned by SHA and images by digest.
 
 ## Structure
 
@@ -152,7 +152,8 @@ The conventions are enforced, not only written. Custom ESLint rules, GritQL plug
 
 ## Local development
 
-Requires Bun 1.4 and Docker or Podman for PostgreSQL.
+Requires Bun 1.5 and Docker or Podman for PostgreSQL. `bun run formal:check` also needs Java 11 or newer and
+[elan](https://github.com/leanprover/elan) (see `formal/README.md`).
 
 ```bash
 bun install
@@ -170,9 +171,18 @@ The seed creates three users, `admin@example.com`, `worker@example.com` and `cli
 
 ```bash
 bun run dev          # backend and portal in watch mode
-bun run check        # format, lint and types for the whole monorepo
-bun run test:ramless  # tests for all workspaces
+bun run check        # format, lint and types for the whole monorepo, about 10 seconds (bun check and bun lint)
+bun run test:ramless  # tests for all workspaces, one at a time, for low-memory machines
+                     # or per workspace: `bun run test` in apps/backend or apps/portal, `bun test` in packages/shared
+bun run formal:check # TLA+ and Lean models of the risky parts (formal/)
 bun run rules:query  # query the business rules
+```
+
+The backend integration tests run about a third faster against a throwaway PostgreSQL that skips disk flushes:
+
+```bash
+eval "$(bash docker/db/start-test-database.sh)"   # prints TEST_DATABASE_URL and TEST_DATABASE_ADMIN_URL
+cd apps/backend && bun run test
 ```
 
 ## With Docker
