@@ -116,7 +116,7 @@ The full list of what NEUMA must do, with what is already tested, lives in `docs
 flowchart LR
   person["Person in the portal<br/>Next.js, IndexedDB cache"] -->|REST and live channel| services
   agent["AI agent"] -->|MCP with a scoped token| services
-  subgraph backend["Backend: NestJS on Fastify and Bun"]
+  subgraph backend["Backend: NestJS on its Node adapter and Bun"]
     services["One set of services<br/>permissions, versions, audit"]
   end
   services --> db[("PostgreSQL 18<br/>blocks and full-text search")]
@@ -142,7 +142,7 @@ The conventions are enforced, not only written. Custom ESLint rules, GritQL plug
 
 | Workspace | What it is | Port |
 |---|---|---|
-| `apps/backend` | NestJS 11 API on Fastify and Bun, the MCP server and the editor's live channel | 3000 |
+| `apps/backend` | NestJS 12 API on its Node adapter and Bun, the MCP server and the editor's live channel | 3000 |
 | `apps/portal` | Next.js 16 (App Router), React 19 and Tailwind 4 | 3010 |
 | `packages/db` | Prisma ORM 8 contract, migrations and seed for PostgreSQL 18 | — |
 | `packages/shared` | Types, schemas and logic shared between backend and portal | — |
@@ -171,7 +171,6 @@ The seed creates three users, `admin@example.com`, `worker@example.com` and `cli
 ```bash
 bun run dev          # backend and portal in watch mode
 bun run check        # format, lint and types for the whole monorepo
-bun run check:ramless  # the same, one task at a time, for low-memory machines
 bun run test:ramless  # tests for all workspaces
 bun run rules:query  # query the business rules
 ```

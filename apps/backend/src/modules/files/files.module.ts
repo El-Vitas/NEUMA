@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { FastifyFileInterceptor } from '../../common/infrastructure/interceptors/fastify-file.interceptor';
+import { UploadFileInterceptor } from '../../common/infrastructure/interceptors/upload-file.interceptor';
 import { BlockAccessRepository } from '../../common/infrastructure/persistence/block-access.repository';
 import { WorkspaceContextService } from '../../common/infrastructure/persistence/workspace-context.service';
 import { FILE_ASSET_REPOSITORY } from './constants/files.constants';
@@ -13,7 +13,7 @@ import { FileAssetRepositoryImpl } from './infrastructure/persistence/file.asset
     BlockAccessRepository,
     FileAssetRepositoryImpl,
     FilesService,
-    FastifyFileInterceptor,
+    UploadFileInterceptor,
     { provide: FILE_ASSET_REPOSITORY, useExisting: FileAssetRepositoryImpl },
     WorkspaceContextService,
   ],

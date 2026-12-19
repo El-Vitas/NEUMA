@@ -1,5 +1,7 @@
-import websocket, { type WebsocketHandler } from '@fastify/websocket';
-import type { FastifyInstance } from 'fastify';
+import type { IncomingMessage, Server } from 'node:http';
+import type { Duplex } from 'node:stream';
+import { type RawData, type WebSocket, WebSocketServer } from 'ws';
+import { readPathWithoutQuery } from '../../../../common/utils/request-path.utils';
 import {
   BLOCK_LIVE_CLOSE_CODE,
   BLOCK_LIVE_MAX_BUFFERED_BYTES,
@@ -38,32 +40,39 @@ export const toLiveSocket = (socket: BlockLiveWritableSocket): BlockLiveSocket =
 });
 
 const createLiveHandler =
-  (openConnection: BlockLiveConnectionOpener): WebsocketHandler =>
-  (socket): void => {
+  (openConnection: BlockLiveConnectionOpener) =>
+  (socket: WebSocket): void => {
     const handler = openConnection(toLiveSocket(socket));
-    socket.on('message', (message: BlockLiveRawSocketMessage, isBinary: boolean) => {
+    socket.on('message', (message: RawData, isBinary: boolean) => {
       if (isBinary) {
         socket.close(BLOCK_LIVE_CLOSE_CODE.policyViolation, 'binary-frames-not-supported');
         return;
       }
-      const bytes = readMessageBytes(message);
-      // Bun's `ws` ignores `maxPayload`, so the limit is enforced here as well. The service applies the small limit
-      // to every message that is not a request.
-      if (bytes.byteLength > BLOCK_LIVE_MAX_REQUEST_MESSAGE_BYTES) {
-        socket.close(BLOCK_LIVE_CLOSE_CODE.messageTooBig, 'message-too-big');
-        return;
-      }
-      void handler.handleMessage(bytes.toString('utf8'));
+      // `ws` refuses anything over the request limit before it gets here; the service applies the small limit to
+      // every message that is not a request.
+      void handler.handleMessage(readMessageBytes(message).toString('utf8'));
     });
+    // An oversized frame ends as an error event followed by the close with 1009, and an error nobody listens to throws.
+    socket.on('error', () => undefined);
     socket.on('close', () => {
       handler.handleClose();
     });
   };
 
-export const registerBlockLiveTransport = async (
-  fastify: FastifyInstance,
-  openConnection: BlockLiveConnectionOpener,
-): Promise<void> => {
-  await fastify.register(websocket, { options: { maxPayload: BLOCK_LIVE_MAX_REQUEST_MESSAGE_BYTES } });
-  fastify.get(BLOCK_LIVE_PATH, { websocket: true }, createLiveHandler(openConnection));
+/** Takes over the upgrade of the live path only; any other upgrade is refused. Returns what stops it at shutdown. */
+export const registerBlockLiveTransport = (server: Server, openConnection: BlockLiveConnectionOpener): (() => void) => {
+  const sockets = new WebSocketServer({ maxPayload: BLOCK_LIVE_MAX_REQUEST_MESSAGE_BYTES, noServer: true });
+  const handleConnection = createLiveHandler(openConnection);
+  const handleUpgrade = (request: IncomingMessage, socket: Duplex, head: Buffer): void => {
+    if (readPathWithoutQuery(request.url) !== BLOCK_LIVE_PATH) {
+      socket.destroy();
+      return;
+    }
+    sockets.handleUpgrade(request, socket, head, handleConnection);
+  };
+  server.on('upgrade', handleUpgrade);
+  return () => {
+    server.off('upgrade', handleUpgrade);
+    sockets.close();
+  };
 };

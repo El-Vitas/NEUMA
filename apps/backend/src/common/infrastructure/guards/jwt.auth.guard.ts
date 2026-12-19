@@ -2,7 +2,7 @@ import { type CanActivate, type ExecutionContext, Injectable, UnauthorizedExcept
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import type { FastifyRequest } from 'fastify';
+import type { NodeRequest } from '@nestjs/platform-node';
 import { ACCESS_TOKEN_AUDIENCE, IS_PUBLIC_KEY, JWT_SECRET_KEY } from '../../constants/auth.constants';
 import type { RequestUser, TokenPayload } from '../../types/auth.types';
 import { readBearerToken } from '../../utils/auth.utils';
@@ -24,7 +24,7 @@ export class JwtAuthGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<FastifyRequest>();
+    const request = context.switchToHttp().getRequest<NodeRequest>();
     const token = readBearerToken(request.headers.authorization);
     if (token === undefined) {
       throw new UnauthorizedException('Autenticación requerida');
@@ -40,9 +40,9 @@ export class JwtAuthGuard implements CanActivate {
     return true;
   }
 
-  private attachUserToRequest(request: FastifyRequest, payload: TokenPayload): void {
+  private attachUserToRequest(request: NodeRequest, payload: TokenPayload): void {
     const user: RequestUser = { data: null, payload };
-    (request as FastifyRequest & { user?: RequestUser }).user = user;
+    (request as NodeRequest & { user?: RequestUser }).user = user;
   }
 
   /** Refresh and live channel tokens carry other audiences and must not open the API. */

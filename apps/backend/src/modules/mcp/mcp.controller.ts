@@ -9,13 +9,13 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import type { FastifyReply } from 'fastify';
+import type { NodeResponse } from '@nestjs/platform-node';
 import { AccessTokenGuard } from '../../common/infrastructure/guards/access-token.guard';
 import type { AccessTokenRequest } from '../../common/types/access-token.types';
 import { MCP_BATCH_REFUSED_MESSAGE, MCP_ROUTE, MCP_SERVER_DEPENDENCIES } from './constants/mcp.constants';
 import { McpIpThrottlerGuard } from './infrastructure/guards/mcp-ip-throttler.guard';
 import { McpThrottlerGuard } from './infrastructure/guards/mcp-throttler.guard';
-import { readMcpPrincipal, toMcpAuthInfo, toWebRequest } from './lib/mcp.http.lib';
+import { readMcpPrincipal, sendWebResponse, toMcpAuthInfo, toWebRequest } from './lib/mcp.http.lib';
 import { createMcpServer } from './mcp.server';
 import type { McpServerDependencies } from './types/mcp.types';
 
@@ -41,7 +41,7 @@ export class McpController implements OnModuleDestroy {
   }
 
   @All()
-  async handle(@Req() request: AccessTokenRequest, @Res() reply: FastifyReply): Promise<void> {
+  async handle(@Req() request: AccessTokenRequest, @Res() reply: NodeResponse): Promise<void> {
     const principal = request.accessTokenPrincipal;
     if (principal === undefined) throw new Error('The MCP route was reached without the access token guard');
     if (Array.isArray(request.body)) throw new BadRequestException(MCP_BATCH_REFUSED_MESSAGE);
@@ -49,8 +49,7 @@ export class McpController implements OnModuleDestroy {
       authInfo: toMcpAuthInfo(principal),
       parsedBody: request.body,
     });
-    /* Fastify sends a web Response as is (status, headers, stream) without buffering it. */
-    await reply.send(response);
+    await sendWebResponse(reply, response);
   }
 
   async onModuleDestroy(): Promise<void> {

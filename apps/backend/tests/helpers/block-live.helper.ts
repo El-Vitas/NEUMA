@@ -1,11 +1,10 @@
-import multipart from '@fastify/multipart';
 import { ValidationPipe } from '@nestjs/common';
-import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import { Logger } from 'nestjs-pino';
 import { z } from 'zod';
 import { AppModule } from '@/app.module';
-import { MULTIPART_LIMITS } from '@/common/constants/storage.constants';
+import { configureHttpBodyLimits } from '@/common/config/http-body.config';
 import { GlobalExceptionFilter } from '@/common/infrastructure/filters/global.exception.filter';
 import { BlockLiveGateway } from '@/modules/blocks/block.live.gateway';
 import { BLOCK_LIVE_DEFAULT_SETTINGS, BLOCK_LIVE_SETTINGS } from '@/modules/blocks/constants/block.live.constants';
@@ -44,10 +43,10 @@ export const bootstrapLiveTestApp = async (settings: Partial<BlockLiveSettings> 
     .overrideProvider(BLOCK_LIVE_SETTINGS)
     .useValue({ ...BLOCK_LIVE_DEFAULT_SETTINGS, ...settings })
     .compile();
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), { bufferLogs: true });
+  const app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter(), { bufferLogs: true });
   app.useLogger(false);
   app.setGlobalPrefix('api/v1');
-  await app.register(multipart, { limits: MULTIPART_LIMITS });
+  configureHttpBodyLimits(app);
   app.useGlobalPipes(
     new ValidationPipe({
       forbidNonWhitelisted: true,

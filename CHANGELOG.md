@@ -4,6 +4,17 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 ## Unreleased
 
+### Changed
+
+- The backend runs on NestJS's own Node adapter instead of Fastify. Uploads, the live editing channel and the MCP
+  route keep their behaviour; `fastify` and its three plugins left the dependencies.
+- Bun is 1.5.0 in the repository, the images and CI.
+- `bun run check` takes about 10 seconds instead of 43: types and lint run with `bun check` and `bun lint`.
+
+### Removed
+
+- `check:ramless`: the check no longer needs gigabytes, so it has no low-memory variant.
+
 ### Fixed
 
 - The page that is open lists its child pages in the sidebar as soon as it loads, without closing and reopening it

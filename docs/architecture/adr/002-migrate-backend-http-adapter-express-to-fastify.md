@@ -1,6 +1,6 @@
 # 002: Migrate the backend HTTP adapter from Express to Fastify
 
-**Status:** Accepted
+**Status:** Superseded by [031](031-nestjs-on-the-node-adapter.md)
 
 ## Context
 
