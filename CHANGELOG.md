@@ -17,6 +17,8 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 ### Changed
 
+- The backend tests hash passwords at the lowest bcrypt cost, since every seeded person costs a hash and a login. With
+  the faster test database, the suite runs in about 2 minutes instead of 5.
 - The tests of `packages/shared` live in `tests/`, mirroring `src/`, as the repository rule asks; `dist/` no longer
   carries compiled tests.
 - The backend runs on NestJS's own Node adapter instead of Fastify. Uploads, the live editing channel and the MCP
