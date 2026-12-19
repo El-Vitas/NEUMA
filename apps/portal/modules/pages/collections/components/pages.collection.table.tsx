@@ -6,7 +6,12 @@ import { EmptyState } from '@/shared/components/ui/empty-state';
 import { EMPTY_PAGE_PERSON_OPTIONS } from '../../constants/pages.constants';
 import { usePagesViewLive } from '../hooks/use.pages.view-live';
 import { readAlignmentClass, readTableAppearance } from '../lib/pages.table-appearance.lib';
-import { listTableColumnKeys, readTableColumnOffsets, readTableFrozenCellProps } from '../lib/pages.table-columns.lib';
+import {
+  listTableColumnKeys,
+  readTableColumnOffsets,
+  readTableFrozenCellProps,
+  readTitleColumnLabel,
+} from '../lib/pages.table-columns.lib';
 import type {
   PagePersonOption,
   PageSchema,
@@ -115,7 +120,7 @@ export const PagesCollectionTable = ({
       rowIds={rows.map((row) => row.id)}
       schema={schema}
       spaceId={spaceId}
-      titleLabel={t('titleField')}
+      titleLabel={readTitleColumnLabel(schema.properties, t('titleField'))}
       valuesByRow={Object.fromEntries(rows.map((row) => [row.id, row.propertyValues ?? {}]))}
       viewId={viewId}
     >

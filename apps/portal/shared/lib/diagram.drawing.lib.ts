@@ -1,5 +1,4 @@
 import type { IconifyJSON } from '@iconify/types';
-import elkLayouts from '@mermaid-js/layout-elk';
 import zenumlDiagram from '@mermaid-js/mermaid-zenuml';
 import mermaid from 'mermaid';
 import {
@@ -31,9 +30,11 @@ const askForBookOfPictures = async (name: string): Promise<IconifyJSON> => {
   return said;
 };
 
-/** Icon packs are served by us, so drawing a diagram never contacts a third-party server. */
+/**
+ * Icon packs are served by us, so drawing a diagram never contacts a third-party server. The engine brings ELK itself:
+ * registering it from its own package would draw the nodes with a second engine that knows none of these packs.
+ */
 const teachTheEngine = async (): Promise<void> => {
-  mermaid.registerLayoutLoaders(elkLayouts);
   mermaid.registerIconPacks([
     { loader: () => askForBookOfPictures(DIAGRAM_BRAND_ICONS_NAME), name: DIAGRAM_BRAND_ICONS_NAME },
     { loader: () => askForBookOfPictures(DIAGRAM_MATERIAL_ICONS_NAME), name: DIAGRAM_MATERIAL_ICONS_NAME },

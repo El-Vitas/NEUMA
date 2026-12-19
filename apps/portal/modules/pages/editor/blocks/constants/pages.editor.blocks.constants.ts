@@ -355,11 +355,17 @@ export const PAGE_EDITOR_MENTION_TITLE_ATTRIBUTE = 'pageMentionTitle';
 export const PAGE_EDITOR_MENTION_CREATION_ITEM_ID = 'mention-creation';
 
 export const PAGE_EDITOR_MENTION_STYLE_CLASS = [
-  'inline-flex items-baseline gap-1 rounded px-0.5 text-primary underline underline-offset-4',
+  'inline-flex items-baseline gap-1 rounded px-0.5 text-primary no-underline',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 ].join(' ');
 
+/** Only the name is underlined: an underline on the whole mention breaks into two heights under an emoji. */
+export const PAGE_EDITOR_MENTION_NAME_STYLE_CLASS = 'underline underline-offset-4';
+
 export const PAGE_EDITOR_MENTION_MARK_STYLE_CLASS = 'size-3.5 self-center shrink-0';
+
+/** No fixed width: an emoji is wider than its font size and would overlap the name. */
+export const PAGE_EDITOR_PAGE_ICON_EMOJI_STYLE_CLASS = 'shrink-0 self-center text-[0.875em] leading-none';
 
 export const PAGE_EDITOR_MENTION_TRASHED_STYLE_CLASS = 'text-muted-foreground line-through decoration-1';
 

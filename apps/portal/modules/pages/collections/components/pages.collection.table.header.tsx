@@ -8,6 +8,7 @@ import { PAGE_ROW_ORDERING_CONTEXT } from '../constants/pages.row-context.consta
 import { usePagesRowOrdering } from '../hooks/use.pages.row-ordering';
 import { usePagesTableColumns } from '../hooks/use.pages.table-columns';
 import {
+  doesTitleColumnFillTheRest,
   listTableColumnKeys,
   readColumnLabel,
   readTableColumnLabelId,
@@ -84,6 +85,11 @@ export const PagesCollectionTableHeader = ({
   };
 
   const total = columnKeys.reduce((sum, columnKey) => sum + widthOf(columnKey), 0);
+  const fillsTheRest = doesTitleColumnFillTheRest(
+    columns.widths,
+    columns.frozenColumns,
+    stretching?.columnKey === PAGE_COLLECTION_TITLE_PROPERTY_KEY,
+  );
 
   return (
     <PagesCollectionSelectionProvider>
@@ -102,10 +108,19 @@ export const PagesCollectionTableHeader = ({
             viewId={viewId}
           />
         )}
-        <Table className="table-fixed" data-testid="collection-table" style={{ width: total }}>
+        <Table
+          className="table-fixed"
+          data-testid="collection-table"
+          style={fillsTheRest ? { minWidth: total, width: '100%' } : { width: total }}
+        >
           <colgroup>
             {columnKeys.map((columnKey) => (
-              <col key={columnKey} style={{ width: widthOf(columnKey) }} />
+              <col
+                key={columnKey}
+                style={
+                  fillsTheRest && columnKey === PAGE_COLLECTION_TITLE_PROPERTY_KEY ? {} : { width: widthOf(columnKey) }
+                }
+              />
             ))}
           </colgroup>
           <TableHeader>

@@ -3,6 +3,7 @@
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
+import { SIDEBAR_TREE_TOGGLE_COLUMN_CLASS } from '@/modules/portal/constants/sidebar.constants';
 import { buildSidebarTreeIndent, shouldOfferPortalSidebarNextWindow } from '@/modules/portal/lib/portal.sidebar.lib';
 import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
 
@@ -30,16 +31,19 @@ export const SidebarPageTreeMore = ({ bounds, depth, direction, isLoading, loade
     <li>
       <button
         className={cn(
-          'text-sidebar-foreground/55 hover:text-sidebar-foreground flex min-h-11 w-full items-center gap-2 pr-2 text-left text-xs',
+          'text-sidebar-foreground/55 hover:text-sidebar-foreground flex min-h-11 w-full items-center pr-2 text-left text-xs',
           FOCUS_RING_CLASS,
         )}
         disabled={isLoading}
         onClick={onLoad}
-        style={{ paddingLeft: `${buildSidebarTreeIndent(depth) + 20}px` }}
+        style={{ paddingLeft: `${buildSidebarTreeIndent(depth)}px` }}
         type="button"
       >
-        {isLoading && <Loader2 aria-hidden="true" className="size-3 animate-spin" />}
-        {isLoading ? t('loading') : idleLabel}
+        <span aria-hidden="true" className={SIDEBAR_TREE_TOGGLE_COLUMN_CLASS} />
+        <span className="flex items-center gap-2 px-1">
+          {isLoading && <Loader2 aria-hidden="true" className="size-3 animate-spin" />}
+          {isLoading ? t('loading') : idleLabel}
+        </span>
       </button>
     </li>
   );

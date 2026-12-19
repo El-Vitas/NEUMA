@@ -5,6 +5,7 @@ import type {
   listTrashOutputSchema,
   managedPageOutputSchema,
   movePageInputSchema,
+  pageIconInputSchema,
   restorePageInputSchema,
   trashPageInputSchema,
   updatePageInputSchema,
@@ -12,6 +13,7 @@ import type {
 import type { McpActor, McpRefusal } from './mcp.collections.types';
 import type { McpPerson } from './mcp.types';
 
+export type McpPageIconInput = z.infer<typeof pageIconInputSchema>;
 export type McpUpdatePageInput = z.infer<typeof updatePageInputSchema>;
 export type McpMovePageInput = z.infer<typeof movePageInputSchema>;
 export type McpDuplicatePageInput = z.infer<typeof duplicatePageInputSchema>;

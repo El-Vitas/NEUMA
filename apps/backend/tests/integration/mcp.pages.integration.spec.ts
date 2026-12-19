@@ -238,6 +238,24 @@ describe('MCP page writes (Integration)', () => {
       expect(await outcomesOn(pageId)).toEqual(['insert_blocks:DONE']);
     });
 
+    it('writes on a page created empty without leaving its empty line above the words', async () => {
+      const secret = await writerToken();
+      const created = createdShape.parse(
+        (await call(secret, 'create_page', { space: spaceId, title: 'Vacía' })).structuredContent,
+      );
+
+      const answer = await call(secret, 'insert_blocks', {
+        blocks: [{ text: 'Primera línea', type: 'paragraph' }],
+        page: created.id,
+      });
+
+      const written = writtenShape.parse(answer.structuredContent);
+      const stored = await storedContent(created.id);
+      expect(stored).toContain('Primera línea');
+      expect(stored).toContain(written.blockIds[0] ?? 'no id');
+      expect(stored.match(/"type":"paragraph"/g)).toHaveLength(1);
+    });
+
     it('changes a block and keeps its id, so its links keep working', async () => {
       const pageId = await freshPage('Cambiar');
 

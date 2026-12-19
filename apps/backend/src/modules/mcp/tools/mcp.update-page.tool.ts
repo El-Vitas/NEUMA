@@ -1,14 +1,14 @@
-import { ACCESS_TOKEN_PERMISSIONS, type AccessTokenPlace, type PageIcon, pageIconSchema } from '@neuma/shared';
+import { ACCESS_TOKEN_PERMISSIONS, type AccessTokenPlace, type PageIcon } from '@neuma/shared';
 import {
   MCP_NOTHING_TO_CHANGE_MESSAGE,
-  MCP_PAGE_ICON_INVALID_MESSAGE,
   MCP_PAGE_MANAGE_REFUSED_MESSAGE,
   MCP_TOOL_NAMES,
 } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
-import { canMcpAct, explainMcpRefusal, openMcpPage, readMcpPageId } from '../lib/mcp.page-access.lib';
+import { canMcpAct, explainMcpRefusal, openMcpPage, readMcpPageId, requireMcpInput } from '../lib/mcp.page-access.lib';
+import { readMcpPageIcon } from '../lib/mcp.page-icon.lib';
 import { describeMcpManagedPage, findMcpPerson, formatMcpManagedPageText } from '../lib/mcp.page-management.lib';
 import { readMcpActor } from '../lib/mcp.tool.lib';
 import { managedPageOutputSchema, updatePageInputSchema } from '../schemas/mcp.pages.schemas';
@@ -41,12 +41,8 @@ const requireManaging = (call: McpCall, place: AccessTokenPlace, input: McpUpdat
 };
 
 /** Validated before anything changes: validating at its own step would run after the title changed. */
-const readIcon = (icon: string | null | undefined): PageIcon | null | undefined => {
-  if (icon === undefined || icon === null) return icon;
-  const parsed = pageIconSchema.safeParse({ kind: 'emoji', value: icon });
-  if (!parsed.success) throw new McpToolError(MCP_PAGE_ICON_INVALID_MESSAGE);
-  return parsed.data;
-};
+const readIcon = (icon: McpUpdatePageInput['icon']): PageIcon | null | undefined =>
+  icon === undefined || icon === null ? icon : requireMcpInput(readMcpPageIcon(icon));
 
 /** Requested changes in a conflict-free order: unlock first, since a locked page cannot be renamed, and lock last. */
 const planSteps = async (
@@ -132,7 +128,7 @@ export const updatePageTool: McpToolDefinition = {
       MCP_TOOL_NAMES.updatePage,
       {
         description:
-          'Change a whole page the way its menu does: its title, its emoji icon, take its cover off, lock or unlock it, vouch for it as up to date (optionally until a day), or give it an owner who answers for it. Locking, vouching and giving an owner need the token to be allowed to manage pages there, apart from writing. What it says is changed with the block tools.',
+          'Change a whole page the way its menu does: its title, its icon (an emoji or a symbol of Neuma), take its cover off, lock or unlock it, vouch for it as up to date (optionally until a day), or give it an owner who answers for it. Locking, vouching and giving an owner need the token to be allowed to manage pages there, apart from writing. What it says is changed with the block tools.',
         inputSchema: updatePageInputSchema,
         outputSchema: managedPageOutputSchema,
       },

@@ -206,6 +206,39 @@ describe('PagesCollectionTable', () => {
     expect(screen.getAllByRole('button', { name: 'Edit Status' })).toHaveLength(rows.length);
   });
 
+  it('names the first column the way the collection does', async () => {
+    const named: PageSchemaProperty = {
+      ...properties[0],
+      key: 'title',
+      label: 'Decision',
+      options: null,
+      type: 'TITLE',
+    };
+    renderWithMessages(
+      <PagesCollectionTable
+        activeViewName={view.name}
+        aggregates={NO_PAGE_AGGREGATES}
+        bands={flatBands(rows)}
+        canEdit={false}
+        changesCursor={null}
+        properties={properties}
+        schema={{ ...schema, properties: [named, ...properties] }}
+        spaceId="space-1"
+        view={view}
+        viewId={view.id}
+      />,
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'Decision' })).toBeDefined();
+    expect(screen.queryByRole('columnheader', { name: 'Title' })).toBeNull();
+  });
+
+  it('cuts a long row title instead of drawing it over the next column', async () => {
+    renderWithMessages(await drawTable(false));
+
+    expect(screen.getByRole('link', { name: 'Second task' }).classList.contains('truncate')).toBe(true);
+  });
+
   it('says which column a cell answers by its header, instead of repeating the name on every row', async () => {
     renderWithMessages(await drawTable(true));
 

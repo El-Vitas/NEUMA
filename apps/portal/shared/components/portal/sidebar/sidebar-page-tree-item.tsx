@@ -6,6 +6,7 @@ import {
   Download,
   FileText,
   Link2,
+  ListChecks,
   MoreHorizontal,
   PenLine,
   Plus,
@@ -19,6 +20,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { PagesSharingBadge } from '@/modules/pages/sharing/components/pages.sharing.badge';
 import type { PagesTreeSpaceView } from '@/modules/pages/tree/types/pages.tree.types';
+import { SIDEBAR_TREE_TOGGLE_COLUMN_CLASS } from '@/modules/portal/constants/sidebar.constants';
 import {
   buildSidebarTreeIndent,
   canEditPortalSidebarPage,
@@ -54,6 +56,7 @@ interface IProps {
   readonly onRequestExport: (page: PortalSidebarPage, hasChildren: boolean) => void;
   readonly onRequestIcon: (page: PortalSidebarPage) => void;
   readonly onRequestRename: (page: PortalSidebarPage) => void;
+  readonly onRequestSelection: (page: PortalSidebarPage) => void;
   readonly onRequestTrash: (page: PortalSidebarPage) => void;
   readonly onToggle: (pageId: string) => void;
   readonly onToggleSelected: (pageId: string) => void;
@@ -79,6 +82,7 @@ export const SidebarPageTreeItem = ({
   onRequestExport,
   onRequestIcon,
   onRequestRename,
+  onRequestSelection,
   onRequestTrash,
   onToggle,
   onToggleSelected,
@@ -141,7 +145,8 @@ export const SidebarPageTreeItem = ({
             aria-expanded={isExpanded}
             aria-label={isExpanded ? t('collapsePage', { name: pageTitle }) : t('expandPage', { name: pageTitle })}
             className={cn(
-              'text-sidebar-foreground/55 hover:text-sidebar-foreground grid min-h-11 min-w-11 shrink-0 place-items-center',
+              'text-sidebar-foreground/55 hover:text-sidebar-foreground grid min-h-11 place-items-center',
+              SIDEBAR_TREE_TOGGLE_COLUMN_CLASS,
               FOCUS_RING_CLASS,
             )}
             data-page-tree-toggle="true"
@@ -154,7 +159,7 @@ export const SidebarPageTreeItem = ({
             />
           </button>
         ) : (
-          <span aria-hidden="true" className="w-4 shrink-0" />
+          <span aria-hidden="true" className={SIDEBAR_TREE_TOGGLE_COLUMN_CLASS} />
         )}
         {selectionMode && isActive && (
           <SidebarPageTreeItemCheckbox
@@ -219,6 +224,10 @@ export const SidebarPageTreeItem = ({
                     <Copy aria-hidden="true" className="size-4" />
                     {tDuplicate('action')}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onRequestSelection(page)}>
+                    <ListChecks aria-hidden="true" className="size-4" />
+                    {t('selection.startHere')}
+                  </DropdownMenuItem>
                 </>
               )}
               <DropdownMenuItem onSelect={() => void copyPageLink(spaceId, page.id)}>
@@ -271,6 +280,7 @@ export const SidebarPageTreeItem = ({
               onRequestExport={onRequestExport}
               onRequestIcon={onRequestIcon}
               onRequestRename={onRequestRename}
+              onRequestSelection={onRequestSelection}
               onRequestTrash={onRequestTrash}
               onToggle={onToggle}
               onToggleSelected={onToggleSelected}

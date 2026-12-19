@@ -10,9 +10,9 @@ export const useSidebarPageSelection = (): PortalSidebarPageSelectionController 
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const announcement = isActive ? t('count', { count: selectedIds.size }) : '';
 
-  const start = useCallback((): void => {
+  const start = useCallback((pageIds: readonly string[] = []): void => {
     setIsActive(true);
-    setSelectedIds(new Set());
+    setSelectedIds(new Set(pageIds));
   }, []);
 
   const stop = useCallback((): void => {

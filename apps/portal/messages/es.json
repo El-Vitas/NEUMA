@@ -1690,6 +1690,7 @@
     },
     "selection": {
       "enter": "Seleccionar páginas",
+      "startHere": "Seleccionar",
       "count": "{count, plural, =0 {Ninguna página seleccionada} one {Una página seleccionada} other {# páginas seleccionadas}}",
       "selectPage": "Seleccionar «{name}»",
       "deselectPage": "Quitar la selección de «{name}»",

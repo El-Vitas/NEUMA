@@ -5,6 +5,7 @@ import {
   PAGE_CALLOUT_ICONS,
   PAGE_CODE_LANGUAGES,
   PAGE_DIAGRAM_VIEWS,
+  PAGE_ICON_COLORS,
 } from '@neuma/shared';
 import { z } from 'zod';
 import {
@@ -19,6 +20,7 @@ import {
   MCP_ID_MAX_LENGTH,
   MCP_LIST_ITEMS_PER_BLOCK,
   MCP_PAGE_ICON_MAX_LENGTH,
+  MCP_PAGE_SYMBOL_MAX_LENGTH,
   MCP_TABLE_COLUMNS_MAX,
   MCP_TABLE_ROWS_MAX,
   MCP_TITLE_MAX_LENGTH,
@@ -244,15 +246,30 @@ export const writtenBlocksOutputSchema = z.object({
 
 export const createdPageOutputSchema = writtenPageSchema.extend({ markdown: z.string() });
 
+export const pageIconInputSchema = z.union([
+  z.string().trim().min(1).max(MCP_PAGE_ICON_MAX_LENGTH).describe('One emoji.'),
+  z
+    .object({
+      color: z.enum(PAGE_ICON_COLORS).optional().describe('Left out, it takes the colour of the text around it.'),
+      symbol: z
+        .string()
+        .trim()
+        .min(1)
+        .max(MCP_PAGE_SYMBOL_MAX_LENGTH)
+        .describe(
+          'The English name of a Lucide icon, such as target, wallet or shield-check. A name Neuma does not have is refused with close ones.',
+        ),
+    })
+    .describe('A line drawing of the set Neuma offers people.'),
+]);
+
 export const updatePageInputSchema = z.object({
-  icon: z
-    .string()
-    .trim()
-    .min(1)
-    .max(MCP_PAGE_ICON_MAX_LENGTH)
+  icon: pageIconInputSchema
     .nullable()
     .optional()
-    .describe('One emoji as the page icon; null takes the icon off.'),
+    .describe(
+      'The icon of the page: one emoji as text, or a symbol by its name, which looks more sober in documents. null takes the icon off.',
+    ),
   locked: z.boolean().optional().describe('Lock the page so nobody edits it by mistake, or unlock it.'),
   owner: z
     .string()
