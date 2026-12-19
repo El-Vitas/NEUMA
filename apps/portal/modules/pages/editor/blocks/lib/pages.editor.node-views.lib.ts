@@ -2,7 +2,6 @@ import { PAGE_LIFECYCLE, type PageLifecycle } from '@neuma/shared';
 import type { Node as EditorNode } from 'prosemirror-model';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { ROUTES } from '@/shared/routes/constants/routes.constants';
-import { resolvePageIconImageUrl } from '../../../appearance/lib/pages.icon.lib';
 import type { PageIcon } from '../../../appearance/types/pages.icon.types';
 import { resolvePageAssetUrl as getPageAssetUrl } from '../../../attachments/lib/pages.attachments.lib';
 import { createPageBookmarkNodeView } from '../../media/lib/pages.editor.bookmark.node-view.lib';
@@ -22,7 +21,7 @@ import { createPageTaskItemNodeView } from '../../structure/lib/pages.editor.tas
 import { createPageToggleNodeView } from '../../structure/lib/pages.editor.toggle.node-view.lib';
 import { createPageDateNodeView } from '../../text/lib/pages.editor.date.lib';
 import { createPageFormulaNodeView } from '../../text/lib/pages.editor.formula.lib';
-import { createPageMark } from '../../text/lib/pages.editor.marks.lib';
+import { createPageIconMark } from '../../text/lib/pages.editor.page-icon.lib';
 import { createPagePersonNodeView } from '../../text/lib/pages.editor.person.lib';
 import {
   PAGE_EDITOR_AUDIO_TYPE,
@@ -34,8 +33,8 @@ import {
   PAGE_EDITOR_EMBED_TYPE,
   PAGE_EDITOR_FILE_TYPE,
   PAGE_EDITOR_IMAGE_TYPE,
-  PAGE_EDITOR_MARKS,
   PAGE_EDITOR_MENTION_MARK_STYLE_CLASS,
+  PAGE_EDITOR_MENTION_NAME_STYLE_CLASS,
   PAGE_EDITOR_MENTION_STYLE_CLASS,
   PAGE_EDITOR_MENTION_TRASHED_STYLE_CLASS,
   PAGE_EDITOR_MENTION_TRASHED_TAG_STYLE_CLASS,
@@ -69,32 +68,6 @@ const createPageCollectionNodeView = (node: EditorNode, label: string): NodeView
   return { dom: host };
 };
 
-/**
- * The icon is looked up live, not stored in the mention, so changing a page's icon updates every mention.
- * Unknown pages and drawn symbols fall back to the plain page mark.
- */
-const createPageMentionMark = (icon: PageIcon | null): HTMLElement | SVGSVGElement => {
-  if (icon?.kind === 'emoji') {
-    const emoji = document.createElement('span');
-    emoji.setAttribute('aria-hidden', 'true');
-    emoji.className = PAGE_EDITOR_MENTION_MARK_STYLE_CLASS;
-    emoji.textContent = icon.value;
-    return emoji;
-  }
-
-  if (icon?.kind === 'image') {
-    const picture = document.createElement('img');
-    picture.alt = '';
-    picture.className = `${PAGE_EDITOR_MENTION_MARK_STYLE_CLASS} object-cover`;
-    picture.src = resolvePageIconImageUrl(icon);
-    return picture;
-  }
-
-  const mark = createPageMark(PAGE_EDITOR_MARKS.page);
-  mark.setAttribute('class', PAGE_EDITOR_MENTION_MARK_STYLE_CLASS);
-  return mark;
-};
-
 /** Flags a trashed page with a text tag and tooltip, so the state does not rely on color alone. */
 const markPageMentionAsTrashed = (
   link: HTMLAnchorElement,
@@ -124,8 +97,9 @@ const createPageMentionNodeView = (
   link.className = PAGE_EDITOR_MENTION_STYLE_CLASS;
   link.href = ROUTES.PORTAL_SPACE_PAGE(node.attrs.spaceId, node.attrs.pageId);
   link.dataset.pageMention = node.attrs.pageId;
+  name.className = PAGE_EDITOR_MENTION_NAME_STYLE_CLASS;
   name.textContent = title;
-  link.append(createPageMentionMark(readPageIcon(node.attrs.pageId)), name);
+  link.append(createPageIconMark(readPageIcon(node.attrs.pageId), PAGE_EDITOR_MENTION_MARK_STYLE_CLASS), name);
   if (readPageLifecycle(node.attrs.pageId) === PAGE_LIFECYCLE.TRASHED)
     markPageMentionAsTrashed(link, title, trashedLabels);
   return { dom: link };
@@ -183,7 +157,7 @@ export const createPageEditorNodeViews = (
     createPageTaskItemNodeView(node, view, getPosition, labels.task),
   [PAGE_EDITOR_TOGGLE_TYPE]: (node, view, getPosition) =>
     createPageToggleNodeView(node, view, getPosition, labels.toggle),
-  [PAGE_EDITOR_SUBPAGE_TYPE]: (node) => createPageSubpageNodeView(node, labels.subpage, readPageTitle),
+  [PAGE_EDITOR_SUBPAGE_TYPE]: (node) => createPageSubpageNodeView(node, labels.subpage, readPageTitle, readPageIcon),
   [PAGE_EDITOR_SYNCED_TYPE]: (node) => createPageSyncedNodeView(node, labels.synced, readBorrowed),
   [PAGE_EDITOR_UNSUPPORTED_TYPE]: (node) => createPageUnsupportedNodeView(node, labels.unsupported),
 });

@@ -177,6 +177,30 @@ describe('SidebarSpaces', () => {
     expect(screen.queryByRole('link', { name: 'Architecture' })).toBeNull();
   });
 
+  it('starts selecting pages from the menu of the space, and ends when the space folds', async () => {
+    renderSidebarSpaces();
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for Engineering' }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Select pages' }));
+    expect(await screen.findByRole('checkbox', { name: 'Select "Handbook"' })).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse Engineering' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Expand Engineering' }));
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('keeps the same column before a page with children and one without', () => {
+    renderSidebarSpaces();
+
+    const columnBefore = (name: string): string | undefined => {
+      const before = screen.getByRole('link', { name }).previousElementSibling;
+      return [...(before?.classList ?? [])].find((className) => className.startsWith('w-'));
+    };
+
+    expect(columnBefore('Handbook')).toBe('w-6');
+    expect(columnBefore('Architecture')).toBe('w-6');
+  });
+
   it('offers contextual page creation only to members who can edit content', () => {
     const { unmount } = renderSidebarSpaces();
     expect(screen.getByRole('button', { name: 'Create a page' })).toBeTruthy();

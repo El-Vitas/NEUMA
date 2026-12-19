@@ -2,6 +2,31 @@
 
 Versions follow [semantic versioning](https://semver.org/). The rules for choosing a number are in `AGENTS.md`.
 
+## 1.1.0
+
+### Added
+
+- Agents can give a page one of Neuma's own symbols, with a colour, and not only an emoji (#50).
+
+### Changed
+
+- Selecting several pages starts from the menu of a space or of a page. The fixed "Select pages" row left the sidebar
+  (#52).
+
+### Fixed
+
+- The sidebar draws a page to the right of its parent, and siblings line up whether or not they have pages inside (#51).
+- A mention or a subpage block shows the icon of the page, symbols included, and an emoji no longer covers the title
+  (#45, #46, #49).
+- A collection table names its first column as the collection does, gives it the leftover width, and no longer draws a
+  long row title over the next column (#43, #44).
+- Blocks written by an agent on an empty page take the place of its empty line (#47).
+- Diagrams draw every product logo, and the icons of flowchart nodes (#48).
+
+### Removed
+
+- `@mermaid-js/layout-elk`: Mermaid 12 includes it, and the copy drew nodes without their icons.
+
 ## 1.0.1
 
 ### Fixed

@@ -1690,6 +1690,7 @@
     },
     "selection": {
       "enter": "Select pages",
+      "startHere": "Select",
       "count": "{count, plural, =0 {No pages selected} one {One page selected} other {# pages selected}}",
       "selectPage": "Select \"{name}\"",
       "deselectPage": "Clear the selection of \"{name}\"",

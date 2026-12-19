@@ -6,6 +6,7 @@ import {
   movePageBlocks,
   removePageBlocks,
   replacePageBlock,
+  writePageBlocks,
 } from './page-document.edit.lib.js';
 
 const paragraph = (id: string, text: string) => ({
@@ -63,6 +64,31 @@ describe('the ids a page already uses', () => {
 
   it('lets a replacement keep the ids of what it replaces', () => {
     expect(replacePageBlock(page(intro, list), 'list', list).isOk()).toBe(true);
+  });
+});
+
+describe('writePageBlocks', () => {
+  const emptyLine = { attrs: { id: 'empty' }, content: [], type: 'paragraph' };
+
+  it('takes the place of the empty line of a blank page', () => {
+    expect(ids(writePageBlocks(page(emptyLine), { at: 'end' }, [paragraph('a', 'A')]).getValue())).toEqual(['a']);
+    expect(ids(writePageBlocks(page(emptyLine), { at: 'start' }, [paragraph('a', 'A')]).getValue())).toEqual(['a']);
+  });
+
+  it('keeps an empty line that is named as the place, or that sits among other blocks', () => {
+    expect(ids(writePageBlocks(page(emptyLine), { after: 'empty' }, [paragraph('a', 'A')]).getValue())).toEqual([
+      'empty',
+      'a',
+    ]);
+    expect(ids(writePageBlocks(page(intro, emptyLine), { at: 'end' }, [paragraph('a', 'A')]).getValue())).toEqual([
+      'intro',
+      'empty',
+      'a',
+    ]);
+  });
+
+  it('keeps a page whose only line has words', () => {
+    expect(ids(writePageBlocks(page(intro), { at: 'end' }, [paragraph('a', 'A')]).getValue())).toEqual(['intro', 'a']);
   });
 });
 

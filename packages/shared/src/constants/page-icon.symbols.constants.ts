@@ -1,7 +1,5 @@
-import type { IconName } from 'lucide-react/dynamic';
-
-/** Names only; the drawings are fetched on demand. Generated from the icon set: regenerate, do not edit by hand. */
-export const PAGE_ICON_SYMBOL_NAMES: readonly IconName[] = [
+/** Names only; the portal fetches the drawings. Generated from the icon set: regenerate, do not edit by hand. */
+export const PAGE_ICON_SYMBOL_NAMES = [
   'a-arrow-down',
   'a-arrow-up',
   'accessibility',
@@ -1912,8 +1910,6 @@ export const PAGE_ICON_SYMBOL_NAMES: readonly IconName[] = [
   'zap-off',
   'zoom-in',
   'zoom-out',
-];
-
-export const PAGE_ICON_SYMBOL_GRID_STEP = 120;
+] as const;
 
 export const PAGE_ICON_SYMBOL_NAME_SET: ReadonlySet<string> = new Set<string>(PAGE_ICON_SYMBOL_NAMES);

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { PAGE_ICON_SYMBOL_GRID_STEP } from '../constants/pages.icon.symbols.constants';
+import { PAGE_ICON_SYMBOL_GRID_STEP } from '../constants/pages.icon.constants';
 import type { PageIconColor } from '../types/pages.icon.types';
 import { PagesIconSymbol } from './pages.icon.symbol';
 

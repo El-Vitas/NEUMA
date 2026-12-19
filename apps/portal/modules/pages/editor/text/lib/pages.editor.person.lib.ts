@@ -6,6 +6,7 @@ import type { PagePersonOption } from '../../../collections/types/pages.schema.t
 import { foldPageLookingText } from '../../../links/lib/pages.looking.lib';
 import {
   PAGE_EDITOR_MENTION_MARK_STYLE_CLASS,
+  PAGE_EDITOR_MENTION_NAME_STYLE_CLASS,
   PAGE_EDITOR_MENTION_STYLE_CLASS,
   PAGE_EDITOR_MENTION_TRIGGER,
 } from '../../blocks/constants/pages.editor.blocks.constants';
@@ -54,6 +55,7 @@ export const createPagePersonNodeView = (node: EditorNode, label: string, hover?
   host.dataset.pagePerson = node.attrs.userId;
   host.setAttribute('aria-label', `${label}: ${node.attrs.label}`);
   host.title = describePersonOnHover(node.attrs.label, node.attrs.userId, hover);
+  name.className = PAGE_EDITOR_MENTION_NAME_STYLE_CLASS;
   name.textContent = node.attrs.label;
   host.append(mark, name);
   return { dom: host };

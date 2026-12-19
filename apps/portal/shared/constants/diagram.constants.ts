@@ -72,6 +72,14 @@ export const DIAGRAM_SANITIZE_OPTIONS: Config = {
   USE_PROFILES: { html: true, svg: true, svgFilters: true },
 };
 
+/** A shape of an icon that can be drawn again elsewhere by its id, with the id captured. */
+export const DIAGRAM_ICON_NAMED_SHAPE = /<\w+\b[^>]*? id="([^"]+)"[^>]*\/>/g;
+
+/** Where an icon draws one of its shapes again, with everything the `use` says captured. */
+export const DIAGRAM_ICON_REUSE = /<use\b([^>]*)\/>/g;
+
+export const DIAGRAM_ICON_REUSE_TARGET = /(?:xlink:)?href="#([^"]+)"/;
+
 /** Matches url() targets other than fragments and data URIs. */
 export const DIAGRAM_OUTSIDE_URL = /url\((?!\s*['"]?(?:#|data:))[^)]*\)/gi;
 

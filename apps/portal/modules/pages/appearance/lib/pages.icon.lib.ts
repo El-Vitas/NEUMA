@@ -1,3 +1,4 @@
+import { PAGE_ICON_SYMBOL_NAME_SET, PAGE_ICON_SYMBOL_NAMES, PAGE_ICON_SYMBOL_WORDS } from '@neuma/shared';
 import type { IconName } from 'lucide-react/dynamic';
 import { resolvePageAssetUrl } from '../../attachments/lib/pages.attachments.lib';
 import { PAGE_EDITOR_EMOJIS } from '../../editor/text/constants/pages.editor.emoji.constants';
@@ -5,8 +6,6 @@ import { findEmojiCandidates } from '../../editor/text/lib/pages.editor.emoji.li
 import type { PageEmojiEntry } from '../../editor/text/types/pages.editor.emoji.types';
 import { foldPageLookingText } from '../../links/lib/pages.looking.lib';
 import { PAGE_ICON_EMOJI_GRID_LIMIT } from '../constants/pages.icon.constants';
-import { PAGE_ICON_SYMBOL_WORDS } from '../constants/pages.icon.symbol-words.constants';
-import { PAGE_ICON_SYMBOL_NAME_SET, PAGE_ICON_SYMBOL_NAMES } from '../constants/pages.icon.symbols.constants';
 import type { PageEmojiIcon, PageIcon, PageImageIcon, PageSymbolIcon } from '../types/pages.icon.types';
 
 export const isPageEmojiIcon = (icon: PageIcon): icon is PageEmojiIcon => icon.kind === 'emoji';

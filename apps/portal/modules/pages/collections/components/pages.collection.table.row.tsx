@@ -55,18 +55,21 @@ export const PagesCollectionTableRow = ({
   return (
     <PagesCollectionTableRowShell index={index} rowId={row.id} scope={scope}>
       <TableCell {...frozenCells[0]} className={cn(frozenCells[0]?.className, appearance.cellClass)}>
-        <PagesCollectionTableRowHandle rowId={row.id} scope={scope} title={row.title} />
-        {canEdit && (
-          <span className="mr-2 inline-flex align-middle">
-            <PagesCollectionTableRowCheckbox label={selectLabel} rowId={row.id} />
-          </span>
-        )}
-        <PagesCollectionRowTitle
-          openFullPageLabel={openFullPageLabel}
-          row={row}
-          spaceId={spaceId}
-          untitledLabel={untitledLabel}
-        />
+        <div className="flex min-w-0 items-center">
+          <PagesCollectionTableRowHandle rowId={row.id} scope={scope} title={row.title} />
+          {canEdit && (
+            <span className="mr-2 inline-flex shrink-0">
+              <PagesCollectionTableRowCheckbox label={selectLabel} rowId={row.id} />
+            </span>
+          )}
+          <PagesCollectionRowTitle
+            openFullPageLabel={openFullPageLabel}
+            row={row}
+            spaceId={spaceId}
+            textClassName={appearance.contentClass}
+            untitledLabel={untitledLabel}
+          />
+        </div>
       </TableCell>
       {properties.map((property, position) => {
         const columnAppearance = columnAppearances[property.key] ?? appearance;

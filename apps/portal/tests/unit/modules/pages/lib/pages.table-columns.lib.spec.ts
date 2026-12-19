@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
   clampTableColumnWidth,
+  doesTitleColumnFillTheRest,
   isTableColumnFrozen,
   listTableColumnKeys,
   readTableColumnOffsets,
@@ -20,6 +21,22 @@ describe('readTableColumnWidth', () => {
 
   it('gives the name column more room than the rest, because it is the one being read', () => {
     expect(readTableColumnWidth({}, 'title')).toBeGreaterThan(readTableColumnWidth({}, 'status'));
+  });
+});
+
+describe('doesTitleColumnFillTheRest', () => {
+  it('lets the name column take the room that is left until somebody gives it a width', () => {
+    expect(doesTitleColumnFillTheRest({}, 0, false)).toBe(true);
+    expect(doesTitleColumnFillTheRest({ status: 240 }, 1, false)).toBe(true);
+  });
+
+  it('keeps the width somebody gave it, and the one being dragged', () => {
+    expect(doesTitleColumnFillTheRest({ title: 400 }, 0, false)).toBe(false);
+    expect(doesTitleColumnFillTheRest({}, 0, true)).toBe(false);
+  });
+
+  it('stays fixed when freezing the second column needs to know the width of the first', () => {
+    expect(doesTitleColumnFillTheRest({}, 2, false)).toBe(false);
   });
 });
 
