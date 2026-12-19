@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org/). The rules for choosing a number are in `AGENTS.md`.
 
+## Unreleased
+
+### Fixed
+
+- The page that is open lists its child pages in the sidebar as soon as it loads, without closing and reopening it
+  (#53).
+
 ## 1.1.0
 
 ### Added

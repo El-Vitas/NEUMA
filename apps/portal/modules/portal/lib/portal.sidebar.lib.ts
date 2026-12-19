@@ -70,6 +70,16 @@ export const shouldLoadPortalSidebarChildren = (
   pageId: string,
 ): boolean => !expandedPageIds.has(pageId) && !pages.some((page) => page.parentId === pageId);
 
+/** The open page starts expanded, so nothing presses its chevron and its children would never be asked for. */
+export const shouldLoadPortalSidebarOpenPageChildren = (
+  pages: readonly PortalSidebarPage[],
+  selectedPageId: string | null,
+): boolean => {
+  if (selectedPageId === null) return false;
+  const selectedPage = pages.find((page) => page.id === selectedPageId);
+  return selectedPage?.hasChildren === true && !pages.some((page) => page.parentId === selectedPageId);
+};
+
 export const getPortalSidebarSelectedPageId = (
   pathname: string,
   pages: readonly PortalSidebarPage[],
