@@ -1,10 +1,13 @@
 name: CI
 
+# A change is tested once, in its pull request, before it is merged. A push to develop only runs the quick check, as
+# a safety net for two pull requests that pass alone and clash once together. main gets no run of its own: it holds
+# exactly what the release pull request already tested.
 on:
   push:
-    branches: [develop, main]
+    branches: [develop]
   pull_request:
-    branches: [main]
+    branches: [develop, main]
   workflow_dispatch:
 
 permissions:
@@ -38,7 +41,7 @@ jobs:
 
   test-backend:
     name: Backend tests
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -84,7 +87,7 @@ jobs:
 
   test-portal:
     name: Portal and shared tests
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
