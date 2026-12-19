@@ -27,9 +27,6 @@
     "check": {
       "dependsOn": ["^build"]
     },
-    "check:ramless": {
-      "dependsOn": ["^build"]
-    },
     "format:ramless": {
       "dependsOn": []
     },

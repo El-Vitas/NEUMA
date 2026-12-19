@@ -1,6 +1,6 @@
 {
   "name": "@neuma/monorepo",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -16,7 +16,6 @@
     "format": "turbo run format",
     "check": "sherif && turbo run check",
     "format:ramless": "turbo run format:ramless --concurrency=1",
-    "check:ramless": "sherif && turbo run check:ramless --concurrency=1",
     "test:ramless": "turbo run test:ramless --concurrency=1",
     "sherif": "sherif",
     "jscpd": "jscpd",
@@ -27,7 +26,8 @@
     "rules:add": "bun packages/rules-cli/rules-cli.mjs add",
     "rules:dump": "bun packages/rules-cli/rules-cli.mjs dump",
     "rules:delete": "bun packages/rules-cli/rules-cli.mjs delete",
-    "rules:clean": "bun packages/rules-cli/clean-history.mjs"
+    "rules:clean": "bun packages/rules-cli/clean-history.mjs",
+    "formal:check": "bash formal/run-tlc.sh && bash formal/run-lean.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
@@ -41,7 +41,7 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-7": "npm:typescript@^7.0.2"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "overrides": {
     "postcss": "^8.5.10",
     "qs": "^6.15.2",

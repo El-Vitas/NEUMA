@@ -43,6 +43,12 @@ bun-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# lean
+.lake/
+
+# tla+ traces
+*_TTrace_*
+
 
 # Skills symlinks (IDEs auto-create these in each app)
 .claude/skills

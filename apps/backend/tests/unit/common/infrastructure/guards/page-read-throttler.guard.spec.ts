@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'bun:test';
-import type { FastifyRequest } from 'fastify';
+import type { NodeRequest } from '@nestjs/platform-node';
 import { PageReadThrottlerGuard } from '../../../../../src/common/infrastructure/guards/page-read-throttler.guard';
 import type { RequestUser } from '../../../../../src/common/types/auth.types';
 
 class GuardUnderTest extends PageReadThrottlerGuard {
-  askTracker(request: FastifyRequest & { user?: RequestUser }): Promise<string> {
+  askTracker(request: NodeRequest & { user?: RequestUser }): Promise<string> {
     return this.getTracker(request);
   }
 }
 
 const guard = Object.create(GuardUnderTest.prototype) as GuardUnderTest;
 
-const requestFrom = (userId: null | string, ip: string): FastifyRequest & { user?: RequestUser } =>
+const requestFrom = (userId: null | string, ip: string): NodeRequest & { user?: RequestUser } =>
   ({
     ip,
     ...(userId === null
       ? {}
       : { user: { data: null, payload: { email: 'quien@ejemplo.com', name: 'Quien', role: 'ADMIN', sub: userId } } }),
-  }) as FastifyRequest & { user?: RequestUser };
+  }) as NodeRequest & { user?: RequestUser };
 
 describe('page reads throttling', () => {
   it('counts reads against whoever asked, and two people behind one address apart', async () => {

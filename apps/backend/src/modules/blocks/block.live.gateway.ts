@@ -1,6 +1,6 @@
 import { type BeforeApplicationShutdown, Inject, Injectable } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
-import type { FastifyAdapter } from '@nestjs/platform-fastify';
+import type { NodeAdapter } from '@nestjs/platform-node';
 import { BlockLiveFanoutService } from './block.live.fanout.service';
 import { BlockLiveService } from './block.live.service';
 import { BLOCK_LIVE_SETTINGS } from './constants/block.live.constants';
@@ -15,9 +15,10 @@ import type { BlockLiveSettings } from './types/block.live.types';
 @Injectable()
 export class BlockLiveGateway implements BeforeApplicationShutdown {
   private presenceSweepTimer: ReturnType<typeof setInterval> | null = null;
+  private stopTransport: (() => void) | null = null;
 
   constructor(
-    private readonly httpAdapterHost: HttpAdapterHost<FastifyAdapter>,
+    private readonly httpAdapterHost: HttpAdapterHost<NodeAdapter>,
     private readonly blockLiveService: BlockLiveService,
     private readonly fanoutService: BlockLiveFanoutService,
     private readonly versionListener: BlockVersionListener,
@@ -25,7 +26,7 @@ export class BlockLiveGateway implements BeforeApplicationShutdown {
   ) {}
 
   async start(): Promise<void> {
-    await registerBlockLiveTransport(this.httpAdapterHost.httpAdapter.getInstance(), (socket) =>
+    this.stopTransport = registerBlockLiveTransport(this.httpAdapterHost.httpAdapter.getHttpServer(), (socket) =>
       this.blockLiveService.openConnection(socket),
     );
     await this.versionListener.start({
@@ -49,6 +50,8 @@ export class BlockLiveGateway implements BeforeApplicationShutdown {
     if (this.presenceSweepTimer !== null) clearInterval(this.presenceSweepTimer);
     this.presenceSweepTimer = null;
     await this.versionListener.stop();
+    this.stopTransport?.();
+    this.stopTransport = null;
     this.blockLiveService.closeEveryConnection();
     await this.fanoutService.drain();
   }

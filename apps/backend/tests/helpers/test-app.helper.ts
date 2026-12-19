@@ -1,11 +1,10 @@
 import type { Server } from 'node:http';
-import multipart from '@fastify/multipart';
 import { ValidationPipe } from '@nestjs/common';
-import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { Test, type TestingModule } from '@nestjs/testing';
 import type { Logger } from 'nestjs-pino';
 import { AppModule } from '@/app.module';
-import { MULTIPART_LIMITS } from '@/common/constants/storage.constants';
+import { configureHttpBodyLimits } from '@/common/config/http-body.config';
 import { GlobalExceptionFilter } from '@/common/infrastructure/filters/global.exception.filter';
 
 /* eslint-disable no-restricted-syntax */
@@ -22,7 +21,7 @@ const silentLogger = {
 } as unknown as Logger;
 
 export interface TestApp {
-  app: NestFastifyApplication;
+  app: NestNodeApplication;
   close: () => Promise<void>;
   get: <T>(token: abstract new (...args: never[]) => T) => T;
   getServer: () => Server;
@@ -34,12 +33,12 @@ export const bootstrapTestApp = async (): Promise<TestApp> => {
     imports: [AppModule],
   }).compile();
 
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
+  const app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter(), {
     bufferLogs: true,
   });
   app.useLogger(silentLogger);
   app.setGlobalPrefix('api/v1');
-  await app.register(multipart, { limits: MULTIPART_LIMITS });
+  configureHttpBodyLimits(app);
   app.useGlobalPipes(
     new ValidationPipe({
       forbidNonWhitelisted: true,
@@ -50,7 +49,6 @@ export const bootstrapTestApp = async (): Promise<TestApp> => {
   );
   app.useGlobalFilters(new GlobalExceptionFilter(silentLogger));
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
 
   return {
     app,

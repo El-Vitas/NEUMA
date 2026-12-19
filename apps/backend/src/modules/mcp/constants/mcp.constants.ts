@@ -4,6 +4,7 @@ export const MCP_PRINCIPAL_RESOLVER = Symbol('MCP_PRINCIPAL_RESOLVER');
 export const MCP_SERVER_DEPENDENCIES = Symbol('MCP_SERVER_DEPENDENCIES');
 
 export const MCP_ROUTE = 'mcp';
+export const MCP_HTTP_PATH = `/api/v1/${MCP_ROUTE}`;
 
 /** The call limit counts requests, so a batch of a thousand would count as one. */
 export const MCP_BATCH_REFUSED_MESSAGE = 'Send one call per request; several calls in one request are not accepted.';
@@ -17,7 +18,9 @@ export const MCP_WEB_REQUEST_ORIGIN = 'http://mcp.local';
 /** Client id reported to the SDK for personal-token callers. */
 export const MCP_ACCESS_TOKEN_CLIENT_ID = 'neuma-access-token';
 
-export const MCP_SERVER_INFO = { name: 'neuma', version: '1.1.0' } as const;
+export const MCP_DEFAULT_HTTP_METHOD = 'POST';
+
+export const MCP_SERVER_INFO = { name: 'neuma', version: '1.1.1' } as const;
 
 /** Renaming one breaks the configuration of anyone already using it. */
 export const MCP_TOOL_NAMES = {

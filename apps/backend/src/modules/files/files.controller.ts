@@ -1,15 +1,15 @@
 import { Controller, Delete, Get, Headers, Param, Post, Query, Res, UseGuards, UseInterceptors } from '@nestjs/common';
-import type { FastifyReply } from 'fastify';
+import type { NodeResponse } from '@nestjs/platform-node';
 import { User } from '../../common/infrastructure/decorators/user.decorator';
 import { JwtAuthGuard } from '../../common/infrastructure/guards/jwt.auth.guard';
 import { UploadThrottlerGuard } from '../../common/infrastructure/guards/upload-throttler.guard';
 import {
-  FastifyFileInterceptor,
-  UploadedFastifyFile,
-} from '../../common/infrastructure/interceptors/fastify-file.interceptor';
+  UploadedFileFromRequest,
+  UploadFileInterceptor,
+} from '../../common/infrastructure/interceptors/upload-file.interceptor';
 import { WorkspaceContextService } from '../../common/infrastructure/persistence/workspace-context.service';
 import type { TokenPayload } from '../../common/types/auth.types';
-import type { UploadedFile } from '../../common/types/fastify-file.types';
+import type { UploadedFile } from '../../common/types/upload-file.types';
 import { FILE_PARTIAL_CONTENT_STATUS, FILE_RANGE_NOT_SATISFIABLE_STATUS } from './constants/files.constants';
 import { describeFileDisposition, toUploadedFileAssetResponse } from './domain/files.domain';
 import type { FileAssetMetadata } from './domain/files.domain.types';
@@ -27,10 +27,10 @@ export class FilesController {
 
   @Post()
   @UseGuards(UploadThrottlerGuard)
-  @UseInterceptors(FastifyFileInterceptor)
+  @UseInterceptors(UploadFileInterceptor)
   async create(
     @Query() query: FileAssetQueryDto,
-    @UploadedFastifyFile() file: UploadedFile,
+    @UploadedFileFromRequest() file: UploadedFile,
     @User('payload') payload: TokenPayload,
   ): Promise<FileAssetMetadata> {
     const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
@@ -54,7 +54,7 @@ export class FilesController {
     @Param('assetId') assetId: string,
     @Headers('range') range: string | undefined,
     @User('payload') payload: TokenPayload,
-    @Res() response: FastifyReply,
+    @Res() response: NodeResponse,
   ): Promise<void> {
     const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
     const result = await this.filesService.download(assetId, workspace.id, payload.sub, payload.role);

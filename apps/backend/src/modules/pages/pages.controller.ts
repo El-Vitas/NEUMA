@@ -11,8 +11,8 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import type { NodeResponse } from '@nestjs/platform-node';
 import type { Result } from '@neuma/shared';
-import type { FastifyReply } from 'fastify';
 import { MutationId } from '../../common/infrastructure/decorators/mutation-id.decorator';
 import { User } from '../../common/infrastructure/decorators/user.decorator';
 import { BlockWriteThrottlerGuard } from '../../common/infrastructure/guards/block-write-throttler.guard';
@@ -271,7 +271,7 @@ export class PagesController {
     @Param('spaceId') spaceId: string,
     @Query() dto: ExportPagesQueryDto,
     @User('payload') payload: TokenPayload,
-    @Res({ passthrough: true }) response: FastifyReply,
+    @Res({ passthrough: true }) response: NodeResponse,
   ): Promise<Buffer | string> {
     const scope = readExportScope(dto.scope, dto.pageId ?? null, dto.pageIds ?? []);
     if (scope === null) {

@@ -116,7 +116,7 @@ The full list of what NEUMA must do, with what is already tested, lives in `docs
 flowchart LR
   person["Person in the portal<br/>Next.js, IndexedDB cache"] -->|REST and live channel| services
   agent["AI agent"] -->|MCP with a scoped token| services
-  subgraph backend["Backend: NestJS on Fastify and Bun"]
+  subgraph backend["Backend: NestJS on its Node adapter and Bun"]
     services["One set of services<br/>permissions, versions, audit"]
   end
   services --> db[("PostgreSQL 18<br/>blocks and full-text search")]
@@ -136,13 +136,13 @@ Every decision is written down as an ADR in `docs/architecture/adr/`, with the a
 - **Sessions can be revoked** ([ADR 018](docs/architecture/adr/018-revoke-sessions-with-a-token-version.md)). Signing out or changing the password ends every open session, through a version number on the account instead of a list of tokens.
 - **Each integration test run gets its own database** ([ADR 011](docs/architecture/adr/011-isolate-integration-tests-by-database.md)), so the tests run against a real PostgreSQL without stepping on each other.
 
-The conventions are enforced, not only written. Custom ESLint rules, GritQL plugins and dependency-cruiser check module boundaries and file layout. CI runs format, lint, types, the test suites and a gitleaks scan over the whole history, with actions pinned by SHA and images by digest.
+The conventions are enforced, not only written. Custom ESLint rules, GritQL plugins and dependency-cruiser check module boundaries and file layout. Property tests try thousands of inputs against the rules that must always hold, and TLA+ and Lean models in `formal/` check the parts where the order of events can lose data or a permission rule must hold for every input. CI runs format, lint, types, the test suites, the formal models and a gitleaks scan over the whole history, with actions pinned by SHA and images by digest.
 
 ## Structure
 
 | Workspace | What it is | Port |
 |---|---|---|
-| `apps/backend` | NestJS 11 API on Fastify and Bun, the MCP server and the editor's live channel | 3000 |
+| `apps/backend` | NestJS 12 API on its Node adapter and Bun, the MCP server and the editor's live channel | 3000 |
 | `apps/portal` | Next.js 16 (App Router), React 19 and Tailwind 4 | 3010 |
 | `packages/db` | Prisma ORM 8 contract, migrations and seed for PostgreSQL 18 | — |
 | `packages/shared` | Types, schemas and logic shared between backend and portal | — |
@@ -152,7 +152,8 @@ The conventions are enforced, not only written. Custom ESLint rules, GritQL plug
 
 ## Local development
 
-Requires Bun 1.4 and Docker or Podman for PostgreSQL.
+Requires Bun 1.5 and Docker or Podman for PostgreSQL. `bun run formal:check` also needs Java 11 or newer and
+[elan](https://github.com/leanprover/elan) (see `formal/README.md`).
 
 ```bash
 bun install
@@ -170,10 +171,18 @@ The seed creates three users, `admin@example.com`, `worker@example.com` and `cli
 
 ```bash
 bun run dev          # backend and portal in watch mode
-bun run check        # format, lint and types for the whole monorepo
-bun run check:ramless  # the same, one task at a time, for low-memory machines
-bun run test:ramless  # tests for all workspaces
+bun run check        # format, lint and types for the whole monorepo, about 10 seconds (bun check and bun lint)
+bun run test:ramless  # tests for all workspaces, one at a time, for low-memory machines
+                     # or per workspace: `bun run test` in apps/backend or apps/portal, `bun test` in packages/shared
+bun run formal:check # TLA+ and Lean models of the risky parts (formal/)
 bun run rules:query  # query the business rules
+```
+
+The backend integration tests run about a third faster against a throwaway PostgreSQL that skips disk flushes:
+
+```bash
+eval "$(bash docker/db/start-test-database.sh)"   # prints TEST_DATABASE_URL and TEST_DATABASE_ADMIN_URL
+cd apps/backend && bun run test
 ```
 
 ## With Docker

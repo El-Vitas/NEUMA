@@ -3,7 +3,7 @@
 import { canEditContent, type UserRole } from '@neuma/shared';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { usePathname } from '@/i18n/navigation';
 import { PagesChildrenQuestionDialog } from '@/modules/pages/components/pages.children.question.dialog';
@@ -19,6 +19,7 @@ import {
   getPortalSidebarSelectedPageId,
   handleSidebarPageTreeKeyDown,
   shouldLoadPortalSidebarChildren,
+  shouldLoadPortalSidebarOpenPageChildren,
 } from '@/modules/portal/lib/portal.sidebar.lib';
 import { summarizePortalSidebarSelectionOutcome } from '@/modules/portal/lib/portal.sidebar.selection.lib';
 import type {
@@ -82,6 +83,12 @@ export const SidebarPageTree = ({ id, onNavigate, role, selection, spaceId, tree
     expansionState.key === expansionKey
       ? expansionState.pageIds
       : new Set([...expansionState.pageIds, ...selectedPathIds]);
+
+  const openPageNeedsChildren = shouldLoadPortalSidebarOpenPageChildren(pages, selectedPageId);
+  const { loadChildren } = treeView;
+  useEffect(() => {
+    if (openPageNeedsChildren && selectedPageId !== null) loadChildren(selectedPageId);
+  }, [loadChildren, openPageNeedsChildren, selectedPageId]);
 
   const togglePage = (pageId: string): void => {
     if (shouldLoadPortalSidebarChildren(pages, expandedPageIds, pageId)) treeView.loadChildren(pageId);
