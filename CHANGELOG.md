@@ -18,7 +18,8 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 ### Changed
 
 - The backend tests hash passwords at the lowest bcrypt cost, since every seeded person costs a hash and a login. With
-  the faster test database, the suite runs in about 2 minutes instead of 5.- The formal models have their own workflow, which runs only when a model or the code it mirrors changes.
+  the faster test database, the suite runs in about 2 minutes instead of 5.
+- The formal models have their own workflow, which runs only when a model or the code it mirrors changes.
 - CI tests a change once, in its pull request to `develop` or `main`, before it is merged. A push to `develop` runs only
   the quick check, and `main` has no run of its own because it holds what the release pull request already tested.
   Before, the same code was tested three times per release and a pull request to `develop` was not tested at all.
