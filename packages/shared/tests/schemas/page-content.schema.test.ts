@@ -2,6 +2,7 @@ import { describe, expect, test as it } from 'bun:test';
 import {
   isPageLinkTarget,
   isPageWebAddress,
+  maximumPageContentNodes,
   maximumPageTextLength,
   PAGE_CONTENT_SCHEMA_VERSION,
   PAGE_DIAGRAM_FRAME_HEIGHT_LEAST,
@@ -656,7 +657,10 @@ describe('pageContentSchema', () => {
     ).toBe(false);
 
     const excessiveNodeDocument = {
-      content: Array.from({ length: 501 }, () => ({ content: [{ text: 'Node', type: 'text' }], type: 'paragraph' })),
+      content: Array.from({ length: maximumPageContentNodes }, () => ({
+        content: [{ text: 'Node', type: 'text' }],
+        type: 'paragraph',
+      })),
       schemaVersion: 1,
       type: 'doc',
     };
