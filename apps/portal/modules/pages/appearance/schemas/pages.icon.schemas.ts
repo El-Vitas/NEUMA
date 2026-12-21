@@ -1,5 +1,6 @@
 import { pageEmojiIconSchema, pageIconSchema, pageSymbolIconSchema } from '@neuma/shared';
 import { z } from 'zod';
+import { imageUploadFileSchema } from '../../attachments/schemas/pages.attachments.schemas';
 
 export { pageIconSchema };
 
@@ -15,7 +16,7 @@ export const pageIconSymbolInputSchema = pageIconLocatorSchema.extend({
 });
 
 export const pageIconImageUploadSchema = pageIconLocatorSchema.extend({
-  file: z.instanceof(File),
+  file: imageUploadFileSchema,
   previousAssetId: z.uuid().optional(),
 });
 

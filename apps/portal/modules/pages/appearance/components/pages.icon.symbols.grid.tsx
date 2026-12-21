@@ -8,6 +8,7 @@ import { PagesIconSymbol } from './pages.icon.symbol';
 
 interface IProps {
   readonly color: PageIconColor;
+  readonly disabled?: boolean;
   readonly names: readonly string[];
   readonly onChoose: (name: string) => void;
 }
@@ -16,7 +17,7 @@ interface IProps {
  * Each symbol is fetched when drawn, so the grid grows as its end is reached instead of requesting ~2000 files at once.
  * Render it with a key tied to the search so a new search resets the scroll depth.
  */
-export const PagesIconSymbolsGrid = ({ color, names, onChoose }: IProps) => {
+export const PagesIconSymbolsGrid = ({ color, disabled = false, names, onChoose }: IProps) => {
   const t = useTranslations('pages.icon');
   const [shownCount, setShownCount] = useState(PAGE_ICON_SYMBOL_GRID_STEP);
   const endRef = useRef<HTMLDivElement>(null);
@@ -40,7 +41,8 @@ export const PagesIconSymbolsGrid = ({ color, names, onChoose }: IProps) => {
         {names.slice(0, shownCount).map((name) => (
           <button
             aria-label={name}
-            className="hover:bg-muted focus-visible:ring-ring flex aspect-square min-h-11 w-full items-center justify-center text-base focus-visible:ring-2 focus-visible:outline-none"
+            className="hover:bg-muted focus-visible:ring-ring flex aspect-square min-h-11 w-full items-center justify-center text-base focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+            disabled={disabled}
             key={name}
             onClick={() => onChoose(name)}
             type="button"

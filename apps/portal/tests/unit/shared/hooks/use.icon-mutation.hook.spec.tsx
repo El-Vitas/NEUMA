@@ -34,9 +34,48 @@ describe('useIconMutation when the API refuses', () => {
     expect(await screen.findByText(en.errors.reasons.locked)).toBeDefined();
   });
 
-  it('keeps the permission message for any other refusal', async () => {
+  it('says there is no permission when the refusal is forbidden', async () => {
     await refuseWith('forbidden');
 
-    expect(await screen.findByText(en.pages.permissionError)).toBeDefined();
+    expect(await screen.findByText(en.errors.reasons.forbidden)).toBeDefined();
+  });
+
+  it('says the server could not be reached when the action rejects', async () => {
+    const { result } = renderHook(
+      () =>
+        useIconMutation(
+          () => undefined,
+          () => undefined,
+        ),
+      { wrapper: Providers },
+    );
+
+    await act(async () => {
+      result.current.runIconMutation(async () => Promise.reject(new Error('offline')));
+    });
+
+    expect(await screen.findByText(en.errors.reasons.offline)).toBeDefined();
+  });
+});
+
+describe('useIconMutation while the icon dialog stays open', () => {
+  it('reports the change without closing the dialog', async () => {
+    const changes: number[] = [];
+    const closes: number[] = [];
+    const { result } = renderHook(
+      () =>
+        useIconMutation(
+          () => changes.push(1),
+          () => closes.push(1),
+        ),
+      { wrapper: Providers },
+    );
+
+    await act(async () => {
+      result.current.runIconMutationKeepingOpen(async () => ({ data: { ok: true } }));
+    });
+
+    expect(changes).toHaveLength(1);
+    expect(closes).toHaveLength(0);
   });
 });

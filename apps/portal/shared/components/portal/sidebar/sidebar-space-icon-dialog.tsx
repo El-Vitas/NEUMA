@@ -21,17 +21,24 @@ interface IProps {
 /** Offers the page icons minus uploaded images, which are unreadable at text size. */
 export const SidebarSpaceIconDialog = ({ onChanged, onClose, space }: IProps) => {
   const t = useTranslations('navigation');
-  const { isPending, runIconMutation } = useIconMutation(onChanged, onClose);
+  const { isPending, runIconMutation, runIconMutationKeepingOpen } = useIconMutation(onChanged, onClose);
 
   if (space === null) return null;
 
-  const symbolColor: PageIconColor = space.icon !== null && space.icon.kind === 'symbol' ? space.icon.color : 'default';
+  const isSymbolIcon = space.icon !== null && space.icon.kind === 'symbol';
+  const symbolColor: PageIconColor = isSymbolIcon ? space.icon.color : 'default';
+  const symbolName = isSymbolIcon ? space.icon.name : null;
 
   const chooseEmoji = (value: string): void =>
     runIconMutation(() => setSpaceIconEmojiAction({ spaceId: space.id, value }));
 
   const chooseSymbol = (name: string, color: PageIconColor): void =>
     runIconMutation(() => setSpaceIconSymbolAction({ color, name, spaceId: space.id }));
+
+  const chooseSymbolColor = (color: PageIconColor): void => {
+    if (symbolName === null) return;
+    runIconMutationKeepingOpen(() => setSpaceIconSymbolAction({ color, name: symbolName, spaceId: space.id }));
+  };
 
   return (
     <Dialog onOpenChange={onClose} open>
@@ -42,6 +49,7 @@ export const SidebarSpaceIconDialog = ({ onChanged, onClose, space }: IProps) =>
         <PagesIconMenu
           hasIcon={space.icon !== null}
           isPending={isPending}
+          onChooseColor={chooseSymbolColor}
           onChooseEmoji={chooseEmoji}
           onChooseSymbol={chooseSymbol}
           onRandomEmoji={() => chooseEmoji(pickRandomPageEmojiIcon().value)}

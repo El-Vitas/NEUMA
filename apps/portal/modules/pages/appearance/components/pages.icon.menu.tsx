@@ -2,7 +2,7 @@
 
 import { ImageIcon, Shuffle, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { findPageIconEmojiOptions, findPageIconSymbolNames } from '../lib/pages.icon.lib';
 import type { PageIconColor } from '../types/pages.icon.types';
@@ -12,6 +12,7 @@ import { PagesIconSymbolsGrid } from './pages.icon.symbols.grid';
 interface IProps {
   readonly hasIcon: boolean;
   readonly isPending: boolean;
+  readonly onChooseColor: (color: PageIconColor) => void;
   readonly onChooseEmoji: (value: string) => void;
   readonly onChooseSymbol: (name: string, color: PageIconColor) => void;
   readonly onRandomEmoji: () => void;
@@ -25,6 +26,7 @@ interface IProps {
 export const PagesIconMenu = ({
   hasIcon,
   isPending,
+  onChooseColor,
   onChooseEmoji,
   onChooseSymbol,
   onRandomEmoji,
@@ -38,11 +40,17 @@ export const PagesIconMenu = ({
   const [tab, setTab] = useState('emoji');
   const [color, setColor] = useState<PageIconColor>(symbolColor);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const searchId = useId();
   const options = findPageIconEmojiOptions(query);
   const symbolNames = findPageIconSymbolNames(query);
 
   /** Random stays within the open tab: a symbol search should not yield an emoji. */
   const chooseAtRandom = (): void => (tab === 'emoji' ? onRandomEmoji() : onRandomSymbol(color));
+
+  const chooseColor = (nextColor: PageIconColor): void => {
+    setColor(nextColor);
+    onChooseColor(nextColor);
+  };
 
   return (
     <div className="w-full min-w-0 space-y-3">
@@ -56,12 +64,12 @@ export const PagesIconMenu = ({
           </TabsTrigger>
         </TabsList>
         <div className="mt-2 flex items-center gap-1">
-          <label className="sr-only" htmlFor="page-icon-search">
+          <label className="sr-only" htmlFor={searchId}>
             {t('search')}
           </label>
           <input
             className="border-border bg-background focus-visible:ring-ring min-w-0 flex-1 border p-2 text-sm outline-none focus-visible:ring-2"
-            id="page-icon-search"
+            id={searchId}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('search')}
             value={query}
@@ -76,7 +84,7 @@ export const PagesIconMenu = ({
           >
             <Shuffle aria-hidden="true" className="size-4" />
           </button>
-          <PagesIconColorPicker onChoose={setColor} selected={color} />
+          <PagesIconColorPicker disabled={isPending} onChoose={chooseColor} selected={color} />
         </div>
         <TabsContent value="emoji">
           {options.length === 0 ? (
@@ -89,7 +97,8 @@ export const PagesIconMenu = ({
               {options.map((entry) => (
                 <button
                   aria-label={entry.names[0] ?? entry.character}
-                  className="hover:bg-muted focus-visible:ring-ring flex aspect-square min-h-11 w-full items-center justify-center text-xl focus-visible:ring-2 focus-visible:outline-none"
+                  className="hover:bg-muted focus-visible:ring-ring flex aspect-square min-h-11 w-full items-center justify-center text-xl focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                  disabled={isPending}
                   key={entry.character}
                   onClick={() => onChooseEmoji(entry.character)}
                   type="button"
@@ -106,6 +115,7 @@ export const PagesIconMenu = ({
           ) : (
             <PagesIconSymbolsGrid
               color={color}
+              disabled={isPending}
               key={query}
               names={symbolNames}
               onChoose={(name) => onChooseSymbol(name, color)}
