@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
-    "prisma": "8.0.0-rc.43",
+    "prisma": "8.0.0-rc.45",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "yjs": "^13.6.33"
