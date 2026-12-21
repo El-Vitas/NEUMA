@@ -34,6 +34,7 @@ interface IProps {
   readonly blockSync?: readonly SyncedBlock[] | null;
   /** The blocks could not be read: the page opens read-only and says why. */
   readonly blockSyncFailed?: boolean;
+  readonly canManageAgentRules?: boolean;
   readonly canSeePageUsage?: boolean;
   readonly collectionSection?: ReactNode;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
@@ -63,6 +64,7 @@ export const PagesWorkspace = ({
   backlinks = EMPTY_PAGE_BACKLINKS,
   blockSync,
   blockSyncFailed = false,
+  canManageAgentRules = false,
   canSeePageUsage = false,
   collectionSection = null,
   embeddedCollections = EMPTY_PAGE_EMBEDDED_COLLECTIONS,
@@ -93,6 +95,7 @@ export const PagesWorkspace = ({
         backlinks={backlinks}
         blockSync={blockSync}
         canEdit={canEditPage(page) && !blockSyncFailed}
+        canManageAgentRules={canManageAgentRules}
         canSeeUsage={canSeePageUsage}
         collectionSection={collectionSection}
         currentUserDisplayName={currentUserDisplayName}
@@ -113,6 +116,7 @@ export const PagesWorkspace = ({
       {panelBundle !== null && (
         <PagesSidePanel
           bundle={panelBundle}
+          canManageAgentRules={canManageAgentRules}
           currentUserDisplayName={currentUserDisplayName}
           currentUserId={currentUserId}
           key={`${panelBundle.page.id}:${panelBundle.page.lifecycle}`}

@@ -60,6 +60,15 @@ const describeProperties = (page: FetchedPage): string => {
   return `Properties:\n${lines.join('\n')}`;
 };
 
+const describeRules = (page: FetchedPage): string => {
+  if (page.rules === undefined || page.rules.length === 0) return '';
+  const rules = page.rules.map(
+    (rule) =>
+      `### ${rule.title} (${rule.scope === 'space' ? 'whole space' : 'this page and its subpages'}, ${rule.id}, revision ${rule.revision}) ${rule.url}\n${rule.content}`,
+  );
+  return `Agent rules for this page (follow them while working here):\n${rules.join('\n\n')}`;
+};
+
 const describeComments = (page: FetchedPage): string => {
   if (page.comments === undefined || page.comments.length === 0) return '';
   const lines = page.comments.map(
@@ -76,6 +85,7 @@ const writePage = (page: FetchedPage): readonly string[] => [
   `# ${page.title}`,
   `Page ${page.id} · ${describePath(page)}\n${page.url}`,
   page.state === undefined ? '' : formatMcpPageState(page.state),
+  describeRules(page),
   describeProperties(page),
   page.markdown ?? '',
   describeNextPart(page),
@@ -86,6 +96,7 @@ const writePage = (page: FetchedPage): readonly string[] => [
 
 const writeBlock = (block: FetchedBlock, page: FetchedPage): readonly string[] => [
   `Block ${block.id} (${block.type}) in ${[describePath(page), ...block.section].join(' › ')}\n${block.url}`,
+  describeRules(page),
   block.markdown,
   `The whole page: ${page.url} (page ${page.id})`,
 ];

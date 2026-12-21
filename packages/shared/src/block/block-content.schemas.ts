@@ -38,6 +38,7 @@ import {
 } from '../schemas/page-content.schema.js';
 import { pageCoverValueSchema } from '../schemas/page-cover.schema.js';
 import { pageIconSchema } from '../schemas/page-icon.schema.js';
+import { AGENT_RULES_MAX_LENGTH, AGENT_RULES_SCOPE_VALUES } from '../constants/agent-rules.constants.js';
 import { PAGE_TITLE_MAX_LENGTH } from '../types/page.types.js';
 import { extractPlainText } from './block-text.lib.js';
 import { blockPlainTextSchema, blockRichTextSchema } from './block-text.schemas.js';
@@ -173,6 +174,8 @@ export const BLOCK_CONTENT_SCHEMAS = {
     format: z.object({ cover: pageCoverValueSchema.optional(), icon: pageIconSchema.optional() }).strict(),
     properties: z
       .object({
+        agentRules: z.string().trim().min(1).max(AGENT_RULES_MAX_LENGTH).optional(),
+        agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).optional(),
         defaultTemplateId: z.string().min(1).max(PAGE_BLOCK_ID_MAX_LENGTH).optional(),
         template: pageTemplateMarkerSchema.optional(),
         title: blockPlainTextSchema,

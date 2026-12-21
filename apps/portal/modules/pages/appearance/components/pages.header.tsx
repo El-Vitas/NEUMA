@@ -30,6 +30,7 @@ import { PagesHeaderLinkButton } from './pages.header.link.button';
 import { PagesIconField } from './pages.icon.field';
 
 interface IProps {
+  readonly agentRulesControl?: ReactNode;
   readonly appearance: PagesAppearanceResult;
   readonly canEdit: boolean;
   readonly content?: PageContent;
@@ -55,6 +56,7 @@ interface IProps {
 }
 
 export const PagesHeader = ({
+  agentRulesControl = null,
   appearance,
   canEdit,
   content,
@@ -99,6 +101,7 @@ export const PagesHeader = ({
           {lockToggle}
           {canEdit && cover !== undefined && <PagesCoverField controller={cover} />}
           {pageId !== null && <PagesInfoPanel content={content ?? createEmptyPageContent()} info={info} />}
+          {pageId !== null && agentRulesControl}
           {pageId !== null && usageControl}
           {pageId !== null && <PagesHistoryPanel canEdit={canEdit} pageId={pageId} spaceId={spaceId} />}
           <PagesAppearanceMenu

@@ -639,6 +639,20 @@
       "wordCount": "{count, plural, one {# palabra} other {# palabras}}",
       "characterCount": "{count, plural, one {# carácter} other {# caracteres}}"
     },
+    "agentRules": {
+      "title": "Reglas para agentes",
+      "help": "Los agentes que abren esta página por MCP reciben estas reglas como contexto. Las reglas más específicas van después de las de sus páginas superiores y su espacio.",
+      "label": "Reglas para agentes",
+      "placeholder": "Indica a los agentes cómo trabajar aquí...",
+      "scopeLabel": "Aplicar a",
+      "scopeSection": "Esta página y sus subpáginas",
+      "scopeSpace": "Todo el espacio",
+      "count": "{count}/{max} caracteres",
+      "save": "Guardar reglas",
+      "saving": "Guardando...",
+      "saved": "Reglas guardadas",
+      "error": "No se pudieron guardar las reglas."
+    },
     "icon": {
       "add": "Agregar un ícono",
       "chooseColor": "Elegir un color",

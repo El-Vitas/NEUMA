@@ -60,6 +60,7 @@ export const PAGE_API_ROUTES = {
   order: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/order`,
   owner: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/owner`,
   properties: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/properties`,
+  agentRules: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/agent-rules`,
   verification: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/verification`,
   assigned: '/api/v1/pages/assigned',
   moveDestinations: (pageId: string, query: string) =>

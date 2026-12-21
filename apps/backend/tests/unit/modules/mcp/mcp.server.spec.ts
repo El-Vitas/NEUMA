@@ -218,6 +218,7 @@ const createDependencies = (resolvedPrincipal: McpPrincipal | null = principal):
   outline,
   pagesService: {
     getAccessible: (pageId) => Promise.resolve(createPageReadResult(pageId === PAGE ? page : null)),
+    readAgentRules: () => Promise.resolve([]),
   },
   people: {
     listAssignableMembers: () => Promise.resolve([{ email: 'ana@example.com', id: 'u-1', name: 'Ana Pérez' }]),
@@ -265,7 +266,10 @@ const collectionWith = (properties: readonly McpColumn[]): McpCollectionService 
 
 const servingPage = (served: PageSummary, overrides: Partial<McpServerDependencies> = {}): McpServerDependencies => ({
   ...createDependencies(),
-  pagesService: { getAccessible: () => Promise.resolve(createPageReadResult(served)) },
+  pagesService: {
+    getAccessible: () => Promise.resolve(createPageReadResult(served)),
+    readAgentRules: () => Promise.resolve([]),
+  },
   ...overrides,
 });
 
@@ -644,10 +648,93 @@ describe('MCP fetch', () => {
     const unreadable = { ...page, content: { content: [], schemaVersion: 2, type: 'doc' } };
     const result = await fetchAddress(PAGE, {
       ...createDependencies(),
-      pagesService: { getAccessible: () => Promise.resolve(createPageReadResult(unreadable)) },
+      pagesService: {
+        getAccessible: () => Promise.resolve(createPageReadResult(unreadable)),
+        readAgentRules: () => Promise.resolve([]),
+      },
     });
 
     expect(result.content).toEqual([{ text: MCP_UNREADABLE_PAGE_MESSAGE, type: 'text' }]);
+  });
+});
+
+describe('MCP fetch — agent rules', () => {
+  const RULE_PAGE = '66666666-6666-4666-8666-666666666666';
+  const rules = 'Write in short paragraphs and cite sources.';
+  const dependenciesWithRules = (
+    ruleSets = [{ pageId: RULE_PAGE, rules, scope: 'section' as const, spaceId: SPACE, title: 'Writing rules' }],
+  ) => ({
+    ...createDependencies(),
+    outline: {
+      ...outline,
+      listReadable: (pageIds: readonly string[]) =>
+        Promise.resolve(
+          pageIds
+            .filter((id) => id === PAGE || id === RULE_PAGE)
+            .map((id) => ({ id, spaceId: SPACE, title: id === RULE_PAGE ? 'Writing rules' : 'Runbook' })),
+        ),
+    },
+    pagesService: {
+      ...createDependencies().pagesService,
+      readAgentRules: () => Promise.resolve(ruleSets),
+    },
+  });
+
+  it('hands the rules of the page with their origin and revision, and skips the ones acknowledged', async () => {
+    const client = await connectClient(dependenciesWithRules());
+    const first = await client.callTool({ arguments: { address: PAGE }, name: 'fetch' });
+    const rule = z
+      .object({
+        page: z.object({
+          rules: z.array(
+            z.object({
+              content: z.string(),
+              id: z.string(),
+              revision: z.string(),
+              scope: z.string(),
+              title: z.string(),
+            }),
+          ),
+        }),
+      })
+      .parse(first.structuredContent).page.rules[0];
+    expect(rule).toMatchObject({
+      content: rules,
+      id: RULE_PAGE,
+      scope: 'section',
+      title: 'Writing rules',
+    });
+    expect(textOf(first)).toContain('Writing rules');
+    expect(textOf(first)).toContain(rules);
+
+    const second = await client.callTool({
+      arguments: {
+        acknowledgedRules: [{ id: RULE_PAGE, revision: rule?.revision ?? '' }],
+        address: PAGE,
+      },
+      name: 'fetch',
+    });
+
+    expect(
+      z.object({ page: z.object({ rules: z.unknown().optional() }) }).parse(second.structuredContent).page.rules,
+    ).toBe(undefined);
+    expect(textOf(second)).not.toContain(rules);
+  });
+
+  it('sends the rules again when the agent names an old revision, and hides a rule page it cannot reach', async () => {
+    const client = await connectClient(dependenciesWithRules());
+    const stale = await client.callTool({
+      arguments: { acknowledgedRules: [{ id: RULE_PAGE, revision: 'old' }], address: PAGE },
+      name: 'fetch',
+    });
+    expect(textOf(stale)).toContain(rules);
+
+    const hidden = await connectClient({
+      ...dependenciesWithRules(),
+      outline: { ...outline, listReadable: () => Promise.resolve([]) },
+    });
+    const privateRule = await hidden.callTool({ arguments: { address: PAGE }, name: 'fetch' });
+    expect(textOf(privateRule)).not.toContain(rules);
   });
 });
 

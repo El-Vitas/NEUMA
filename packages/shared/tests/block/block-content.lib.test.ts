@@ -130,6 +130,27 @@ describe('block types', () => {
     expect(parseBlockContent('divider', {}, null).isOk()).toBe(true);
     expect(parseBlockContent('divider', {}, undefined).isOk()).toBe(true);
   });
+
+  it('accepts page agent rules with their scope and enforces the limit', () => {
+    const pageTitle = [{ insert: 'Plan' }];
+    const accepted = parseBlockContent(
+      BLOCK_TYPE.page,
+      { agentRules: '  Write in short paragraphs.  ', agentRulesScope: 'space', title: pageTitle },
+      {},
+    );
+    const tooLong = parseBlockContent(BLOCK_TYPE.page, { agentRules: 'a'.repeat(4001), title: pageTitle }, {});
+    const blanks = parseBlockContent(BLOCK_TYPE.page, { agentRules: '   ', title: pageTitle }, {});
+
+    expect(accepted.isOk()).toBe(true);
+    if (accepted.isOk()) {
+      expect(accepted.getValue().properties).toMatchObject({
+        agentRules: 'Write in short paragraphs.',
+        agentRulesScope: 'space',
+      });
+    }
+    expect(tooLong.isFail()).toBe(true);
+    expect(blanks.isFail()).toBe(true);
+  });
 });
 
 describe('parseBlockContent errors', () => {

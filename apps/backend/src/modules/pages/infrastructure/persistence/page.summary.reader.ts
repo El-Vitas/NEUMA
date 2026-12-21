@@ -5,7 +5,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { readBlockTitle } from '../../../../common/domain/block-access.domain';
 import { findLatestPageVersions } from '../../../../common/infrastructure/persistence/page-latest-version.lib';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
+import { readPageAgentRules, readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
 import type { PageContentBlock } from '../../domain/page.block.domain.types';
 import { buildPageDocument } from '../../domain/page.document.domain';
 import { pageStoredJsonSchema } from '../../schemas/page.block.schemas';
@@ -91,7 +91,9 @@ export class PageSummaryReader {
     const content = parts.contents.get(block.id) ?? [];
     const lastEdit = findLastEdit(block, content);
     const document = buildPageDocument(block, content);
+    const agentRules = readPageAgentRules(block.properties);
     return {
+      ...(agentRules === null ? {} : { agentRules: agentRules.text, agentRulesScope: agentRules.scope }),
       canEdit: canEditBlock(access.role),
       content: document.isOk() ? pageStoredJsonSchema.parse(document.getValue()) : null,
       cover: readPageCover(block.format),

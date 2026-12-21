@@ -106,6 +106,8 @@ const createRepository = (): PageRepositoryContract => ({
   setDefaultTemplate: () => Promise.resolve(page),
   setOwner: () => Promise.resolve(page),
   setVerification: () => Promise.resolve(page),
+  readAgentRules: () => Promise.resolve([]),
+  updateAgentRules: () => Promise.resolve(page),
   updateCover: () => Promise.resolve(page),
   updateIcon: () => Promise.resolve(page),
 });

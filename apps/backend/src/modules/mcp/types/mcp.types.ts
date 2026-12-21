@@ -3,6 +3,7 @@ import type { AgentActionOutcome } from '@neuma/db';
 import type {
   AccessTokenPermission,
   AccessTokenPlace,
+  AgentRulesScope,
   PageContent,
   PageDocumentNodeShape,
   PageFormulaCellError,
@@ -17,9 +18,11 @@ import type { AccessTokenPlaceReader, AccessTokenPrincipal } from '../../../comm
 import type { PageBlockSearchReader, SearchReader, SearchTokenScope } from '../../../common/types/search.types';
 import type { MCP_CALL_OUTCOMES, MCP_REFUSAL_REASONS } from '../constants/mcp.constants';
 import type {
+  fetchInputSchema,
   fetchOutputSchema,
   listPagesInputSchema,
   listPagesOutputSchema,
+  mcpAgentRuleSchema,
   searchInputSchema,
   searchOutputSchema,
 } from '../schemas/mcp.schemas';
@@ -39,6 +42,9 @@ import type { McpTemplateService } from './mcp.templates.types';
 export type McpSearchInput = z.infer<typeof searchInputSchema>;
 export type McpSearchOutput = z.infer<typeof searchOutputSchema>;
 export type McpFetchOutput = z.infer<typeof fetchOutputSchema>;
+export type McpFetchInput = z.infer<typeof fetchInputSchema>;
+export type McpAgentRule = z.infer<typeof mcpAgentRuleSchema>;
+export type McpAgentRuleAcknowledgement = NonNullable<McpFetchInput['acknowledgedRules']>[number];
 export type McpFetchedPage = McpFetchOutput['page'];
 export type McpFetchedBlock = NonNullable<McpFetchOutput['block']>;
 export type McpFetchedProperty = NonNullable<McpFetchedPage['properties']>[number];
@@ -311,6 +317,14 @@ export interface McpGrantPlace {
   readonly place: AccessTokenPlace;
 }
 
+export interface McpPageAgentRuleSet {
+  readonly pageId: string;
+  readonly rules: string;
+  readonly scope: AgentRulesScope;
+  readonly spaceId: string;
+  readonly title: string;
+}
+
 export interface McpPageReader {
   readonly getAccessible: (
     pageId: string,
@@ -318,6 +332,12 @@ export interface McpPageReader {
     userId: string,
     role: UserRole,
   ) => Promise<McpPageReadResult>;
+  readonly readAgentRules: (
+    pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly McpPageAgentRuleSet[]>;
 }
 
 export interface McpServerDependencies {

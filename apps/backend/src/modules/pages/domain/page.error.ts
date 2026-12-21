@@ -197,3 +197,12 @@ export class PageOwnerInvalidError extends DomainError {
     super('Page owner must be an active member of the workspace');
   }
 }
+
+export class PageAgentRulesValidationError extends DomainError {
+  public readonly code = 'PAGE_AGENT_RULES_INVALID';
+  public readonly httpStatus = 400;
+
+  constructor(details: string) {
+    super('Page agent rules are invalid', details);
+  }
+}

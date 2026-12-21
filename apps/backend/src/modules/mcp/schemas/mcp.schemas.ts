@@ -1,4 +1,9 @@
-import { PAGE_VERIFICATION_STATUSES, SPACE_VISIBILITY_VALUES } from '@neuma/shared';
+import {
+  AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_SCOPE_VALUES,
+  PAGE_VERIFICATION_STATUSES,
+  SPACE_VISIBILITY_VALUES,
+} from '@neuma/shared';
 import { z } from 'zod';
 
 import {
@@ -15,6 +20,9 @@ import {
   MCP_FETCH_BACKLINK_LIMIT,
   MCP_FETCH_CHILD_LIMIT,
   MCP_FETCH_COMMENT_LIMIT,
+  MCP_FETCH_RULE_ACK_LIMIT,
+  MCP_FETCH_RULE_LIMIT,
+  MCP_FETCH_RULE_REVISION_MAX_LENGTH,
   MCP_LISTED_PAGE_LIMIT,
   MCP_LISTED_PAGE_PART_DEFAULT,
   MCP_LISTED_PAGE_PART_MAX,
@@ -143,9 +151,28 @@ export const searchOutputSchema = z.object({
   pages: z.array(mcpPageHitSchema).max(MCP_SEARCH_PAGE_TITLE_LIMIT),
 });
 
+const agentRuleAcknowledgementSchema = z.object({
+  id: idSchema,
+  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
+});
+
 export const fetchInputSchema = z.object({
+  acknowledgedRules: z
+    .array(agentRuleAcknowledgementSchema)
+    .max(MCP_FETCH_RULE_ACK_LIMIT)
+    .optional()
+    .describe('Agent rules you already have, by their id and revision: fetch leaves out the ones you name.'),
   cursor: buildMcpOffsetCursorSchema('To read the next part of a long page: the cursor the previous part returned.'),
   address: buildMcpAddressSchema('A Neuma link to a page or block, or a page id, or a block id.'),
+});
+
+export const mcpAgentRuleSchema = z.object({
+  content: z.string().max(AGENT_RULES_MAX_LENGTH),
+  id: idSchema,
+  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
+  scope: z.enum(AGENT_RULES_SCOPE_VALUES),
+  title: titleSchema,
+  url: urlSchema,
 });
 
 const mcpPathStepSchema = z.object({ id: idSchema.nullable(), title: titleSchema });
@@ -176,6 +203,7 @@ const mcpFetchedPageSchema = z.object({
   nextCursor: z.string().optional(),
   path: z.array(mcpPathStepSchema).max(MCP_PATH_MAX_DEPTH),
   properties: mcpRowPropertiesSchema,
+  rules: z.array(mcpAgentRuleSchema).max(MCP_FETCH_RULE_LIMIT).optional(),
   spaceId: idSchema,
   state: mcpPageStateSchema.optional(),
   title: titleSchema,

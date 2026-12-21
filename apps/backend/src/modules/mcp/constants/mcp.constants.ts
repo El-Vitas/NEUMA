@@ -348,6 +348,7 @@ export const MCP_SERVER_INSTRUCTION_LINES: readonly string[] = [
   'To find information, start with search: it returns the exact blocks that match, with their page and section.',
   'To open something, use fetch with a Neuma link, a page id or a block id.',
   'Pages come back as Markdown; the comment before each block carries its id. To browse, use list_spaces and list_pages.',
+  'A page, its ancestors or its space can carry agent rules for how to work there; fetch returns them with their origin and a revision. Pass the ids and revisions you already have in acknowledgedRules so they are not sent again, and omit one to receive it again.',
   'If your token can write pages, read the page with fetch first to get its block ids, then write with insert_blocks, update_block, move_blocks or delete_blocks; create_page makes a new page. Write each block by what it means: a table as a table, code or a diagram drawn with spaces as a code_block.',
   'Diagrams are Mermaid, any kind, and can show product logos and icons (never emojis in their place): find their names with search_diagram_icons before drawing.',
   'Besides text, a page holds columns side by side, link cards, videos from YouTube, Vimeo, Loom or Figma, and blocks synced from another page: write them as blocks too.',

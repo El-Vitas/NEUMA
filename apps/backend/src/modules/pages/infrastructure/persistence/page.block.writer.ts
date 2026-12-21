@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PageLifecycle } from '@neuma/db';
 import {
   givePageBlocksTheirIds,
+  type PageAgentRules,
   type PageContent,
   type PageCoverValue,
   type PageIcon,
@@ -23,6 +24,7 @@ import { listDocumentBlockIds, rewriteDocumentIds } from '../../domain/page.docu
 import { collectDescendantIds } from '../../domain/page.domain';
 import { PageLifecycleError, PageVersionConflictError } from '../../domain/page.error';
 import {
+  buildAgentRulesOperation,
   buildCoverOperation,
   buildCreatePageOperations,
   buildDefaultTemplateOperation,
@@ -140,6 +142,18 @@ export class PageBlockWriter {
     role: PageViewer['role'],
   ): Promise<PageSummary | null> {
     return this.changePage(pageId, toViewer(workspaceId, userId, role), () => [buildIconOperation(pageId, icon)]);
+  }
+
+  async updateAgentRules(
+    pageId: string,
+    rules: PageAgentRules | null,
+    userId: string,
+    workspaceId: string,
+    role: PageViewer['role'],
+  ): Promise<PageSummary | null> {
+    return this.changePage(pageId, toViewer(workspaceId, userId, role), () => [
+      buildAgentRulesOperation(pageId, rules),
+    ]);
   }
 
   async updateCover(
