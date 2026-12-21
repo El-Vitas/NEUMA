@@ -599,6 +599,7 @@ export {
   isPageWebAddress,
   maximumBookmarkTextLength,
   maximumFormulaLatexLength,
+  maximumPageContentNodes,
   maximumPageTextLength,
   maximumTableColumns,
   maximumTableRows,

@@ -3,7 +3,8 @@ import { isOneOf } from '../value-list.lib.js';
 
 export const PAGE_CONTENT_SCHEMA_VERSION = 1;
 const maximumPageContentDepth = 10;
-export const maximumPageContentNodes = 500;
+/** Every node can be a block, so the live editor has to load at least this many plus the page. */
+export const maximumPageContentNodes = 10_000;
 export const minimumHeadingLevel = 1;
 export const maximumHeadingLevel = 3;
 export const maximumOrderedListOrder = 1000;
@@ -861,7 +862,7 @@ const countPageContentNodes = (nodes: readonly PageContentNode[], depth: number)
         nodes: totals.nodes + childTotals.nodes + 1,
       };
     },
-    { depth, nodes: nodes.length },
+    { depth, nodes: 0 },
   );
 };
 
@@ -1021,7 +1022,8 @@ export const pageContentSchema = z
       context.addIssue({ code: 'custom', message: 'Page content exceeds the maximum depth', path: ['content'] });
     }
     if (totals.nodes > maximumPageContentNodes) {
-      context.addIssue({ code: 'custom', message: 'Page content exceeds the maximum node count', path: ['content'] });
+      const message = `Page content has ${String(totals.nodes)} nodes and the limit is ${String(maximumPageContentNodes)}`;
+      context.addIssue({ code: 'custom', message, path: ['content'] });
     }
     document.content.forEach((node, index) => {
       validatePageNodeNesting(node, ['content', index], context);
