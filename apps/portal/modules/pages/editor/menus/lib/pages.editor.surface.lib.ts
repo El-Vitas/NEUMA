@@ -9,10 +9,6 @@ import { isPageEditorBlockDragActive } from '../../blocks/lib/pages.editor.block
 import { readPageEditorBlockId } from '../../blocks/lib/pages.editor.block-link.lib';
 import { readPageEditorBlockRequest } from '../../blocks/lib/pages.editor.block-menu.lib';
 import { listPageEditorBlockConversions } from '../../blocks/lib/pages.editor.convert.lib';
-import {
-  SELECTION_TOOLBAR_ESTIMATED_HEIGHT_PX,
-  SELECTION_TOOLBAR_ESTIMATED_WIDTH_PX,
-} from '../../constants/pages.editor.constants';
 import { readPageBlockAlignment } from '../../lib/pages.editor.align.lib';
 import { computeSelectionToolbarPlacement } from '../../lib/pages.editor.lib';
 import { readPageFileDisplay } from '../../media/lib/pages.editor.file.display.lib';
@@ -33,6 +29,7 @@ import type {
   PageEditorSpot,
   PageEditorSurfaceRect,
   PageEditorSurfaceState,
+  PageEditorToolbarSize,
 } from '../types/pages.editor.surface.types';
 import { readPageShapeTarget } from './pages.editor.page-shape.lib';
 
@@ -65,6 +62,7 @@ const readToolbarPosition = (
   view: EditorView,
   state: EditorState,
   surfaceRect: PageEditorSurfaceRect,
+  toolbarSize: PageEditorToolbarSize,
 ): PageEditorSpot | null => {
   const isBlockBusy = isPageEditorBlockDragActive(state) || readPageEditorBlockRequest(state) !== null;
   if (isBlockBusy || state.selection.empty) return null;
@@ -72,8 +70,8 @@ const readToolbarPosition = (
     selectionEndCoords: view.coordsAtPos(state.selection.to),
     selectionStartCoords: view.coordsAtPos(state.selection.from),
     surfaceRect,
-    toolbarHeight: SELECTION_TOOLBAR_ESTIMATED_HEIGHT_PX,
-    toolbarWidth: SELECTION_TOOLBAR_ESTIMATED_WIDTH_PX,
+    toolbarHeight: toolbarSize.height,
+    toolbarWidth: toolbarSize.width,
   });
   return { left: placement.left, top: placement.top };
 };
@@ -108,6 +106,7 @@ export const readPageEditorSurface = (
   view: EditorView,
   state: EditorState,
   surfaceRect: PageEditorSurfaceRect | null,
+  toolbarSize: PageEditorToolbarSize,
 ): PageEditorSurfaceState => ({
   blockId: readPageEditorBlockId(state),
   commentBlockId: readCommentBlockId(state),
@@ -128,5 +127,5 @@ export const readPageEditorSurface = (
   menuPosition: surfaceRect === null ? null : readMenuPosition(view, state, surfaceRect),
   request: readPageEditorBlockRequest(state),
   selectedBlockCount: countSelectedBlocks(state.selection),
-  toolbarPosition: surfaceRect === null ? null : readToolbarPosition(view, state, surfaceRect),
+  toolbarPosition: surfaceRect === null ? null : readToolbarPosition(view, state, surfaceRect, toolbarSize),
 });

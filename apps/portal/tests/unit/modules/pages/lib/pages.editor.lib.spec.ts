@@ -236,6 +236,21 @@ describe('computeSelectionToolbarPlacement', () => {
 
     expect(placement.left).toBe(surfaceRect.width - 220 - 8);
   });
+
+  it('puts the toolbar below a selection near the top of the viewport when the surface is scrolled above it', () => {
+    const selectionCoords = { bottom: 40, left: 140, right: 260, top: 20 };
+
+    const placement = computeSelectionToolbarPlacement({
+      selectionEndCoords: selectionCoords,
+      selectionStartCoords: selectionCoords,
+      surfaceRect: { left: 100, top: -100, width: 800 },
+      toolbarHeight: 44,
+      toolbarWidth: 220,
+    });
+
+    expect(placement.placement).toBe('below');
+    expect(placement.top).toBe(148);
+  });
 });
 
 describe('what of the writing the page is able to keep', () => {

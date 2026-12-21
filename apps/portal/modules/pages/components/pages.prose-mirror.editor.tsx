@@ -64,7 +64,13 @@ import { PagesEditorCollaborationStatus } from '../editor/components/pages.edito
 import { PagesEditorPagePickerDialog } from '../editor/components/pages.editor.page-picker.dialog';
 import { PagesEditorToolbar } from '../editor/components/pages.editor.toolbar';
 import { PagesEditorViewPickerDialog } from '../editor/components/pages.editor.view-picker.dialog';
-import { PAGE_EDITOR_COMMANDS, PAGE_EDITOR_SURFACE_CLASS_NAME } from '../editor/constants/pages.editor.constants';
+import {
+  PAGE_EDITOR_BLOCK_SELECTION_CLICK_COUNT,
+  PAGE_EDITOR_COMMANDS,
+  PAGE_EDITOR_SURFACE_CLASS_NAME,
+  SELECTION_TOOLBAR_ESTIMATED_HEIGHT_PX,
+  SELECTION_TOOLBAR_ESTIMATED_WIDTH_PX,
+} from '../editor/constants/pages.editor.constants';
 import { isTheWritingStillInHand } from '../editor/lib/pages.editor.attention.lib';
 import { appendParagraphAtEnd } from '../editor/lib/pages.editor.commands';
 import { buildPageEditorLabels } from '../editor/lib/pages.editor.labels.lib';
@@ -93,7 +99,11 @@ import { describeEditorWithTriggerMenu } from '../editor/menus/lib/pages.editor.
 import { keepPageEditorSurfaceIfSame, readPageEditorSurface } from '../editor/menus/lib/pages.editor.surface.lib';
 import type { PageDestination } from '../editor/menus/types/pages.editor.destination.types';
 import type { PageEditorPageShape } from '../editor/menus/types/pages.editor.page-shape.types';
-import type { PageEditorSurfaceRect, PageEditorSurfaceState } from '../editor/menus/types/pages.editor.surface.types';
+import type {
+  PageEditorSurfaceRect,
+  PageEditorSurfaceState,
+  PageEditorToolbarSize,
+} from '../editor/menus/types/pages.editor.surface.types';
 import { usePagesEditorCollectionEmbedding } from '../editor/structure/hooks/use.pages.editor.collection-embedding';
 import { usePagesEditorCollectionHosts } from '../editor/structure/hooks/use.pages.editor.collection-hosts';
 import {
@@ -120,6 +130,7 @@ import {
   readTheLinkInHand,
   readTheLinkUnderPointer,
 } from '../editor/text/lib/pages.editor.link.lib';
+import { selectEnclosingBlock } from '../editor/text/lib/pages.editor.selection.lib';
 import { createPageTextColorCommand } from '../editor/text/lib/pages.editor.text-color.lib';
 import type { PageEditorLinkAtHand } from '../editor/text/types/pages.editor.link.types';
 import type { PagesEditorBlockCollaboration } from '../editor/types/pages.editor.block-binding.types';
@@ -230,6 +241,10 @@ export const PagesProseMirrorEditor = forwardRef(
 
     const editorHostRef = useRef<HTMLDivElement>(null);
     const surfaceRef = useRef<HTMLDivElement>(null);
+    const toolbarSizeRef = useRef<PageEditorToolbarSize>({
+      height: SELECTION_TOOLBAR_ESTIMATED_HEIGHT_PX,
+      width: SELECTION_TOOLBAR_ESTIMATED_WIDTH_PX,
+    });
     const editorViewRef = useRef<EditorView | null>(null);
     const embedding = usePagesEditorCollectionEmbedding({
       editorViewRef,
@@ -254,11 +269,11 @@ export const PagesProseMirrorEditor = forwardRef(
 
     const uploadDroppedFile = useCallback(
       (event: DragEvent<HTMLDivElement>): void => {
+        const droppedFile = event.dataTransfer.files[0];
+        if (droppedFile === undefined) return;
         event.preventDefault();
         event.stopPropagation();
         if (!canEdit || pageId === null) return;
-        const droppedFile = event.dataTransfer.files[0];
-        if (droppedFile === undefined) return;
         uploadAttachmentRef.current(droppedFile);
       },
       [canEdit, pageId],
@@ -437,7 +452,7 @@ export const PagesProseMirrorEditor = forwardRef(
           rememberTriggerMenuPosition(
             trigger === null ? null : computeMenuPosition(editorView, selection.from, selection.from),
           );
-          const next = readPageEditorSurface(editorView, nextState, readSurfaceRect());
+          const next = readPageEditorSurface(editorView, nextState, readSurfaceRect(), toolbarSizeRef.current);
           setSurface((previous) => keepPageEditorSurfaceIfSame(previous, next));
         },
         editable: () => !isPageEditorReadOnly(canEdit),
@@ -453,7 +468,13 @@ export const PagesProseMirrorEditor = forwardRef(
             return false;
           },
           // Handled here, not at the clicked node, so a page mention is followed like a plain link.
-          click: (_view, event) => {
+          click: (view, event) => {
+            if (event.detail >= PAGE_EDITOR_BLOCK_SELECTION_CLICK_COUNT) {
+              if (selectEnclosingBlock(view.state, view.dispatch)) {
+                event.preventDefault();
+                return true;
+              }
+            }
             const followed = event.target instanceof Element ? event.target.closest('a') : null;
             const href = followed?.getAttribute('href') ?? null;
             if (href === null || !isWithinThePages(href)) return false;
@@ -510,6 +531,36 @@ export const PagesProseMirrorEditor = forwardRef(
       updateEditorTrigger,
       uploadPastedFile,
     ]);
+
+    const isSelectionToolbarShown =
+      canEdit &&
+      isWritingInHand &&
+      linkInHand === null &&
+      linkUnderPointer === null &&
+      surface.toolbarPosition !== null;
+
+    const attachSelectionToolbar = useCallback(
+      (toolbar: HTMLDivElement | null): (() => void) | undefined => {
+        if (toolbar === null) return;
+        const measure = (): void => {
+          const rect = toolbar.getBoundingClientRect();
+          if (rect.height <= 0 || rect.width <= 0) return;
+          const previous = toolbarSizeRef.current;
+          if (previous.height === rect.height && previous.width === rect.width) return;
+          toolbarSizeRef.current = { height: rect.height, width: rect.width };
+          const editorView = editorViewRef.current;
+          if (editorView === null) return;
+          const next = readPageEditorSurface(editorView, editorView.state, readSurfaceRect(), toolbarSizeRef.current);
+          setSurface((previousSurface) => keepPageEditorSurfaceIfSame(previousSurface, next));
+        };
+        measure();
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(toolbar);
+        return () => observer.disconnect();
+      },
+      [readSurfaceRect],
+    );
 
     const pressTheButtonRef = useRef((at: number): void => {
       const editorView = editorViewRef.current;
@@ -968,46 +1019,43 @@ export const PagesProseMirrorEditor = forwardRef(
             outcome={preview.outcome}
           />
           {/* Only one floating element at a time: a bar and a bubble over the same words overlap. */}
-          {canEdit &&
-            isWritingInHand &&
-            linkInHand === null &&
-            linkUnderPointer === null &&
-            surface.toolbarPosition !== null && (
-              <div
-                className="absolute z-30"
-                style={{ left: `${surface.toolbarPosition.left}px`, top: `${surface.toolbarPosition.top}px` }}
-              >
-                <PagesEditorToolbar
-                  colors={surface.textColors}
-                  commands={PAGE_EDITOR_COMMANDS}
-                  conversions={surface.conversions}
-                  marksInUse={surface.marksInUse}
-                  onColor={(kind, color) => blockActions.runCommand(createPageTextColorCommand(kind, color))}
-                  onComment={() => {
-                    const editorView = editorViewRef.current;
-                    if (editorView === null) return;
-                    openPageEditorFragmentComments(editorView);
-                  }}
-                  onConvert={(targetId) => {
-                    const editorView = editorViewRef.current;
-                    if (editorView === null) return;
-                    createPageEditorBlockConversionCommand(targetId)(editorView.state, editorView.dispatch);
-                    editorView.focus();
-                  }}
-                  onDismiss={() => {
-                    const editorView = editorViewRef.current;
-                    if (editorView === null) return;
-                    dismissSelectionToolbar(editorView);
-                  }}
-                  onRunCommand={(command) => {
-                    const editorView = editorViewRef.current;
-                    if (editorView === null) return;
-                    runPageEditorCommand(editorView, command);
-                    editorView.focus();
-                  }}
-                />
-              </div>
-            )}
+          {isSelectionToolbarShown && surface.toolbarPosition !== null && (
+            <div
+              className="absolute z-30"
+              ref={attachSelectionToolbar}
+              style={{ left: `${surface.toolbarPosition.left}px`, top: `${surface.toolbarPosition.top}px` }}
+            >
+              <PagesEditorToolbar
+                colors={surface.textColors}
+                commands={PAGE_EDITOR_COMMANDS}
+                conversions={surface.conversions}
+                marksInUse={surface.marksInUse}
+                onColor={(kind, color) => blockActions.runCommand(createPageTextColorCommand(kind, color))}
+                onComment={() => {
+                  const editorView = editorViewRef.current;
+                  if (editorView === null) return;
+                  openPageEditorFragmentComments(editorView);
+                }}
+                onConvert={(targetId) => {
+                  const editorView = editorViewRef.current;
+                  if (editorView === null) return;
+                  createPageEditorBlockConversionCommand(targetId)(editorView.state, editorView.dispatch);
+                  editorView.focus();
+                }}
+                onDismiss={() => {
+                  const editorView = editorViewRef.current;
+                  if (editorView === null) return;
+                  dismissSelectionToolbar(editorView);
+                }}
+                onRunCommand={(command) => {
+                  const editorView = editorViewRef.current;
+                  if (editorView === null) return;
+                  runPageEditorCommand(editorView, command);
+                  editorView.focus();
+                }}
+              />
+            </div>
+          )}
           {canEdit && (
             <PagesEditorBlockActions
               blockAlign={surface.blockAlign}

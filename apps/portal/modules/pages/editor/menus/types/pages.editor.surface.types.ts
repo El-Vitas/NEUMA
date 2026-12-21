@@ -17,6 +17,11 @@ export interface PageEditorSurfaceRect {
   readonly width: number;
 }
 
+export interface PageEditorToolbarSize {
+  readonly height: number;
+  readonly width: number;
+}
+
 export interface PageEditorCollectionHost {
   readonly element: HTMLElement;
   /** Unique per spot: the same collection may be shown twice on a page. */

@@ -93,7 +93,7 @@ export const computeSelectionToolbarPlacement = (parameters: {
   const selectionRight = Math.max(selectionStartCoords.right, selectionEndCoords.right);
   const selectionCenterX = (selectionLeft + selectionRight) / 2;
 
-  const spaceAboveSelection = selectionTop - surfaceRect.top;
+  const spaceAboveSelection = selectionTop - Math.max(surfaceRect.top, 0);
   const placement: 'above' | 'below' =
     spaceAboveSelection >= toolbarHeight + SELECTION_TOOLBAR_VERTICAL_GAP_PX ? 'above' : 'below';
   const top =
