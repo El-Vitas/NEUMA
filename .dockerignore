@@ -68,6 +68,8 @@ deploy
 docs
 **/*.md
 !README.md
+# The in-app manual is read from these files.
+!apps/portal/content/docs/**/*.md
 
 # Editor / agent / OS noise
 .vscode
