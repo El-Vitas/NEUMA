@@ -1,12 +1,13 @@
 import { pageCoverValueSchema } from '@neuma/shared';
 import { z } from 'zod';
+import { imageUploadFileSchema } from '../../attachments/schemas/pages.attachments.schemas';
 
 export { pageCoverValueSchema };
 
 export const pageCoverLocatorSchema = z.object({ pageId: z.string().min(1), spaceId: z.string().min(1) });
 
 export const pageCoverImageUploadSchema = pageCoverLocatorSchema.extend({
-  file: z.instanceof(File),
+  file: imageUploadFileSchema,
   previousAssetId: z.uuid().optional(),
 });
 

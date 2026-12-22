@@ -27,18 +27,25 @@ interface IProps {
 
 export const SidebarPageIconDialog = ({ onChanged, onClose, page, spaceId }: IProps) => {
   const t = useTranslations('pages');
-  const { isPending, runIconMutation } = useIconMutation(onChanged, onClose);
+  const { isPending, runIconMutation, runIconMutationKeepingOpen } = useIconMutation(onChanged, onClose);
 
   if (page === null) return null;
 
   const previousAssetId = page.icon !== null && isPageImageIcon(page.icon) ? page.icon.assetId : undefined;
-  const symbolColor: PageIconColor = page.icon !== null && isPageSymbolIcon(page.icon) ? page.icon.color : 'default';
+  const isSymbolIcon = page.icon !== null && isPageSymbolIcon(page.icon);
+  const symbolColor: PageIconColor = isSymbolIcon ? page.icon.color : 'default';
+  const symbolName = isSymbolIcon ? page.icon.name : null;
 
   const chooseEmoji = (value: string): void =>
     runIconMutation(() => setPageIconEmojiAction({ pageId: page.id, spaceId, value }));
 
   const chooseSymbol = (name: string, color: PageIconColor): void =>
     runIconMutation(() => setPageIconSymbolAction({ color, name, pageId: page.id, spaceId }));
+
+  const chooseSymbolColor = (color: PageIconColor): void => {
+    if (symbolName === null) return;
+    runIconMutationKeepingOpen(() => setPageIconSymbolAction({ color, name: symbolName, pageId: page.id, spaceId }));
+  };
 
   return (
     <Dialog onOpenChange={onClose} open>
@@ -49,6 +56,7 @@ export const SidebarPageIconDialog = ({ onChanged, onClose, page, spaceId }: IPr
         <PagesIconMenu
           hasIcon={page.icon !== null}
           isPending={isPending}
+          onChooseColor={chooseSymbolColor}
           onChooseEmoji={chooseEmoji}
           onChooseSymbol={chooseSymbol}
           onRandomEmoji={() => chooseEmoji(pickRandomPageEmojiIcon().value)}

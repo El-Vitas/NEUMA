@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { ATTACHMENT_MIME_TYPE_SET, MAX_ATTACHMENT_SIZE } from '../constants/pages.attachments.constants';
+import {
+  ATTACHMENT_MIME_TYPE_SET,
+  IMAGE_ATTACHMENT_MIME_TYPE_PREFIX,
+  MAX_ATTACHMENT_SIZE,
+} from '../constants/pages.attachments.constants';
 
 export const attachmentIdSchema = z.uuid();
 
@@ -18,3 +22,11 @@ export const attachmentUploadSchema = z.object({
     .refine((file) => ATTACHMENT_MIME_TYPE_SET.has(file.type), 'Invalid file type'),
   pageId: attachmentIdSchema,
 });
+
+export const imageUploadFileSchema = z
+  .instanceof(File)
+  .refine((file) => file.size > 0 && file.size <= MAX_ATTACHMENT_SIZE, 'Invalid file size')
+  .refine(
+    (file) => file.type.startsWith(IMAGE_ATTACHMENT_MIME_TYPE_PREFIX) && ATTACHMENT_MIME_TYPE_SET.has(file.type),
+    'Invalid image type',
+  );

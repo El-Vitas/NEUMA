@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { PageIconGlyph } from '@/shared/components/portal/page-icon-glyph';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
-import { hasActionError, isActionSuccess, readActionFailureReason } from '@/shared/lib/action-result';
+import { callAction, hasActionError, isActionSuccess, readActionFailureReason } from '@/shared/lib/action-result';
 import type { PageSummary } from '../../types/pages.types';
 import {
   isPageImageIcon,
@@ -35,13 +35,17 @@ interface IProps {
 
 export const PagesIconField = ({ canEdit, icon, onIconChange, pageId, spaceId, title }: IProps) => {
   const t = useTranslations('pages.icon');
+  const tPages = useTranslations('pages');
   const tErrors = useTranslations('errors');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const previousAssetId = icon !== null && isPageImageIcon(icon) ? icon.assetId : undefined;
-  const symbolColor: PageIconColor = icon !== null && isPageSymbolIcon(icon) ? icon.color : 'default';
-  const accessibleLabel = icon === null ? t('add') : t('label', { name: title.length > 0 ? title : t('add') });
+  const isSymbolIcon = icon !== null && isPageSymbolIcon(icon);
+  const symbolColor: PageIconColor = isSymbolIcon ? icon.color : 'default';
+  const symbolName = isSymbolIcon ? icon.name : null;
+  const accessibleLabel =
+    icon === null ? t('add') : t('label', { name: title.length > 0 ? title : tPages('untitled') });
 
   const reportFailure = (result: unknown): void => {
     if (!hasActionError(result)) return;
@@ -56,9 +60,13 @@ export const PagesIconField = ({ canEdit, icon, onIconChange, pageId, spaceId, t
     reportFailure(result);
   };
 
+  const applyIconMutation = (mutate: () => Promise<unknown>): void => {
+    startTransition(async () => applyResult(await callAction(mutate)));
+  };
+
   const runIconMutation = (mutate: () => Promise<unknown>): void => {
     setIsMenuOpen(false);
-    startTransition(async () => applyResult(await mutate()));
+    applyIconMutation(mutate);
   };
 
   const chooseEmoji = (value: string): void =>
@@ -66,6 +74,11 @@ export const PagesIconField = ({ canEdit, icon, onIconChange, pageId, spaceId, t
 
   const chooseSymbol = (name: string, color: PageIconColor): void =>
     runIconMutation(() => setPageIconSymbolAction({ color, name, pageId, spaceId }));
+
+  const chooseSymbolColor = (color: PageIconColor): void => {
+    if (symbolName === null) return;
+    applyIconMutation(() => setPageIconSymbolAction({ color, name: symbolName, pageId, spaceId }));
+  };
 
   const chooseRandomEmoji = (): void => chooseEmoji(pickRandomPageEmojiIcon().value);
 
@@ -76,7 +89,7 @@ export const PagesIconField = ({ canEdit, icon, onIconChange, pageId, spaceId, t
 
   const removeIcon = (): void => runIconMutation(() => removePageIconAction({ pageId, previousAssetId, spaceId }));
 
-  if (!canEdit) return <PagesIconDisplay icon={icon} label={accessibleLabel} />;
+  if (!canEdit) return icon === null ? null : <PagesIconDisplay icon={icon} label={accessibleLabel} />;
 
   return (
     <div>
@@ -100,6 +113,7 @@ export const PagesIconField = ({ canEdit, icon, onIconChange, pageId, spaceId, t
           <PagesIconMenu
             hasIcon={icon !== null}
             isPending={isPending}
+            onChooseColor={chooseSymbolColor}
             onChooseEmoji={chooseEmoji}
             onChooseSymbol={chooseSymbol}
             onRandomEmoji={chooseRandomEmoji}

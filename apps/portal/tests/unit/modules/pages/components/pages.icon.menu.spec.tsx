@@ -2,15 +2,24 @@ import { describe, expect, it } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { PagesIconMenu } from '@/modules/pages/appearance/components/pages.icon.menu';
+import type { PageIconColor } from '@/modules/pages/appearance/types/pages.icon.types';
 import en from '../../../../../messages/en.json';
 
 const renderMenu = (overrides: Partial<Parameters<typeof PagesIconMenu>[0]> = {}) => {
-  const calls = { emoji: [] as string[], randomEmoji: 0, randomSymbol: 0, remove: 0, uploaded: [] as File[] };
+  const calls = {
+    colors: [] as PageIconColor[],
+    emoji: [] as string[],
+    randomEmoji: 0,
+    randomSymbol: 0,
+    remove: 0,
+    uploaded: [] as File[],
+  };
   render(
     <NextIntlClientProvider locale="en" messages={en}>
       <PagesIconMenu
         hasIcon={false}
         isPending={false}
+        onChooseColor={(color) => calls.colors.push(color)}
         onChooseEmoji={(value) => calls.emoji.push(value)}
         onChooseSymbol={() => undefined}
         onRandomEmoji={() => {
@@ -48,6 +57,15 @@ describe('PagesIconMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: /rocket/ }));
 
     expect(calls.emoji).toEqual(['🚀']);
+  });
+
+  it('reports the chosen color so the current symbol can change it', () => {
+    const calls = renderMenu();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a colour' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Blue' }));
+
+    expect(calls.colors).toEqual(['blue']);
   });
 
   it('takes chance from whichever drawer is open, asking for an emoji while the emoji tab is', () => {
@@ -103,5 +121,10 @@ describe('PagesIconMenu', () => {
     expect(screen.getByRole('button', { name: 'Upload an image' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'Random icon' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'Remove icon' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Choose a colour' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('group', { name: 'Choose an emoji' }).querySelector('button')).toHaveProperty(
+      'disabled',
+      true,
+    );
   });
 });

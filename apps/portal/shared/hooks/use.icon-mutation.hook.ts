@@ -3,25 +3,28 @@
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
-import { isActionSuccess, isLockedActionFailure } from '@/shared/lib/action-result';
+import { callAction, isActionSuccess, readActionFailureReason } from '@/shared/lib/action-result';
 import type { IconMutationResult } from '@/shared/types/icon-mutation.types';
 
 export const useIconMutation = (onChanged: () => void, onClose: () => void): IconMutationResult => {
-  const t = useTranslations('pages');
   const tErrors = useTranslations('errors');
   const [isPending, startTransition] = useTransition();
 
-  const runIconMutation = (mutate: () => Promise<unknown>): void => {
+  const applyIconMutation = (mutate: () => Promise<unknown>, closeAfterChange: boolean): void => {
     startTransition(async () => {
-      const result = await mutate();
+      const result = await callAction(mutate);
       if (!isActionSuccess(result)) {
-        toast.error(isLockedActionFailure(result) ? tErrors('reasons.locked') : t('permissionError'));
+        toast.error(tErrors(`reasons.${readActionFailureReason(result)}`));
         return;
       }
       onChanged();
-      onClose();
+      if (closeAfterChange) onClose();
     });
   };
 
-  return { isPending, runIconMutation };
+  const runIconMutation = (mutate: () => Promise<unknown>): void => applyIconMutation(mutate, true);
+
+  const runIconMutationKeepingOpen = (mutate: () => Promise<unknown>): void => applyIconMutation(mutate, false);
+
+  return { isPending, runIconMutation, runIconMutationKeepingOpen };
 };
