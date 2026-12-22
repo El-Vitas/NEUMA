@@ -73,6 +73,8 @@ export const SELECTION_TOOLBAR_VERTICAL_GAP_PX = 8;
 
 export const SELECTION_TOOLBAR_HORIZONTAL_MARGIN_PX = 8;
 
+export const PAGE_EDITOR_BLOCK_SELECTION_CLICK_COUNT = 3;
+
 export const PAGE_EDITOR_SURFACE_CLASS_NAME = [
   'relative',
   '[&_.ProseMirror]:min-h-96 [&_.ProseMirror]:w-full [&_.ProseMirror]:text-foreground [&_.ProseMirror]:outline-none',

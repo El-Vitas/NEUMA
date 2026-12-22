@@ -82,6 +82,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
+    "fast-check": "^5.0.1",
     "msw": "^3.0.11",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",

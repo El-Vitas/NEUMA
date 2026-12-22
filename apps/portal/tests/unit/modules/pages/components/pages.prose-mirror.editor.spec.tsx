@@ -1,7 +1,8 @@
 import { describe, expect, it, mock } from 'bun:test';
+import type { PageContent } from '@neuma/shared';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { Command } from 'prosemirror-state';
+import { type Command, NodeSelection, type Selection } from 'prosemirror-state';
 import { createRef } from 'react';
 import en from '../../../../../messages/en.json';
 
@@ -193,6 +194,27 @@ describe('PagesProseMirrorEditor runCommand', () => {
     fireEvent.drop(editorSurface, { dataTransfer: { files: [droppedFile] } });
 
     await waitFor(() => expect(uploadedAttachments).toHaveLength(1));
+  });
+
+  it('lets a drop that carries no file reach the editor so text and blocks can move', () => {
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <PagesProseMirrorEditor
+          canEdit
+          content={createEmptyPageContent()}
+          onContentChange={() => undefined}
+          pageId="22222222-2222-4222-8222-222222222222"
+          spaceId="space-1"
+        />
+      </NextIntlClientProvider>,
+    );
+    const editorSurface = container.querySelector('.ProseMirror');
+    expect(editorSurface).not.toBeNull();
+    if (editorSurface === null) return;
+
+    const wasNotCancelled = fireEvent.drop(editorSurface, { dataTransfer: { files: [] } });
+
+    expect(wasNotCancelled).toBe(true);
   });
 
   it('prevents the browser default when a file is dropped on a read-only editor', () => {
@@ -467,5 +489,51 @@ describe('PagesProseMirrorEditor content notifications', () => {
     await Promise.resolve();
 
     expect(reportedChanges.length).toBe(changesAfterMount);
+  });
+});
+
+describe('PagesProseMirrorEditor block selection gesture', () => {
+  const content: PageContent = {
+    content: [{ content: [{ text: 'Whole block', type: 'text' }], type: 'paragraph' }],
+    schemaVersion: 1,
+    type: 'doc',
+  };
+
+  const renderWithSelection = (onSelectionChange: (selection: Selection) => void) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <PagesDiscussionsProvider value={noDiscussions}>
+          <PagesProseMirrorEditor
+            canEdit
+            content={content}
+            onContentChange={() => undefined}
+            onSelectionChange={onSelectionChange}
+            pageId="page-1"
+            spaceId="space-1"
+          />
+        </PagesDiscussionsProvider>
+      </NextIntlClientProvider>,
+    );
+
+  it('selects the whole block when the text is clicked three times', () => {
+    const selections: Selection[] = [];
+    renderWithSelection((selection) => selections.push(selection));
+    const editor = document.querySelector('.ProseMirror');
+    if (editor === null) throw new Error('editor not rendered');
+
+    fireEvent.click(editor, { detail: 3 });
+
+    expect(selections.at(-1)).toBeInstanceOf(NodeSelection);
+  });
+
+  it('leaves double click to pick the word instead of selecting the block', () => {
+    const selections: Selection[] = [];
+    renderWithSelection((selection) => selections.push(selection));
+    const editor = document.querySelector('.ProseMirror');
+    if (editor === null) throw new Error('editor not rendered');
+
+    fireEvent.click(editor, { detail: 2 });
+
+    expect(selections.some((selection) => selection instanceof NodeSelection)).toBe(false);
   });
 });
