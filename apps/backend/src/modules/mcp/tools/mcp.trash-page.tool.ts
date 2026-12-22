@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { openMcpPage, readMcpPageId, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { describeMcpManagedPage, formatMcpManagedPageText, requireMcpWholeTree } from '../lib/mcp.page-management.lib';
 import { readMcpActor } from '../lib/mcp.tool.lib';
@@ -16,6 +17,7 @@ const trashPage = async (
   const opened = await openMcpPage(dependencies, call, readMcpPageId(input.page), ACCESS_TOKEN_PERMISSIONS.pagesTrash);
   const pageId = opened.page.id;
   await requireMcpWholeTree(dependencies, call, pageId, ACCESS_TOKEN_PERMISSIONS.pagesTrash);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId }], input.ruleRevisions);
   const onPage = { ...readMcpActor(call), pageId };
   const preview = requireMcpSuccess(await dependencies.pages.previewTrashCascade(onPage));
   const request = {

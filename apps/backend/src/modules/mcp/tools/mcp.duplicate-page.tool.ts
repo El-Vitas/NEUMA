@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
 import { openMcpPage, readMcpPageId, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { describeMcpManagedPage, formatMcpManagedPageText, requireMcpWholeTree } from '../lib/mcp.page-management.lib';
@@ -26,6 +27,7 @@ const duplicatePage = async (
   await requireMcpRowChangeAllowed(dependencies, call, { parentId: page.parentId, place: beside });
   const withChildren = input.withChildren === true;
   if (withChildren) await requireMcpWholeTree(dependencies, call, page.id, ACCESS_TOKEN_PERMISSIONS.pagesRead);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: page.id }], input.ruleRevisions);
   const request = { blockIds: [], detail: { withChildren }, pageId: page.id, tool: MCP_TOOL_NAMES.duplicatePage };
   const copy = await record(
     request,

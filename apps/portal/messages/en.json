@@ -639,6 +639,20 @@
       "wordCount": "{count, plural, one {# word} other {# words}}",
       "characterCount": "{count, plural, one {# character} other {# characters}}"
     },
+    "agentRules": {
+      "title": "Agent rules",
+      "help": "Agents that open this page through MCP receive these rules as context. More specific rules come after those of their ancestors and space.",
+      "label": "Rules for agents",
+      "placeholder": "Tell agents how to work here...",
+      "scopeLabel": "Apply to",
+      "scopeSection": "This page and its subpages",
+      "scopeSpace": "The whole space",
+      "count": "{count}/{max} characters",
+      "save": "Save rules",
+      "saving": "Saving...",
+      "saved": "Rules saved",
+      "error": "Could not save the rules."
+    },
     "icon": {
       "add": "Add an icon",
       "chooseColor": "Choose a colour",

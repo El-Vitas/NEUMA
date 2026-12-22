@@ -25,6 +25,7 @@ import { buildZipArchive } from '../../common/utils/zip.utils';
 import { EXPORT_ARCHIVE_MEDIA_TYPE, EXPORT_MARKDOWN_MEDIA_TYPE } from './constants/pages.constants';
 import { PageAccessDeniedError, type PageLifecycleError } from './domain/page.error';
 import { readExportScope } from './domain/page-export.domain';
+import { SetPageAgentRulesDto } from './dto/page.agent-rules.dto';
 import { UpdatePageCoverDto } from './dto/page.cover.update.dto';
 import { CreatePageDto } from './dto/page.create.dto';
 import { DuplicatePageDto } from './dto/page.duplicate.dto';
@@ -200,6 +201,28 @@ export class PagesController {
   ) {
     const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
     const result = await this.pagesService.setOwner(pageId, dto.ownerId, payload.sub, workspace.id, payload.role);
+    if (result.isFail()) {
+      throw result.getError();
+    }
+    return result.getValue();
+  }
+
+  @Patch(':pageId/agent-rules')
+  @UseGuards(JwtAuthGuard)
+  async setAgentRules(
+    @Param('pageId') pageId: string,
+    @Body() dto: SetPageAgentRulesDto,
+    @User('payload') payload: TokenPayload,
+  ) {
+    const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
+    const result = await this.pagesService.setAgentRules(
+      pageId,
+      dto.agentRules,
+      dto.agentRulesScope,
+      payload.sub,
+      workspace.id,
+      payload.role,
+    );
     if (result.isFail()) {
       throw result.getError();
     }

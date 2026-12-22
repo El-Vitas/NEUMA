@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { and, type NeumaTransaction, PageLifecycle } from '@neuma/db';
-import { BLOCK_TYPE, blockPermissionsSchema, isPageTemplate } from '@neuma/shared';
+import { AGENT_RULES_SCOPE, BLOCK_TYPE, blockPermissionsSchema, isPageTemplate } from '@neuma/shared';
 import { buildSpaceVisibilityFilter } from '../../../../common/infrastructure/persistence/space.visibility.filter';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { buildSqlTextList } from '../../../../prisma/prisma.sql.lib';
@@ -50,6 +50,54 @@ export class PageBlockReader {
       .where({ spaceId, type: BLOCK_TYPE.page })
       .all();
     return keepListed(rows, options).map(toStoredPageBlock);
+  }
+
+  /** Active pages of the space that carry whole-space agent rules, without reading every other page's columns. */
+  async readSpaceAgentRulePageBlocks(spaceId: string): Promise<StoredPageBlock[]> {
+    const { columns } = this.prisma.tables.Block;
+    const rows = await this.prisma.runner.query(
+      this.prisma.sql`
+      SELECT to_jsonb("children") AS "children", "createdAt", "createdById", "editedAt", "editedById", "format", "id",
+        "lifecycle"::text AS "lifecycle", "lockedAt", "ownerId", "parentId", "permissions", "properties",
+        "purgeAfter", "spaceId", "trashedAt", "verificationExpiresAt", "verifiedAt", "verifiedById", "version"
+      FROM "Block"
+      WHERE "spaceId" = ${spaceId} AND "type" = ${BLOCK_TYPE.page}
+        AND "lifecycle"::text = ${PageLifecycle.ACTIVE}
+        AND "properties"->>'agentRulesScope' = ${AGENT_RULES_SCOPE.space}
+        AND jsonb_typeof("properties"->'agentRules') = 'string'
+    `
+        .returnsRow({
+          children: 'pg/jsonb@1',
+          createdAt: columns.createdAt,
+          createdById: columns.createdById,
+          editedAt: columns.editedAt,
+          editedById: columns.editedById,
+          format: columns.format,
+          id: columns.id,
+          lifecycle: 'pg/text@1',
+          lockedAt: columns.lockedAt,
+          ownerId: columns.ownerId,
+          parentId: columns.parentId,
+          permissions: columns.permissions,
+          properties: columns.properties,
+          purgeAfter: columns.purgeAfter,
+          spaceId: columns.spaceId,
+          trashedAt: columns.trashedAt,
+          verificationExpiresAt: columns.verificationExpiresAt,
+          verifiedAt: columns.verifiedAt,
+          verifiedById: columns.verifiedById,
+          version: columns.version,
+        })
+        .build(),
+    );
+    return rows.map((row) =>
+      toStoredPageBlock({
+        ...row,
+        children: pageChildrenSchema.parse(row.children),
+        lifecycle: row.lifecycle === PageLifecycle.TRASHED ? PageLifecycle.TRASHED : PageLifecycle.ACTIVE,
+        permissions: blockPermissionsSchema.parse(row.permissions),
+      }),
+    );
   }
 
   /** The pages that sit directly under any of the pages named. */

@@ -6,7 +6,7 @@ import {
   MCP_TITLE_MAX_LENGTH,
 } from '../constants/mcp.limits.constants';
 import { cellValuesSchema, collectionSchema, outputPropertySchema } from './mcp.collections.schemas';
-import { mcpRequestIdShape } from './mcp.common.schemas';
+import { mcpRequestIdShape, mcpRuleRevisionsShape } from './mcp.common.schemas';
 
 const templateReferenceSchema = z
   .string()
@@ -71,12 +71,14 @@ export const saveTemplateInputSchema = z.object({
       'Columns to fill when a row is made: "@today" in a date column puts the day of creation, "@me" in a person column puts whoever creates the row. By column (key or name). When you update a template, this replaces all its variables. A column in variables is not in properties.',
     ),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const deleteTemplateInputSchema = z.object({
   collection: collectionSchema,
   template: templateReferenceSchema,
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const deleteTemplateOutputSchema = z.object({ deleted: z.boolean(), title: z.string() });

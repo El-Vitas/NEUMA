@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { formatMcpCollectionText } from '../lib/mcp.collection-output.lib';
 import {
   describeMcpCollectionAsSeen,
@@ -42,6 +43,7 @@ const deleteView = async (
     pageId: collection.id,
     tool: MCP_TOOL_NAMES.deleteView,
   };
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: collection.id }], input.ruleRevisions);
   const saved = await record(request, () => removeView(dependencies, call, collection, input));
   return describeMcpCollectionAsSeen(dependencies.portalUrl, call, saved);
 };

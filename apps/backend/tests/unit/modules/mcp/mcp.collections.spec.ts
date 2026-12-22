@@ -507,6 +507,8 @@ const connect = async (
         const found = pages.get(pageId);
         return Promise.resolve(found === undefined ? Result.fail(new Error('No page')) : Result.ok(found));
       },
+      readAgentRules: () => Promise.resolve([]),
+      readSpaceAgentRules: () => Promise.resolve([]),
     },
     people: {
       listAssignableMembers: () =>

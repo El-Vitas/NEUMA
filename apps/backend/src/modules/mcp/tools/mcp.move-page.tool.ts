@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
 import { openMcpPage, readMcpPageId, requireMcpSuccess, resolveMcpCreationPlace } from '../lib/mcp.page-access.lib';
 import { describeMcpManagedPage, formatMcpManagedPageText, requireMcpWholeTree } from '../lib/mcp.page-management.lib';
@@ -26,6 +27,15 @@ const movePage = async (
     requireMcpRowChangeAllowed(dependencies, call, { parentId: destination.parentId, place: destination.parentPlace }),
   ]);
   await requireMcpWholeTree(dependencies, call, page.id, ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(
+    dependencies,
+    call,
+    [
+      { pageId: page.id },
+      destination.parentId === null ? { spaceId: destination.spaceId } : { pageId: destination.parentId },
+    ],
+    input.ruleRevisions,
+  );
   const request = {
     blockIds: [],
     detail: { parentId: destination.parentId, spaceId: destination.spaceId },

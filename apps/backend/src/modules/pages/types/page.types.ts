@@ -1,5 +1,14 @@
 import type { JsonValue, PageLifecycle } from '@neuma/db';
-import type { PageContent, PageCoverValue, PageIcon, PageTemplateMarker, Result, UserRole } from '@neuma/shared';
+import type {
+  AgentRulesScope,
+  PageAgentRules,
+  PageContent,
+  PageCoverValue,
+  PageIcon,
+  PageTemplateMarker,
+  Result,
+  UserRole,
+} from '@neuma/shared';
 import type { SchemaPropertyValues } from '../../../common/domain/schema.domain.types';
 import { PAGE_DELETE_FOREVER_OUTCOMES, PAGE_RESTORE_VERSION_OUTCOME } from '../constants/pages.constants';
 import type { PageBlockOperation } from '../domain/page.block.domain.types';
@@ -135,7 +144,17 @@ export interface UpdatePagePropertiesInput {
   readonly workspaceId: string;
 }
 
+export interface PageAgentRuleSet {
+  readonly pageId: string;
+  readonly rules: string;
+  readonly scope: AgentRulesScope;
+  readonly spaceId: string;
+  readonly title: string;
+}
+
 export interface PageSummary {
+  readonly agentRules?: string | null;
+  readonly agentRulesScope?: AgentRulesScope | null;
   /** True when the viewer's role on the page is the one the write path asks for; lock and trash are shown apart. */
   readonly canEdit: boolean;
   readonly content: JsonValue;
@@ -499,6 +518,26 @@ export interface PageRepositoryContract {
     pageId: string,
     verified: boolean,
     expiresAt: Date | null,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ) => Promise<PageSummary | null>;
+  readonly countSpaceAgentRules: (spaceId: string, excludingPageId: string) => Promise<number>;
+  readonly readAgentRules: (
+    pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly PageAgentRuleSet[]>;
+  readonly readSpaceAgentRules: (
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly PageAgentRuleSet[]>;
+  readonly updateAgentRules: (
+    pageId: string,
+    rules: PageAgentRules | null,
     userId: string,
     workspaceId: string,
     role: UserRole,

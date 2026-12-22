@@ -4,6 +4,7 @@ import type { BlockOperation } from '@/modules/blocks/domain/block.transaction.d
 import { parseTrustedBlockOperations } from '@/modules/blocks/utils/block.operation.utils';
 import type { PageContentBlock, PageContentSnapshot } from '@/modules/pages/domain/page.block.domain.types';
 import {
+  buildAgentRulesOperation,
   buildCreatePageOperations,
   buildLifecycleOperation,
   buildLockOperation,
@@ -135,6 +136,20 @@ describe('the operations on the columns of a page', () => {
   it('writes the title as a rich text entry and an empty title as an empty list', () => {
     expect(buildTitleOperation(PAGE_ID, 'Nuevo').args).toEqual([{ insert: 'Nuevo' }]);
     expect(buildTitleOperation(PAGE_ID, '').args).toEqual([]);
+  });
+
+  it('writes and clears the agent rules with their scope on the page block', () => {
+    expect(buildAgentRulesOperation(PAGE_ID, { scope: 'space', text: 'Cite sources.' })).toMatchObject({
+      args: { agentRules: 'Cite sources.', agentRulesScope: 'space' },
+      command: 'update',
+      path: ['properties'],
+      pointer: { id: PAGE_ID, table: 'block' },
+    });
+    expect(buildAgentRulesOperation(PAGE_ID, null)).toMatchObject({
+      args: { agentRules: null, agentRulesScope: null },
+      command: 'update',
+      path: ['properties'],
+    });
   });
 
   it('reads back as the commands the blocks module has for a page', () => {

@@ -2,8 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabasePropertyType, type JsonValue, PageLifecycle } from '@neuma/db';
 import {
+  AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_SCOPE,
+  AGENT_RULES_SCOPE_VALUES,
+  AGENT_RULES_SPACE_MAX,
+  type AgentRulesScope,
+  canManageWorkspace,
   givePageBlocksTheirIds,
   isValidPageTimeZone,
+  type PageAgentRules,
   type PageContent,
   Result,
   USER_ROLE,
@@ -35,6 +42,7 @@ import {
 import { hasValidPageParent, isPageAssignedTo, isPageMoveAllowed, validatePageContent } from './domain/page.domain';
 import {
   PageAccessDeniedError,
+  PageAgentRulesValidationError,
   PageContentValidationError,
   PageCoverValidationError,
   PageCycleError,
@@ -74,6 +82,7 @@ import type {
   CarriedAttachment,
   CreatePageInput,
   ExportedFile,
+  PageAgentRuleSet,
   PageAssetForExport,
   PageAttachmentsCleanupRepositoryContract,
   PageContentRewrite,
@@ -484,6 +493,72 @@ export class PagesService {
     if (validatedCover.isFail()) return Result.fail(validatedCover.getError());
     const page = await this.pageRepository.updateCover(pageId, validatedCover.getValue(), userId, workspaceId, role);
     return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);
+  }
+
+  readAgentRules(
+    pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly PageAgentRuleSet[]> {
+    return this.pageRepository.readAgentRules(pageId, workspaceId, userId, role);
+  }
+
+  readSpaceAgentRules(
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly PageAgentRuleSet[]> {
+    return this.pageRepository.readSpaceAgentRules(spaceId, workspaceId, userId, role);
+  }
+
+  async setAgentRules(
+    pageId: string,
+    agentRules: null | string | undefined,
+    agentRulesScope: null | AgentRulesScope | undefined,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ): Promise<Result<PageSummary, PageAccessDeniedError | PageAgentRulesValidationError>> {
+    if (role === USER_ROLE.CLIENT) return Result.fail(new PageAccessDeniedError());
+    const existing = await this.pageRepository.getAccessible(pageId, workspaceId, userId, role);
+    if (existing === null) return Result.fail(new PageAccessDeniedError());
+    if (existing.agentRulesScope === AGENT_RULES_SCOPE.space && !canManageWorkspace(role)) {
+      return Result.fail(new PageAccessDeniedError());
+    }
+    const rules = this.readAgentRulesForWrite(agentRules, agentRulesScope);
+    if (rules.isFail()) return Result.fail(rules.getError());
+    const normalized = rules.getValue();
+    if (normalized?.scope === AGENT_RULES_SCOPE.space) {
+      if (!canManageWorkspace(role)) return Result.fail(new PageAccessDeniedError());
+      const existingSpaceRules = await this.pageRepository.countSpaceAgentRules(existing.spaceId, pageId);
+      if (existingSpaceRules >= AGENT_RULES_SPACE_MAX) {
+        return Result.fail(
+          new PageAgentRulesValidationError(
+            `A space can have at most ${String(AGENT_RULES_SPACE_MAX)} whole-space rules. Remove one before adding another.`,
+          ),
+        );
+      }
+    }
+    const page = await this.pageRepository.updateAgentRules(pageId, normalized, userId, workspaceId, role);
+    return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);
+  }
+
+  private readAgentRulesForWrite(
+    agentRules: null | string | undefined,
+    agentRulesScope: null | AgentRulesScope | undefined,
+  ): Result<PageAgentRules | null, PageAgentRulesValidationError> {
+    const text = agentRules?.trim() ?? '';
+    if (text.length === 0) return Result.ok(null);
+    if (text.length > AGENT_RULES_MAX_LENGTH) {
+      return Result.fail(new PageAgentRulesValidationError('The rules are too long'));
+    }
+    const scope = agentRulesScope ?? AGENT_RULES_SCOPE.section;
+    if (!AGENT_RULES_SCOPE_VALUES.includes(scope)) {
+      return Result.fail(new PageAgentRulesValidationError('The scope is not known'));
+    }
+    return Result.ok({ scope, text });
   }
 
   /** Person properties are resolved once per collection, not per page, since a collection shares one schema. */

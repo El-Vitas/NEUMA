@@ -39,6 +39,7 @@ import type {
   PageRelatedRow,
   PageSchema,
 } from '../../collections/types/pages.schema.types';
+import { PagesAgentRulesPanel } from '../../components/pages.agent-rules.panel';
 import { PagesProseMirrorEditor } from '../../components/pages.prose-mirror.editor';
 import {
   EMPTY_PAGE_ATTACHMENTS,
@@ -84,6 +85,7 @@ interface IProps {
   /** The page's blocks as the server read them; null when they could not be read. */
   readonly blockSync?: readonly SyncedBlock[] | null;
   readonly canEdit: boolean;
+  readonly canManageAgentRules?: boolean;
   readonly canSeeUsage?: boolean;
   readonly collectionSection?: ReactNode;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
@@ -118,6 +120,7 @@ export const PagesEditor = forwardRef(
       backlinks = EMPTY_PAGE_BACKLINKS,
       blockSync,
       canEdit,
+      canManageAgentRules,
       canSeeUsage = false,
       collectionSection = null,
       embeddedCollections = EMPTY_PAGE_EMBEDDED_COLLECTIONS,
@@ -310,6 +313,16 @@ export const PagesEditor = forwardRef(
             <div className={workspaceClassName} data-testid="page-editor-workspace">
               <PagesCover controller={cover} />
               <PagesHeader
+                agentRulesControl={
+                  <PagesAgentRulesPanel
+                    canEdit={canWrite}
+                    canManageAgentRules={canManageAgentRules}
+                    initialRules={page.agentRules}
+                    initialScope={page.agentRulesScope}
+                    pageId={page.id}
+                    spaceId={spaceId}
+                  />
+                }
                 appearance={appearance}
                 canEdit={canWrite}
                 content={page.content}

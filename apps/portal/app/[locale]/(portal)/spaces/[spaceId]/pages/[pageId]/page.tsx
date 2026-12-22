@@ -347,7 +347,8 @@ export default async function Page({ params, searchParams }: IProps) {
 
   const path = pathResult.isOk() ? pathResult.getValue() : null;
   const blockStart = resolveBlockEditorStart(blockSyncResult, pageId);
-  const canSeePageUsage = canManageWorkspace(user?.role ?? USER_ROLE.CLIENT);
+  const canManageAgentRules = canManageWorkspace(user?.role ?? USER_ROLE.CLIENT);
+  const canSeePageUsage = canManageAgentRules;
   const panelPageId = resolvePanelPageId(resolvedSearchParams?.panel, pageId);
 
   const requestedViewName = resolveRequestedViewName(resolvedSearchParams?.[PAGE_COLLECTION_VIEW_SEARCH_PARAM]);
@@ -376,6 +377,7 @@ export default async function Page({ params, searchParams }: IProps) {
         backlinks={mainBundle.backlinks}
         blockSync={blockStart.blocks}
         blockSyncFailed={blockStart.isFailed}
+        canManageAgentRules={canManageAgentRules}
         canSeePageUsage={canSeePageUsage}
         collectionSection={mainBundle.collectionSection}
         currentUserDisplayName={user?.name}

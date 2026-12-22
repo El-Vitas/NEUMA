@@ -6,6 +6,7 @@ import {
 } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
 import { canMcpAct, explainMcpRefusal, openMcpPage, readMcpPageId, requireMcpInput } from '../lib/mcp.page-access.lib';
 import { readMcpPageIcon } from '../lib/mcp.page-icon.lib';
@@ -107,6 +108,7 @@ const updatePage = async (
     ACCESS_TOKEN_PERMISSIONS.pagesWrite,
   );
   requireManaging(call, place, input);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: page.id }], input.ruleRevisions);
   if (input.title !== undefined)
     await requireMcpRowChangeAllowed(dependencies, call, { parentId: page.parentId, place });
   const steps = await planSteps(dependencies, call, page.id, input);

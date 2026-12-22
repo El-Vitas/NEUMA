@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS, writeBlocksAsAnchoredMarkdown } from '@neuma/
 import { MCP_DIAGRAM_LOGOS_NOTE, MCP_EMPTY_PAGE_CONTENT, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { buildMcpPageUrl } from '../lib/mcp.address.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
 import { requireMcpSuccess, resolveMcpCreationPlace } from '../lib/mcp.page-access.lib';
 import { prepareMcpBlocks } from '../lib/mcp.page-writes.lib';
@@ -20,6 +21,12 @@ const createPage = async (
   const { principal, workspace } = call;
   const place = await resolveMcpCreationPlace(dependencies, call, input, []);
   await requireMcpRowChangeAllowed(dependencies, call, { parentId: place.parentId, place: place.parentPlace });
+  await requireMcpAgentRuleRevisions(
+    dependencies,
+    call,
+    [place.parentId === null ? { spaceId: place.spaceId } : { pageId: place.parentId }],
+    input.ruleRevisions,
+  );
   const prepared = input.blocks === undefined ? null : await prepareMcpBlocks(dependencies, call, input.blocks);
   const request = {
     blockIds: prepared?.blockIds ?? [],

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { readPageCover, readPageIcon, readPageValues, toPageTitleText } from '@/modules/pages/domain/page.block.domain';
+import {
+  readPageAgentRules,
+  readPageCover,
+  readPageIcon,
+  readPageValues,
+  toPageTitleText,
+} from '@/modules/pages/domain/page.block.domain';
 
 describe('what a page block says about the page', () => {
   it('writes an empty title as an empty list', () => {
@@ -33,5 +39,22 @@ describe('what a page block says about the page', () => {
     expect(readPageIcon({ icon: { kind: 'mystery' } })).toBeNull();
     expect(readPageCover(null)).toBeNull();
     expect(readPageCover({ cover: 'red' })).toBeNull();
+  });
+
+  it('reads the agent rules of a page and their scope, defaulting to its section', () => {
+    expect(readPageAgentRules({ agentRules: 'Write in short paragraphs.', agentRulesScope: 'space' })).toEqual({
+      scope: 'space',
+      text: 'Write in short paragraphs.',
+    });
+    expect(readPageAgentRules({ agentRules: 'Write in short paragraphs.' })).toEqual({
+      scope: 'section',
+      text: 'Write in short paragraphs.',
+    });
+  });
+
+  it('reads no agent rules from a page that has none or carries something else', () => {
+    expect(readPageAgentRules({})).toBeNull();
+    expect(readPageAgentRules({ agentRules: '   ' })).toBeNull();
+    expect(readPageAgentRules({ agentRules: 3 })).toBeNull();
   });
 });

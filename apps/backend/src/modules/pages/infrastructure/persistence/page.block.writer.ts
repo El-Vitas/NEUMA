@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { PageLifecycle } from '@neuma/db';
 import {
+  AGENT_RULES_SCOPE,
+  canManageWorkspace,
   givePageBlocksTheirIds,
+  type PageAgentRules,
   type PageContent,
   type PageCoverValue,
   type PageIcon,
@@ -16,13 +19,14 @@ import { readBlockTitle } from '../../../../common/domain/block-access.domain';
 import type { BlockWriter, BlockWriteWithin } from '../../../../common/types/block-writer.types';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { PAGE_TRANSACTION_KIND } from '../../constants/pages.constants';
-import { readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
+import { readPageAgentRules, readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
 import type { PageBlockOperation, PageContentBlock, PageContentSnapshot } from '../../domain/page.block.domain.types';
 import { buildPageDocument, buildPageTree } from '../../domain/page.document.domain';
 import { listDocumentBlockIds, rewriteDocumentIds } from '../../domain/page.document.ids.domain';
 import { collectDescendantIds } from '../../domain/page.domain';
 import { PageLifecycleError, PageVersionConflictError } from '../../domain/page.error';
 import {
+  buildAgentRulesOperation,
   buildCoverOperation,
   buildCreatePageOperations,
   buildDefaultTemplateOperation,
@@ -142,6 +146,18 @@ export class PageBlockWriter {
     return this.changePage(pageId, toViewer(workspaceId, userId, role), () => [buildIconOperation(pageId, icon)]);
   }
 
+  async updateAgentRules(
+    pageId: string,
+    rules: PageAgentRules | null,
+    userId: string,
+    workspaceId: string,
+    role: PageViewer['role'],
+  ): Promise<PageSummary | null> {
+    return this.changePage(pageId, toViewer(workspaceId, userId, role), () => [
+      buildAgentRulesOperation(pageId, rules),
+    ]);
+  }
+
   async updateCover(
     pageId: string,
     cover: PageCoverValue | null,
@@ -241,12 +257,23 @@ export class PageBlockWriter {
     if (page === null || page.access.isInTrash) return null;
     const readableSpaceIds = await this.blockReader.readReadableSpaceIds([targetSpaceId], viewer);
     if (!readableSpaceIds.has(targetSpaceId)) return null;
+    const leavesSpace = targetSpaceId !== page.block.spaceId;
+    if (leavesSpace && !canManageWorkspace(role) && (await this.branchCarriesSpaceRules(page))) return null;
     const expected = expectedVersion === null ? undefined : { blockId: pageId, version: expectedVersion };
     const isMoved =
       targetSpaceId === page.block.spaceId
         ? await this.moveWithinSpace(page, parentId, viewer, mutationId, expected)
         : await this.moveToSpace(page, parentId, targetSpaceId, viewer, mutationId, expected);
     return isMoved ? this.readSummary(pageId, viewer) : null;
+  }
+
+  /** Whole-space rules steer the destination space, so only an administrator may carry them to another one. */
+  private async branchCarriesSpaceRules(page: AccessiblePage): Promise<boolean> {
+    const pages = await this.blockReader.readSpacePageBlocks(page.block.spaceId, { includeTemplates: true });
+    const branchIds = new Set([page.block.id, ...collectDescendantIds(page.block.id, pages)]);
+    return pages.some(
+      (entry) => branchIds.has(entry.id) && readPageAgentRules(entry.properties)?.scope === AGENT_RULES_SCOPE.space,
+    );
   }
 
   /** The page is placed before one of its siblings, or last, by the list of the page that holds it. */

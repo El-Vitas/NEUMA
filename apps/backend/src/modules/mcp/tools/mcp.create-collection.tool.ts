@@ -9,6 +9,7 @@ import { MCP_EMPTY_PAGE_CONTENT, MCP_TOOL_NAMES } from '../constants/mcp.constan
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { buildMcpPageUrl } from '../lib/mcp.address.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { describeMcpCollection, formatMcpCollectionText } from '../lib/mcp.collection-output.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
 import { applyMcpColumnChanges } from '../lib/mcp.column-changes.lib';
@@ -145,6 +146,12 @@ const createCollection = async (
     ACCESS_TOKEN_PERMISSIONS.collectionsConfigure,
   ]);
   await requireMcpRowChangeAllowed(dependencies, call, { parentId: place.parentId, place: place.parentPlace });
+  await requireMcpAgentRuleRevisions(
+    dependencies,
+    call,
+    [place.parentId === null ? { spaceId: place.spaceId } : { pageId: place.parentId }],
+    input.ruleRevisions,
+  );
   const shape = planShape(input);
   const request = {
     blockIds: [],

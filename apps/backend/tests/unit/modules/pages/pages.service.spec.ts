@@ -106,6 +106,10 @@ const createRepository = (): PageRepositoryContract => ({
   setDefaultTemplate: () => Promise.resolve(page),
   setOwner: () => Promise.resolve(page),
   setVerification: () => Promise.resolve(page),
+  countSpaceAgentRules: () => Promise.resolve(0),
+  readAgentRules: () => Promise.resolve([]),
+  readSpaceAgentRules: () => Promise.resolve([]),
+  updateAgentRules: () => Promise.resolve(page),
   updateCover: () => Promise.resolve(page),
   updateIcon: () => Promise.resolve(page),
 });
@@ -2057,5 +2061,60 @@ describe('pages service: the history and the content of a page', () => {
     const service = buildService({}, createPurgeRepository([full, ['last']]));
 
     expect(await service.purgeDuePages(new Date())).toBe(102);
+  });
+});
+
+describe('pages service — agent rules', () => {
+  const buildService = (repository: Partial<PageRepositoryContract>) =>
+    new PagesService(
+      { ...createRepository(), ...repository },
+      createSchemaRepository(),
+      createAttachmentsCleanupRepository(),
+      createStorageProvider(),
+      createLogger(),
+      createPurgeRepository(),
+      createVersionRetentionRepository(),
+    );
+
+  it('refuses a new whole-space rule when the space already has its limit', async () => {
+    let updated = false;
+    const service = buildService({
+      countSpaceAgentRules: () => Promise.resolve(32),
+      updateAgentRules: () => {
+        updated = true;
+        return Promise.resolve(page);
+      },
+    });
+
+    const result = await service.setAgentRules('page-a', 'New rule', 'space', 'user-a', 'workspace-a', USER_ROLE.ADMIN);
+
+    expect(result.isFail()).toBe(true);
+    expect(result.getError().code).toBe('PAGE_AGENT_RULES_INVALID');
+    expect(result.getError().details).toContain('32');
+    expect(updated).toBe(false);
+  });
+
+  it('counts the other whole-space rules of the space, not the page itself, before saving', async () => {
+    const counts: string[][] = [];
+    const service = buildService({
+      countSpaceAgentRules: (spaceId, excludedPageId) => {
+        counts.push([spaceId, excludedPageId]);
+        return Promise.resolve(31);
+      },
+    });
+
+    const result = await service.setAgentRules('page-a', 'New rule', 'space', 'user-a', 'workspace-a', USER_ROLE.ADMIN);
+
+    expect(result.isOk()).toBe(true);
+    expect(counts).toEqual([['space-a', 'page-a']]);
+  });
+
+  it('reads the whole-space rules of a space directly', async () => {
+    const rules = [
+      { pageId: 'page-b', rules: 'Be brief.', scope: 'space' as const, spaceId: 'space-a', title: 'Rules' },
+    ];
+    const service = buildService({ readSpaceAgentRules: () => Promise.resolve(rules) });
+
+    expect(await service.readSpaceAgentRules('space-a', 'workspace-a', 'user-a', USER_ROLE.WORKER)).toEqual(rules);
   });
 });

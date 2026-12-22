@@ -13,6 +13,7 @@ import {
 import {
   BLOCK_BAG_VALUES,
   BLOCK_CREATE_FIELD_VALUES,
+  BLOCK_RESERVED_PAGE_PROPERTIES,
   BLOCK_WRITABLE_FIELD_VALUES,
 } from '../domain/block.operation.constants';
 import type { BlockFieldPatch, BlockOperation } from '../domain/block.transaction.domain.types';
@@ -20,6 +21,7 @@ import {
   BlockFieldNotWritableError,
   BlockOperationInvalidError,
   BlockOperationsTooManyError,
+  BlockPropertyNotWritableError,
 } from '../domain/block.transaction.error';
 import {
   blockAddRelationArgsSchema,
@@ -368,11 +370,36 @@ const parseBlockCommand = ({ args, command, path, pointer }: ReadEnvelope): Pars
 
 const isPageCommand = (command: string): boolean => Object.values<string>(BLOCK_PAGE_COMMAND).includes(command);
 
+const listWrittenPropertyKeys = (operation: BlockOperation): readonly string[] => {
+  switch (operation.command) {
+    case 'create':
+      return Object.keys(operation.fields.properties);
+    case 'patchFields':
+      return operation.patch.properties === undefined ? [] : Object.keys(operation.patch.properties);
+    case 'mergeEntries':
+      return operation.bag === 'properties' ? Object.keys(operation.values) : [];
+    case 'replaceEntry':
+      return operation.bag === 'properties' ? [operation.key] : [];
+    case 'applyText':
+    case 'addRelation':
+    case 'removeRelation':
+      return [operation.property];
+    default:
+      return [];
+  }
+};
+
+const refuseReservedPageProperties = (parsed: Parsed): Parsed => {
+  if (parsed.isFail()) return parsed;
+  const reserved = listWrittenPropertyKeys(parsed.getValue()).find((key) => BLOCK_RESERVED_PAGE_PROPERTIES.has(key));
+  return reserved === undefined ? parsed : Result.fail(new BlockPropertyNotWritableError(reserved));
+};
+
 /** Reads one operation of a request: its envelope first, then the arguments its command takes. */
 export const parseBlockOperation = (raw: unknown): Parsed => {
   const envelope = blockOperationEnvelopeSchema.safeParse(raw);
   if (!envelope.success) return invalid('The operation has the wrong shape', toIssues(envelope.error));
-  return parseClientCommand(envelope.data);
+  return refuseReservedPageProperties(parseClientCommand(envelope.data));
 };
 
 /** The same reading, for the backend itself: the page commands a client cannot send are accepted too. */

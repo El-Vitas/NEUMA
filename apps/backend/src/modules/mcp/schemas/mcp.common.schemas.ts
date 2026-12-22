@@ -2,8 +2,10 @@ import { z } from 'zod';
 import { MCP_OFFSET_CURSOR_PATTERN } from '../constants/mcp.constants';
 import {
   MCP_ADDRESS_MAX_LENGTH,
+  MCP_FETCH_RULE_REVISION_MAX_LENGTH,
   MCP_ID_MAX_LENGTH,
   MCP_REQUEST_ID_MAX_LENGTH,
+  MCP_RULE_REVISIONS_LIMIT,
 } from '../constants/mcp.limits.constants';
 
 export const mcpIdSchema = z.string().max(MCP_ID_MAX_LENGTH);
@@ -21,6 +23,22 @@ export const mcpRequestIdShape = {
     .optional()
     .describe(
       'Any id you choose for this call, such as a UUID. If you retry because no answer came back, send the same one: it is not done twice.',
+    ),
+};
+
+export const mcpAgentRuleRevisionSchema = z.object({
+  id: z.string().trim().min(1).max(MCP_ID_MAX_LENGTH),
+  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
+});
+
+/** Write tools ask for the rules of the page they change, so the agent reads them before writing. */
+export const mcpRuleRevisionsShape = {
+  ruleRevisions: z
+    .array(mcpAgentRuleRevisionSchema)
+    .max(MCP_RULE_REVISIONS_LIMIT)
+    .optional()
+    .describe(
+      'The agent rules that apply where this writes, each by the id and revision fetch gave you. Required before writing: if one is missing or out of date, nothing is changed and the current rules come back so you can read them and retry.',
     ),
 };
 

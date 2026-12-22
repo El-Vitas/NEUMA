@@ -1,4 +1,12 @@
-import type { BlockDraft, BlockTree, PageCoverValue, PageIcon, PageLifecycle, PageTemplateMarker } from '@neuma/shared';
+import type {
+  BlockDraft,
+  BlockTree,
+  PageAgentRules,
+  PageCoverValue,
+  PageIcon,
+  PageLifecycle,
+  PageTemplateMarker,
+} from '@neuma/shared';
 import { PAGE_DEFAULT_TEMPLATE_KEY, PAGE_TEMPLATE_KEY } from '@neuma/shared';
 import {
   BLOCK_WRITE_COMMAND,
@@ -106,6 +114,16 @@ export const buildIconOperation = (pageId: string, icon: PageIcon | null): PageB
 
 export const buildCoverOperation = (pageId: string, cover: PageCoverValue | null): PageBlockOperation =>
   operate(pageId, BLOCK_WRITE_COMMAND.update, ['format'], { [PAGE_FORMAT_KEY.cover]: cover });
+
+export const buildAgentRulesOperation = (pageId: string, rules: PageAgentRules | null): PageBlockOperation =>
+  operate(
+    pageId,
+    BLOCK_WRITE_COMMAND.update,
+    ['properties'],
+    rules === null
+      ? { [PAGE_PROPERTY_KEY.agentRules]: null, [PAGE_PROPERTY_KEY.agentRulesScope]: null }
+      : { [PAGE_PROPERTY_KEY.agentRules]: rules.text, [PAGE_PROPERTY_KEY.agentRulesScope]: rules.scope },
+  );
 
 /** The words a template leaves in its columns; the marker itself is written when the template is created. */
 export const buildTemplateMarkerOperation = (pageId: string, marker: PageTemplateMarker): PageBlockOperation =>

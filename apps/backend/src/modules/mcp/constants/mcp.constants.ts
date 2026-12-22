@@ -257,6 +257,17 @@ export const MCP_PAGE_IN_TRASH_MESSAGE =
 export const MCP_FETCHED_IN_TRASH_NOTE =
   'This page is in the trash: what it says no longer counts for the team. restore_page brings it back.';
 
+export const MCP_AGENT_RULES_INDEX_TITLE =
+  'Agent rules that apply here (id, scope and revision; call fetch with includeRules: true to read their full text):';
+
+export const MCP_AGENT_RULES_FULL_TITLE = 'Agent rules for this page (follow them while working here):';
+
+export const MCP_AGENT_RULES_MORE_PREFIX =
+  'more agent rules apply here than fetch can list; ask a workspace administrator to remove some.';
+
+export const MCP_AGENT_RULES_REQUIRED_PREFIX =
+  'Read the agent rules below before writing here, then retry the same call with ruleRevisions. Nothing was changed.';
+
 export const MCP_PAGE_NOT_IN_TRASH_MESSAGE = 'This page is not in the trash, so there is nothing to bring back.';
 
 export const MCP_CONCURRENT_REFUSAL_CODES: readonly string[] = [
@@ -348,6 +359,7 @@ export const MCP_SERVER_INSTRUCTION_LINES: readonly string[] = [
   'To find information, start with search: it returns the exact blocks that match, with their page and section.',
   'To open something, use fetch with a Neuma link, a page id or a block id.',
   'Pages come back as Markdown; the comment before each block carries its id. To browse, use list_spaces and list_pages.',
+  'A page, its ancestors or its space can carry agent rules for how to work there; fetch returns each rule id, scope and revision. Call fetch with includeRules: true to read their full text. Before writing there, send ruleRevisions with the current id and revision of every rule that applies: if one is missing or out of date, nothing is written and the rules come back to read.',
   'If your token can write pages, read the page with fetch first to get its block ids, then write with insert_blocks, update_block, move_blocks or delete_blocks; create_page makes a new page. Write each block by what it means: a table as a table, code or a diagram drawn with spaces as a code_block.',
   'Diagrams are Mermaid, any kind, and can show product logos and icons (never emojis in their place): find their names with search_diagram_icons before drawing.',
   'Besides text, a page holds columns side by side, link cards, videos from YouTube, Vimeo, Loom or Figma, and blocks synced from another page: write them as blocks too.',

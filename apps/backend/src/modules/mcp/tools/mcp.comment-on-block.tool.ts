@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS, describeMissingPageBlock, findPageBlock, type
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { checkMcpQuote, markMcpQuote, readMcpStoredContent } from '../lib/mcp.comments.lib';
 import { openMcpPage, readMcpPageId, requireMcpInput, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { describeMcpWrittenBlocks, formatMcpWrittenBlocksText, writeMcpContent } from '../lib/mcp.page-writes.lib';
@@ -19,6 +20,7 @@ const commentOnBlock = async (
   { call, record }: McpWriteSession,
 ): Promise<McpCommentedBlockOutput> => {
   const opened = await openMcpPage(dependencies, call, readMcpPageId(input.page), ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: opened.page.id }], input.ruleRevisions);
   const current = readMcpStoredContent(opened.page.content);
   requireBlock(current, input.block);
   if (input.quote !== undefined) requireMcpInput(checkMcpQuote(current, input.block, input.quote));

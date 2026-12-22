@@ -1,4 +1,9 @@
-import { PAGE_LIFECYCLE_VALUES, pageContentSchema as sharedPageContentSchema } from '@neuma/shared';
+import {
+  AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_SCOPE_VALUES,
+  PAGE_LIFECYCLE_VALUES,
+  pageContentSchema as sharedPageContentSchema,
+} from '@neuma/shared';
 import { z } from 'zod';
 import { SEARCH_MAX_QUERY_LENGTH } from '@/shared/constants/search.constants';
 import { pageCoverValueSchema } from '../appearance/schemas/pages.cover.schemas';
@@ -18,6 +23,8 @@ export const pageComputedValuesSchema = z.object({
 export const pageAuthorSchema = z.object({ id: z.string(), name: z.string() });
 
 export const pageSummarySchema = z.object({
+  agentRules: z.string().nullable().optional(),
+  agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).nullable().optional(),
   canEdit: z.boolean(),
   content: pageContentSchema,
   cover: pageCoverValueSchema.nullable(),
@@ -107,6 +114,22 @@ export const pageVerificationSchema = pageLocatorSchema.extend({
 });
 
 export const pageOwnerSchema = pageLocatorSchema.extend({ ownerId: recordIdSchema.nullable() });
+
+export const pageAgentRulesSchema = pageLocatorSchema
+  .extend({
+    agentRules: z.string().trim().max(AGENT_RULES_MAX_LENGTH),
+    agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).optional(),
+  })
+  .superRefine((input, context) => {
+    if (input.agentRules.trim().length > 0 && input.agentRulesScope === undefined) {
+      context.addIssue({ code: 'custom', message: 'Choose where the rules apply', path: ['agentRulesScope'] });
+    }
+  });
+
+export const pageAgentRulesResultSchema = z.object({
+  agentRules: z.string().nullable().optional(),
+  agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).nullable().optional(),
+});
 
 export const pageDuplicateSchema = pageLocatorSchema.extend({
   includeChildren: z.boolean().optional(),

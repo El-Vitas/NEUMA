@@ -34,7 +34,7 @@ import {
   MCP_WHERE_CONDITION_LIMIT,
 } from '../constants/mcp.limits.constants';
 import { MCP_DAY_PATTERN } from '../constants/mcp.views.constants';
-import { buildMcpAddressSchema, mcpRequestIdShape } from './mcp.common.schemas';
+import { buildMcpAddressSchema, mcpRequestIdShape, mcpRuleRevisionsShape } from './mcp.common.schemas';
 
 export const collectionSchema = buildMcpAddressSchema(
   'The collection (a table or board): a Neuma link to it, or its page id.',
@@ -178,6 +178,7 @@ export const createCollectionInputSchema = z.object({
     'The name of its first view, a table, in the language of the people who use it, such as "Table" or "Tabla".',
   ),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const getCollectionInputSchema = z.object({ collection: collectionSchema });
@@ -293,12 +294,14 @@ export const createRowInputSchema = z.object({
     ),
   title: z.string().trim().min(1).max(MCP_TITLE_MAX_LENGTH),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const updateRowInputSchema = z.object({
   properties: cellValuesSchema.optional(),
   row: buildMcpAddressSchema('The row: a Neuma link to it, or its page id.'),
   title: z.string().trim().min(1).max(MCP_TITLE_MAX_LENGTH).optional(),
+  ...mcpRuleRevisionsShape,
 });
 
 const neighbourRowSchema = buildMcpAddressSchema('The row to put it beside: a Neuma link to it, or its page id.');
@@ -315,6 +318,7 @@ export const moveRowInputSchema = z.object({
   view: viewNameSchema.describe(
     'The view whose order the row is placed in, by the name get_collection shows. Each view keeps its own order.',
   ),
+  ...mcpRuleRevisionsShape,
 });
 
 export const updateCollectionColumnsInputSchema = z.object({
@@ -358,6 +362,7 @@ export const updateCollectionColumnsInputSchema = z.object({
     .max(MCP_COLLECTION_CHANGE_LIMIT)
     .optional()
     .describe('Rows that had the option keep it, under its new name.'),
+  ...mcpRuleRevisionsShape,
 });
 
 const viewShapeSchema = {
@@ -399,6 +404,7 @@ export const createViewInputSchema = z.object({
   type: z.enum(PAGE_VIEW_TYPE_VALUES),
   ...viewShapeSchema,
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const updateViewInputSchema = z.object({
@@ -407,9 +413,14 @@ export const updateViewInputSchema = z.object({
   name: viewNameSchema.optional().describe('A new name for the view.'),
   view: viewNameSchema.describe('The view to change, by its name.'),
   ...viewShapeSchema,
+  ...mcpRuleRevisionsShape,
 });
 
-export const deleteViewInputSchema = z.object({ collection: collectionSchema, view: viewNameSchema });
+export const deleteViewInputSchema = z.object({
+  collection: collectionSchema,
+  view: viewNameSchema,
+  ...mcpRuleRevisionsShape,
+});
 
 const outputColumnSchema = z.object({
   /** A formula column: its text. */

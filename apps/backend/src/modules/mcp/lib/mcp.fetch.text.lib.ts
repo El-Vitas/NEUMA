@@ -5,6 +5,7 @@ import type {
   McpFetchedProperty as FetchedProperty,
   McpFetchOutput,
 } from '../types/mcp.types';
+import { formatMcpAgentRulesForFetch } from './mcp.agent-rules.lib';
 import { formatMcpPageState } from './mcp.page-state.lib';
 
 const describePath = (page: FetchedPage): string => [...page.path.map((step) => step.title), page.title].join(' › ');
@@ -76,6 +77,7 @@ const writePage = (page: FetchedPage): readonly string[] => [
   `# ${page.title}`,
   `Page ${page.id} · ${describePath(page)}\n${page.url}`,
   page.state === undefined ? '' : formatMcpPageState(page.state),
+  formatMcpAgentRulesForFetch(page.rules ?? [], page.moreRules ?? 0),
   describeProperties(page),
   page.markdown ?? '',
   describeNextPart(page),
@@ -86,6 +88,7 @@ const writePage = (page: FetchedPage): readonly string[] => [
 
 const writeBlock = (block: FetchedBlock, page: FetchedPage): readonly string[] => [
   `Block ${block.id} (${block.type}) in ${[describePath(page), ...block.section].join(' › ')}\n${block.url}`,
+  formatMcpAgentRulesForFetch(page.rules ?? [], page.moreRules ?? 0),
   block.markdown,
   `The whole page: ${page.url} (page ${page.id})`,
 ];
