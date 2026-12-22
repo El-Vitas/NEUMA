@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { openMcpTrashedPage, readMcpPageId, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { describeMcpManagedPage, formatMcpManagedPageText, requireMcpWholeTree } from '../lib/mcp.page-management.lib';
 import { readMcpActor } from '../lib/mcp.tool.lib';
@@ -22,6 +23,7 @@ const restorePage = async (
   const pageId = opened.page.id;
   const withChildren = input.withChildren === true;
   if (withChildren) await requireMcpWholeTree(dependencies, call, pageId, ACCESS_TOKEN_PERMISSIONS.pagesTrash);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId }], input.ruleRevisions);
   const request = { blockIds: [], detail: { withChildren }, pageId, tool: MCP_TOOL_NAMES.restorePage };
   const outcome = await record(request, async () =>
     requireMcpSuccess(

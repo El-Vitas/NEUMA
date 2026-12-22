@@ -5,6 +5,7 @@ import {
   AGENT_RULES_MAX_LENGTH,
   AGENT_RULES_SCOPE,
   AGENT_RULES_SCOPE_VALUES,
+  AGENT_RULES_SPACE_MAX,
   type AgentRulesScope,
   canManageWorkspace,
   givePageBlocksTheirIds,
@@ -503,6 +504,15 @@ export class PagesService {
     return this.pageRepository.readAgentRules(pageId, workspaceId, userId, role);
   }
 
+  readSpaceAgentRules(
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly PageAgentRuleSet[]> {
+    return this.pageRepository.readSpaceAgentRules(spaceId, workspaceId, userId, role);
+  }
+
   async setAgentRules(
     pageId: string,
     agentRules: null | string | undefined,
@@ -520,8 +530,16 @@ export class PagesService {
     const rules = this.readAgentRulesForWrite(agentRules, agentRulesScope);
     if (rules.isFail()) return Result.fail(rules.getError());
     const normalized = rules.getValue();
-    if (normalized?.scope === AGENT_RULES_SCOPE.space && !canManageWorkspace(role)) {
-      return Result.fail(new PageAccessDeniedError());
+    if (normalized?.scope === AGENT_RULES_SCOPE.space) {
+      if (!canManageWorkspace(role)) return Result.fail(new PageAccessDeniedError());
+      const existingSpaceRules = await this.pageRepository.countSpaceAgentRules(existing.spaceId, pageId);
+      if (existingSpaceRules >= AGENT_RULES_SPACE_MAX) {
+        return Result.fail(
+          new PageAgentRulesValidationError(
+            `A space can have at most ${String(AGENT_RULES_SPACE_MAX)} whole-space rules. Remove one before adding another.`,
+          ),
+        );
+      }
     }
     const page = await this.pageRepository.updateAgentRules(pageId, normalized, userId, workspaceId, role);
     return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);

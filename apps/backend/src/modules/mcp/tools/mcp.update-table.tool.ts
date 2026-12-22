@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_NOTHING_TO_CHANGE_MESSAGE, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { openMcpPage, readMcpPageId } from '../lib/mcp.page-access.lib';
 import {
   describeMcpWrittenBlocks,
@@ -52,6 +53,7 @@ const updateTable = async (
   { call, record }: McpWriteSession,
 ): Promise<McpWrittenBlocksOutput> => {
   const opened = await openMcpPage(dependencies, call, readMcpPageId(input.page), ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: opened.page.id }], input.ruleRevisions);
   const change = await prepareChange(dependencies, call, input);
   const request = {
     blockIds: [input.table],

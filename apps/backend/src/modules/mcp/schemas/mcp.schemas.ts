@@ -20,7 +20,6 @@ import {
   MCP_FETCH_BACKLINK_LIMIT,
   MCP_FETCH_CHILD_LIMIT,
   MCP_FETCH_COMMENT_LIMIT,
-  MCP_FETCH_RULE_ACK_LIMIT,
   MCP_FETCH_RULE_LIMIT,
   MCP_FETCH_RULE_REVISION_MAX_LENGTH,
   MCP_LISTED_PAGE_LIMIT,
@@ -151,29 +150,30 @@ export const searchOutputSchema = z.object({
   pages: z.array(mcpPageHitSchema).max(MCP_SEARCH_PAGE_TITLE_LIMIT),
 });
 
-const agentRuleAcknowledgementSchema = z.object({
-  id: idSchema,
-  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
-});
-
 export const fetchInputSchema = z.object({
-  acknowledgedRules: z
-    .array(agentRuleAcknowledgementSchema)
-    .max(MCP_FETCH_RULE_ACK_LIMIT)
-    .optional()
-    .describe('Agent rules you already have, by their id and revision: fetch leaves out the ones you name.'),
-  cursor: buildMcpOffsetCursorSchema('To read the next part of a long page: the cursor the previous part returned.'),
   address: buildMcpAddressSchema('A Neuma link to a page or block, or a page id, or a block id.'),
+  cursor: buildMcpOffsetCursorSchema('To read the next part of a long page: the cursor the previous part returned.'),
+  includeRules: z
+    .boolean()
+    .optional()
+    .describe(
+      'Include the full text of each agent rule that applies here. Without it, fetch returns only each rule id, scope and revision, so reading pages does not fill your context.',
+    ),
 });
 
-export const mcpAgentRuleSchema = z.object({
-  content: z.string().max(AGENT_RULES_MAX_LENGTH),
+export const mcpAgentRuleIndexSchema = z.object({
   id: idSchema,
   revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
   scope: z.enum(AGENT_RULES_SCOPE_VALUES),
+});
+
+export const mcpAgentRuleSchema = mcpAgentRuleIndexSchema.extend({
+  content: z.string().max(AGENT_RULES_MAX_LENGTH),
   title: titleSchema,
   url: urlSchema,
 });
+
+const mcpFetchedAgentRuleSchema = z.union([mcpAgentRuleSchema, mcpAgentRuleIndexSchema]);
 
 const mcpPathStepSchema = z.object({ id: idSchema.nullable(), title: titleSchema });
 
@@ -200,10 +200,11 @@ const mcpFetchedPageSchema = z.object({
   id: idSchema,
   markdown: z.string().optional(),
   moreChildren: z.number().int().positive().optional(),
+  moreRules: z.number().int().positive().optional(),
   nextCursor: z.string().optional(),
   path: z.array(mcpPathStepSchema).max(MCP_PATH_MAX_DEPTH),
   properties: mcpRowPropertiesSchema,
-  rules: z.array(mcpAgentRuleSchema).max(MCP_FETCH_RULE_LIMIT).optional(),
+  rules: z.array(mcpFetchedAgentRuleSchema).max(MCP_FETCH_RULE_LIMIT).optional(),
   spaceId: idSchema,
   state: mcpPageStateSchema.optional(),
   title: titleSchema,

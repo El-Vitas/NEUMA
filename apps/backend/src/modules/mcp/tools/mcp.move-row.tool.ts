@@ -8,6 +8,7 @@ import {
 } from '../constants/mcp.query.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { formatMcpRowText } from '../lib/mcp.collection-output.lib';
 import { describeMcpRowAsSeen, openMcpRow } from '../lib/mcp.collections.lib';
 import { keepFilledMcpCells, normalizeMcpCellValues, readMcpRelationRequests } from '../lib/mcp.columns.lib';
@@ -60,6 +61,7 @@ const moveRow = async (
     pageId: row.id,
     tool: MCP_TOOL_NAMES.moveRow,
   };
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: row.id }], input.ruleRevisions);
   await record(request, async () =>
     requireMcpSuccess(
       await dependencies.collections.moveRow({

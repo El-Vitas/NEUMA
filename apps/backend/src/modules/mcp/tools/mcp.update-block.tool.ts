@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS, findPageBlock, isPageDocumentNode } from '@ne
 import { MCP_NOTHING_TO_CHANGE_MESSAGE, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { buildMcpBlockNodes } from '../lib/mcp.block-input.lib';
 import { buildMcpBlockUpdate } from '../lib/mcp.block-update.lib';
 import { checkMcpDrawings } from '../lib/mcp.drawing-checks.lib';
@@ -90,6 +91,7 @@ const updateBlock = async (
   { call, record }: McpWriteSession,
 ): Promise<McpWrittenBlocksOutput> => {
   const opened = await openMcpPage(dependencies, call, readMcpPageId(input.page), ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: opened.page.id }], input.ruleRevisions);
   const change = await prepareChange(dependencies, call, input);
   if (input.text !== undefined) await checkChangedDrawing(dependencies, opened.page, input.block, input.text);
   const request = {

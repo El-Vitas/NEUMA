@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS, writePageBlocks } from '@neuma/shared';
 import { MCP_DIAGRAM_LOGOS_NOTE, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { readMcpBlockPlace } from '../lib/mcp.block-update.lib';
 import { openMcpPage, readMcpPageId, requireMcpInput } from '../lib/mcp.page-access.lib';
 import {
@@ -20,6 +21,7 @@ const insertBlocks = async (
   { call, record }: McpWriteSession,
 ): Promise<McpWrittenBlocksOutput> => {
   const opened = await openMcpPage(dependencies, call, readMcpPageId(input.page), ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: opened.page.id }], input.ruleRevisions);
   const place = requireMcpInput(readMcpBlockPlace(input));
   const prepared = await prepareMcpBlocks(dependencies, call, input.blocks);
   const request = {

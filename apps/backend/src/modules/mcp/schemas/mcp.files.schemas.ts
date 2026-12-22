@@ -4,7 +4,7 @@ import {
   MCP_UPLOAD_CONTENT_TYPE_MAX_LENGTH,
   MCP_UPLOAD_NAME_MAX_LENGTH,
 } from '../constants/mcp.limits.constants';
-import { buildMcpAddressSchema, mcpIdSchema, mcpRequestIdShape } from './mcp.common.schemas';
+import { buildMcpAddressSchema, mcpIdSchema, mcpRequestIdShape, mcpRuleRevisionsShape } from './mcp.common.schemas';
 
 export const uploadFileInputSchema = z.object({
   contentBase64: z
@@ -23,6 +23,7 @@ export const uploadFileInputSchema = z.object({
     'The page or row the file belongs to: a Neuma link to it, or its page id. Whoever may see that page may open the file.',
   ),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const uploadFileOutputSchema = z.object({

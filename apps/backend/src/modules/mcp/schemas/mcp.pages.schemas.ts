@@ -27,7 +27,7 @@ import {
   MCP_TOGGLE_SUMMARY_MAX_LENGTH,
   MCP_TRASH_LISTED_MAX,
 } from '../constants/mcp.limits.constants';
-import { buildMcpAddressSchema, mcpIdSchema, mcpRequestIdShape } from './mcp.common.schemas';
+import { buildMcpAddressSchema, mcpIdSchema, mcpRequestIdShape, mcpRuleRevisionsShape } from './mcp.common.schemas';
 
 const inlineTextSchema = z
   .string()
@@ -204,6 +204,7 @@ export const createPageInputSchema = z.object({
   space: z.uuid().optional().describe('Create it at the top of this space.'),
   title: z.string().trim().min(1).max(MCP_TITLE_MAX_LENGTH),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const insertBlocksInputSchema = z.object({
@@ -211,6 +212,7 @@ export const insertBlocksInputSchema = z.object({
   page: pageAddressSchema,
   ...placeShape,
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 const blockColorSchema = z.enum(PAGE_BLOCK_COLORS).nullable().optional();
@@ -230,11 +232,21 @@ export const updateBlockInputSchema = z.object({
       'New words for the block, keeping what kind of block it is. In a toggle, a callout or a quote they are what it holds, split in paragraphs on blank lines.',
     ),
   textColor: blockColorSchema.describe('Paint all the words of the block; null takes the colour off.'),
+  ...mcpRuleRevisionsShape,
 });
 
-export const deleteBlocksInputSchema = z.object({ blocks: blockIdsSchema, page: pageAddressSchema });
+export const deleteBlocksInputSchema = z.object({
+  blocks: blockIdsSchema,
+  page: pageAddressSchema,
+  ...mcpRuleRevisionsShape,
+});
 
-export const moveBlocksInputSchema = z.object({ blocks: blockIdsSchema, page: pageAddressSchema, ...placeShape });
+export const moveBlocksInputSchema = z.object({
+  blocks: blockIdsSchema,
+  page: pageAddressSchema,
+  ...placeShape,
+  ...mcpRuleRevisionsShape,
+});
 
 const writtenPageSchema = z.object({ id: z.string(), title: z.string(), url: z.url() });
 
@@ -284,12 +296,14 @@ export const updatePageInputSchema = z.object({
   title: z.string().trim().min(1).max(MCP_TITLE_MAX_LENGTH).optional(),
   verified: z.boolean().optional().describe('Vouch for the page as up to date, or take that back.'),
   verifiedUntil: z.iso.date().optional().describe('With verified: true, the day the vouching runs out (YYYY-MM-DD).'),
+  ...mcpRuleRevisionsShape,
 });
 
 export const movePageInputSchema = z.object({
   page: pageAddressSchema,
   parent: pageAddressSchema.optional().describe('Move it under this page.'),
   space: z.uuid().optional().describe('Move it to the top of this space.'),
+  ...mcpRuleRevisionsShape,
 });
 
 export const duplicatePageInputSchema = z.object({
@@ -297,9 +311,10 @@ export const duplicatePageInputSchema = z.object({
   title: z.string().trim().min(1).max(MCP_TITLE_MAX_LENGTH).optional().describe('The title of the copy.'),
   withChildren: z.boolean().optional().describe('Copy the pages under it too.'),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
-export const trashPageInputSchema = z.object({ page: pageAddressSchema });
+export const trashPageInputSchema = z.object({ page: pageAddressSchema, ...mcpRuleRevisionsShape });
 
 export const restorePageInputSchema = z.object({
   page: pageAddressSchema,
@@ -309,6 +324,7 @@ export const restorePageInputSchema = z.object({
     .describe(
       'Also bring back the pages under it that had been trashed on their own before it. The ones that went with it always come back with it.',
     ),
+  ...mcpRuleRevisionsShape,
 });
 
 export const listTrashInputSchema = z.object({
@@ -378,6 +394,7 @@ export const updateTableInputSchema = z.object({
     .describe('Rows taken out, by number; the header, row 1, stays.'),
   page: pageAddressSchema,
   table: blockIdSchema.describe('The table block id.'),
+  ...mcpRuleRevisionsShape,
 });
 
 export const commentOnBlockInputSchema = z.object({
@@ -394,12 +411,14 @@ export const commentOnBlockInputSchema = z.object({
     ),
   text: z.string().trim().min(1).max(COMMENT_TEXT_MAX_LENGTH).describe('What the comment says, as plain words.'),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const deleteCommentInputSchema = z.object({
   block: blockIdSchema,
   comment: z.string().trim().min(1).max(MCP_ID_MAX_LENGTH).describe('The comment id, as fetch lists it.'),
   page: pageAddressSchema,
+  ...mcpRuleRevisionsShape,
 });
 
 const discussionCommentSchema = z.object({
@@ -453,6 +472,7 @@ export const replyToDiscussionInputSchema = z.object({
     .describe('The discussion id, as list_discussions or fetch lists it.'),
   text: z.string().trim().min(1).max(COMMENT_TEXT_MAX_LENGTH).describe('What the reply says, as plain words.'),
   ...mcpRequestIdShape,
+  ...mcpRuleRevisionsShape,
 });
 
 export const repliedDiscussionOutputSchema = z.object({

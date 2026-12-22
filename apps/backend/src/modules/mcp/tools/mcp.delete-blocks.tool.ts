@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS, removePageBlocks } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { openMcpPage, readMcpPageId } from '../lib/mcp.page-access.lib';
 import { describeMcpWrittenBlocks, writeMcpContent } from '../lib/mcp.page-writes.lib';
 import { deleteBlocksInputSchema, writtenBlocksOutputSchema } from '../schemas/mcp.pages.schemas';
@@ -16,6 +17,7 @@ const deleteBlocks = async (
   { call, record }: McpWriteSession,
 ): Promise<McpWrittenBlocksOutput> => {
   const opened = await openMcpPage(dependencies, call, readMcpPageId(input.page), ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: opened.page.id }], input.ruleRevisions);
   const request = { blockIds: input.blocks, detail: {}, pageId: opened.page.id, tool: MCP_TOOL_NAMES.deleteBlocks };
   const content = await record(request, () =>
     writeMcpContent(dependencies, call, opened.page, (current) => removePageBlocks(current, input.blocks)),

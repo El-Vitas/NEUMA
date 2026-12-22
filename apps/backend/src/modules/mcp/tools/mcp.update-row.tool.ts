@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_NOTHING_TO_CHANGE_MESSAGE, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { formatMcpRowText } from '../lib/mcp.collection-output.lib';
 import { describeMcpRowAsSeen, openMcpRow } from '../lib/mcp.collections.lib';
 import { normalizeMcpCellValues, readMcpRelationRequests } from '../lib/mcp.columns.lib';
@@ -94,6 +95,7 @@ const updateRow = async (
     pageId: target.row.id,
     tool: MCP_TOOL_NAMES.updateRow,
   };
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: target.row.id }], input.ruleRevisions);
   const written = await record(request, () => writeRowChanges(dependencies, call, target, people, input));
   return rowOutputSchema.parse(describeMcpRowAsSeen(dependencies.portalUrl, call, target, written, people));
 };

@@ -24,6 +24,16 @@ export class BlockFieldNotWritableError extends DomainError {
   }
 }
 
+/** Page agent rules steer other people's agents: only the pages API may set them. */
+export class BlockPropertyNotWritableError extends DomainError {
+  public readonly code = 'BLOCK_PROPERTY_NOT_WRITABLE';
+  public readonly httpStatus = 400;
+
+  constructor(property: string) {
+    super('The property can only be changed through its own page action', { property });
+  }
+}
+
 /** The viewer can read the block but not change it. A block they cannot read answers as access denied instead. */
 export class BlockEditForbiddenError extends DomainError {
   public readonly code = 'BLOCK_EDIT_FORBIDDEN';

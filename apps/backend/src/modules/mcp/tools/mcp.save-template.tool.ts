@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS, type PageTemplateVariables } from '@neuma/sha
 import { MCP_TEMPLATE_TITLE_NEEDED_MESSAGE, MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { openMcpCollectionWithPeople } from '../lib/mcp.collections.lib';
 import { keepFilledMcpCells, normalizeMcpCellValues } from '../lib/mcp.columns.lib';
 import { requireMcpInput, requireMcpSuccess } from '../lib/mcp.page-access.lib';
@@ -96,6 +97,7 @@ const saveTemplate = async (
     input.collection,
     ACCESS_TOKEN_PERMISSIONS.collectionsConfigure,
   );
+  await requireMcpAgentRuleRevisions(dependencies, session.call, [{ pageId: collection.id }], input.ruleRevisions);
   const saved = await writeTemplate(dependencies, collection, people, input, session);
   return describeMcpTemplate(dependencies.portalUrl, session.call, collection, people, saved);
 };

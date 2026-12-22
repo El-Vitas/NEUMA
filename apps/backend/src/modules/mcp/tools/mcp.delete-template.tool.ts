@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { openMcpCollection } from '../lib/mcp.collections.lib';
 import { requireMcpInput, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { pickMcpTemplate } from '../lib/mcp.templates.lib';
@@ -20,6 +21,7 @@ const deleteTemplate = async (
     input.collection,
     ACCESS_TOKEN_PERMISSIONS.collectionsConfigure,
   );
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: collection.id }], input.ruleRevisions);
   const actor = readMcpActor(call);
   const stored = requireMcpSuccess(await dependencies.templates.list({ ...actor, collectionId: collection.id }));
   const template = requireMcpInput(pickMcpTemplate(stored.templates, input.template, collection.listNames));

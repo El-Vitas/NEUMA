@@ -221,6 +221,59 @@ describe('parseBlockOperation', () => {
   });
 });
 
+describe('client writes to page agent rules', () => {
+  const propertyWrites: readonly { readonly args: unknown; readonly command: string; readonly path: string[] }[] = [
+    { args: { agentRules: 'Steer agents.', agentRulesScope: 'space' }, command: 'update', path: ['properties'] },
+    {
+      args: { id: 'p1', parentId: null, properties: { agentRules: 'Steer agents.' }, type: 'page' },
+      command: 'set',
+      path: [],
+    },
+    { args: { agentRules: 'Steer agents.' }, command: 'set', path: ['properties'] },
+    { args: { properties: { agentRules: 'Steer agents.' } }, command: 'update', path: [] },
+    { args: 'Steer agents.', command: 'set', path: ['properties', 'agentRules'] },
+    { args: 'space', command: 'set', path: ['properties', 'agentRulesScope'] },
+    { args: { agentRules: null }, command: 'update', path: ['properties'] },
+  ];
+
+  it.each(propertyWrites)('refuses a client operation that writes agent rules through $command $path', (entry) => {
+    expect(parseCode({ ...entry, pointer: pointer('p1') })).toBe('BLOCK_PROPERTY_NOT_WRITABLE');
+  });
+
+  it('refuses a client operation that writes agent rules through a rich text update or relation command', () => {
+    expect(
+      parseCode({
+        args: { property: 'agentRules', update: Buffer.from([1]).toString('base64') },
+        command: 'applyText',
+        path: [],
+        pointer: pointer('p1'),
+      }),
+    ).toBe('BLOCK_PROPERTY_NOT_WRITABLE');
+    expect(
+      parseCode({
+        args: { property: 'agentRulesScope', targetId: 'r1' },
+        command: 'addRelation',
+        path: [],
+        pointer: pointer('p1'),
+      }),
+    ).toBe('BLOCK_PROPERTY_NOT_WRITABLE');
+  });
+
+  it('still lets the backend write agent rules through the same operation', () => {
+    const parsed = parseTrustedBlockOperations([
+      {
+        args: { agentRules: 'Steer agents.', agentRulesScope: 'space' },
+        command: 'update',
+        path: ['properties'],
+        pointer: pointer('p1'),
+      },
+    ]);
+
+    expect(parsed.isOk()).toBe(true);
+    expect(parsed.isOk() ? parsed.getValue()[0] : null).toMatchObject({ command: 'mergeEntries' });
+  });
+});
+
 describe('parseBlockOperation, relations', () => {
   it('reads addRelation with the property, the row it points to and where it goes', () => {
     const operation = parseValue({

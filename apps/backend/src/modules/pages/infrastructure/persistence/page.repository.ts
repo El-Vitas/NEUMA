@@ -286,6 +286,25 @@ export class PageRepository implements PageRepositoryContract {
     return this.blockWriter.updateAgentRules(pageId, rules, userId, workspaceId, role);
   }
 
+  async readSpaceAgentRules(
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly PageAgentRuleSet[]> {
+    return this.readSpaceRuleSets(spaceId, toViewer(workspaceId, userId, role));
+  }
+
+  async countSpaceAgentRules(spaceId: string, excludingPageId: string): Promise<number> {
+    const blocks = await this.blockReader.readSpaceAgentRulePageBlocks(spaceId);
+    return blocks.filter(
+      (block) =>
+        !isPageTemplate(block.properties) &&
+        block.id !== excludingPageId &&
+        readPageAgentRules(block.properties)?.scope === AGENT_RULES_SCOPE.space,
+    ).length;
+  }
+
   async readAgentRules(
     pageId: string,
     workspaceId: string,
@@ -295,23 +314,13 @@ export class PageRepository implements PageRepositoryContract {
     const viewer = toViewer(workspaceId, userId, role);
     const target = await this.findAccessiblePage(pageId, viewer);
     if (target === null || target.access.isInTrash) return [];
-    const [spaceBlocks, chains] = await Promise.all([
-      this.blockReader.readSpaceAgentRulePageBlocks(target.block.spaceId),
+    const [spaceRules, chains] = await Promise.all([
+      this.readSpaceRuleSets(target.block.spaceId, viewer),
       this.blockReader.readAncestry([pageId]),
     ]);
     const chainIds = (chains.get(pageId) ?? []).map((link) => link.id).toReversed();
     const chainBlocks = await this.blockReader.readPageBlocks(chainIds);
-    const [spacePages, chainPages] = await Promise.all([
-      this.blockReader.keepAccessible(
-        spaceBlocks.filter(
-          (block) =>
-            !isPageTemplate(block.properties) &&
-            readPageAgentRules(block.properties)?.scope === AGENT_RULES_SCOPE.space,
-        ),
-        viewer,
-      ),
-      this.blockReader.keepAccessible(chainBlocks, viewer),
-    ]);
+    const chainPages = await this.blockReader.keepAccessible(chainBlocks, viewer);
     const toRuleSet = (page: (typeof chainPages)[number]): PageAgentRuleSet | null => {
       const rules = readPageAgentRules(page.block.properties);
       if (rules === null || page.access.isInTrash) return null;
@@ -323,14 +332,6 @@ export class PageRepository implements PageRepositoryContract {
         title: readBlockTitle(page.block.properties),
       };
     };
-    const spaceRules = spacePages
-      .toSorted(
-        (first, second) =>
-          first.block.createdAt.getTime() - second.block.createdAt.getTime() ||
-          first.block.id.localeCompare(second.block.id),
-      )
-      .map(toRuleSet)
-      .filter((ruleSet): ruleSet is PageAgentRuleSet => ruleSet !== null);
     const chainPagesById = new Map(chainPages.map((page) => [page.block.id, page]));
     const chainRules = chainIds.flatMap((chainPageId) => {
       const page = chainPagesById.get(chainPageId);
@@ -340,6 +341,34 @@ export class PageRepository implements PageRepositoryContract {
       return ruleSet === null ? [] : [ruleSet];
     });
     return [...spaceRules, ...chainRules];
+  }
+
+  private async readSpaceRuleSets(spaceId: string, viewer: PageViewer): Promise<readonly PageAgentRuleSet[]> {
+    const blocks = (await this.blockReader.readSpaceAgentRulePageBlocks(spaceId)).filter(
+      (block) =>
+        !isPageTemplate(block.properties) && readPageAgentRules(block.properties)?.scope === AGENT_RULES_SCOPE.space,
+    );
+    const accessible = await this.blockReader.keepAccessible(blocks, viewer);
+    return accessible
+      .toSorted(
+        (first, second) =>
+          first.block.createdAt.getTime() - second.block.createdAt.getTime() ||
+          first.block.id.localeCompare(second.block.id),
+      )
+      .flatMap((page) => {
+        const rules = readPageAgentRules(page.block.properties);
+        return rules === null
+          ? []
+          : [
+              {
+                pageId: page.block.id,
+                rules: rules.text,
+                scope: rules.scope,
+                spaceId: page.block.spaceId,
+                title: readBlockTitle(page.block.properties),
+              },
+            ];
+      });
   }
 
   updateCover(

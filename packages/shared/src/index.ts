@@ -104,8 +104,11 @@ export { PAGE_ICON_SYMBOL_WORDS } from './constants/page-icon.symbol-words.const
 export { PAGE_ICON_SYMBOL_NAME_SET, PAGE_ICON_SYMBOL_NAMES } from './constants/page-icon.symbols.constants.js';
 export {
   AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_PROPERTY_KEY_VALUES,
+  AGENT_RULES_PROPERTY_KEYS,
   AGENT_RULES_SCOPE,
   AGENT_RULES_SCOPE_VALUES,
+  AGENT_RULES_SPACE_MAX,
 } from './constants/agent-rules.constants.js';
 export type { AgentRulesScope, PageAgentRules } from './types/agent-rules.types.js';
 export { UNASSIGNED_GROUP_KEY } from './constants/page-view.constants.js';

@@ -17,11 +17,13 @@ import type { z } from 'zod';
 import type { AccessTokenPlaceReader, AccessTokenPrincipal } from '../../../common/types/access-token.types';
 import type { PageBlockSearchReader, SearchReader, SearchTokenScope } from '../../../common/types/search.types';
 import type { MCP_CALL_OUTCOMES, MCP_REFUSAL_REASONS } from '../constants/mcp.constants';
+import type { mcpAgentRuleRevisionSchema } from '../schemas/mcp.common.schemas';
 import type {
   fetchInputSchema,
   fetchOutputSchema,
   listPagesInputSchema,
   listPagesOutputSchema,
+  mcpAgentRuleIndexSchema,
   mcpAgentRuleSchema,
   searchInputSchema,
   searchOutputSchema,
@@ -43,8 +45,15 @@ export type McpSearchInput = z.infer<typeof searchInputSchema>;
 export type McpSearchOutput = z.infer<typeof searchOutputSchema>;
 export type McpFetchOutput = z.infer<typeof fetchOutputSchema>;
 export type McpFetchInput = z.infer<typeof fetchInputSchema>;
+export type McpAgentRuleIndex = z.infer<typeof mcpAgentRuleIndexSchema>;
 export type McpAgentRule = z.infer<typeof mcpAgentRuleSchema>;
-export type McpAgentRuleAcknowledgement = NonNullable<McpFetchInput['acknowledgedRules']>[number];
+export type McpAgentRuleRevision = z.infer<typeof mcpAgentRuleRevisionSchema>;
+export type McpFetchedAgentRule = McpAgentRule | McpAgentRuleIndex;
+export type McpAgentRuleTarget = { readonly pageId: string } | { readonly spaceId: string };
+export interface McpAgentRuleListing {
+  readonly moreRules: number;
+  readonly rules: readonly McpAgentRule[];
+}
 export type McpFetchedPage = McpFetchOutput['page'];
 export type McpFetchedBlock = NonNullable<McpFetchOutput['block']>;
 export type McpFetchedProperty = NonNullable<McpFetchedPage['properties']>[number];
@@ -334,6 +343,12 @@ export interface McpPageReader {
   ) => Promise<McpPageReadResult>;
   readonly readAgentRules: (
     pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly McpPageAgentRuleSet[]>;
+  readonly readSpaceAgentRules: (
+    spaceId: string,
     workspaceId: string,
     userId: string,
     role: UserRole,

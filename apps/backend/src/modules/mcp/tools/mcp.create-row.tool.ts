@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { formatMcpRowText } from '../lib/mcp.collection-output.lib';
 import { describeMcpRowAsSeen, openMcpCollection, readMcpRowPlace } from '../lib/mcp.collections.lib';
 import { keepFilledMcpCells, normalizeMcpCellValues, readMcpRelationRequests } from '../lib/mcp.columns.lib';
@@ -106,6 +107,7 @@ const createRow = async (
     pageId: collection.id,
     tool: MCP_TOOL_NAMES.createRow,
   };
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: collection.id }], input.ruleRevisions);
   const created = await record(
     request,
     () => writeRow(dependencies, call, collection, people, input),

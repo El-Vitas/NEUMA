@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { canMcpAct, openMcpPage, readMcpPageId, requireMcpInput, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { readMcpPlace } from '../lib/mcp.tool.lib';
 import { decodeMcpUpload } from '../lib/mcp.uploads.lib';
@@ -20,6 +21,7 @@ const uploadFile = async (
     ? ACCESS_TOKEN_PERMISSIONS.pagesWrite
     : ACCESS_TOKEN_PERMISSIONS.collectionsWrite;
   const { page } = await openMcpPage(dependencies, call, pageId, permission);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: page.id }], input.ruleRevisions);
   const buffer = requireMcpInput(decodeMcpUpload(input.contentBase64));
   const request = {
     blockIds: [],

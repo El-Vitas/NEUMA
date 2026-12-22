@@ -25,7 +25,7 @@ import {
 } from '../constants/mcp.limits.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { buildMcpPageUrl, readMcpAddress, readMcpOffset } from '../lib/mcp.address.lib';
-import { listMcpAgentRules } from '../lib/mcp.agent-rules.lib';
+import { listMcpAgentRules, toMcpAgentRuleIndex } from '../lib/mcp.agent-rules.lib';
 import { takeMcpPagePart } from '../lib/mcp.blocks.lib';
 import { formatMcpFetchText } from '../lib/mcp.fetch.text.lib';
 import { requireMcpSuccess } from '../lib/mcp.page-access.lib';
@@ -36,8 +36,8 @@ import { openMcpCall, runMcpTool } from '../lib/mcp.tool.lib';
 import { fetchInputSchema, fetchOutputSchema } from '../schemas/mcp.schemas';
 import type {
   McpAddress,
-  McpAgentRuleAcknowledgement,
   McpCall,
+  McpFetchedAgentRule,
   McpFetchedPage,
   McpFetchOutput,
   McpPage,
@@ -188,18 +188,21 @@ const describePage = async (
   page: McpPage,
   reachable: ReadonlyMap<string, McpPagePlace>,
   start: number,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchedPage> => {
   const visible = hideUnreachableReferences(page.content.content, reachable);
   const part = takeMcpPagePart(visible, start, MCP_FETCH_PART_MAX_CHARACTERS);
-  const [place, children, backlinks, properties, comments, rules] = await Promise.all([
+  const [place, children, backlinks, properties, comments, ruleListing] = await Promise.all([
     describePlace(dependencies, call, page),
     describeChildren(dependencies, call, page),
     listReachableBacklinks(dependencies, call, page),
     describeRowProperties(dependencies, call, page),
     describeOpenComments(dependencies, call, page),
-    listMcpAgentRules(dependencies, call, page, acknowledgedRules),
+    listMcpAgentRules(dependencies, call, page),
   ]);
+  const rules: McpFetchedAgentRule[] = includeRules
+    ? [...ruleListing.rules]
+    : ruleListing.rules.map(toMcpAgentRuleIndex);
   return {
     ...place,
     ...children,
@@ -209,6 +212,7 @@ const describePage = async (
     ...(part.nextStart === null ? {} : { nextCursor: String(part.nextStart) }),
     ...(properties.length === 0 ? {} : { properties }),
     ...(rules.length === 0 ? {} : { rules }),
+    ...(ruleListing.moreRules === 0 ? {} : { moreRules: ruleListing.moreRules }),
     state: describeMcpPageState(page, new Date()),
   };
 };
@@ -218,20 +222,23 @@ const presentBlock = async (
   call: McpCall,
   page: McpPage,
   blockId: string,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchOutput> => {
   const node = findPageBlock(page.content.content, blockId);
   const reachable = await listReachableReferences(dependencies, call, page);
   if (node === null)
     return {
       note: MCP_BLOCK_NOT_FOUND_NOTE,
-      page: await describePage(dependencies, call, page, reachable, 0, acknowledgedRules),
+      page: await describePage(dependencies, call, page, reachable, 0, includeRules),
     };
   const section = listPageBlocks(page.content).find((block) => block.id === blockId)?.headingPath ?? [];
-  const [place, rules] = await Promise.all([
+  const [place, ruleListing] = await Promise.all([
     describePlace(dependencies, call, page),
-    listMcpAgentRules(dependencies, call, page, acknowledgedRules),
+    listMcpAgentRules(dependencies, call, page),
   ]);
+  const rules: McpFetchedAgentRule[] = includeRules
+    ? [...ruleListing.rules]
+    : ruleListing.rules.map(toMcpAgentRuleIndex);
   return {
     block: {
       id: blockId,
@@ -240,7 +247,11 @@ const presentBlock = async (
       type: node.type,
       url: buildMcpPageUrl(dependencies.portalUrl, page.spaceId, page.id, blockId),
     },
-    page: { ...place, ...(rules.length === 0 ? {} : { rules }) },
+    page: {
+      ...place,
+      ...(rules.length === 0 ? {} : { rules }),
+      ...(ruleListing.moreRules === 0 ? {} : { moreRules: ruleListing.moreRules }),
+    },
   };
 };
 
@@ -250,11 +261,11 @@ const presentInLifecycle = async (
   page: McpPage,
   blockId: string | null,
   start: number,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchOutput> => {
-  if (blockId !== null) return presentBlock(dependencies, call, page, blockId, acknowledgedRules);
+  if (blockId !== null) return presentBlock(dependencies, call, page, blockId, includeRules);
   const reachable = await listReachableReferences(dependencies, call, page);
-  return { page: await describePage(dependencies, call, page, reachable, start, acknowledgedRules) };
+  return { page: await describePage(dependencies, call, page, reachable, start, includeRules) };
 };
 
 /** A trashed page is readable but flagged first, since its content no longer applies. */
@@ -264,9 +275,9 @@ const present = async (
   page: McpPage,
   blockId: string | null,
   start: number,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchOutput> => {
-  const output = await presentInLifecycle(dependencies, call, page, blockId, start, acknowledgedRules);
+  const output = await presentInLifecycle(dependencies, call, page, blockId, start, includeRules);
   if (page.lifecycle === PageLifecycle.ACTIVE) return output;
   const note = output.note === undefined ? MCP_FETCHED_IN_TRASH_NOTE : `${MCP_FETCHED_IN_TRASH_NOTE} ${output.note}`;
   return { ...output, note };
@@ -277,13 +288,13 @@ const fetchById = async (
   call: McpCall,
   id: string,
   start: number,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchOutput> => {
   const page = await findReadablePage(dependencies, call, id);
-  if (page !== null) return present(dependencies, call, page, null, start, acknowledgedRules);
+  if (page !== null) return present(dependencies, call, page, null, start, includeRules);
   const holder = await findPageHoldingBlock(dependencies, call, id);
   if (holder === null) throw new McpToolError(MCP_INACCESSIBLE_MESSAGE);
-  return present(dependencies, call, holder, id, start, acknowledgedRules);
+  return present(dependencies, call, holder, id, start, includeRules);
 };
 
 /** A link names the page: if it is not visible, its block is not looked up elsewhere. */
@@ -293,11 +304,11 @@ const fetchByPage = async (
   pageId: string,
   blockId: string | null,
   start: number,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchOutput> => {
   const page = await findReadablePage(dependencies, call, pageId);
   if (page === null) throw new McpToolError(MCP_INACCESSIBLE_MESSAGE);
-  return present(dependencies, call, page, blockId, start, acknowledgedRules);
+  return present(dependencies, call, page, blockId, start, includeRules);
 };
 
 const fetchAddress = async (
@@ -305,13 +316,13 @@ const fetchAddress = async (
   call: McpCall,
   address: McpAddress,
   start: number,
-  acknowledgedRules: readonly McpAgentRuleAcknowledgement[],
+  includeRules: boolean,
 ): Promise<McpFetchOutput> => {
   switch (address.kind) {
     case 'id':
-      return fetchById(dependencies, call, address.id, start, acknowledgedRules);
+      return fetchById(dependencies, call, address.id, start, includeRules);
     case 'page':
-      return fetchByPage(dependencies, call, address.pageId, address.blockId, start, acknowledgedRules);
+      return fetchByPage(dependencies, call, address.pageId, address.blockId, start, includeRules);
     default:
       throw new McpToolError(MCP_UNREADABLE_ADDRESS_MESSAGE);
   }
@@ -326,11 +337,11 @@ export const fetchTool: McpToolDefinition = {
         description:
           `Open a page or a block you can access. Pass a Neuma link (they start with ${dependencies.portalUrl}; pass it as the person gave it), a page id, or a block id.` +
           ' A page comes back as Markdown with each block id in the comment before it, plus its properties if it is a row of a collection, its comments, the pages under it and the pages linking to it; a long page comes in parts, with a cursor for the next one. A block comes back with its section and its page.' +
-          ' When the page, its ancestors or its space carry agent rules, they come with their origin, scope and revision: pass the ids and revisions you already have in acknowledgedRules to leave them out, and omit one to receive it again.',
+          ' When the page, its ancestors or its space carry agent rules, fetch returns each rule id, scope and revision; pass includeRules: true to get their full text. Before writing there, send the current id and revision of every rule in ruleRevisions.',
         inputSchema: fetchInputSchema,
         outputSchema: fetchOutputSchema,
       },
-      async ({ acknowledgedRules, address, cursor }) =>
+      async ({ address, cursor, includeRules }) =>
         runMcpTool(
           dependencies,
           MCP_TOOL_NAMES.fetch,
@@ -342,7 +353,7 @@ export const fetchTool: McpToolDefinition = {
                 call,
                 readMcpAddress(address),
                 readMcpOffset(cursor),
-                acknowledgedRules ?? [],
+                includeRules === true,
               ),
             );
           },

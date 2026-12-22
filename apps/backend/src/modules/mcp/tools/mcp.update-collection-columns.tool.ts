@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_NOTHING_TO_CHANGE_MESSAGE, MCP_TOOL_NAMES, MCP_UNEXPECTED_MESSAGE } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { formatMcpCollectionText } from '../lib/mcp.collection-output.lib';
 import {
   describeMcpCollectionAsSeen,
@@ -119,6 +120,7 @@ const updateColumns = async (
     address,
     ACCESS_TOKEN_PERMISSIONS.collectionsConfigure,
   );
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: collection.id }], input.ruleRevisions);
   const request = {
     blockIds: [],
     detail: describeMcpColumnChanges(changes),

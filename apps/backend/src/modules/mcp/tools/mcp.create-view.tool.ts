@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { formatMcpCollectionText } from '../lib/mcp.collection-output.lib';
 import {
   describeMcpCollectionAsSeen,
@@ -46,6 +47,7 @@ const createView = async (
     input.collection,
     ACCESS_TOKEN_PERMISSIONS.collectionsConfigure,
   );
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: collection.id }], input.ruleRevisions);
   const request = {
     blockIds: [],
     detail: { type: input.type, view: input.name },

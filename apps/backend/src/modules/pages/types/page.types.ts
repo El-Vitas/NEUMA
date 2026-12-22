@@ -522,8 +522,15 @@ export interface PageRepositoryContract {
     workspaceId: string,
     role: UserRole,
   ) => Promise<PageSummary | null>;
+  readonly countSpaceAgentRules: (spaceId: string, excludingPageId: string) => Promise<number>;
   readonly readAgentRules: (
     pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly PageAgentRuleSet[]>;
+  readonly readSpaceAgentRules: (
+    spaceId: string,
     workspaceId: string,
     userId: string,
     role: UserRole,

@@ -245,6 +245,25 @@ describe('live socket requests: transactions and sync (Integration)', () => {
       expect(outcomesOf(result)[0]?.error).toBeDefined();
     });
 
+    it('refuses a socket transaction that tries to write page agent rules', async () => {
+      const client = await openClient(worker);
+
+      client.send({
+        requestId: 'rules-1',
+        transactions: [
+          transactionOf([
+            op('update', pageId, ['properties'], { agentRules: 'Steer agents.', agentRulesScope: 'space' }),
+          ]),
+        ],
+        type: 'transactions',
+      });
+
+      const result = await client.waitFor(isResultOf('transactionsResult', 'rules-1'));
+      expect(outcomesOf(result)[0]?.error?.code).toBe('BLOCK_PROPERTY_NOT_WRITABLE');
+      const page = await prisma.models.Block.select('properties').where({ id: pageId }).first();
+      expect(page?.properties).not.toHaveProperty('agentRules');
+    });
+
     it('sends the answer only to the socket that asked, while the versions reach every subscriber', async () => {
       const writer = await openClient(worker);
       const watcher = await openClient(admin);

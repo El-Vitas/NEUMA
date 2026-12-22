@@ -2,6 +2,7 @@ import { ACCESS_TOKEN_PERMISSIONS } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { buildMcpPageUrl } from '../lib/mcp.address.lib';
+import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { describeMcpDiscussion, formatMcpDiscussionText } from '../lib/mcp.discussions.lib';
 import { openMcpPage, requireMcpSuccess } from '../lib/mcp.page-access.lib';
 import { repliedDiscussionOutputSchema, replyToDiscussionInputSchema } from '../schemas/mcp.pages.schemas';
@@ -15,6 +16,7 @@ const replyToDiscussion = async (
 ): Promise<McpRepliedDiscussionOutput> => {
   const existing = requireMcpSuccess(await dependencies.discussions.getDiscussion(call.viewer, input.discussion));
   const { page } = await openMcpPage(dependencies, call, existing.pageId, ACCESS_TOKEN_PERMISSIONS.pagesWrite);
+  await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: page.id }], input.ruleRevisions);
   const request = {
     blockIds: [existing.blockId],
     detail: { discussion: existing.id },

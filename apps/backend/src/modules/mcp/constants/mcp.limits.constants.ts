@@ -22,7 +22,7 @@ export const MCP_FETCH_COMMENT_LIMIT = 200;
 /** Children beyond this are reached with list_pages. */
 export const MCP_FETCH_CHILD_LIMIT = 100;
 
-export const MCP_FETCH_RULE_ACK_LIMIT = 64;
+export const MCP_RULE_REVISIONS_LIMIT = 64;
 export const MCP_FETCH_RULE_LIMIT = 64;
 export const MCP_FETCH_RULE_REVISION_LENGTH = 12;
 export const MCP_FETCH_RULE_REVISION_MAX_LENGTH = 64;
