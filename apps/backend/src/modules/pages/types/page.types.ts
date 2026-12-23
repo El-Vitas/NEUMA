@@ -445,14 +445,14 @@ export interface PageRepositoryContract {
     role: UserRole,
     mutationId: string,
     includeChildren: boolean,
-  ) => Promise<null | PageRestoreOutcome>;
+  ) => Promise<'DENIED' | null | PageRestoreOutcome>;
   readonly trashCascade: (
     pageId: string,
     userId: string,
     workspaceId: string,
     role: UserRole,
     mutationId: string,
-  ) => Promise<boolean>;
+  ) => Promise<boolean | null>;
   /** Null when the page does not exist or the writer cannot change it. */
   readonly writeContent: (writer: PageContentWriter, rewrite: PageContentRewrite) => Promise<PageContent | null>;
   /** Null when the page or the version is not there for this reader; blocks closed to them are cut from it. */

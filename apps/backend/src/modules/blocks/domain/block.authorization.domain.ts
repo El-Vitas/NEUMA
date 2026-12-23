@@ -140,11 +140,22 @@ const authorizeCreatedBlock = (
   return canManageBlockPermissions(rootRole) ? ok() : Result.fail(new BlockPermissionsForbiddenError());
 };
 
+/** A page is trashed, restored or moved by its own page commands, never by writing `alive` like a content block. */
+const authorizePageAliveWrite = (operation: BlockOperation, input: AuthorizationInput): Result<void, DomainError> => {
+  if (operation.command !== 'patchFields' || operation.patch.alive === undefined) return ok();
+  const block = input.before.get(operation.blockId);
+  return block?.type === BLOCK_TYPE.page
+    ? Result.fail(new BlockOperationInvalidError('A page is trashed or restored through its own page action'))
+    : ok();
+};
+
 const authorizeOperation = (
   operation: BlockOperation,
   createdParents: ReadonlyMap<string, string | null>,
   input: AuthorizationInput,
 ): Result<void, DomainError> => {
+  const alive = authorizePageAliveWrite(operation, input);
+  if (alive.isFail()) return alive;
   const isCreatedHere = createdParents.has(operation.blockId);
   if (operation.command === 'create') return authorizeCreation(operation.blockId, isCreatedHere, input);
   if (isCreatedHere) {

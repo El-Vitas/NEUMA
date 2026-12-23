@@ -36,8 +36,8 @@ const toMcpAgentRule = (dependencies: McpServerDependencies, ruleSet: McpPageAge
 
 export const toMcpAgentRuleIndex = (rule: McpAgentRule): McpAgentRuleIndex => ({
   id: rule.id,
-  revision: rule.revision,
   scope: rule.scope,
+  title: rule.title,
 });
 
 const describeRuleScope = (scope: AgentRulesScope): string =>
@@ -53,9 +53,7 @@ export const formatMcpAgentRulesForFetch = (rules: readonly McpFetchedAgentRule[
   const isFull = rules.length > 0 && rules.every(isFullRule);
   const header = isFull ? MCP_AGENT_RULES_FULL_TITLE : MCP_AGENT_RULES_INDEX_TITLE;
   const lines = rules.map((rule) =>
-    isFullRule(rule)
-      ? describeFullRule(rule)
-      : `- ${rule.id} (${describeRuleScope(rule.scope)}, revision ${rule.revision})`,
+    isFullRule(rule) ? describeFullRule(rule) : `- ${rule.title} (${describeRuleScope(rule.scope)}, ${rule.id})`,
   );
   const more = moreRules > 0 ? `${String(moreRules)} ${MCP_AGENT_RULES_MORE_PREFIX}` : '';
   const body = lines.join(isFull ? '\n\n' : '\n');

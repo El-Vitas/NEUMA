@@ -411,7 +411,7 @@ export class PageRepository implements PageRepositoryContract {
     workspaceId: string,
     role: UserRole,
     mutationId: string,
-  ): Promise<boolean> {
+  ): Promise<boolean | null> {
     return this.blockWriter.trashCascade(pageId, userId, workspaceId, role, mutationId);
   }
 
@@ -422,7 +422,7 @@ export class PageRepository implements PageRepositoryContract {
     role: UserRole,
     mutationId: string,
     includeChildren: boolean,
-  ): Promise<null | PageRestoreOutcome> {
+  ): Promise<'DENIED' | null | PageRestoreOutcome> {
     return this.blockWriter.restoreCascade(pageId, userId, workspaceId, role, mutationId, includeChildren);
   }
 

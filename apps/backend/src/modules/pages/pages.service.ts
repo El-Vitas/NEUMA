@@ -616,6 +616,7 @@ export class PagesService {
   ): Promise<Result<boolean, PageAccessDeniedError | PageLifecycleError>> {
     if (role === USER_ROLE.CLIENT) return Result.fail(new PageAccessDeniedError());
     const trashed = await this.pageRepository.trashCascade(pageId, userId, workspaceId, role, mutationId);
+    if (trashed === null) return Result.fail(new PageAccessDeniedError());
     return trashed ? Result.ok(true) : Result.fail(new PageLifecycleError());
   }
 
@@ -636,6 +637,7 @@ export class PagesService {
       mutationId,
       includeChildren,
     );
+    if (outcome === 'DENIED') return Result.fail(new PageAccessDeniedError());
     return outcome === null ? Result.fail(new PageLifecycleError()) : Result.ok(outcome);
   }
 

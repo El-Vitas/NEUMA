@@ -301,10 +301,11 @@ export class PageBlockWriter {
     workspaceId: string,
     role: PageViewer['role'],
     mutationId: string,
-  ): Promise<boolean> {
+  ): Promise<boolean | null> {
     const viewer = toViewer(workspaceId, userId, role);
     const page = await this.findPage(pageId, viewer);
     if (page === null || page.access.isInTrash) return false;
+    if (!canManageWorkspace(role) && (await this.branchCarriesSpaceRules(page))) return null;
     const operations = [buildLifecycleOperation(pageId, PageLifecycle.TRASHED, null)];
     const transactionId = `${PAGE_TRANSACTION_KIND.trash}:${pageId}:${mutationId}`;
     return this.applyLifecycle(viewer, page.block.spaceId, operations, transactionId);
@@ -322,10 +323,11 @@ export class PageBlockWriter {
     role: PageViewer['role'],
     mutationId: string,
     includeChildren: boolean,
-  ): Promise<null | PageRestoreOutcome> {
+  ): Promise<'DENIED' | null | PageRestoreOutcome> {
     const viewer = toViewer(workspaceId, userId, role);
     const page = await this.findPage(pageId, viewer);
     if (page?.block.lifecycle !== PageLifecycle.TRASHED) return null;
+    if (!canManageWorkspace(role) && (await this.branchCarriesSpaceRules(page))) return 'DENIED';
     const parent = await this.findRestoreParent(page);
     const restoredChildIds = includeChildren ? await this.listTrashedDescendantIds(page) : [];
     const operations = [

@@ -684,14 +684,47 @@ describe('MCP fetch — agent rules', () => {
     },
   });
 
-  it('lists the rule index on every fetch, and hides a rule whose page the token cannot reach', async () => {
+  it('lists the rule index with id, scope and title but no revision or text, and sends both only with includeRules', async () => {
     const client = await connectClient(dependenciesWithRules());
     const first = await client.callTool({ arguments: { address: PAGE }, name: 'fetch' });
     const second = await client.callTool({ arguments: { address: PAGE }, name: 'fetch' });
 
+    const index = z
+      .object({
+        page: z.object({ rules: z.array(z.object({ id: z.string(), scope: z.string(), title: z.string() }).strict()) }),
+      })
+      .parse(first.structuredContent).page.rules;
+    expect(index).toEqual([{ id: RULE_PAGE, scope: 'section', title: 'Writing rules' }]);
     expect(textOf(first)).toContain(RULE_PAGE);
+    expect(textOf(first)).toContain('Writing rules');
     expect(textOf(second)).toContain(RULE_PAGE);
     expect(textOf(second)).not.toContain(rules);
+
+    const full = await client.callTool({ arguments: { address: PAGE, includeRules: true }, name: 'fetch' });
+    const fullRule = z
+      .object({
+        page: z.object({
+          rules: z.array(
+            z.object({
+              content: z.string(),
+              id: z.string(),
+              revision: z.string(),
+              scope: z.string(),
+              title: z.string(),
+            }),
+          ),
+        }),
+      })
+      .parse(full.structuredContent).page.rules[0];
+    expect(fullRule).toMatchObject({
+      content: rules,
+      id: RULE_PAGE,
+      scope: 'section',
+      title: 'Writing rules',
+    });
+    expect(textOf(first)).not.toContain(fullRule?.revision ?? '');
+    expect(textOf(full)).toContain(fullRule?.revision ?? '');
+    expect(textOf(full)).toContain(rules);
 
     const hidden = await connectClient({
       ...dependenciesWithRules(),
@@ -727,7 +760,7 @@ describe('MCP fetch — agent rules', () => {
       .object({
         page: z.object({
           moreRules: z.number().int(),
-          rules: z.array(z.object({ id: z.string(), revision: z.string(), scope: z.string() })),
+          rules: z.array(z.object({ id: z.string(), scope: z.string(), title: z.string() }).strict()),
         }),
       })
       .parse(result.structuredContent).page;

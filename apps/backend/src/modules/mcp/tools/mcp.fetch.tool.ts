@@ -163,6 +163,7 @@ const describeOpenComments = async (
   call: McpCall,
   page: McpPage,
 ): Promise<NonNullable<McpFetchedPage['comments']>> => {
+  if (page.lifecycle !== PageLifecycle.ACTIVE) return [];
   const listed = requireMcpSuccess(
     await dependencies.discussions.listPageDiscussions(call.viewer, page.id, { includeResolved: false }),
   );
@@ -337,7 +338,7 @@ export const fetchTool: McpToolDefinition = {
         description:
           `Open a page or a block you can access. Pass a Neuma link (they start with ${dependencies.portalUrl}; pass it as the person gave it), a page id, or a block id.` +
           ' A page comes back as Markdown with each block id in the comment before it, plus its properties if it is a row of a collection, its comments, the pages under it and the pages linking to it; a long page comes in parts, with a cursor for the next one. A block comes back with its section and its page.' +
-          ' When the page, its ancestors or its space carry agent rules, fetch returns each rule id, scope and revision; pass includeRules: true to get their full text. Before writing there, send the current id and revision of every rule in ruleRevisions.',
+          ' When the page, its ancestors or its space carry agent rules, fetch returns each rule id, scope and title; pass includeRules: true to get their full text and revision. Before writing there, send the current id and revision of every rule in ruleRevisions.',
         inputSchema: fetchInputSchema,
         outputSchema: fetchOutputSchema,
       },

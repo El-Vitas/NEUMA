@@ -157,19 +157,19 @@ export const fetchInputSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      'Include the full text of each agent rule that applies here. Without it, fetch returns only each rule id, scope and revision, so reading pages does not fill your context.',
+      'Include the full text of each agent rule that applies here, with its revision. Without it, fetch returns only each rule id, scope and title, so reading pages does not fill your context.',
     ),
 });
 
 export const mcpAgentRuleIndexSchema = z.object({
   id: idSchema,
-  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
   scope: z.enum(AGENT_RULES_SCOPE_VALUES),
+  title: titleSchema,
 });
 
 export const mcpAgentRuleSchema = mcpAgentRuleIndexSchema.extend({
   content: z.string().max(AGENT_RULES_MAX_LENGTH),
-  title: titleSchema,
+  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
   url: urlSchema,
 });
 
