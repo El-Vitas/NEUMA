@@ -6,18 +6,17 @@ let isEngineReady = false;
 /** An engine whose first load fails, like a chunk that fails to load over the network. */
 const mermaidEngine = {
   initialize: mock(() => undefined),
-  registerExternalDiagrams: mock(() => {
+  registerIconPacks: mock(() => undefined),
+  registerPlugins: mock(() => {
     teachings.push('taught');
     if (isEngineReady) return Promise.resolve();
     isEngineReady = true;
     return Promise.reject(new Error('Loading chunk failed'));
   }),
-  registerIconPacks: mock(() => undefined),
   render: mock(() => Promise.resolve({ svg: '<svg xmlns="http://www.w3.org/2000/svg"><g></g></svg>' })),
 };
 
 mock.module('mermaid', () => ({ default: mermaidEngine }));
-mock.module('@mermaid-js/mermaid-zenuml', () => ({ default: {} }));
 
 const { drawDiagram } = await import('@/shared/lib/diagram.drawing.lib');
 

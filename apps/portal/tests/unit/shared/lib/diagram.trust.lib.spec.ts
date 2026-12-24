@@ -3,26 +3,36 @@ import {
   forgetWhatIsAskedOfOthers,
   keepTheDiagramSourceToItself,
   keepTheDrawingToItself,
-  mendTheDrawing,
 } from '@/shared/lib/diagram.trust.lib';
 
-// The engine hard-codes a grey chosen for white pages, which is unreadable on a dark page.
-describe('writing the engine painted in a grey of its own', () => {
-  it('is lifted to the colour of the page around it', () => {
-    const mended = mendTheDrawing('<svg><text fill="#444444">escribe en</text></svg>');
-
-    expect(mended).toContain('fill="currentColor"');
-    expect(mended).not.toContain('#444444');
+// The engine writes out what it does not draw, so a stored diagram would show the code it never showed before.
+describe('what the engine would write out instead of drawing', () => {
+  it('takes out a tag that only dressed the text, and keeps the text', () => {
+    expect(keepTheDiagramSourceToItself(`A["<span style='color:red'>rojo</span><br>y <b>fuerte</b>"]`)).toBe(
+      'A["rojo<br>y <b>fuerte</b>"]',
+    );
   });
 
-  it('leaves alone the colours somebody chose on purpose', () => {
-    const drawing = '<svg><rect fill="#134e4a"/><text fill="#ccfbf1">Propio</text></svg>';
+  it('leaves alone a type written between angle brackets', () => {
+    expect(keepTheDiagramSourceToItself('A["List<T>"] --> B["Map<string, Page>"]')).toBe(
+      'A["List<T>"] --> B["Map<string, Page>"]',
+    );
+  });
 
-    expect(mendTheDrawing(drawing)).toBe(drawing);
+  it('takes out the icons of a pack we do not have, without moving any line', () => {
+    expect(keepTheDiagramSourceToItself('mindmap\n  root\n    ::icon(fa fa-book)\n    Leer')).toBe(
+      'mindmap\n  root\n    \n    Leer',
+    );
+    expect(keepTheDiagramSourceToItself('A[fa:fa-car Auto] --> B[fab:fa-github]')).toBe('A[Auto] --> B[]');
+  });
+
+  it('keeps the icons of our packs', () => {
+    const written = 'mindmap\n  root\n    ::icon(mdi:book)';
+
+    expect(keepTheDiagramSourceToItself(written)).toBe(written);
   });
 });
 
-// The drawing is mounted briefly to be measured and its requests fire then, so the source is cleaned beforehand.
 describe('what the writing of a diagram is allowed to reach', () => {
   it('takes out an address asked of somebody else', () => {
     const kept = keepTheDiagramSourceToItself(

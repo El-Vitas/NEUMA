@@ -1,4 +1,4 @@
-import { DIAGRAM_MENDED_STYLE_CLASS } from '@/shared/constants/diagram.constants';
+import { DIAGRAM_INK_STYLE_CLASS } from '@/shared/constants/diagram.constants';
 import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
 
 export const DOCS_ICON_SIZE = 32;
@@ -26,7 +26,7 @@ export const DOCS_WRITING_STYLE_CLASS =
 export const DOCS_DRAWING_STYLE_CLASS = [
   'flex items-center overflow-auto border border-border bg-surface-low p-3',
   '[justify-content:safe_center] [&_svg]:h-auto [&_svg]:max-w-none [&_svg]:shrink-0',
-  DIAGRAM_MENDED_STYLE_CLASS,
+  DIAGRAM_INK_STYLE_CLASS,
 ].join(' ');
 
 export const DOCS_SIZE_BUTTON_STYLE_CLASS = [

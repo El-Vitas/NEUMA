@@ -15,10 +15,23 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 - Prisma ORM is 8.0.1, the stable release, instead of a release candidate. Writes to one row are `updateFirst` and
   `deleteFirst`.
-- Every other dependency is on its latest version except Mermaid, which stays on 12: version 13 redraws every stored
-  diagram with other colours and moves icons, formulas and HTML labels to separate plugins.
+- Mermaid is 13. Stored diagrams keep their source and are drawn with its new look: other colours, labels on arrows as
+  tags, and a lighter ordinary layout for flowcharts (`layout: elk` still gives the previous one).
+- Every other dependency is on its latest version too.
 - The guides and skills for agents describe the code as it is: the cached queries and the action client of the portal,
   Bun test, Prisma ORM 8, the design tokens, the release flow through `develop`, and where the button that decides goes.
+
+### Fixed
+
+- Formulas in the labels of a diagram are drawn; they came out blank.
+- A diagram whose box shows an image from another server no longer asks that server for it.
+- ZenUML diagrams, pie charts and coloured boxes can be read in dark mode.
+
+### Removed
+
+- `@mermaid-js/mermaid-zenuml`: Mermaid 13 draws ZenUML itself.
+- HTML in the labels of a diagram, except line breaks, bold, italics, underline, strikethrough, subscript and
+  superscript. The text inside any other tag stays.
 
 ## 1.1.1
 

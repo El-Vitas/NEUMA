@@ -1,9 +1,7 @@
+import type { IconifyIcon } from '@iconify/types';
 import type { Config } from 'dompurify';
 
 export const DIAGRAM_BOX_GAP = /\s+/;
-
-/** Hardcoded by one diagram family for a white page; no setting overrides it. */
-export const DIAGRAM_HARDCODED_GREY = '#444444';
 
 /** The engine derives its own from the base colour, which hides the first pie slice on a dark page. */
 export const DIAGRAM_SHARE_COLOURS = [
@@ -17,14 +15,14 @@ export const DIAGRAM_SHARE_COLOURS = [
   '#22d3ee',
 ];
 
-/** The engine's defaults are black or grey, invisible on a dark page; these follow the surrounding text colour. */
-export const DIAGRAM_MENDED_STYLE_CLASS = [
-  'text-foreground',
-  '[&_.treeView-node-label]:fill-current!',
-  '[&_.treeView-node-line]:stroke-current!',
-  /** The engine sizes a label's box from lines measured off-page; page paragraph spacing pushes the last out. */
-  '[&_svg_p]:m-0! [&_svg_p]:leading-[inherit]!',
-].join(' ');
+/** The shares stay bright in both modes, so their writing is dark in both. */
+export const DIAGRAM_SHARE_TEXT_COLOUR = '#111111';
+
+/** The engine keeps its pale daytime notes at night. */
+export const DIAGRAM_DARK_NOTE_COLOURS = { BORDER: '#a08a3c', GROUND: '#3a3420', TEXT: '#f2f2ef' };
+
+/** Single-colour icons take the colour of the text around the drawing. */
+export const DIAGRAM_INK_STYLE_CLASS = 'text-foreground';
 
 export const DIAGRAM_ZOOM_LEAST = 0.25;
 export const DIAGRAM_ZOOM_MOST = 4;
@@ -66,10 +64,7 @@ export const DIAGRAM_FETCHING_ATTRIBUTES = ['src', 'href', 'xlink:href', 'data',
 export const DIAGRAM_FETCHING_ELEMENTS = 'img, image, iframe, object, embed, link, script, use, audio, video';
 
 export const DIAGRAM_SANITIZE_OPTIONS: Config = {
-  ADD_TAGS: ['foreignobject'],
-  FORBID_TAGS: ['embed', 'iframe', 'object', 'script'],
-  HTML_INTEGRATION_POINTS: { foreignobject: true },
-  USE_PROFILES: { html: true, svg: true, svgFilters: true },
+  USE_PROFILES: { svg: true, svgFilters: true },
 };
 
 /** A shape of an icon that can be drawn again elsewhere by its id, with the id captured. */
@@ -80,17 +75,45 @@ export const DIAGRAM_ICON_REUSE = /<use\b([^>]*)\/>/g;
 
 export const DIAGRAM_ICON_REUSE_TARGET = /(?:xlink:)?href="#([^"]+)"/;
 
+/** What the engine cannot draw in an icon: paint, masks and filters that point at another part of it. */
+export const DIAGRAM_ICON_FLATTENED = /url\(#/;
+
+export const DIAGRAM_ICON_MARK_PREFIX = 'whole-icon:';
+
+/** A mark as the engine draws it, with the pack and the icon captured. */
+export const DIAGRAM_ICON_MARK = new RegExp(`<text\\b[^>]*>${DIAGRAM_ICON_MARK_PREFIX}([\\w-]+):([\\w-]+)</text>`, 'g');
+
+/** Every place an icon names one of its parts or points at one. */
+export const DIAGRAM_ICON_PART_NAME = /( id="|url\(#|href="#)/g;
+
+/** An icon of our packs as a diagram names it, with the pack and the icon captured. */
+export const DIAGRAM_ICON_NAMED = new RegExp(
+  `\\b(${DIAGRAM_BRAND_ICONS_NAME}|${DIAGRAM_MATERIAL_ICONS_NAME}):([\\w-]+)`,
+  'g',
+);
+
+/** Drawn in place of an icon that does not exist. */
+export const DIAGRAM_ICON_UNKNOWN: IconifyIcon = {
+  body: [
+    '<rect width="80" height="80" fill="#087ebf"/>',
+    '<text x="21" y="64" fill="white" font-size="68">?</text>',
+  ].join(''),
+  height: 80,
+  width: 80,
+};
+
 /** Matches url() targets other than fragments and data URIs. */
 export const DIAGRAM_OUTSIDE_URL = /url\((?!\s*['"]?(?:#|data:))[^)]*\)/gi;
 
 /** Removed whole, up to the semicolon: an import needs no url() around its address. */
 export const DIAGRAM_SHEET_IMPORT = /@import\b[^;]*;?/gi;
 
-/** Labels are laid out as HTML, so fetching tags are stripped from the source before drawing. */
-export const DIAGRAM_FETCHING_TAG =
-  /<\s*(?:\/\s*)?(?:img|image|iframe|object|embed|link|script|source|track|audio|video)\b[^>]*>/gi;
+/** The engine writes these out as text instead of obeying them, so they are taken out of the source before drawing. */
+export const DIAGRAM_UNDRAWN_TAG =
+  /<\s*(?:\/\s*)?(?:img|image|iframe|object|embed|link|script|source|track|audio|video|span|div|p|font|small|big|center|code)\b[^>]*>/gi;
+
+/** Font Awesome is not one of our packs, so the engine would write the icon's name inside the label. */
+export const DIAGRAM_UNDRAWN_ICON = /::icon\(fa[^)\n]*\)|\bfa[bdklrs]?:fa-[\w-]+[ \t]?/g;
 
 /** Read from the token the theme sets: the derived token is resolved once for light and stays pale at night. */
 export const DIAGRAM_GROUND_TOKEN = '--surface-container-low';
-
-export const DIAGRAM_ROOT_BOOKKEEPING_PREFIX = '__react';
