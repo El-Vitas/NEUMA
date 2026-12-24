@@ -1,4 +1,9 @@
-import { pageIconSchema, SPACE_VISIBILITY_VALUES } from '@neuma/shared';
+import {
+  AGENT_GUIDE_ATTACHMENT_MAX,
+  AGENT_RULES_MAX_LENGTH,
+  pageIconSchema,
+  SPACE_VISIBILITY_VALUES,
+} from '@neuma/shared';
 import { z } from 'zod';
 import { pathSegmentSchema } from '@/shared/schemas/path-segment.schemas';
 import {
@@ -35,6 +40,17 @@ export const renameSpaceSchema = z.object({
 export const describeSpaceSchema = z.object({
   /** Empty is valid and clears the description. */
   description: z.string().trim().max(SPACE_DESCRIPTION_MAX_LENGTH),
+  spaceId: pathSegmentSchema,
+});
+
+export const spaceAgentContextSchema = z.object({
+  agentRules: z.string().nullable(),
+  guideIds: z.array(z.string()),
+});
+
+export const saveSpaceAgentContextSchema = z.object({
+  agentRules: z.string().trim().max(AGENT_RULES_MAX_LENGTH),
+  guideIds: z.array(z.string()).max(AGENT_GUIDE_ATTACHMENT_MAX),
   spaceId: pathSegmentSchema,
 });
 

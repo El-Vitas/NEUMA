@@ -24,15 +24,24 @@ export const walkChain = <Link extends Pick<BlockRecord, 'id' | 'parentId'>>(
 
 const isLocked = (record: BlockRecord | undefined): boolean => record?.lockedAt instanceof Date;
 
+const isUnderReview = (page: BlockRecord | undefined, reviewedPageId: string | undefined): boolean =>
+  page?.reviewProtectedAt instanceof Date && page.id !== reviewedPageId;
+
 /**
- * Why a block cannot be written, if it cannot. A trashed block or ancestor refuses everything. A lock on the block,
- * or on its nearest page (itself when it is one), refuses everything below it.
+ * Why a block cannot be written, if it cannot. A trashed block or ancestor refuses everything. A lock or the review
+ * protection of its nearest page (itself when it is one) refuses everything below; the lock is answered first.
  */
-export const findWriteBlocker = (blockId: string, recordsById: RecordsById, maxDepth: number): WriteBlocker | null => {
+export const findWriteBlocker = (
+  blockId: string,
+  recordsById: RecordsById,
+  maxDepth: number,
+  reviewedPageId?: string,
+): WriteBlocker | null => {
   const chain = walkChain(blockId, recordsById, maxDepth);
   if (chain.some((record) => record.lifecycle === PAGE_LIFECYCLE.TRASHED)) return 'trashed';
   const nearestPage = chain.find((record) => record.type === BLOCK_TYPE.page);
-  return isLocked(chain[0]) || isLocked(nearestPage) ? 'locked' : null;
+  if (isLocked(chain[0]) || isLocked(nearestPage)) return 'locked';
+  return isUnderReview(nearestPage, reviewedPageId) ? 'review' : null;
 };
 
 /** The page whose backlinks list this block: the block itself when it is a page. */

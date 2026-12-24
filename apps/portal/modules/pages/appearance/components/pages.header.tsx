@@ -27,6 +27,7 @@ import { PagesAppearanceMenu } from './pages.appearance.menu';
 import { PagesCoverField } from './pages.cover.field';
 import { PagesHeaderEmojiField } from './pages.header.emoji.field';
 import { PagesHeaderLinkButton } from './pages.header.link.button';
+import { PagesHeaderMoreMenu } from './pages.header.more.menu';
 import { PagesIconField } from './pages.icon.field';
 
 interface IProps {
@@ -45,6 +46,7 @@ interface IProps {
   readonly onTitleLeft?: () => void;
   readonly pageId?: null | string;
   readonly parentPages: readonly PageBreadcrumbParent[];
+  readonly proposalsControl?: ReactNode;
   readonly savedAt: Date | null;
   readonly spaceId: string;
   readonly spaceName?: string;
@@ -71,6 +73,7 @@ export const PagesHeader = ({
   onTitleLeft = () => undefined,
   pageId = null,
   parentPages,
+  proposalsControl = null,
   savedAt,
   spaceId,
   spaceName,
@@ -99,21 +102,29 @@ export const PagesHeader = ({
         <div className="flex flex-wrap items-center justify-end gap-1">
           <PagesEditorSaveState displayState={displayState} savedAt={savedAt} />
           {lockToggle}
+          {pageId !== null && <PagesHeaderLinkButton pageId={pageId} spaceId={spaceId} />}
+          {pageId !== null && isFavorite !== undefined && (
+            <PageFavoriteToggle isFavorite={isFavorite} pageId={pageId} title={title} />
+          )}
           {canEdit && cover !== undefined && <PagesCoverField controller={cover} />}
-          {pageId !== null && <PagesInfoPanel content={content ?? createEmptyPageContent()} info={info} />}
-          {pageId !== null && agentRulesControl}
-          {pageId !== null && usageControl}
-          {pageId !== null && <PagesHistoryPanel canEdit={canEdit} pageId={pageId} spaceId={spaceId} />}
           <PagesAppearanceMenu
             onTextSizeChange={appearance.setTextSize}
             onTypographyChange={appearance.setTypography}
             preferences={appearance.preferences}
           />
-          {pageId !== null && <PagesHeaderLinkButton pageId={pageId} spaceId={spaceId} />}
-          {pageId !== null && isFavorite !== undefined && (
-            <PageFavoriteToggle isFavorite={isFavorite} pageId={pageId} title={title} />
-          )}
+          {pageId !== null && <PagesInfoPanel content={content ?? createEmptyPageContent()} info={info} />}
+          {proposalsControl}
           {trashControl}
+          {pageId !== null && (
+            <PagesHeaderMoreMenu>
+              <div className="py-1">
+                <PagesHistoryPanel canEdit={canEdit} pageId={pageId} spaceId={spaceId} />
+                {usageControl}
+              </div>
+              {agentRulesControl !== null && <div className="py-1">{agentRulesControl}</div>}
+            </PagesHeaderMoreMenu>
+          )}
+          {/* The bell is about the reader, not this page, so it closes the row. */}
           <PagesInboxBell />
         </div>
       </div>

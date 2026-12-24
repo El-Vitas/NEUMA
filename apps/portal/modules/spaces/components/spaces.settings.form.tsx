@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
+import { FormActions } from '@/shared/components/forms/form-actions';
 import { PrimaryButton } from '@/shared/components/forms/primary-button';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
@@ -71,9 +72,11 @@ export const SpacesSettingsForm = ({ space }: IProps) => {
         <p className="text-muted-foreground text-sm">{t('descriptionHint')}</p>
       </div>
 
-      <PrimaryButton disabled={isSaving || name.trim().length === 0} type="submit">
-        {isSaving ? t('saving') : t('save')}
-      </PrimaryButton>
+      <FormActions>
+        <PrimaryButton disabled={isSaving || name.trim().length === 0} type="submit">
+          {isSaving ? t('saving') : t('save')}
+        </PrimaryButton>
+      </FormActions>
     </form>
   );
 };

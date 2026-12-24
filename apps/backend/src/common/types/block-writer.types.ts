@@ -20,6 +20,8 @@ export interface BlockWriteRequest {
 }
 
 export interface BlockWriteReader {
+  /** A protected page whose approved proposal is being written; only the proposal flow sets it. */
+  readonly reviewedPageId?: string | undefined;
   readonly role: UserRole;
   readonly userId: string;
   readonly workspaceId: string;

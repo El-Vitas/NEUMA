@@ -47,6 +47,7 @@ export const BLOCK_RECORD_COLUMNS = [
   'parentId',
   'permissions',
   'properties',
+  'reviewProtectedAt',
   'spaceId',
   'text',
   'type',

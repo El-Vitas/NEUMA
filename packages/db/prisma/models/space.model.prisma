@@ -10,6 +10,9 @@ model Space {
   order             Int                      @default(0)
   /// The top-level pages of the space, in order, as a block lists its children (ADR 021).
   rootPageIds       String[]                 @default([])
+  /// Written only by administrators; every agent working in the space must follow them.
+  agentRules        String?
+  agentGuideIds     String[]                 @default([])
   ownerId           String?
   createdAt         TimestamptzJsDate        @default(now())
   updatedAt         TimestamptzJsDate        @onCreate(now()) @onUpdate(now())

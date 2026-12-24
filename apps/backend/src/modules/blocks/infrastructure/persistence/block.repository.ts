@@ -81,8 +81,9 @@ export class BlockRepository implements BlockRepositoryContract {
       SELECT "member"."relation", "overflow"."exceeded" AS "isDepthExceeded", "block"."id", "block"."spaceId",
         "block"."parentId", "block"."type", to_jsonb("block"."children") AS "children", "block"."properties",
         "block"."format", "block"."text", "block"."alive", "block"."lifecycle"::text AS "lifecycle",
-        "block"."lockedAt", "block"."version", "block"."createdById", "block"."editedById", "block"."createdAt",
-        "block"."editedAt", "block"."permissions", coalesce(octet_length("block"."textState"), 0) AS "textStateBytes"
+        "block"."lockedAt", "block"."reviewProtectedAt", "block"."version", "block"."createdById", "block"."editedById",
+        "block"."createdAt", "block"."editedAt", "block"."permissions",
+        coalesce(octet_length("block"."textState"), 0) AS "textStateBytes"
       FROM "member"
       CROSS JOIN "overflow"
       INNER JOIN "Block" AS "block" ON "block"."id" = "member"."id"
@@ -143,8 +144,9 @@ export class BlockRepository implements BlockRepositoryContract {
       SELECT "member"."relation", "overflow"."exceeded" AS "isDepthExceeded", "block"."id", "block"."spaceId",
         "block"."parentId", "block"."type", to_jsonb("block"."children") AS "children", "block"."properties",
         "block"."format", "block"."text", "block"."alive", "block"."lifecycle"::text AS "lifecycle",
-        "block"."lockedAt", "block"."version", "block"."createdById", "block"."editedById", "block"."createdAt",
-        "block"."editedAt", "block"."permissions", coalesce(octet_length("block"."textState"), 0) AS "textStateBytes"
+        "block"."lockedAt", "block"."reviewProtectedAt", "block"."version", "block"."createdById", "block"."editedById",
+        "block"."createdAt", "block"."editedAt", "block"."permissions",
+        coalesce(octet_length("block"."textState"), 0) AS "textStateBytes"
       FROM "member"
       CROSS JOIN "overflow"
       INNER JOIN "Block" AS "block" ON "block"."id" = "member"."id"
@@ -213,6 +215,7 @@ export class BlockRepository implements BlockRepositoryContract {
       permissions: columns.permissions,
       properties: columns.properties,
       relation: 'pg/text@1',
+      reviewProtectedAt: columns.reviewProtectedAt,
       spaceId: columns.spaceId,
       text: columns.text,
       textStateBytes: columns.version,
@@ -236,6 +239,7 @@ export const toRecord = (row: StoredBlockRow): BlockRecord => ({
   parentId: row.parentId,
   permissions: blockPermissionsSchema.parse(row.permissions),
   properties: blockJsonObjectSchema.parse(row.properties),
+  reviewProtectedAt: row.reviewProtectedAt,
   spaceId: row.spaceId,
   text: row.text,
   type: row.type,

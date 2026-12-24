@@ -4,4 +4,74 @@ purpose: >-
   Groups the rules for what protects a verified page with owners, how a change to it is proposed and who decides that it
   goes in.
 scope: pages
-rules: []
+rules:
+  - id: BR-2f47b79
+    status: active
+    title: A change can be proposed without touching the page
+    rule: >-
+      Whoever can edit a page may write a proposal for it: its text, title, values or sending it to the trash. It is
+      seen only by its author until sent. Every approver but the author has to accept the revision in front of them
+      before it can be applied, and a change to the proposal asks them again.
+    why: The people who answer for a page need to read a change before it becomes what the page says.
+    scenarios:
+      - title: Somebody else changed the same block
+        given: A proposal whose block was changed on the page after it was written
+        when: It is applied
+        then: Nothing is written and the author is asked to redo it on the page as it is
+      - title: Rejecting without a reason
+        given: A proposal waiting for an approver
+        when: They reject it or ask for changes without a comment
+        then: It is refused and the proposal stays open
+  - id: BR-8781377
+    status: active
+    title: Approvers decide when a page is verified
+    rule: >-
+      The author of a page or whoever administers its space may choose up to ten approvers for it, all active members
+      who can read the whole page. The page is verified only when every approver has accepted the text as it stands; a
+      rejection leaves it without the seal. While it has approvers nobody can verify it by hand. Choosing oneself counts
+      as accepting.
+    why: A seal that one person can put on alone does not say that the people who answer for the page agree with it.
+    context: >-
+      An acceptance belongs to the text that was read, so a change before everybody answered asks for it again. Taking
+      the seal off also takes the approvers off, and only they or whoever may manage them can do it.
+    scenarios:
+      - title: Not everybody has answered
+        given: A page with two approvers and one acceptance
+        when: Someone opens it
+        then: It is not verified and it shows who is still pending
+      - title: The text changed
+        given: An approver who read an earlier version of the page
+        when: They try to accept it
+        then: They are told to read it again and nothing is recorded
+  - id: BR-c0920a5
+    status: active
+    title: A protected page changes only through an approved proposal
+    rule: >-
+      A verified page with two or more approvers refuses direct changes to its text, title and values, and going to the
+      trash or to another space, on its own or inside a branch. Its icon, cover, lock and position among siblings can
+      still change. A new subpage is a change to its text. Existing subpages are not protected.
+    why: A seal is worth nothing if the text under it can be rewritten by one person.
+    scenarios:
+      - title: Editing it directly
+        given: A protected page
+        when: A person or an agent writes its text
+        then: It is refused and they are told to propose the change
+      - title: Trashing the page above it
+        given: A protected page below another page
+        when: Someone trashes the page above
+        then: Nothing goes to the trash
+  - id: BR-f38f161
+    status: active
+    title: An agent approves only with a permission chosen on purpose
+    rule: >-
+      A token answers for its owner as an approver only if it was given the permission to approve pages, which no access
+      level includes. The same permission is needed to take approvers off a page or to remove the seal of a page that
+      has them. What was answered through an agent is shown as such.
+    why: >-
+      Approving speaks for a person, so an agent may only do it when that person decided it could, and others must be
+      able to tell that it was not done by hand.
+    scenarios:
+      - title: A token that manages pages but cannot approve
+        given: A token allowed to manage pages and not to approve them
+        when: The agent tries to accept a page or to take its approvers off
+        then: It is refused and nothing changes

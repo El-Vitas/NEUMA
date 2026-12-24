@@ -1,0 +1,179 @@
+[
+  {
+    "id": "column.public.Space.agentGuideIds",
+    "label": "Add column \"agentGuideIds\" to \"Space\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "agentGuideIds",
+        "table": "Space"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"agentGuideIds\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentGuideIds"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"agentGuideIds\" on \"Space\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"agentGuideIds\"",
+        "sql": "ALTER TABLE \"public\".\"Space\" ADD COLUMN \"agentGuideIds\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"agentGuideIds\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentGuideIds"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"agentGuideIds\" on \"Space\""
+        }
+      },
+      {
+        "description": "verify column \"agentGuideIds\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentGuideIds",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"agentGuideIds\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentGuideIds",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Space.agentRules",
+    "label": "Add column \"agentRules\" to \"Space\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "agentRules",
+        "table": "Space"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"agentRules\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentRules"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"agentRules\" on \"Space\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"agentRules\"",
+        "sql": "ALTER TABLE \"public\".\"Space\" ADD COLUMN \"agentRules\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"agentRules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentRules"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"agentRules\" on \"Space\""
+        }
+      },
+      {
+        "description": "verify column \"agentRules\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Space",
+          "agentRules",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Space.Space_agentGuideIds_elem_not_null_02b09c94",
+    "label": "Add check constraint \"Space_agentGuideIds_elem_not_null_02b09c94\" on \"Space\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Space_agentGuideIds_elem_not_null_02b09c94",
+        "table": "Space"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Space_agentGuideIds_elem_not_null_02b09c94\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Space_agentGuideIds_elem_not_null_02b09c94",
+          "public",
+          "\"public\".\"Space\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Space_agentGuideIds_elem_not_null_02b09c94\" on \"Space\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Space_agentGuideIds_elem_not_null_02b09c94\"",
+        "sql": "ALTER TABLE \"public\".\"Space\" ADD CONSTRAINT \"Space_agentGuideIds_elem_not_null_02b09c94\" CHECK (array_position(\"agentGuideIds\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Space_agentGuideIds_elem_not_null_02b09c94\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Space_agentGuideIds_elem_not_null_02b09c94",
+          "public",
+          "\"public\".\"Space\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

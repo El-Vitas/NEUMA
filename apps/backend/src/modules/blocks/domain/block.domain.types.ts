@@ -12,6 +12,8 @@ export interface BlockRecord {
   readonly id: string;
   readonly lifecycle: PageLifecycle;
   readonly lockedAt: Date | null;
+  /** Set while the page is verified with two or more approvers. */
+  readonly reviewProtectedAt: Date | null;
   readonly parentId: string | null;
   readonly permissions: BlockPermissions;
   readonly properties: Record<string, unknown>;

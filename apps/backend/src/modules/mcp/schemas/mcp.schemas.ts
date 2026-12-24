@@ -1,6 +1,7 @@
 import {
+  AGENT_GUIDE_SUMMARY_MAX_LENGTH,
   AGENT_RULES_MAX_LENGTH,
-  AGENT_RULES_SCOPE_VALUES,
+  AGENT_RULES_SCOPE,
   PAGE_VERIFICATION_STATUSES,
   SPACE_VISIBILITY_VALUES,
 } from '@neuma/shared';
@@ -20,6 +21,8 @@ import {
   MCP_FETCH_BACKLINK_LIMIT,
   MCP_FETCH_CHILD_LIMIT,
   MCP_FETCH_COMMENT_LIMIT,
+  MCP_FETCH_GUIDE_LIMIT,
+  MCP_FETCH_GUIDE_VERSION_LENGTH,
   MCP_FETCH_RULE_LIMIT,
   MCP_FETCH_RULE_REVISION_MAX_LENGTH,
   MCP_LISTED_PAGE_LIMIT,
@@ -56,6 +59,7 @@ const mcpPersonSchema = z.object({ id: idSchema, name: z.string().max(MCP_TITLE_
 const daySchema = z.iso.date();
 
 const mcpPageStateSchema = z.object({
+  approval: z.string().optional().describe('Who approves this page, and who still has to.'),
   locked: z.boolean(),
   owner: mcpPersonSchema.nullable(),
   verification: z.object({
@@ -161,9 +165,17 @@ export const fetchInputSchema = z.object({
     ),
 });
 
+export const mcpAgentGuideIndexSchema = z.object({
+  id: idSchema,
+  summary: z.string().max(AGENT_GUIDE_SUMMARY_MAX_LENGTH),
+  title: titleSchema,
+  url: urlSchema,
+  version: z.string().length(MCP_FETCH_GUIDE_VERSION_LENGTH),
+});
+
 export const mcpAgentRuleIndexSchema = z.object({
   id: idSchema,
-  scope: z.enum(AGENT_RULES_SCOPE_VALUES),
+  scope: z.enum(AGENT_RULES_SCOPE),
   title: titleSchema,
 });
 
@@ -197,6 +209,13 @@ const mcpFetchedPageSchema = z.object({
     )
     .max(MCP_FETCH_COMMENT_LIMIT)
     .optional(),
+  guide: z
+    .object({
+      revision: z.string().max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
+      summary: z.string().max(AGENT_GUIDE_SUMMARY_MAX_LENGTH),
+    })
+    .optional(),
+  guides: z.array(mcpAgentGuideIndexSchema).max(MCP_FETCH_GUIDE_LIMIT).optional(),
   id: idSchema,
   markdown: z.string().optional(),
   moreChildren: z.number().int().positive().optional(),

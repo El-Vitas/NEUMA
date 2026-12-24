@@ -39,6 +39,8 @@ import type {
   PageRelatedRow,
   PageSchema,
 } from '../../collections/types/pages.schema.types';
+import { PagesAgentGuidePanel } from '../../components/pages.agent-guide.panel';
+import { PagesAgentGuidesPanel } from '../../components/pages.agent-guides.panel';
 import { PagesAgentRulesPanel } from '../../components/pages.agent-rules.panel';
 import { PagesProseMirrorEditor } from '../../components/pages.prose-mirror.editor';
 import {
@@ -60,6 +62,7 @@ import type { PageBacklinksResult } from '../../links/types/pages.backlinks.type
 import { LocalCacheRejectedChanges } from '../../local-cache/components/local-cache.rejected-changes';
 import { PagesOutline } from '../../navigation/components/pages.outline';
 import { usePagesReadingPosition } from '../../navigation/hooks/use.pages.reading-position';
+import { PagesProposalDialog } from '../../proposals/components/pages.proposals.dialog';
 import { PagesSharingControls } from '../../sharing/components/pages.sharing.controls';
 import { listRestrictedBlockIds, updateRestrictedBlockIds } from '../../sharing/lib/pages.sharing.lib';
 import type { SharingChange } from '../../sharing/types/pages.sharing.types';
@@ -86,6 +89,7 @@ interface IProps {
   readonly blockSync?: readonly SyncedBlock[] | null;
   readonly canEdit: boolean;
   readonly canManageAgentRules?: boolean;
+  readonly canSeeProposals?: boolean;
   readonly canSeeUsage?: boolean;
   readonly collectionSection?: ReactNode;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
@@ -121,6 +125,7 @@ export const PagesEditor = forwardRef(
       blockSync,
       canEdit,
       canManageAgentRules,
+      canSeeProposals = false,
       canSeeUsage = false,
       collectionSection = null,
       embeddedCollections = EMPTY_PAGE_EMBEDDED_COLLECTIONS,
@@ -186,7 +191,8 @@ export const PagesEditor = forwardRef(
     };
 
     const isLocked = lockedAt !== null;
-    const isWritable = canEdit && !isLocked;
+    const isProtected = Boolean(page.reviewProtectedAt);
+    const isWritable = canEdit && !isLocked && !isProtected;
     const canAutosave = isWritable && page.lifecycle === 'ACTIVE';
 
     const handlePageTrashed = (): void => router.push(ROUTES.PORTAL_SPACE(spaceId));
@@ -294,7 +300,7 @@ export const PagesEditor = forwardRef(
 
     const autosaveDisplayState: PagesAutosaveDisplayState = blockBinding.saveState;
     const visiblePageAttachments = excludePageAssetAttachments(pageAttachments, pageIcon, cover.cover);
-    const readOnlyMessage = resolveReadOnlyMessage(page.lifecycle, isLocked, t, isBlockSyncUnavailable);
+    const readOnlyMessage = resolveReadOnlyMessage(page.lifecycle, isLocked, t, isBlockSyncUnavailable, isProtected);
     const layoutStyleClasses = getPageAppearanceLayoutStyleClasses();
     const workspaceClassName = cn('w-full min-w-0 space-y-8', layoutStyleClasses.width);
     const sectionClassName = cn('bg-surface min-w-0', layoutStyleClasses.sectionPadding);
@@ -314,14 +320,30 @@ export const PagesEditor = forwardRef(
               <PagesCover controller={cover} />
               <PagesHeader
                 agentRulesControl={
-                  <PagesAgentRulesPanel
-                    canEdit={canWrite}
-                    canManageAgentRules={canManageAgentRules}
-                    initialRules={page.agentRules}
-                    initialScope={page.agentRulesScope}
-                    pageId={page.id}
-                    spaceId={spaceId}
-                  />
+                  <>
+                    <PagesAgentRulesPanel
+                      canEdit={canWrite}
+                      initialRules={page.agentRules}
+                      initialScope={page.agentRulesScope}
+                      pageId={page.id}
+                      spaceId={spaceId}
+                    />
+                    <PagesAgentGuidesPanel
+                      canManage={canManageAgentRules}
+                      initialGuideIds={page.agentGuideIds}
+                      initialScope={page.agentGuidesScope}
+                      key={`guides-${page.id}`}
+                      pageId={page.id}
+                      spaceId={spaceId}
+                    />
+                    <PagesAgentGuidePanel
+                      canManage={canManageAgentRules}
+                      initialSummary={page.agentGuideSummary}
+                      key={`guide-${page.id}`}
+                      pageId={page.id}
+                      spaceId={spaceId}
+                    />
+                  </>
                 }
                 appearance={appearance}
                 canEdit={canWrite}
@@ -349,6 +371,18 @@ export const PagesEditor = forwardRef(
                 onTitleLeft={handleTitleLeft}
                 pageId={page.id}
                 parentPages={ancestors}
+                proposalsControl={
+                  <PagesProposalDialog
+                    canEdit={canEdit}
+                    content={page.content}
+                    isAvailable={canSeeProposals}
+                    isLocked={isLocked}
+                    lifecycle={page.lifecycle}
+                    pageId={page.id}
+                    spaceId={spaceId}
+                    title={title}
+                  />
+                }
                 savedAt={autosave.savedAt}
                 spaceId={spaceId}
                 spaceName={spaceName}

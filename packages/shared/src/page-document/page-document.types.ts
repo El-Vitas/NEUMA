@@ -12,6 +12,29 @@ export interface PageDocumentNodeShape {
   readonly type: string;
 }
 
+export type PageBlockChangeKind = 'added' | 'changed' | 'moved' | 'removed';
+
+export interface PageBlockChange {
+  readonly after: null | PageDocumentNodeShape;
+  readonly before: null | PageDocumentNodeShape;
+  readonly blockId: string;
+  readonly kind: PageBlockChangeKind;
+}
+
+export interface PageProposalMerge {
+  /** Blocks the proposal and the page both changed, so the proposal cannot go in as it is. */
+  readonly conflicts: readonly string[];
+  /** Checked against the content schema by whoever writes it: a merge can leave a list with no items. */
+  readonly content: PageDocumentBody;
+}
+
+export interface PageTreeBlock {
+  readonly childIds: readonly string[];
+  readonly node: PageDocumentNodeShape;
+  readonly own: string;
+  readonly parentId: string;
+}
+
 /** Without a default, the attribute is required. */
 export interface PageDocumentAttributeStructure {
   readonly default?: unknown;

@@ -1,0 +1,19 @@
+// use prisma-8
+
+/// A person asked to approve a page and its changes. Their acceptance is of one exact revision of the page.
+model PageReviewer {
+  id               String                    @id(map: "PageReviewer_pkey") @onCreate(uuid(7))
+  pageId           String
+  userId           String
+  decision         pg.enum(ReviewerDecision) @default("PENDING")
+  acceptedRevision String?
+  decidedAt        TimestamptzJsDate?
+  /// Set when the decision arrived through an access token, so it shows that an agent made it.
+  decidedByTokenId String?
+  createdAt        TimestamptzJsDate         @default(now())
+  page             Block                     @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageReviewer_pageId_fkey", index: false)
+  user             User                      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageReviewer_userId_fkey", index: "PageReviewer_userId_idx")
+
+  @@unique([pageId, userId], map: "PageReviewer_pageId_userId_key")
+  @@index([userId], map: "PageReviewer_userId_idx")
+}

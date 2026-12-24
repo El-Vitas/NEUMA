@@ -6,41 +6,43 @@
 /// Its `searchVector` column and the unaccented trigram index on `text` live outside the contract, because
 /// Prisma cannot model a generated tsvector or an index operator class (see the add_block_model migration).
 model Block {
-  id                    String                 @id(map: "Block_pkey") @onCreate(uuid(7))
+  id                    String                    @id(map: "Block_pkey") @onCreate(uuid(7))
   spaceId               String
   parentId              String?
   type                  String
-  children              String[]               @default([])
-  properties            Jsonb                  @default(json`{}`)
+  children              String[]                  @default([])
+  properties            Jsonb                     @default(json`{}`)
   format                Jsonb?
-  text                  String                 @default("")
+  text                  String                    @default("")
   textState             Bytes?
   permissions           Jsonb?
-  alive                 Boolean                @default(true)
-  lifecycle             pg.enum(PageLifecycle) @default("ACTIVE")
+  alive                 Boolean                   @default(true)
+  lifecycle             pg.enum(PageLifecycle)    @default("ACTIVE")
   lockedAt              TimestamptzJsDate?
   lockedById            String?
   verifiedAt            TimestamptzJsDate?
   verifiedById          String?
   verificationExpiresAt TimestamptzJsDate?
+  /// Set while the page is verified with two or more approvers: it then changes only through proposals.
+  reviewProtectedAt     TimestamptzJsDate?
   ownerId               String?
   trashedAt             TimestamptzJsDate?
   purgeAfter            TimestamptzJsDate?
-  version               Int                    @default(0)
-  changeXid             BigInt                 @default(0)
+  version               Int                       @default(0)
+  changeXid             BigInt                    @default(0)
   createdById           String
   editedById            String
-  createdAt             TimestamptzJsDate      @default(now())
-  editedAt              TimestamptzJsDate      @onCreate(now()) @onUpdate(now())
-  space                 Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Block_spaceId_fkey", index: "Block_spaceId_lifecycle_idx")
-  parent                Block?                 @relation(name: "BlockHierarchy", fields: [parentId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Block_parentId_fkey", index: "Block_parentId_idx")
-  verifiedBy            User?                  @relation(name: "BlockVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Block_verifiedById_fkey", index: false)
-  owner                 User?                  @relation(name: "BlockOwner", fields: [ownerId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Block_ownerId_fkey")
+  createdAt             TimestamptzJsDate         @default(now())
+  editedAt              TimestamptzJsDate         @onCreate(now()) @onUpdate(now())
+  space                 Space                     @relation(fields: [spaceId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Block_spaceId_fkey", index: "Block_spaceId_lifecycle_idx")
+  parent                Block?                    @relation(name: "BlockHierarchy", fields: [parentId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Block_parentId_fkey", index: "Block_parentId_idx")
+  verifiedBy            User?                     @relation(name: "BlockVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Block_verifiedById_fkey", index: false)
+  owner                 User?                     @relation(name: "BlockOwner", fields: [ownerId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Block_ownerId_fkey")
 
-  childBlocks           Block[]                @relation(name: "BlockHierarchy")
-  outgoingLinks         BlockLink[]            @relation(name: "BlockLinkSourceBlock")
-  incomingLinks         BlockLink[]            @relation(name: "BlockLinkTargetBlock")
-  containedLinks        BlockLink[]            @relation(name: "BlockLinkSourcePage")
+  childBlocks           Block[]                   @relation(name: "BlockHierarchy")
+  outgoingLinks         BlockLink[]               @relation(name: "BlockLinkSourceBlock")
+  incomingLinks         BlockLink[]               @relation(name: "BlockLinkTargetBlock")
+  containedLinks        BlockLink[]               @relation(name: "BlockLinkSourcePage")
   versions              PageVersion[]
   favorites             PageFavorite[]
   views                 PageView[]
@@ -49,6 +51,9 @@ model Block {
   tokenPageGrants       AccessTokenPageGrant[]
   discussions           Discussion[]
   notifications         Notification[]
+  verificationRequests  PageVerificationRequest[]
+  reviewers             PageReviewer[]
+  proposals             PageProposal[]
 
   @@index([parentId], map: "Block_parentId_idx")
   @@index([spaceId, lifecycle], map: "Block_spaceId_lifecycle_idx")

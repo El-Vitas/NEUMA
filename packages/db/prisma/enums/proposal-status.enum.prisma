@@ -1,0 +1,8 @@
+// use prisma-8
+native_enum ProposalStatus {
+  DRAFT = "DRAFT"
+  OPEN = "OPEN"
+  CHANGES_REQUESTED = "CHANGES_REQUESTED"
+  REJECTED = "REJECTED"
+  APPLIED = "APPLIED"
+}

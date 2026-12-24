@@ -198,6 +198,7 @@ export class BlockTransactionsService {
         guardedRules: guardsServerAssigned ? facts.rules : undefined,
         isSpaceReadable: true,
         load,
+        reviewedPageId: reader.reviewedPageId,
         maxTreeDepth: BLOCK_TREE_MAX_DEPTH,
         members: await this.listHoldersWhenSettingPermissions(operations, request.spaceId, reader),
         now: new Date(),

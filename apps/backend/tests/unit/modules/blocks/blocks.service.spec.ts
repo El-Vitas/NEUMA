@@ -31,6 +31,7 @@ const buildRecord = (id: string, parentId: string | null): BlockRecord => ({
   id,
   lifecycle: 'ACTIVE',
   lockedAt: null,
+  reviewProtectedAt: null,
   parentId,
   permissions: null,
   properties: {},

@@ -17,6 +17,7 @@ const buildRecord = (overrides: Partial<BlockRecord> & Pick<BlockRecord, 'id'>):
   format: null,
   lifecycle: 'ACTIVE',
   lockedAt: null,
+  reviewProtectedAt: null,
   parentId: null,
   permissions: null,
   properties: {},

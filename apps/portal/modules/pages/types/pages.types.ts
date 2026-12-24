@@ -1,4 +1,4 @@
-import type { AgentRulesScope, PageContent, PageLifecycle } from '@neuma/shared';
+import type { AgentRulesPageScope, PageContent, PageLifecycle } from '@neuma/shared';
 import type { Command } from 'prosemirror-state';
 import type { PageCoverValue } from '../appearance/types/pages.cover.types';
 import type { PageIcon } from '../appearance/types/pages.icon.types';
@@ -45,8 +45,11 @@ export interface PageComputedValues {
 }
 
 export interface PageSummary {
+  readonly agentGuideIds?: null | readonly string[];
+  readonly agentGuideSummary?: null | string;
+  readonly agentGuidesScope?: AgentRulesPageScope | null;
   readonly agentRules?: null | string;
-  readonly agentRulesScope?: AgentRulesScope | null;
+  readonly agentRulesScope?: AgentRulesPageScope | null;
   /** True when the viewer's role on this page allows editing it; the backend resolves it like the write path does. */
   readonly canEdit: boolean;
   /** Why a formula or rollup of the row could not be computed; only set on a row opened on its own page. */
@@ -61,6 +64,7 @@ export interface PageSummary {
   readonly id: string;
   readonly lifecycle: PageLifecycle;
   readonly lockedAt?: Date | null;
+  readonly reviewProtectedAt?: Date | null;
   readonly order: number;
   readonly owner?: null | PageAuthor;
   readonly parentId: null | string;

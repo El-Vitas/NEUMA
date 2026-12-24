@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BlockAccessRepository } from '../../common/infrastructure/persistence/block-access.repository';
 import { WorkspaceContextService } from '../../common/infrastructure/persistence/workspace-context.service';
 import { WorkspaceMemberRepository } from '../../common/infrastructure/persistence/workspace-member.repository';
 import { BlocksModule } from '../blocks/blocks.module';
@@ -17,8 +18,10 @@ import {
 import { systemPageQueryClock } from './infrastructure/adapters/page-query.clock';
 import { PageBlockReader } from './infrastructure/persistence/page.block.reader';
 import { PageBlockWriter } from './infrastructure/persistence/page.block.writer';
+import { PageProposalRepository } from './infrastructure/persistence/page.proposal.repository';
 import { PagePurgeRepository } from './infrastructure/persistence/page.purge.repository';
 import { PageRepository } from './infrastructure/persistence/page.repository';
+import { PageReviewRepository } from './infrastructure/persistence/page.review.repository';
 import { PageSummaryReader } from './infrastructure/persistence/page.summary.reader';
 import { PageTemplateRepository } from './infrastructure/persistence/page.template.repository';
 import { PageVersionRepository } from './infrastructure/persistence/page.version.repository';
@@ -30,6 +33,7 @@ import { PageOutlineRepository } from './infrastructure/persistence/page-outline
 import { PageQueryRepository } from './infrastructure/persistence/page-query.repository';
 import { PageSchemaRepository } from './infrastructure/persistence/page-schema.repository';
 import { PageTreeRepository } from './infrastructure/persistence/page-tree.repository';
+import { SpaceAgentContextRepository } from './infrastructure/persistence/space.agent-context.repository';
 import { PageRetentionScheduler } from './infrastructure/schedulers/page.retention.scheduler';
 import { systemPageVersionClock } from './infrastructure/schedulers/page.version.clock';
 import { PageVersionScheduler } from './infrastructure/schedulers/page.version.scheduler';
@@ -39,6 +43,11 @@ import { PageDestinationsController } from './page.destinations.controller';
 import { PageLocationController } from './page.location.controller';
 import { PageMoveDestinationsService } from './page.move-destinations.service';
 import { PageOutlineService } from './page.outline.service';
+import { PageProposalController } from './page.proposal.controller';
+import { PageProposalScopeReader } from './page.proposal.scope';
+import { PageProposalService } from './page.proposal.service';
+import { PageReviewController } from './page.review.controller';
+import { PageReviewService } from './page.review.service';
 import { PageTrashController } from './page.trash.controller';
 import { PageVersionsController } from './page.versions.controller';
 import { PageChangesService } from './page-changes.service';
@@ -59,6 +68,8 @@ import { PageViewOperationsService } from './page-view-operations.service';
 import { PagesBatchController } from './pages.batch.controller';
 import { PagesController } from './pages.controller';
 import { PagesService } from './pages.service';
+import { SpaceAgentContextController } from './space.agent-context.controller';
+import { SpaceAgentContextService } from './space.agent-context.service';
 
 @Module({
   controllers: [
@@ -76,9 +87,15 @@ import { PagesService } from './pages.service';
     PageAssignedController,
     PageVersionsController,
     PageTemplateController,
+    SpaceAgentContextController,
+    PageReviewController,
+    PageProposalController,
   ],
   exports: [
     PagesService,
+    PageReviewService,
+    PageProposalService,
+    SpaceAgentContextService,
     PageTemplateService,
     PageSchemaService,
     PageQueryService,
@@ -123,6 +140,14 @@ import { PagesService } from './pages.service';
     PageViewOperationsService,
     PagesService,
     PageSchemaService,
+    SpaceAgentContextRepository,
+    SpaceAgentContextService,
+    BlockAccessRepository,
+    PageReviewRepository,
+    PageReviewService,
+    PageProposalRepository,
+    PageProposalScopeReader,
+    PageProposalService,
     WorkspaceContextService,
     WorkspaceMemberRepository,
   ],

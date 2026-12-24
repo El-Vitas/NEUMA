@@ -1,0 +1,232 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  PAGE_APPROVERS_MAX,
+  PAGE_REVIEW_DECISION,
+  type PageReview,
+  Result,
+  resolvePageVerificationStatus,
+  USER_ROLE,
+} from '@neuma/shared';
+import { BlockAccessRepository } from '../../common/infrastructure/persistence/block-access.repository';
+import { PAGE_REPOSITORY } from './constants/pages.constants';
+import {
+  PageAccessDeniedError,
+  PageApprovalRequiredError,
+  PageApproverDecisionForbiddenError,
+  PageApproverInvalidError,
+  PageReviewOutdatedError,
+} from './domain/page.error';
+import {
+  canManagePageReview,
+  haveAllAccepted,
+  isPageProtectedByReview,
+  resolvePageReviewStatus,
+  settleApprover,
+} from './domain/page.review.domain';
+import type { PageReviewSubject, PageReviewViewer } from './domain/page.review.domain.types';
+import { PageReviewRepository } from './infrastructure/persistence/page.review.repository';
+import { PagesService } from './pages.service';
+import type {
+  PageApprovalDecision,
+  PageApproverRequest,
+  PageReviewFailure,
+  PageUnderReview,
+} from './types/page.review.types';
+import type { PageRepositoryContract, PageSummary } from './types/page.types';
+import { computePageRevision } from './utils/page.revision.utils';
+
+const isExpired = ({ verificationExpiresAt, verifiedAt }: PageReviewSubject): boolean =>
+  resolvePageVerificationStatus(verifiedAt, verificationExpiresAt, new Date()) === 'EXPIRED';
+
+@Injectable()
+export class PageReviewService {
+  constructor(
+    private readonly reviews: PageReviewRepository,
+    private readonly blockAccess: BlockAccessRepository,
+    private readonly pagesService: PagesService,
+    @Inject(PAGE_REPOSITORY) private readonly pageRepository: PageRepositoryContract,
+  ) {}
+
+  async read(pageId: string, viewer: PageReviewViewer): Promise<Result<PageReview, PageAccessDeniedError>> {
+    const page = await this.readPage(pageId, viewer);
+    return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(await this.describe(page, viewer));
+  }
+
+  /**
+   * Who answers for the page and whether it is protected, or null for whoever cannot read all of it. An approver who
+   * lost access stops counting.
+   */
+  async readStanding(
+    pageId: string,
+    viewer: PageReviewViewer,
+  ): Promise<null | { approvers: { name: string; userId: string }[]; isProtected: boolean }> {
+    const page = await this.readPage(pageId, viewer);
+    if (page === null || !(await this.canAllRead([viewer.userId], page, viewer.workspaceId))) return null;
+    const stored = await this.reviews.readApprovers(pageId);
+    const reading = await Promise.all(
+      stored.map(async ({ userId }) => this.canAllRead([userId], page, viewer.workspaceId)),
+    );
+    return {
+      approvers: stored.filter((_, index) => reading[index]).map(({ name, userId }) => ({ name, userId })),
+      isProtected: isPageProtectedByReview(page.subject.verifiedAt, stored.length),
+    };
+  }
+
+  async setApprovers(
+    pageId: string,
+    request: PageApproverRequest,
+    viewer: PageReviewViewer,
+  ): Promise<Result<PageReview, PageReviewFailure>> {
+    const page = await this.readPage(pageId, viewer);
+    if (page === null || viewer.role === USER_ROLE.CLIENT || !canManagePageReview(page.subject, viewer)) {
+      return Result.fail(new PageAccessDeniedError());
+    }
+    const approverIds = [...new Set(request.approverIds)];
+    if (!(await this.canAllRead(approverIds, page, viewer.workspaceId))) {
+      return Result.fail(new PageApproverInvalidError());
+    }
+    if (approverIds.length === 0) {
+      await this.reviews.clearApprovers(pageId);
+      return Result.ok(await this.describe(page, viewer));
+    }
+    await this.reviews.saveApprovers(pageId, {
+      approverIds,
+      ask: { expiresAt: request.expiresAt, requestedById: viewer.userId },
+      isAskedAgain: isExpired(page.subject),
+    });
+    if (request.acceptsForSelf && approverIds.includes(viewer.userId)) {
+      await this.record(pageId, viewer, { accepted: true, revision: page.revision });
+    }
+    return this.settle(pageId, viewer);
+  }
+
+  async decide(
+    pageId: string,
+    decision: PageApprovalDecision,
+    viewer: PageReviewViewer,
+  ): Promise<Result<PageReview, PageReviewFailure>> {
+    const page = await this.readPage(pageId, viewer);
+    if (page === null) return Result.fail(new PageAccessDeniedError());
+    const approvers = await this.reviews.readApprovers(pageId);
+    const isApprover = approvers.some((approver) => approver.userId === viewer.userId);
+    if (!isApprover || !(await this.canAllRead([viewer.userId], page, viewer.workspaceId))) {
+      return Result.fail(new PageApproverDecisionForbiddenError());
+    }
+    if (decision.revision !== page.revision) return Result.fail(new PageReviewOutdatedError());
+    await this.record(pageId, viewer, decision);
+    return this.settle(pageId, viewer);
+  }
+
+  /** Changing the seal by hand: with approvers nobody gives it, and only they or a manager take it off. */
+  async setVerification(
+    pageId: string,
+    isVerified: boolean,
+    expiresAt: null | string | undefined,
+    viewer: PageReviewViewer,
+  ): Promise<Result<PageSummary, PageAccessDeniedError | PageApprovalRequiredError>> {
+    const approvers = await this.reviews.readApprovers(pageId);
+    if (approvers.length > 0) {
+      if (isVerified) return Result.fail(new PageApprovalRequiredError());
+      const page = await this.readPage(pageId, viewer);
+      const isAllowed =
+        page !== null &&
+        (canManagePageReview(page.subject, viewer) || approvers.some((approver) => approver.userId === viewer.userId));
+      if (!isAllowed) return Result.fail(new PageAccessDeniedError());
+    }
+    const updated = await this.pagesService.setVerification(
+      pageId,
+      isVerified,
+      expiresAt,
+      viewer.userId,
+      viewer.workspaceId,
+      viewer.role,
+    );
+    if (updated.isOk() && !isVerified) await this.reviews.clearApprovers(pageId);
+    return updated;
+  }
+
+  private async readPage(pageId: string, viewer: PageReviewViewer): Promise<null | PageUnderReview> {
+    const subject = await this.reviews.readSubject(pageId, viewer.workspaceId);
+    if (subject === null) return null;
+    const readable = await this.blockAccess.findReadableBlockIds([pageId], viewer);
+    if (!readable.has(pageId)) return null;
+    const blocks = await this.reviews.readPageBlocks(pageId);
+    return { blockIds: blocks.map((block) => block.id), revision: computePageRevision(pageId, blocks), subject };
+  }
+
+  private async canAllRead(userIds: readonly string[], page: PageUnderReview, workspaceId: string): Promise<boolean> {
+    if (userIds.length > PAGE_APPROVERS_MAX) return false;
+    const people = await this.reviews.readPeople(userIds, workspaceId);
+    if (people.length !== userIds.length) return false;
+    const readable = await Promise.all(
+      people.map((person) =>
+        this.blockAccess.findReadableBlockIds(page.blockIds, { role: person.role, userId: person.id, workspaceId }),
+      ),
+    );
+    return readable.every((ids) => ids.size === page.blockIds.length);
+  }
+
+  private record(
+    pageId: string,
+    viewer: PageReviewViewer,
+    { accepted, revision }: PageApprovalDecision,
+  ): Promise<void> {
+    return this.reviews.recordDecision(pageId, {
+      acceptedRevision: accepted ? revision : null,
+      decision: accepted ? PAGE_REVIEW_DECISION.accepted : PAGE_REVIEW_DECISION.rejected,
+      tokenId: viewer.tokenId ?? null,
+      userId: viewer.userId,
+    });
+  }
+
+  /**
+   * Gives the seal once everybody has accepted the current text. It runs after each decision is stored, so of two
+   * people answering at once the later one always sees both answers.
+   */
+  private async settle(pageId: string, viewer: PageReviewViewer): Promise<Result<PageReview, PageReviewFailure>> {
+    const page = await this.readPage(pageId, viewer);
+    if (page === null) return Result.fail(new PageAccessDeniedError());
+    const review = await this.describe(page, viewer);
+    const needsSeal = page.subject.verifiedAt === null || isExpired(page.subject);
+    if (needsSeal && haveAllAccepted(review.approvers)) await this.seal(pageId, viewer.workspaceId);
+    const settled = await this.readPage(pageId, viewer);
+    if (settled === null) return Result.fail(new PageAccessDeniedError());
+    await this.reviews.setProtection(
+      pageId,
+      isPageProtectedByReview(settled.subject.verifiedAt, review.approvers.length),
+    );
+    return Result.ok(await this.describe(settled, viewer));
+  }
+
+  /** Stamped in the name of whoever asked, through the same path as any other change to the page. */
+  private async seal(pageId: string, workspaceId: string): Promise<void> {
+    const ask = await this.reviews.readAsk(pageId);
+    if (ask === null) return;
+    const [requester] = await this.reviews.readPeople([ask.requestedById], workspaceId);
+    if (requester === undefined) return;
+    await this.pageRepository.setVerification(pageId, true, ask.expiresAt, requester.id, workspaceId, requester.role);
+  }
+
+  private async describe(page: PageUnderReview, viewer: PageReviewViewer): Promise<PageReview> {
+    const { revision, subject } = page;
+    const stored = await this.reviews.readApprovers(subject.id);
+    const ask = await this.reviews.readAsk(subject.id);
+    const isSealed = subject.verifiedAt !== null;
+    const approvers = stored.map((approver) =>
+      isSealed && !isExpired(subject)
+        ? settleApprover(approver, approver.acceptedRevision ?? revision)
+        : settleApprover(approver, revision),
+    );
+    const isAwaitingRenewal = isExpired(subject) && !haveAllAccepted(approvers);
+    return {
+      approvers,
+      canDecide: approvers.some((approver) => approver.userId === viewer.userId),
+      canManage: canManagePageReview(subject, viewer),
+      expiresAt: ask?.expiresAt ?? null,
+      isProtected: isPageProtectedByReview(subject.verifiedAt, approvers.length),
+      requestedById: ask?.requestedById ?? null,
+      revision,
+      status: resolvePageReviewStatus(isAwaitingRenewal ? null : subject.verifiedAt, approvers),
+    };
+  }
+}

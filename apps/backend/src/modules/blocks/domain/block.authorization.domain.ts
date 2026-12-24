@@ -11,7 +11,7 @@ import {
 import type { DomainError } from '../../../common/domain/domain.error';
 import type { BlockRecord } from './block.domain.types';
 import { BlockAccessDeniedError } from './block.error';
-import { BLOCK_NO_TOLERATED_BLOCKERS } from './block.operation.constants';
+import { BLOCK_NO_TOLERATED_BLOCKERS, BLOCK_REVIEW_TOLERANCE } from './block.operation.constants';
 import { isPageOperation } from './block.page-operation.domain';
 import type {
   AuthorizationInput,
@@ -29,6 +29,7 @@ import {
   BlockOperationInvalidError,
   BlockPermissionsForbiddenError,
   BlockTrashedError,
+  BlockUnderReviewError,
 } from './block.transaction.error';
 import { findWriteBlocker } from './block.tree.domain';
 
@@ -40,9 +41,43 @@ const checkWritable = (
   input: AuthorizationInput,
   tolerated: readonly WriteBlocker[],
 ): Result<void, DomainError> => {
-  const blocker = findWriteBlocker(blockId, input.recordsById, input.maxDepth);
+  const blocker = findWriteBlocker(blockId, input.recordsById, input.maxDepth, input.reviewedPageId);
   if (blocker === null || tolerated.includes(blocker)) return ok();
-  return Result.fail(blocker === 'trashed' ? new BlockTrashedError() : new BlockLockedError());
+  return Result.fail(toBlockerError(blocker));
+};
+
+const toBlockerError = (blocker: WriteBlocker): DomainError => {
+  switch (blocker) {
+    case 'trashed':
+      return new BlockTrashedError();
+    case 'review':
+      return new BlockUnderReviewError();
+    default:
+      return new BlockLockedError();
+  }
+};
+
+/**
+ * A protected page still takes what is not its title, content or values: how it looks, who may open it, where it
+ * sits among its siblings. A collection still takes and drops rows, which are pages of their own.
+ */
+const isOutsideReview = (operation: BlockOperation, input: AuthorizationInput): boolean => {
+  switch (operation.command) {
+    case 'mergeEntries':
+    case 'replaceEntry':
+      return operation.bag === 'format' && input.before.get(operation.blockId)?.type === BLOCK_TYPE.page;
+    case 'patchFields':
+      return Object.keys(operation.patch).every((field) => field === 'parentId');
+    case 'insertChild':
+    case 'removeChild':
+      return input.recordsById.get(operation.blockId)?.type === BLOCK_TYPE.collection;
+    case 'insertRoot':
+    case 'removeRoot':
+    case 'setPermissions':
+      return true;
+    default:
+      return false;
+  }
 };
 
 const hasPower = (power: AuthorizationPower, block: BlockRecord, input: AuthorizationInput): boolean => {
@@ -78,9 +113,13 @@ const listToleratedBlockers = (operation: BlockPageOperation): readonly WriteBlo
     case 'changeValueList':
       return BLOCK_NO_TOLERATED_BLOCKERS;
     case 'rewritePageValues':
-      return ['locked', 'trashed'];
+      return ['locked', 'review', 'trashed'];
     case 'setLifecycle':
-      return operation.lifecycle === PAGE_LIFECYCLE.ACTIVE ? ['locked', 'trashed'] : ['locked'];
+      return operation.lifecycle === PAGE_LIFECYCLE.ACTIVE ? ['locked', 'review', 'trashed'] : ['locked'];
+    case 'setLock':
+    case 'setOwner':
+    case 'setVerification':
+      return ['locked', 'review'];
     default:
       return ['locked'];
   }
@@ -163,12 +202,13 @@ const authorizeOperation = (
   }
   if (isPageOperation(operation)) return authorizePageCommand(operation, input);
   const power: AuthorizationPower = operation.command === 'setPermissions' ? 'manage' : 'edit';
-  return authorizeExisting(input.before.get(operation.blockId), power, input, BLOCK_NO_TOLERATED_BLOCKERS);
+  const tolerated = isOutsideReview(operation, input) ? BLOCK_REVIEW_TOLERANCE : BLOCK_NO_TOLERATED_BLOCKERS;
+  return authorizeExisting(input.before.get(operation.blockId), power, input, tolerated);
 };
 
 /** A view changes with its collection: the viewer needs edit on it, and it may not be locked or trashed. */
 export const authorizeCollectionEdit = (collectionId: string, input: AuthorizationInput): Result<void, DomainError> =>
-  authorizeExisting(input.recordsById.get(collectionId), 'edit', input, BLOCK_NO_TOLERATED_BLOCKERS);
+  authorizeExisting(input.recordsById.get(collectionId), 'edit', input, BLOCK_REVIEW_TOLERANCE);
 
 /**
  * Before anything is applied: every block an operation points at must exist, be readable and editable by the
@@ -188,9 +228,16 @@ export const authorizeTargets = (
   return ok();
 };
 
-const authorizeParent = (parentId: string | null, input: AuthorizationInput): Result<void, DomainError> => {
+const authorizeParent = (
+  parentId: string | null,
+  child: WorkingBlock,
+  input: AuthorizationInput,
+): Result<void, DomainError> => {
   if (parentId !== null) {
-    return authorizeExisting(input.recordsById.get(parentId), 'edit', input, BLOCK_NO_TOLERATED_BLOCKERS);
+    const parent = input.recordsById.get(parentId);
+    const isRow = child.type === BLOCK_TYPE.page && parent?.type === BLOCK_TYPE.collection;
+    const tolerated = isRow ? BLOCK_REVIEW_TOLERANCE : BLOCK_NO_TOLERATED_BLOCKERS;
+    return authorizeExisting(parent, 'edit', input, tolerated);
   }
   const rootRole = resolveBlockRole({ canReadSpace: input.isSpaceReadable, chain: [], viewer: input.viewer });
   return canEditBlock(rootRole) ? ok() : Result.fail(new BlockEditForbiddenError());
@@ -215,7 +262,7 @@ export const authorizePlacements = (
     const block = after.get(id);
     if (block === undefined) continue;
     for (const parentId of placementsOf(block, input)) {
-      const checked = authorizeParent(parentId, input);
+      const checked = authorizeParent(parentId, block, input);
       if (checked.isFail()) return checked;
     }
   }

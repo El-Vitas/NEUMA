@@ -1,0 +1,91 @@
+import { describe, expect, it, mock } from 'bun:test';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { PagesProposalReview } from '@/modules/pages/proposals/components/pages.proposals.review';
+import type { PageProposalView, ProposalHandlers } from '@/modules/pages/proposals/types/pages.proposals.types';
+import en from '../../../../../messages/en.json';
+
+const paragraph = (text: string) => ({ content: [{ text, type: 'text' }], type: 'paragraph' });
+
+const PROPOSAL: PageProposalView = {
+  answers: [],
+  authorId: 'luis',
+  authorName: 'Luis',
+  canApply: false,
+  canDecide: true,
+  canEdit: false,
+  changes: [{ after: paragraph('Two days'), before: paragraph('Five days'), blockId: 'one', kind: 'changed' }],
+  comments: [],
+  conflicts: [],
+  draft: null,
+  createdAt: '2026-12-24T10:00:00.000Z',
+  id: 'proposal',
+  isByAgent: false,
+  label: 'Shorter wait',
+  reason: 'Customers asked',
+  revision: 1,
+  sentAt: '2026-12-24T10:05:00.000Z',
+  status: 'OPEN',
+  title: null,
+  trashes: false,
+  values: [],
+  waitingFor: [{ name: 'Ana', userId: 'ana' }],
+};
+
+const renderReview = (proposal: PageProposalView) => {
+  const handlers: ProposalHandlers = {
+    apply: mock(() => undefined),
+    decide: mock(() => undefined),
+    discard: mock(() => undefined),
+    rebase: mock(() => undefined),
+    remark: mock(() => undefined),
+    send: mock(() => undefined),
+  };
+  render(
+    <NextIntlClientProvider locale="en" messages={en}>
+      <PagesProposalReview handlers={handlers} isPending={false} proposal={proposal} />
+    </NextIntlClientProvider>,
+  );
+  return handlers;
+};
+
+describe('PagesProposalReview', () => {
+  it('shows what the block says now and what it would say', () => {
+    renderReview(PROPOSAL);
+
+    expect(screen.getByText('Five days')).toBeTruthy();
+    expect(screen.getByText('Two days')).toBeTruthy();
+    expect(screen.getByText('Waiting for Ana')).toBeTruthy();
+  });
+
+  it('lets an approver accept, with the accepting button last', () => {
+    const handlers = renderReview(PROPOSAL);
+
+    const approve = screen.getByRole('button', { name: 'Approve' });
+    const lastButton = approve.parentElement?.lastElementChild;
+    fireEvent.click(approve);
+
+    expect(lastButton?.textContent).toBe('Approve');
+    expect(handlers.decide).toHaveBeenCalledWith('APPROVED', '');
+  });
+
+  it('asks for a reason before rejecting', () => {
+    const handlers = renderReview(PROPOSAL);
+
+    const reject = screen.getByRole('button', { name: 'Reject' });
+    expect(reject.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Reason for your answer'), { target: { value: 'Too short' } });
+    fireEvent.click(reject);
+
+    expect(handlers.decide).toHaveBeenCalledWith('REJECTED', 'Too short');
+  });
+
+  it('offers the author to redo it on the page as it is when a block moved on', () => {
+    const handlers = renderReview({ ...PROPOSAL, canDecide: false, canEdit: true, conflicts: ['one'] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Redo on the current page' }));
+
+    expect(handlers.rebase).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Apply to the page' })).toBeNull();
+  });
+});

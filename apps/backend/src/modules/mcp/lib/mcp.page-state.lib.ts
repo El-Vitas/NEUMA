@@ -34,6 +34,7 @@ const describeVerification = (verification: McpPageState['verification']): strin
 export const formatMcpPageState = (state: McpPageState): string =>
   [
     describeVerification(state.verification),
+    state.approval ?? '',
     state.locked ? 'Locked: nobody can change it until someone unlocks it.' : '',
     state.owner === null ? '' : `Owner: ${namePerson(state.owner)}.`,
   ]

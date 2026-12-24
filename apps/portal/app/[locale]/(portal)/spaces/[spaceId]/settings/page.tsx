@@ -1,6 +1,7 @@
-import { canEditContent, USER_ROLE } from '@neuma/shared';
+import { canEditContent, canManageWorkspace, USER_ROLE } from '@neuma/shared';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { SpacesAgentsLoader } from '@/modules/spaces/components/spaces.agents.loader';
 import { SpacesSettingsForm } from '@/modules/spaces/components/spaces.settings.form';
 import { getSpaces } from '@/modules/spaces/server/queries/spaces.queries';
 import { getCurrentUser } from '@/shared/server/lib/current-user.server';
@@ -29,6 +30,7 @@ export default async function Page({ params }: IProps) {
         <p className="text-muted-foreground text-sm">{t('subtitle', { space: space.name })}</p>
       </header>
       <SpacesSettingsForm key={space.id} space={space} />
+      {canManageWorkspace(user?.role ?? USER_ROLE.CLIENT) && <SpacesAgentsLoader spaceId={space.id} />}
     </main>
   );
 }

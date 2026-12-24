@@ -38,7 +38,7 @@ export const mcpRuleRevisionsShape = {
     .max(MCP_RULE_REVISIONS_LIMIT)
     .optional()
     .describe(
-      'The agent rules that apply where this writes, each by the id and revision fetch gave you. Required before writing: if one is missing or out of date, nothing is changed and the current rules come back so you can read them and retry.',
+      'The agent rules and guides that apply where this writes, each by the id and revision fetch gave you (for a guide, the revision comes when you fetch the guide itself). Required before writing: if one is missing or out of date, nothing is changed; rules come back in full and guides as links to open, so you can read them and retry.',
     ),
 };
 

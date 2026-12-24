@@ -17,6 +17,8 @@ export type BlockSyncRequest =
   | { readonly kind: 'page'; readonly pageId: string };
 
 export interface BlockReader {
+  /** A protected page whose approved proposal is being written; only trusted writes are allowed to set it. */
+  readonly reviewedPageId?: string | undefined;
   readonly role: UserRole;
   readonly userId: string;
   readonly workspaceId: string;
@@ -35,6 +37,7 @@ export interface BlockRow {
   readonly isDepthExceeded: boolean;
   readonly lifecycle: string;
   readonly lockedAt: Date | null;
+  readonly reviewProtectedAt: Date | null;
   readonly parentId: string | null;
   readonly permissions: unknown;
   readonly properties: unknown;

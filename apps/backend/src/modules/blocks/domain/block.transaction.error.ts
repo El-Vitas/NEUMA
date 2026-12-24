@@ -63,6 +63,16 @@ export class BlockLockedError extends DomainError {
   }
 }
 
+/** A verified page with two or more approvers changes only through a proposal they accept. */
+export class BlockUnderReviewError extends DomainError {
+  public readonly code = 'PAGE_UNDER_REVIEW';
+  public readonly httpStatus = 409;
+
+  constructor() {
+    super('This page is protected: propose the change and let its approvers answer.');
+  }
+}
+
 /** Same code as the page lifecycle refusal, so clients handle one refusal (BR-c9aaeaa). */
 export class BlockTrashedError extends DomainError {
   public readonly code = 'PAGE_INVALID_LIFECYCLE';

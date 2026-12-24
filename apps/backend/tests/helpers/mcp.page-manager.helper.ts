@@ -9,6 +9,8 @@ export const createUnusedPageManager = (): McpPageManager => ({
   previewTrashCascade: notUsedHere,
   rename: notUsedHere,
   restore: notUsedHere,
+  setAgentGuide: notUsedHere,
+  setAgentGuides: notUsedHere,
   setLocked: notUsedHere,
   setOwner: notUsedHere,
   setVerification: notUsedHere,

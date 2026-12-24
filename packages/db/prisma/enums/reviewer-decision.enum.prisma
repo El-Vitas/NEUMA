@@ -1,0 +1,6 @@
+// use prisma-8
+native_enum ReviewerDecision {
+  PENDING = "PENDING"
+  ACCEPTED = "ACCEPTED"
+  REJECTED = "REJECTED"
+}

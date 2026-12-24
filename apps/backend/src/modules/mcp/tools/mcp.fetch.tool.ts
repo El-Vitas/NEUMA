@@ -25,10 +25,12 @@ import {
 } from '../constants/mcp.limits.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { buildMcpPageUrl, readMcpAddress, readMcpOffset } from '../lib/mcp.address.lib';
+import { listMcpAgentGuides, readMcpGuideRevision, toMcpAgentGuideIndex } from '../lib/mcp.agent-guides.lib';
 import { listMcpAgentRules, toMcpAgentRuleIndex } from '../lib/mcp.agent-rules.lib';
 import { takeMcpPagePart } from '../lib/mcp.blocks.lib';
 import { formatMcpFetchText } from '../lib/mcp.fetch.text.lib';
 import { requireMcpSuccess } from '../lib/mcp.page-access.lib';
+import { readMcpApprovalState } from '../lib/mcp.page-review.lib';
 import { describeMcpPageState } from '../lib/mcp.page-state.lib';
 import { hideUnreachableReferences, listReferencedPageIds } from '../lib/mcp.references.lib';
 import { loadMcpRowDescriber } from '../lib/mcp.rows.lib';
@@ -36,6 +38,7 @@ import { openMcpCall, runMcpTool } from '../lib/mcp.tool.lib';
 import { fetchInputSchema, fetchOutputSchema } from '../schemas/mcp.schemas';
 import type {
   McpAddress,
+  McpAgentGuideIndex,
   McpCall,
   McpFetchedAgentRule,
   McpFetchedPage,
@@ -183,6 +186,23 @@ const describeOpenComments = async (
     .slice(0, MCP_FETCH_COMMENT_LIMIT);
 };
 
+const listPageGuideIndex = async (
+  dependencies: McpServerDependencies,
+  call: McpCall,
+  page: McpPage,
+): Promise<readonly McpAgentGuideIndex[]> => {
+  if (page.lifecycle !== PageLifecycle.ACTIVE) return [];
+  const guides = await listMcpAgentGuides(dependencies, call, [{ pageId: page.id }]);
+  return guides.map(toMcpAgentGuideIndex);
+};
+
+/** The revision comes only with the last part, after the whole guide has been sent. */
+const readOwnGuide = (page: McpPage, nextStart: null | number): McpFetchedPage['guide'] | null => {
+  const summary = page.agentGuideSummary;
+  if (!summary || nextStart !== null || page.lifecycle !== PageLifecycle.ACTIVE) return null;
+  return { revision: readMcpGuideRevision(page, summary), summary };
+};
+
 const describePage = async (
   dependencies: McpServerDependencies,
   call: McpCall,
@@ -193,14 +213,16 @@ const describePage = async (
 ): Promise<McpFetchedPage> => {
   const visible = hideUnreachableReferences(page.content.content, reachable);
   const part = takeMcpPagePart(visible, start, MCP_FETCH_PART_MAX_CHARACTERS);
-  const [place, children, backlinks, properties, comments, ruleListing] = await Promise.all([
+  const [place, children, backlinks, properties, comments, ruleListing, guides] = await Promise.all([
     describePlace(dependencies, call, page),
     describeChildren(dependencies, call, page),
     listReachableBacklinks(dependencies, call, page),
     describeRowProperties(dependencies, call, page),
     describeOpenComments(dependencies, call, page),
     listMcpAgentRules(dependencies, call, page),
+    listPageGuideIndex(dependencies, call, page),
   ]);
+  const ownGuide = readOwnGuide(page, part.nextStart);
   const rules: McpFetchedAgentRule[] = includeRules
     ? [...ruleListing.rules]
     : ruleListing.rules.map(toMcpAgentRuleIndex);
@@ -214,7 +236,9 @@ const describePage = async (
     ...(properties.length === 0 ? {} : { properties }),
     ...(rules.length === 0 ? {} : { rules }),
     ...(ruleListing.moreRules === 0 ? {} : { moreRules: ruleListing.moreRules }),
-    state: describeMcpPageState(page, new Date()),
+    ...(guides.length === 0 ? {} : { guides: [...guides] }),
+    ...(ownGuide === null ? {} : { guide: ownGuide }),
+    state: { ...describeMcpPageState(page, new Date()), ...(await readMcpApprovalState(dependencies, call, page.id)) },
   };
 };
 
@@ -233,9 +257,10 @@ const presentBlock = async (
       page: await describePage(dependencies, call, page, reachable, 0, includeRules),
     };
   const section = listPageBlocks(page.content).find((block) => block.id === blockId)?.headingPath ?? [];
-  const [place, ruleListing] = await Promise.all([
+  const [place, ruleListing, guides] = await Promise.all([
     describePlace(dependencies, call, page),
     listMcpAgentRules(dependencies, call, page),
+    listPageGuideIndex(dependencies, call, page),
   ]);
   const rules: McpFetchedAgentRule[] = includeRules
     ? [...ruleListing.rules]
@@ -252,6 +277,7 @@ const presentBlock = async (
       ...place,
       ...(rules.length === 0 ? {} : { rules }),
       ...(ruleListing.moreRules === 0 ? {} : { moreRules: ruleListing.moreRules }),
+      ...(guides.length === 0 ? {} : { guides: [...guides] }),
     },
   };
 };

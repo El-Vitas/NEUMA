@@ -14,9 +14,11 @@ import type { PagePersonOption } from '../../collections/types/pages.schema.type
 import { PagesMetadataRow } from '../../components/pages.metadata.row';
 import { setPageOwnerAction } from '../../server/actions/pages.owner.actions';
 import type { PageAuthor, PageSummary } from '../../types/pages.types';
+import { usePageReview } from '../hooks/pages.review.hooks';
 import { fromVerificationExpiryInputValue, toVerificationExpiryInputValue } from '../lib/pages.verification.lib';
 import { setPageVerificationAction } from '../server/actions/pages.verification.actions';
 import type { PageVerificationChange } from '../types/pages.verification.types';
+import { PagesReviewSection } from './pages.review.section';
 import { PagesVerificationBadge } from './pages.verification.badge';
 
 interface IProps {
@@ -52,6 +54,8 @@ export const PagesVerificationPanel = ({
   const [isPending, startTransition] = useTransition();
   const [expiryInput, setExpiryInput] = useState(() => toVerificationExpiryInputValue(verificationExpiresAt));
   const ownerFieldId = useId();
+  const approvers = usePageReview({ onVerificationChange, pageId, spaceId });
+  const hasApprovers = (approvers.review?.approvers.length ?? 0) > 0;
 
   const formatMoment = (moment: Date): string =>
     format.dateTime(moment, { dateStyle: 'medium', timeStyle: 'short', timeZone: APP_TIME_ZONE });
@@ -88,6 +92,8 @@ export const PagesVerificationPanel = ({
       }
       setExpiryInput('');
       onVerificationChange({ verificationExpiresAt: null, verifiedAt: null, verifiedBy: null });
+      // Taking the seal off takes the approvers off with it.
+      approvers.load();
       toast.success(t('unverified'));
     });
   };
@@ -107,11 +113,14 @@ export const PagesVerificationPanel = ({
   };
 
   return (
-    <Popover>
+    <Popover onOpenChange={(isOpen) => isOpen && approvers.load()}>
       <PopoverTrigger className="hover:bg-muted min-h-11 rounded-none px-2" disabled={isPending} type="button">
         <PagesVerificationBadge status={status} />
       </PopoverTrigger>
-      <PopoverContent align="end" className="space-y-3">
+      <PopoverContent
+        align="end"
+        className="max-h-(--radix-popover-content-available-height) space-y-3 overflow-y-auto"
+      >
         <PopoverHeader>
           <PopoverTitle>{t('title')}</PopoverTitle>
         </PopoverHeader>
@@ -137,17 +146,30 @@ export const PagesVerificationPanel = ({
               type="date"
               value={expiryInput}
             />
-            <div className="flex gap-2">
-              <Button disabled={isPending} onClick={verify} size="sm" type="button">
-                {status === 'UNVERIFIED' ? t('verify') : t('reVerify')}
-              </Button>
+            {/* With approvers the seal comes from their answers, so it cannot be given by hand. */}
+            <div className="flex justify-end gap-2">
               {status !== 'UNVERIFIED' && (
                 <Button disabled={isPending} onClick={unverify} size="sm" type="button" variant="outline">
                   {t('unverify')}
                 </Button>
               )}
+              {!hasApprovers && (
+                <Button disabled={isPending} onClick={verify} size="sm" type="button">
+                  {status === 'UNVERIFIED' ? t('verify') : t('reVerify')}
+                </Button>
+              )}
             </div>
           </div>
+        )}
+        {approvers.review !== null && (
+          <PagesReviewSection
+            isPending={approvers.isPending}
+            key={approvers.review.approvers.map((approver) => approver.userId).join()}
+            onDecide={approvers.decide}
+            onSave={approvers.save}
+            personOptions={personOptions}
+            review={approvers.review}
+          />
         )}
         <div className="space-y-2">
           <span className="text-muted-foreground text-sm" id={ownerFieldId}>

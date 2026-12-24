@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { PAGE_APPEARANCE_DEFAULT_PREFERENCES } from '@/modules/pages/appearance/constants/pages.appearance.constants';
 import type { PagesAppearanceResult } from '@/modules/pages/appearance/types/pages.appearance.types';
@@ -100,7 +100,22 @@ const renderHeader = (props: Partial<Parameters<typeof PagesHeader>[0]> = {}) =>
     </NextIntlClientProvider>,
   );
 
+const openMoreActions = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+};
+
 describe('PagesHeader', () => {
+  it('keeps the everyday actions in sight and the rest behind one menu', () => {
+    renderHeader({ isFavorite: false, pageId: 'page-1' });
+
+    expect(screen.queryByRole('button', { name: 'Version history' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Appearance' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Info' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeDefined();
+    openMoreActions();
+    expect(screen.getByRole('button', { name: 'Version history' })).toBeDefined();
+  });
+
   it('renders the space, parent path, current page, and when it finished saving', () => {
     const savedAt = new Date('2026-08-15T14:32:00Z');
     renderHeader({ savedAt });
@@ -158,11 +173,12 @@ describe('PagesHeader', () => {
 
   it('offers the version history only for a page that was saved', () => {
     renderHeader({ pageId: 'page-1' });
+    openMoreActions();
     expect(screen.getByRole('button', { name: 'Version history' })).toBeDefined();
 
     cleanup();
     renderHeader({ pageId: null });
-    expect(screen.queryByRole('button', { name: 'Version history' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
   });
 
   it('mounts the favorite star and the recent-visit mark once it has what they need', () => {

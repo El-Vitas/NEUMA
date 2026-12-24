@@ -99,6 +99,7 @@ const page: PageSummary = {
   id: PAGE,
   lifecycle: 'ACTIVE',
   lockedAt: null,
+  reviewProtectedAt: null,
   order: 0,
   owner: null,
   parentId: null,
@@ -208,6 +209,36 @@ const createDependencies = (resolvedPrincipal: McpPrincipal | null = principal):
     start: () => Promise.resolve('action-1'),
   },
   backlinks: { listBacklinks: () => Promise.resolve({ items: [] }) },
+  proposals: {
+    answer: notUsedHere,
+    apply: notUsedHere,
+    discard: notUsedHere,
+    list: notUsedHere,
+    read: notUsedHere,
+    rebase: notUsedHere,
+    remark: notUsedHere,
+    revise: notUsedHere,
+    send: notUsedHere,
+    write: notUsedHere,
+  },
+  reviews: {
+    decide: notUsedHere,
+    read: () =>
+      Promise.resolve(
+        Result.ok({
+          approvers: [],
+          canDecide: false,
+          canManage: false,
+          expiresAt: null,
+          isProtected: false,
+          requestedById: null,
+          revision: 'revision',
+          status: 'NONE' as const,
+        }),
+      ),
+    setApprovers: notUsedHere,
+  },
+  spaceContext: { read: notUsedHere, save: notUsedHere },
   collections: collectionWith([]),
   content: { edit: notUsedHere },
   discussions: createDiscussions([]),
@@ -218,6 +249,8 @@ const createDependencies = (resolvedPrincipal: McpPrincipal | null = principal):
   outline,
   pagesService: {
     getAccessible: (pageId) => Promise.resolve(createPageReadResult(pageId === PAGE ? page : null)),
+    readAgentGuideIds: () => Promise.resolve([]),
+    readSpaceAgentGuideIds: () => Promise.resolve([]),
     readAgentRules: () => Promise.resolve([]),
     readSpaceAgentRules: () => Promise.resolve([]),
   },
@@ -269,6 +302,8 @@ const servingPage = (served: PageSummary, overrides: Partial<McpServerDependenci
   ...createDependencies(),
   pagesService: {
     getAccessible: () => Promise.resolve(createPageReadResult(served)),
+    readAgentGuideIds: () => Promise.resolve([]),
+    readSpaceAgentGuideIds: () => Promise.resolve([]),
     readAgentRules: () => Promise.resolve([]),
     readSpaceAgentRules: () => Promise.resolve([]),
   },
@@ -652,6 +687,8 @@ describe('MCP fetch', () => {
       ...createDependencies(),
       pagesService: {
         getAccessible: () => Promise.resolve(createPageReadResult(unreadable)),
+        readAgentGuideIds: () => Promise.resolve([]),
+        readSpaceAgentGuideIds: () => Promise.resolve([]),
         readAgentRules: () => Promise.resolve([]),
         readSpaceAgentRules: () => Promise.resolve([]),
       },
@@ -665,7 +702,7 @@ describe('MCP fetch — agent rules', () => {
   const RULE_PAGE = '66666666-6666-4666-8666-666666666666';
   const rules = 'Write in short paragraphs and cite sources.';
   const dependenciesWithRules = (
-    ruleSets = [{ pageId: RULE_PAGE, rules, scope: 'section' as const, spaceId: SPACE, title: 'Writing rules' }],
+    ruleSets = [{ rules, scope: 'section' as const, sourceId: RULE_PAGE, spaceId: SPACE, title: 'Writing rules' }],
   ) => ({
     ...createDependencies(),
     outline: {
@@ -737,13 +774,13 @@ describe('MCP fetch — agent rules', () => {
 
   it('caps the rules it lists and says how many were left out instead of failing', async () => {
     const ruleSets = Array.from({ length: 66 }, (_, index) => ({
-      pageId: `66666666-6666-4666-8666-${String(index).padStart(12, '0')}`,
+      sourceId: `66666666-6666-4666-8666-${String(index).padStart(12, '0')}`,
       rules: `Rule ${String(index)}`,
       scope: 'section' as const,
       spaceId: SPACE,
       title: `Rule page ${String(index)}`,
     }));
-    const reachable = [PAGE, ...ruleSets.map((ruleSet) => ruleSet.pageId)];
+    const reachable = [PAGE, ...ruleSets.map((ruleSet) => ruleSet.sourceId)];
     const client = await connectClient({
       ...dependenciesWithRules(ruleSets),
       outline: {

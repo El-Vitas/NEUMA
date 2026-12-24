@@ -2,14 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabasePropertyType, type JsonValue, PageLifecycle } from '@neuma/db';
 import {
+  AGENT_GUIDE_SUMMARY_MAX_LENGTH,
   AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_PAGE_SCOPE_VALUES,
   AGENT_RULES_SCOPE,
-  AGENT_RULES_SCOPE_VALUES,
-  AGENT_RULES_SPACE_MAX,
   type AgentRulesScope,
   canManageWorkspace,
   givePageBlocksTheirIds,
   isValidPageTimeZone,
+  type PageAgentGuideAttachment,
   type PageAgentRules,
   type PageContent,
   Result,
@@ -39,9 +40,11 @@ import {
   PAGE_VERSION_RETENTION_REPOSITORY,
   REDACTED_MENTION_LABEL,
 } from './constants/pages.constants';
+import { describeAttachableGuides } from './domain/page.agent-guide.domain';
 import { hasValidPageParent, isPageAssignedTo, isPageMoveAllowed, validatePageContent } from './domain/page.domain';
 import {
   PageAccessDeniedError,
+  PageAgentGuideValidationError,
   PageAgentRulesValidationError,
   PageContentValidationError,
   PageCoverValidationError,
@@ -55,6 +58,7 @@ import {
   PagePropertyConformanceError,
   PagePropertyValidationError,
   PageTemplateNotFoundError,
+  PageUnderReviewError,
   PageVersionNotFoundError,
 } from './domain/page.error';
 import { buildValueListOperation } from './domain/page.operation.domain';
@@ -82,6 +86,7 @@ import type {
   CarriedAttachment,
   CreatePageInput,
   ExportedFile,
+  PageAgentGuideOption,
   PageAgentRuleSet,
   PageAssetForExport,
   PageAttachmentsCleanupRepositoryContract,
@@ -353,6 +358,7 @@ export class PagesService {
         ...(input.expectedVersion === undefined ? {} : { expectedVersion: input.expectedVersion }),
         pageId: input.pageId,
         role: input.role,
+        ...(input.reviewedPageId === undefined ? {} : { reviewedPageId: input.reviewedPageId }),
         ...(input.title === undefined ? {} : { title: input.title }),
         updatedById: input.updatedById,
         workspaceId: input.workspaceId,
@@ -495,6 +501,70 @@ export class PagesService {
     return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);
   }
 
+  listAgentGuides(workspaceId: string, userId: string, role: UserRole): Promise<readonly PageAgentGuideOption[]> {
+    return this.pageRepository.listAgentGuides(workspaceId, userId, role);
+  }
+
+  readAgentGuideIds(pageId: string, workspaceId: string, userId: string, role: UserRole): Promise<readonly string[]> {
+    return this.pageRepository.readAgentGuideIds(pageId, workspaceId, userId, role);
+  }
+
+  readSpaceAgentGuideIds(
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly string[]> {
+    return this.pageRepository.readSpaceAgentGuideIds(spaceId, workspaceId, userId, role);
+  }
+
+  /** A guide steers what agents must read, so only an administrator may make one. An empty summary unmarks it. */
+  async setAgentGuide(
+    pageId: string,
+    summary: null | string | undefined,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ): Promise<Result<PageSummary, PageAccessDeniedError | PageAgentGuideValidationError>> {
+    if (!canManageWorkspace(role)) return Result.fail(new PageAccessDeniedError());
+    const trimmed = summary?.trim() ?? '';
+    if (trimmed.length > AGENT_GUIDE_SUMMARY_MAX_LENGTH) {
+      return Result.fail(new PageAgentGuideValidationError('The summary is too long'));
+    }
+    const page = await this.pageRepository.updateAgentGuide(
+      pageId,
+      trimmed === '' ? null : trimmed,
+      userId,
+      workspaceId,
+      role,
+    );
+    return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);
+  }
+
+  async setAgentGuides(
+    pageId: string,
+    attachment: PageAgentGuideAttachment,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ): Promise<Result<PageSummary, PageAccessDeniedError | PageAgentGuideValidationError>> {
+    if (!canManageWorkspace(role)) return Result.fail(new PageAccessDeniedError());
+    const guideIds = [...new Set(attachment.guideIds)];
+    const options = await this.pageRepository.listAgentGuides(workspaceId, userId, role);
+    const known = new Set(options.map((option) => option.id));
+    if (guideIds.some((guideId) => guideId === pageId || !known.has(guideId))) {
+      return Result.fail(new PageAgentGuideValidationError(describeAttachableGuides(options, pageId)));
+    }
+    const page = await this.pageRepository.updateAgentGuides(
+      pageId,
+      guideIds.length === 0 ? null : { guideIds, scope: attachment.scope },
+      userId,
+      workspaceId,
+      role,
+    );
+    return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);
+  }
+
   readAgentRules(
     pageId: string,
     workspaceId: string,
@@ -524,24 +594,9 @@ export class PagesService {
     if (role === USER_ROLE.CLIENT) return Result.fail(new PageAccessDeniedError());
     const existing = await this.pageRepository.getAccessible(pageId, workspaceId, userId, role);
     if (existing === null) return Result.fail(new PageAccessDeniedError());
-    if (existing.agentRulesScope === AGENT_RULES_SCOPE.space && !canManageWorkspace(role)) {
-      return Result.fail(new PageAccessDeniedError());
-    }
     const rules = this.readAgentRulesForWrite(agentRules, agentRulesScope);
     if (rules.isFail()) return Result.fail(rules.getError());
-    const normalized = rules.getValue();
-    if (normalized?.scope === AGENT_RULES_SCOPE.space) {
-      if (!canManageWorkspace(role)) return Result.fail(new PageAccessDeniedError());
-      const existingSpaceRules = await this.pageRepository.countSpaceAgentRules(existing.spaceId, pageId);
-      if (existingSpaceRules >= AGENT_RULES_SPACE_MAX) {
-        return Result.fail(
-          new PageAgentRulesValidationError(
-            `A space can have at most ${String(AGENT_RULES_SPACE_MAX)} whole-space rules. Remove one before adding another.`,
-          ),
-        );
-      }
-    }
-    const page = await this.pageRepository.updateAgentRules(pageId, normalized, userId, workspaceId, role);
+    const page = await this.pageRepository.updateAgentRules(pageId, rules.getValue(), userId, workspaceId, role);
     return page === null ? Result.fail(new PageAccessDeniedError()) : Result.ok(page);
   }
 
@@ -555,7 +610,7 @@ export class PagesService {
       return Result.fail(new PageAgentRulesValidationError('The rules are too long'));
     }
     const scope = agentRulesScope ?? AGENT_RULES_SCOPE.section;
-    if (!AGENT_RULES_SCOPE_VALUES.includes(scope)) {
+    if (!AGENT_RULES_PAGE_SCOPE_VALUES.some((value) => value === scope)) {
       return Result.fail(new PageAgentRulesValidationError('The scope is not known'));
     }
     return Result.ok({ scope, text });
@@ -587,7 +642,10 @@ export class PagesService {
   async move(
     request: PageMoveRequest,
   ): Promise<
-    Result<PageSummary, PageAccessDeniedError | PageCycleError | PageParentError | PagePropertyConformanceError>
+    Result<
+      PageSummary,
+      PageAccessDeniedError | PageCycleError | PageParentError | PagePropertyConformanceError | PageUnderReviewError
+    >
   > {
     const { pageId, parentId, role, targetSpaceId, userId, workspaceId } = request;
     if (role === USER_ROLE.CLIENT) return Result.fail(new PageAccessDeniedError());
@@ -596,6 +654,10 @@ export class PagesService {
     const destinationSpaceId = targetSpaceId ?? context.spaceId;
     const allowed = this.validateMove(pageId, parentId, destinationSpaceId, context.pages);
     if (allowed.isFail()) return Result.fail(allowed.getError());
+    const isLeavingSpace = destinationSpaceId !== context.spaceId;
+    if (isLeavingSpace && (await this.pageRepository.holdsProtectedPage(pageId))) {
+      return Result.fail(new PageUnderReviewError());
+    }
     const conformance = await this.resolvePropertyValuesForWrite(
       parentId,
       workspaceId,
@@ -613,10 +675,20 @@ export class PagesService {
     workspaceId: string,
     mutationId: string,
     role: UserRole,
-  ): Promise<Result<boolean, PageAccessDeniedError | PageLifecycleError>> {
+    reviewedPageId?: string,
+  ): Promise<Result<boolean, PageAccessDeniedError | PageLifecycleError | PageUnderReviewError>> {
     if (role === USER_ROLE.CLIENT) return Result.fail(new PageAccessDeniedError());
-    const trashed = await this.pageRepository.trashCascade(pageId, userId, workspaceId, role, mutationId);
-    if (trashed === null) return Result.fail(new PageAccessDeniedError());
+    if (await this.pageRepository.holdsProtectedPage(pageId, reviewedPageId)) {
+      return Result.fail(new PageUnderReviewError());
+    }
+    const trashed = await this.pageRepository.trashCascade(
+      pageId,
+      userId,
+      workspaceId,
+      role,
+      mutationId,
+      reviewedPageId,
+    );
     return trashed ? Result.ok(true) : Result.fail(new PageLifecycleError());
   }
 
@@ -637,7 +709,6 @@ export class PagesService {
       mutationId,
       includeChildren,
     );
-    if (outcome === 'DENIED') return Result.fail(new PageAccessDeniedError());
     return outcome === null ? Result.fail(new PageLifecycleError()) : Result.ok(outcome);
   }
 

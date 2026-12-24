@@ -45,7 +45,7 @@ describe('setPageAgentRulesAction', () => {
 
     const result = await setPageAgentRulesAction({
       agentRules: '  Cite sources.  ',
-      agentRulesScope: 'space',
+      agentRulesScope: 'page',
       pageId,
       spaceId,
     });
@@ -56,7 +56,7 @@ describe('setPageAgentRulesAction', () => {
     expect(requestInit?.method).toBe('PATCH');
     expect(JSON.parse(String(requestInit?.body))).toEqual({
       agentRules: 'Cite sources.',
-      agentRulesScope: 'space',
+      agentRulesScope: 'page',
     });
     expect(updateTagMock).toHaveBeenCalled();
   });

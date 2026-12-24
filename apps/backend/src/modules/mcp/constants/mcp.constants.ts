@@ -58,6 +58,9 @@ export const MCP_TOOL_NAMES = {
   updateCollectionColumns: 'update_collection_columns',
   updatePage: 'update_page',
   updateRow: 'update_row',
+  proposeChange: 'propose_change',
+  reviewPage: 'review_page',
+  updateSpaceAgentContext: 'update_space_agent_context',
   updateTable: 'update_table',
   updateView: 'update_view',
   uploadFile: 'upload_file',
@@ -166,6 +169,11 @@ export const MCP_NOT_A_ROW_MESSAGE =
 export const MCP_PAGE_LOCKED_MESSAGE =
   'This page is locked against edits. Ask a person to unlock it in Neuma before changing it.';
 
+export const MCP_PAGE_UNDER_REVIEW_MESSAGE =
+  'This page is protected: it only changes through a proposal its approvers accept. Write it with propose_change, send it and wait for their answer. Nothing was changed.';
+
+export const MCP_UNDER_REVIEW_REFUSAL_CODE = 'PAGE_UNDER_REVIEW';
+
 export const MCP_CONCURRENT_CHANGE_MESSAGE =
   'Somebody changed the same thing a moment ago. Read the collection again with get_collection and retry.';
 
@@ -194,9 +202,13 @@ export const MCP_VERIFIED_HIT_MARK = ', verified page';
 export const MCP_PAGE_MANAGE_REFUSED_MESSAGE =
   'This token may write this page but not lock it, vouch for it or give it an owner: that needs the permission to manage pages, which only the owner of the token can give it. Nothing was changed.';
 
+export const MCP_PAGE_APPROVE_REFUSED_MESSAGE =
+  'This page has approvers, and taking its seal away takes them off: that needs the permission to approve pages, which only the owner of the token can give it. Nothing was changed.';
+
 export const MCP_PAGE_ICON_INVALID_MESSAGE = 'The icon must be one emoji.';
 
 export const MCP_REFUSAL_EXPLANATIONS: ReadonlyMap<string, string> = new Map([
+  [MCP_UNDER_REVIEW_REFUSAL_CODE, MCP_PAGE_UNDER_REVIEW_MESSAGE],
   ['BLOCK_EDIT_FORBIDDEN', 'The owner of this token cannot edit that row, so its links were not changed.'],
   [
     'RELATION_MIRROR_FORBIDDEN',
@@ -257,6 +269,12 @@ export const MCP_PAGE_IN_TRASH_MESSAGE =
 export const MCP_FETCHED_IN_TRASH_NOTE =
   'This page is in the trash: what it says no longer counts for the team. restore_page brings it back.';
 
+export const MCP_AGENT_RULE_SCOPE_LABELS = {
+  page: 'only this page',
+  section: 'this page and its subpages',
+  space: 'whole space',
+} as const;
+
 export const MCP_AGENT_RULES_INDEX_TITLE =
   'Agent rules that apply here (title, scope and id; call fetch with includeRules: true to read their full text and revision):';
 
@@ -267,6 +285,15 @@ export const MCP_AGENT_RULES_MORE_PREFIX =
 
 export const MCP_AGENT_RULES_REQUIRED_PREFIX =
   'Read the agent rules below before writing here, then retry the same call with ruleRevisions. Nothing was changed.';
+
+export const MCP_AGENT_GUIDES_INDEX_TITLE =
+  'Guides you must follow here. If the full text of one is not in your context now, fetch its link before going on:';
+
+export const MCP_AGENT_GUIDES_REQUIRED_PREFIX =
+  'Open each guide below with fetch before writing here, then retry the same call with ruleRevisions, using the id and revision that fetch of the guide gives you. Nothing was changed.';
+
+export const MCP_AGENT_GUIDE_REVISION_PREFIX =
+  'This page is a guide. To write where it applies, pass in ruleRevisions its id and this revision:';
 
 export const MCP_PAGE_NOT_IN_TRASH_MESSAGE = 'This page is not in the trash, so there is nothing to bring back.';
 

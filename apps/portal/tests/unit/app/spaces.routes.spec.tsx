@@ -42,6 +42,9 @@ mock.module('@/modules/spaces/views/spaces.home.view', () => ({ SpacesHomeView: 
 mock.module('@/modules/spaces/components/spaces.settings.form', () => ({
   SpacesSettingsForm: () => createElement('div'),
 }));
+mock.module('@/modules/spaces/components/spaces.agents.loader', () => ({
+  SpacesAgentsLoader: () => createElement('div'),
+}));
 
 const { default: SpaceHomePage } = await import('@/app/[locale]/(portal)/spaces/[spaceId]/page');
 const { default: SpaceSettingsPage } = await import('@/app/[locale]/(portal)/spaces/[spaceId]/settings/page');

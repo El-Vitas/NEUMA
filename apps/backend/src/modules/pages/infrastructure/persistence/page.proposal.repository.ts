@@ -1,0 +1,177 @@
+import { Injectable } from '@nestjs/common';
+import { PAGE_PROPOSAL_STATUS, type PageProposalRemark } from '@neuma/shared';
+import { requireRow } from '../../../../common/utils/required-row.utils';
+import { PrismaService } from '../../../../prisma/prisma.service';
+import type { StoredProposalAnswer } from '../../domain/page.proposal.domain.types';
+import { proposalTextSchema } from '../../schemas/page.proposal.schemas';
+import type {
+  ProposalAnswerInput,
+  ProposalEdit,
+  ProposalRemarkInput,
+  ProposalTransition,
+  StoredProposal,
+} from '../../types/page.proposal.types';
+
+const toColumns = ({ label, proposed, reason, trashes }: ProposalEdit) => ({
+  content: proposalTextSchema.json.parse(proposed.content),
+  label,
+  reason,
+  title: proposed.title,
+  trashes,
+  updatedAt: new Date(),
+  values: proposalTextSchema.json.parse(proposed.values),
+});
+
+@Injectable()
+export class PageProposalRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async find(proposalId: string, pageId: string): Promise<null | StoredProposal> {
+    const row = await this.prisma.models.PageProposal.where({ id: proposalId, pageId })
+      .include('author', (author) => author.select('name'))
+      .first();
+    return row === null ? null : this.toProposal(row);
+  }
+
+  async list(pageId: string): Promise<readonly StoredProposal[]> {
+    const rows = await this.prisma.models.PageProposal.where({ pageId })
+      .include('author', (author) => author.select('name'))
+      .orderBy((proposal) => proposal.createdAt.desc())
+      .all();
+    return rows.map((row) => this.toProposal(row));
+  }
+
+  async findDraftId(pageId: string, authorId: string): Promise<null | string> {
+    const row = await this.prisma.models.PageProposal.select('id')
+      .where({ authorId, pageId, status: PAGE_PROPOSAL_STATUS.draft })
+      .first();
+    return row?.id ?? null;
+  }
+
+  async create(
+    pageId: string,
+    author: { readonly id: string; readonly tokenId: null | string },
+    edit: Required<ProposalEdit>,
+  ): Promise<string> {
+    const created = await this.prisma.models.PageProposal.create({
+      ...toColumns(edit),
+      authorId: author.id,
+      authorTokenId: author.tokenId,
+      baseContent: proposalTextSchema.json.parse(edit.base.content),
+      baseTitle: edit.base.title,
+      baseValues: proposalTextSchema.json.parse(edit.base.values),
+      pageId,
+    });
+    return created.id;
+  }
+
+  /** False when the proposal changed since `revision` was read. */
+  async update(proposalId: string, revision: number, edit: ProposalEdit): Promise<boolean> {
+    const base =
+      edit.base === undefined
+        ? {}
+        : {
+            baseContent: proposalTextSchema.json.parse(edit.base.content),
+            baseTitle: edit.base.title,
+            baseValues: proposalTextSchema.json.parse(edit.base.values),
+          };
+    const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision }).update({
+      ...toColumns(edit),
+      ...base,
+      revision: revision + 1,
+    });
+    return updated !== null;
+  }
+
+  /** False when the proposal is no longer in one of the states it can move from. */
+  async move(
+    proposalId: string,
+    revision: number,
+    { from, to }: ProposalTransition,
+    stamps: { readonly appliedById?: null | string; readonly closedAt?: Date | null; readonly sentAt?: Date } = {},
+  ): Promise<boolean> {
+    const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision })
+      .where((proposal) => proposal.status.in([...from]))
+      .update({ ...stamps, status: to, updatedAt: new Date() });
+    return updated !== null;
+  }
+
+  async deleteDraft(proposalId: string): Promise<void> {
+    await this.prisma.models.PageProposal.where({ id: proposalId, status: PAGE_PROPOSAL_STATUS.draft }).delete();
+  }
+
+  async readAnswers(proposalId: string): Promise<readonly StoredProposalAnswer[]> {
+    const rows = await this.prisma.models.PageProposalReview.where({ proposalId })
+      .include('user', (user) => user.select('name'))
+      .orderBy((answer) => answer.createdAt.asc())
+      .all();
+    return rows.map(({ user, ...row }) => ({ ...row, name: user?.name ?? '' }));
+  }
+
+  async addAnswer(
+    proposalId: string,
+    { comment, decision, revision }: ProposalAnswerInput,
+    by: { readonly tokenId: null | string; readonly userId: string },
+  ): Promise<void> {
+    await this.prisma.models.PageProposalReview.create({
+      comment,
+      decidedByTokenId: by.tokenId,
+      decision,
+      proposalId,
+      proposalRevision: revision,
+      userId: by.userId,
+    });
+  }
+
+  async readRemarks(proposalId: string): Promise<readonly PageProposalRemark[]> {
+    const rows = await this.prisma.models.PageProposalComment.where({ proposalId })
+      .include('author', (author) => author.select('name'))
+      .orderBy((remark) => remark.createdAt.asc())
+      .all();
+    return rows.map(({ author, createdAt, ...row }) => ({
+      authorId: row.authorId,
+      authorName: author?.name ?? '',
+      blockId: row.blockId,
+      body: row.body,
+      createdAt: createdAt.toISOString(),
+      id: row.id,
+      parentId: row.parentId,
+    }));
+  }
+
+  async addRemark(proposalId: string, authorId: string, remark: ProposalRemarkInput): Promise<void> {
+    await this.prisma.models.PageProposalComment.create({ ...remark, authorId, proposalId });
+  }
+
+  async tagLatestVersion(pageId: string, proposalId: string): Promise<void> {
+    const { PageVersion } = this.prisma.models;
+    const latest = await PageVersion.select('id')
+      .where({ pageId })
+      .orderBy((version) => version.version.desc())
+      .first();
+    if (latest === null) return;
+    requireRow(await PageVersion.where({ id: latest.id }).update({ proposalId }), 'page version');
+  }
+
+  private toProposal(
+    row: Record<string, unknown> & { readonly author: null | { readonly name: string } },
+  ): StoredProposal {
+    const stored = proposalTextSchema.row.parse(row);
+    return {
+      authorId: stored.authorId,
+      authorName: row.author?.name ?? '',
+      authorTokenId: stored.authorTokenId,
+      base: { content: stored.baseContent, title: stored.baseTitle, values: stored.baseValues },
+      createdAt: stored.createdAt,
+      id: stored.id,
+      label: stored.label,
+      pageId: stored.pageId,
+      proposed: { content: stored.content, title: stored.title, values: stored.values },
+      reason: stored.reason,
+      revision: stored.revision,
+      sentAt: stored.sentAt,
+      status: stored.status,
+      trashes: stored.trashes,
+    };
+  }
+}

@@ -23,6 +23,7 @@ import type {
   fetchOutputSchema,
   listPagesInputSchema,
   listPagesOutputSchema,
+  mcpAgentGuideIndexSchema,
   mcpAgentRuleIndexSchema,
   mcpAgentRuleSchema,
   searchInputSchema,
@@ -38,7 +39,10 @@ import type {
 } from './mcp.collections.types';
 import type { McpDiscussions } from './mcp.discussions.types';
 import type { McpPageManager } from './mcp.page-management.types';
+import type { McpPageProposals } from './mcp.page-proposal.types';
+import type { McpPageReviews } from './mcp.page-review.types';
 import type { McpContentEditor, McpDrawingValidator } from './mcp.pages.types';
+import type { McpSpaceAgentContext } from './mcp.space-context.types';
 import type { McpTemplateService } from './mcp.templates.types';
 
 export type McpSearchInput = z.infer<typeof searchInputSchema>;
@@ -47,6 +51,10 @@ export type McpFetchOutput = z.infer<typeof fetchOutputSchema>;
 export type McpFetchInput = z.infer<typeof fetchInputSchema>;
 export type McpAgentRuleIndex = z.infer<typeof mcpAgentRuleIndexSchema>;
 export type McpAgentRule = z.infer<typeof mcpAgentRuleSchema>;
+export type McpAgentGuideIndex = z.infer<typeof mcpAgentGuideIndexSchema>;
+export interface McpAgentGuide extends Omit<McpAgentGuideIndex, 'version'> {
+  readonly revision: string;
+}
 export type McpAgentRuleRevision = z.infer<typeof mcpAgentRuleRevisionSchema>;
 export type McpFetchedAgentRule = McpAgentRule | McpAgentRuleIndex;
 export type McpAgentRuleTarget = { readonly pageId: string } | { readonly spaceId: string };
@@ -267,6 +275,7 @@ export interface McpSpace {
 }
 
 export interface McpPage {
+  readonly agentGuideSummary?: null | string;
   readonly content: PageContent;
   readonly id: string;
   readonly lifecycle: PageLifecycle;
@@ -327,9 +336,9 @@ export interface McpGrantPlace {
 }
 
 export interface McpPageAgentRuleSet {
-  readonly pageId: string;
   readonly rules: string;
   readonly scope: AgentRulesScope;
+  readonly sourceId: string;
   readonly spaceId: string;
   readonly title: string;
 }
@@ -341,6 +350,18 @@ export interface McpPageReader {
     userId: string,
     role: UserRole,
   ) => Promise<McpPageReadResult>;
+  readonly readAgentGuideIds: (
+    pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly string[]>;
+  readonly readSpaceAgentGuideIds: (
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly string[]>;
   readonly readAgentRules: (
     pageId: string,
     workspaceId: string,
@@ -366,6 +387,8 @@ export interface McpServerDependencies {
   readonly observer: McpObserver;
   readonly outline: McpOutlineReader;
   readonly pages: McpPageManager;
+  readonly proposals: McpPageProposals;
+  readonly reviews: McpPageReviews;
   readonly pagesService: McpPageReader;
   readonly people: McpPeopleReader;
   readonly placeReader: AccessTokenPlaceReader;
@@ -373,6 +396,7 @@ export interface McpServerDependencies {
   readonly principalResolver: McpPrincipalResolver;
   readonly rows: McpRowWriter;
   readonly searchService: SearchReader & PageBlockSearchReader;
+  readonly spaceContext: McpSpaceAgentContext;
   readonly spacesService: McpSpaceReader;
   readonly templates: McpTemplateService;
   readonly workspacesService: McpWorkspaceReader;

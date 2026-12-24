@@ -84,6 +84,7 @@ export const createWorkingBlock = (
   id: blockId,
   lifecycle: PAGE_LIFECYCLE.ACTIVE,
   lockedAt: null,
+  reviewProtectedAt: null,
   parentId: fields.parentId,
   permissions: null,
   properties: fields.properties,

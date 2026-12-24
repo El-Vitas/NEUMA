@@ -4,6 +4,7 @@ import {
   AGENT_RULES_SCOPE,
   BLOCK_TYPE,
   isPageTemplate,
+  type PageAgentGuideAttachment,
   type PageAgentRules,
   type PageContent,
   type PageCoverValue,
@@ -17,13 +18,20 @@ import { buildSpaceVisibilityFilter } from '../../../../common/infrastructure/pe
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { PAGE_RESTORE_VERSION_OUTCOME } from '../../constants/pages.constants';
 import { canEditPage } from '../../domain/page.access.domain';
-import { readPageAgentRules, readPageValues } from '../../domain/page.block.domain';
+import { isScopeInForce } from '../../domain/page.agent-guide.domain';
+import {
+  readPageAgentGuideSummary,
+  readPageAgentGuides,
+  readPageAgentRules,
+  readPageValues,
+} from '../../domain/page.block.domain';
 import { collectDescendantIds, pageTitleMatchesSearch } from '../../domain/page.domain';
 import { dropHiddenBlocks, listClosedBlockIds, listNodeIds } from '../../domain/page.visibility.domain';
 import type { AccessiblePage, PageViewer } from '../../types/page.block.types';
 import type {
   DuplicatePageInput,
   NewPageInput,
+  PageAgentGuideOption,
   PageAgentRuleSet,
   PageContentRewrite,
   PageContentWriter,
@@ -50,6 +58,7 @@ import { PagePurgeRepository } from './page.purge.repository';
 import { PageSummaryReader } from './page.summary.reader';
 import { PageTemplateRepository } from './page.template.repository';
 import { PageVersionRepository } from './page.version.repository';
+import { SpaceAgentContextRepository } from './space.agent-context.repository';
 
 const toViewer = (workspaceId: string, userId: string, role: UserRole): PageViewer => ({ role, userId, workspaceId });
 
@@ -72,6 +81,7 @@ export class PageRepository implements PageRepositoryContract {
     private readonly versionRepository: PageVersionRepository,
     private readonly purgeRepository: PagePurgeRepository,
     private readonly templateRepository: PageTemplateRepository,
+    private readonly spaceContext: SpaceAgentContextRepository,
   ) {}
 
   async listAccessible(
@@ -276,6 +286,85 @@ export class PageRepository implements PageRepositoryContract {
     return this.blockWriter.setOwner(pageId, ownerId, userId, workspaceId, role);
   }
 
+  updateAgentGuide(
+    pageId: string,
+    summary: null | string,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ): Promise<PageSummary | null> {
+    return this.blockWriter.updateAgentGuide(pageId, summary, userId, workspaceId, role);
+  }
+
+  updateAgentGuides(
+    pageId: string,
+    attachment: PageAgentGuideAttachment | null,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ): Promise<PageSummary | null> {
+    return this.blockWriter.updateAgentGuides(pageId, attachment, userId, workspaceId, role);
+  }
+
+  async listAgentGuides(workspaceId: string, userId: string, role: UserRole): Promise<readonly PageAgentGuideOption[]> {
+    const blocks = await this.blockReader.readPageBlocks(await this.blockReader.listGuidePageIds(workspaceId));
+    const pages = await this.blockReader.keepAccessible(blocks, toViewer(workspaceId, userId, role));
+    return pages
+      .flatMap(({ access, block }) => {
+        const summary = readPageAgentGuideSummary(block.properties);
+        if (summary === null || access.isInTrash || isPageTemplate(block.properties)) return [];
+        return [{ id: block.id, summary, title: readBlockTitle(block.properties) }];
+      })
+      .toSorted((first, second) => first.title.localeCompare(second.title));
+  }
+
+  async readSpaceAgentGuideIds(
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly string[]> {
+    if ((await this.spaceContext.findAccessibleId(spaceId, workspaceId, userId, role)) === null) return [];
+    return (await this.spaceContext.read(spaceId, workspaceId))?.guideIds ?? [];
+  }
+
+  /** The guides of the whole space first, then those of the page and the pages above it, each once. */
+  async readAgentGuideIds(
+    pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ): Promise<readonly string[]> {
+    const viewer = toViewer(workspaceId, userId, role);
+    const target = await this.findAccessiblePage(pageId, viewer);
+    if (target === null || target.access.isInTrash) return [];
+    const [space, chains] = await Promise.all([
+      this.spaceContext.read(target.block.spaceId, workspaceId),
+      this.blockReader.readAncestry([pageId]),
+    ]);
+    const chainIds = (chains.get(pageId) ?? []).map((link) => link.id).toReversed();
+    const chainGuideIds = await this.collectGuideIds(chainIds, viewer, pageId);
+    return [...new Set([...(space?.guideIds ?? []), ...chainGuideIds])].filter((guideId) => guideId !== pageId);
+  }
+
+  private async collectGuideIds(
+    pageIds: readonly string[],
+    viewer: PageViewer,
+    targetPageId: string,
+  ): Promise<readonly string[]> {
+    const pages = await this.blockReader.keepAccessible(await this.blockReader.readPageBlocks([...pageIds]), viewer);
+    const pagesById = new Map(pages.map((page) => [page.block.id, page]));
+    const guideIds = pageIds.flatMap((pageId) => {
+      const page = pagesById.get(pageId);
+      if (page === undefined || page.access.isInTrash || isPageTemplate(page.block.properties)) return [];
+      const attachment = readPageAgentGuides(page.block.properties);
+      if (attachment === null) return [];
+      const isInForce = isScopeInForce(attachment.scope, AGENT_RULES_SCOPE.section, pageId === targetPageId);
+      return isInForce ? attachment.guideIds : [];
+    });
+    return [...new Set(guideIds)];
+  }
+
   updateAgentRules(
     pageId: string,
     rules: PageAgentRules | null,
@@ -292,17 +381,8 @@ export class PageRepository implements PageRepositoryContract {
     userId: string,
     role: UserRole,
   ): Promise<readonly PageAgentRuleSet[]> {
-    return this.readSpaceRuleSets(spaceId, toViewer(workspaceId, userId, role));
-  }
-
-  async countSpaceAgentRules(spaceId: string, excludingPageId: string): Promise<number> {
-    const blocks = await this.blockReader.readSpaceAgentRulePageBlocks(spaceId);
-    return blocks.filter(
-      (block) =>
-        !isPageTemplate(block.properties) &&
-        block.id !== excludingPageId &&
-        readPageAgentRules(block.properties)?.scope === AGENT_RULES_SCOPE.space,
-    ).length;
+    if ((await this.spaceContext.findAccessibleId(spaceId, workspaceId, userId, role)) === null) return [];
+    return this.readSpaceRuleSets(spaceId, workspaceId);
   }
 
   async readAgentRules(
@@ -315,7 +395,7 @@ export class PageRepository implements PageRepositoryContract {
     const target = await this.findAccessiblePage(pageId, viewer);
     if (target === null || target.access.isInTrash) return [];
     const [spaceRules, chains] = await Promise.all([
-      this.readSpaceRuleSets(target.block.spaceId, viewer),
+      this.readSpaceRuleSets(target.block.spaceId, workspaceId),
       this.blockReader.readAncestry([pageId]),
     ]);
     const chainIds = (chains.get(pageId) ?? []).map((link) => link.id).toReversed();
@@ -325,9 +405,9 @@ export class PageRepository implements PageRepositoryContract {
       const rules = readPageAgentRules(page.block.properties);
       if (rules === null || page.access.isInTrash) return null;
       return {
-        pageId: page.block.id,
         rules: rules.text,
         scope: rules.scope,
+        sourceId: page.block.id,
         spaceId: page.block.spaceId,
         title: readBlockTitle(page.block.properties),
       };
@@ -335,40 +415,20 @@ export class PageRepository implements PageRepositoryContract {
     const chainPagesById = new Map(chainPages.map((page) => [page.block.id, page]));
     const chainRules = chainIds.flatMap((chainPageId) => {
       const page = chainPagesById.get(chainPageId);
-      if (page === undefined || readPageAgentRules(page.block.properties)?.scope !== AGENT_RULES_SCOPE.section)
-        return [];
+      if (page === undefined) return [];
+      const scope = readPageAgentRules(page.block.properties)?.scope;
+      if (scope === undefined || !isScopeInForce(scope, AGENT_RULES_SCOPE.section, chainPageId === pageId)) return [];
       const ruleSet = toRuleSet(page);
       return ruleSet === null ? [] : [ruleSet];
     });
     return [...spaceRules, ...chainRules];
   }
 
-  private async readSpaceRuleSets(spaceId: string, viewer: PageViewer): Promise<readonly PageAgentRuleSet[]> {
-    const blocks = (await this.blockReader.readSpaceAgentRulePageBlocks(spaceId)).filter(
-      (block) =>
-        !isPageTemplate(block.properties) && readPageAgentRules(block.properties)?.scope === AGENT_RULES_SCOPE.space,
-    );
-    const accessible = await this.blockReader.keepAccessible(blocks, viewer);
-    return accessible
-      .toSorted(
-        (first, second) =>
-          first.block.createdAt.getTime() - second.block.createdAt.getTime() ||
-          first.block.id.localeCompare(second.block.id),
-      )
-      .flatMap((page) => {
-        const rules = readPageAgentRules(page.block.properties);
-        return rules === null
-          ? []
-          : [
-              {
-                pageId: page.block.id,
-                rules: rules.text,
-                scope: rules.scope,
-                spaceId: page.block.spaceId,
-                title: readBlockTitle(page.block.properties),
-              },
-            ];
-      });
+  private async readSpaceRuleSets(spaceId: string, workspaceId: string): Promise<readonly PageAgentRuleSet[]> {
+    const space = await this.spaceContext.read(spaceId, workspaceId);
+    if (space === null || space.agentRules === null) return [];
+    const scope = AGENT_RULES_SCOPE.space;
+    return [{ rules: space.agentRules, scope, sourceId: spaceId, spaceId, title: space.name }];
   }
 
   updateCover(
@@ -411,8 +471,25 @@ export class PageRepository implements PageRepositoryContract {
     workspaceId: string,
     role: UserRole,
     mutationId: string,
-  ): Promise<boolean | null> {
-    return this.blockWriter.trashCascade(pageId, userId, workspaceId, role, mutationId);
+    reviewedPageId?: string,
+  ): Promise<boolean> {
+    return this.blockWriter.trashCascade(pageId, userId, workspaceId, role, mutationId, reviewedPageId);
+  }
+
+  /** Whether the page or a live page below it is protected, the one whose proposal is being applied aside. */
+  async holdsProtectedPage(pageId: string, reviewedPageId?: string): Promise<boolean> {
+    const [page] = await this.blockReader.readPageBlocks([pageId]);
+    if (page === undefined) return false;
+    const hierarchy = await this.blockReader.readSpacePageBlocks(page.spaceId, { includeTemplates: true });
+    const lifecycleById = new Map(hierarchy.map((entry) => [entry.id, entry.lifecycle]));
+    const below = collectDescendantIds(pageId, hierarchy).filter(
+      (id) => lifecycleById.get(id) === PageLifecycle.ACTIVE,
+    );
+    const ids = [pageId, ...below].filter((id) => id !== reviewedPageId);
+    const stored = await this.prisma.models.Block.select('reviewProtectedAt')
+      .where((block) => block.id.in(ids))
+      .all();
+    return stored.some((block) => block.reviewProtectedAt !== null);
   }
 
   restoreCascade(
@@ -422,7 +499,7 @@ export class PageRepository implements PageRepositoryContract {
     role: UserRole,
     mutationId: string,
     includeChildren: boolean,
-  ): Promise<'DENIED' | null | PageRestoreOutcome> {
+  ): Promise<null | PageRestoreOutcome> {
     return this.blockWriter.restoreCascade(pageId, userId, workspaceId, role, mutationId, includeChildren);
   }
 

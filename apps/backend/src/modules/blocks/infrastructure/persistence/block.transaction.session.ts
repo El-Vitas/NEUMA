@@ -468,6 +468,7 @@ export class PostgresBlockTransactionSession implements BlockTransactionSession 
       format: blockJsonValueSchema.parse(block.format),
       lifecycle: block.lifecycle,
       lockedAt: block.lockedAt,
+      reviewProtectedAt: block.reviewProtectedAt,
       parentId: block.parentId,
       permissions: blockJsonValueSchema.parse(block.permissions),
       properties: blockJsonValueSchema.parse(block.properties),

@@ -26,6 +26,8 @@ export const ACCESS_TOKEN_PERMISSIONS = {
   pagesTrash: 'pages:trash',
   /** Lock, verify and assign an owner: trust acts on a page, separate from writing to it. */
   pagesManage: 'pages:manage',
+  /** Accept or reject a page for its owner. No level includes it: it is only ever chosen on purpose. */
+  pagesApprove: 'pages:approve',
   collectionsRead: 'collections:read',
   collectionsWrite: 'collections:write',
   collectionsConfigure: 'collections:configure',
@@ -36,10 +38,16 @@ export const ACCESS_TOKEN_PERMISSION_VALUES = [
   ACCESS_TOKEN_PERMISSIONS.pagesWrite,
   ACCESS_TOKEN_PERMISSIONS.pagesTrash,
   ACCESS_TOKEN_PERMISSIONS.pagesManage,
+  ACCESS_TOKEN_PERMISSIONS.pagesApprove,
   ACCESS_TOKEN_PERMISSIONS.collectionsRead,
   ACCESS_TOKEN_PERMISSIONS.collectionsWrite,
   ACCESS_TOKEN_PERMISSIONS.collectionsConfigure,
 ] as const;
+
+/** Everything but approving, which speaks for a person. */
+const ACCESS_TOKEN_FULL_PERMISSIONS = ACCESS_TOKEN_PERMISSION_VALUES.filter(
+  (permission) => permission !== ACCESS_TOKEN_PERMISSIONS.pagesApprove,
+);
 
 /**
  * Named levels, each including the previous one; anything matching none is custom.
@@ -86,7 +94,7 @@ export const ACCESS_TOKEN_LEVEL_PERMISSIONS = {
   [ACCESS_TOKEN_LEVELS.none]: ACCESS_TOKEN_NO_PERMISSIONS,
   [ACCESS_TOKEN_LEVELS.read]: ACCESS_TOKEN_READ_PERMISSIONS,
   [ACCESS_TOKEN_LEVELS.readWrite]: ACCESS_TOKEN_READ_WRITE_PERMISSIONS,
-  [ACCESS_TOKEN_LEVELS.full]: ACCESS_TOKEN_PERMISSION_VALUES,
+  [ACCESS_TOKEN_LEVELS.full]: ACCESS_TOKEN_FULL_PERMISSIONS,
 } as const;
 
 export const ACCESS_TOKEN_SPACE_ID_MAX_LENGTH = 128;

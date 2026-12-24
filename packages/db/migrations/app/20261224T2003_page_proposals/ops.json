@@ -1,0 +1,853 @@
+[
+  {
+    "id": "createNativeEnumType.ProposalDecision",
+    "label": "Create enum type \"ProposalDecision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ProposalDecision"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ProposalDecision\"",
+        "sql": "CREATE TYPE \"public\".\"ProposalDecision\" AS ENUM ('APPROVED', 'REJECTED', 'CHANGES_REQUESTED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ProposalStatus",
+    "label": "Create enum type \"ProposalStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ProposalStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ProposalStatus\"",
+        "sql": "CREATE TYPE \"public\".\"ProposalStatus\" AS ENUM ('DRAFT', 'OPEN', 'CHANGES_REQUESTED', 'REJECTED', 'APPLIED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.PageProposal",
+    "label": "Create table \"PageProposal\"",
+    "summary": "Creates table \"PageProposal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PageProposal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PageProposal\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PageProposal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PageProposal\"",
+        "sql": "CREATE TABLE \"public\".\"PageProposal\" (\n  \"appliedById\" text,\n  \"authorId\" text NOT NULL,\n  \"authorTokenId\" text,\n  \"baseContent\" jsonb NOT NULL,\n  \"baseTitle\" text NOT NULL,\n  \"baseValues\" jsonb NOT NULL,\n  \"closedAt\" timestamptz,\n  \"content\" jsonb NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"label\" text DEFAULT '' NOT NULL,\n  \"pageId\" text NOT NULL,\n  \"reason\" text DEFAULT '' NOT NULL,\n  \"revision\" int4 DEFAULT 1 NOT NULL,\n  \"sentAt\" timestamptz,\n  \"status\" \"ProposalStatus\" DEFAULT 'DRAFT'::\"ProposalStatus\" NOT NULL,\n  \"title\" text NOT NULL,\n  \"trashes\" bool DEFAULT false NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"values\" jsonb NOT NULL,\n  CONSTRAINT \"PageProposal_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PageProposal\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposal\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PageProposal\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PageProposalComment",
+    "label": "Create table \"PageProposalComment\"",
+    "summary": "Creates table \"PageProposalComment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PageProposalComment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PageProposalComment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalComment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PageProposalComment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PageProposalComment\"",
+        "sql": "CREATE TABLE \"public\".\"PageProposalComment\" (\n  \"authorId\" text NOT NULL,\n  \"blockId\" text,\n  \"body\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"parentId\" text,\n  \"proposalId\" text NOT NULL,\n  CONSTRAINT \"PageProposalComment_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PageProposalComment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalComment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PageProposalComment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PageProposalReview",
+    "label": "Create table \"PageProposalReview\"",
+    "summary": "Creates table \"PageProposalReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PageProposalReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PageProposalReview\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PageProposalReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PageProposalReview\"",
+        "sql": "CREATE TABLE \"public\".\"PageProposalReview\" (\n  \"comment\" text DEFAULT '' NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"decidedByTokenId\" text,\n  \"decision\" \"ProposalDecision\" NOT NULL,\n  \"id\" text NOT NULL,\n  \"proposalId\" text NOT NULL,\n  \"proposalRevision\" int4 NOT NULL,\n  \"userId\" text NOT NULL,\n  CONSTRAINT \"PageProposalReview_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PageProposalReview\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalReview\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PageProposalReview\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.PageVersion.proposalId",
+    "label": "Add column \"proposalId\" to \"PageVersion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "proposalId",
+        "table": "PageVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"proposalId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PageVersion",
+          "proposalId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"proposalId\" on \"PageVersion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"proposalId\"",
+        "sql": "ALTER TABLE \"public\".\"PageVersion\" ADD COLUMN \"proposalId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"proposalId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PageVersion",
+          "proposalId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"proposalId\" on \"PageVersion\""
+        }
+      },
+      {
+        "description": "verify column \"proposalId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PageVersion",
+          "proposalId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageProposal.PageProposal_authorId_idx",
+    "label": "Create index \"PageProposal_authorId_idx\" on \"PageProposal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageProposal_authorId_idx",
+        "table": "PageProposal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageProposal_authorId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposal_authorId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageProposal_authorId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageProposal_authorId_idx\"",
+        "sql": "CREATE INDEX \"PageProposal_authorId_idx\" ON \"public\".\"PageProposal\" (\"authorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageProposal_authorId_idx\" exists on \"PageProposal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposal_authorId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageProposal\"",
+          "btree",
+          "[\"authorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageProposal.PageProposal_pageId_status_idx",
+    "label": "Create index \"PageProposal_pageId_status_idx\" on \"PageProposal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageProposal_pageId_status_idx",
+        "table": "PageProposal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageProposal_pageId_status_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposal_pageId_status_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageProposal_pageId_status_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageProposal_pageId_status_idx\"",
+        "sql": "CREATE INDEX \"PageProposal_pageId_status_idx\" ON \"public\".\"PageProposal\" (\"pageId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageProposal_pageId_status_idx\" exists on \"PageProposal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposal_pageId_status_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageProposal\"",
+          "btree",
+          "[\"pageId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageProposalComment.PageProposalComment_authorId_idx",
+    "label": "Create index \"PageProposalComment_authorId_idx\" on \"PageProposalComment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageProposalComment_authorId_idx",
+        "table": "PageProposalComment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageProposalComment_authorId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalComment_authorId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageProposalComment_authorId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageProposalComment_authorId_idx\"",
+        "sql": "CREATE INDEX \"PageProposalComment_authorId_idx\" ON \"public\".\"PageProposalComment\" (\"authorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageProposalComment_authorId_idx\" exists on \"PageProposalComment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalComment_authorId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageProposalComment\"",
+          "btree",
+          "[\"authorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageProposalComment.PageProposalComment_proposalId_createdAt_idx",
+    "label": "Create index \"PageProposalComment_proposalId_createdAt_idx\" on \"PageProposalComment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageProposalComment_proposalId_createdAt_idx",
+        "table": "PageProposalComment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageProposalComment_proposalId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalComment_proposalId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageProposalComment_proposalId_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageProposalComment_proposalId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"PageProposalComment_proposalId_createdAt_idx\" ON \"public\".\"PageProposalComment\" (\"proposalId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageProposalComment_proposalId_createdAt_idx\" exists on \"PageProposalComment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalComment_proposalId_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageProposalComment\"",
+          "btree",
+          "[\"proposalId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageProposalReview.PageProposalReview_proposalId_createdAt_idx",
+    "label": "Create index \"PageProposalReview_proposalId_createdAt_idx\" on \"PageProposalReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageProposalReview_proposalId_createdAt_idx",
+        "table": "PageProposalReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageProposalReview_proposalId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalReview_proposalId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageProposalReview_proposalId_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageProposalReview_proposalId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"PageProposalReview_proposalId_createdAt_idx\" ON \"public\".\"PageProposalReview\" (\"proposalId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageProposalReview_proposalId_createdAt_idx\" exists on \"PageProposalReview\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalReview_proposalId_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageProposalReview\"",
+          "btree",
+          "[\"proposalId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageProposalReview.PageProposalReview_userId_idx",
+    "label": "Create index \"PageProposalReview_userId_idx\" on \"PageProposalReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageProposalReview_userId_idx",
+        "table": "PageProposalReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageProposalReview_userId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalReview_userId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageProposalReview_userId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageProposalReview_userId_idx\"",
+        "sql": "CREATE INDEX \"PageProposalReview_userId_idx\" ON \"public\".\"PageProposalReview\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageProposalReview_userId_idx\" exists on \"PageProposalReview\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageProposalReview_userId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageProposalReview\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageProposal.PageProposal_authorId_fkey",
+    "label": "Add foreign key \"PageProposal_authorId_fkey\" on \"PageProposal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageProposal_authorId_fkey",
+        "table": "PageProposal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageProposal_authorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageProposal_authorId_fkey",
+          "public",
+          "\"public\".\"PageProposal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageProposal_authorId_fkey\" on \"PageProposal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageProposal_authorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageProposal\"\nADD CONSTRAINT \"PageProposal_authorId_fkey\"\nFOREIGN KEY (\"authorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageProposal_authorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageProposal_authorId_fkey",
+          "public",
+          "\"public\".\"PageProposal\"",
+          "f",
+          "[\"authorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageProposal.PageProposal_pageId_fkey",
+    "label": "Add foreign key \"PageProposal_pageId_fkey\" on \"PageProposal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageProposal_pageId_fkey",
+        "table": "PageProposal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageProposal_pageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageProposal_pageId_fkey",
+          "public",
+          "\"public\".\"PageProposal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageProposal_pageId_fkey\" on \"PageProposal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageProposal_pageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageProposal\"\nADD CONSTRAINT \"PageProposal_pageId_fkey\"\nFOREIGN KEY (\"pageId\")\nREFERENCES \"public\".\"Block\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageProposal_pageId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageProposal_pageId_fkey",
+          "public",
+          "\"public\".\"PageProposal\"",
+          "f",
+          "[\"pageId\"]",
+          "\"public\".\"Block\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageProposalComment.PageProposalComment_authorId_fkey",
+    "label": "Add foreign key \"PageProposalComment_authorId_fkey\" on \"PageProposalComment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageProposalComment_authorId_fkey",
+        "table": "PageProposalComment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageProposalComment_authorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageProposalComment_authorId_fkey",
+          "public",
+          "\"public\".\"PageProposalComment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageProposalComment_authorId_fkey\" on \"PageProposalComment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageProposalComment_authorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageProposalComment\"\nADD CONSTRAINT \"PageProposalComment_authorId_fkey\"\nFOREIGN KEY (\"authorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageProposalComment_authorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageProposalComment_authorId_fkey",
+          "public",
+          "\"public\".\"PageProposalComment\"",
+          "f",
+          "[\"authorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageProposalComment.PageProposalComment_proposalId_fkey",
+    "label": "Add foreign key \"PageProposalComment_proposalId_fkey\" on \"PageProposalComment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageProposalComment_proposalId_fkey",
+        "table": "PageProposalComment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageProposalComment_proposalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageProposalComment_proposalId_fkey",
+          "public",
+          "\"public\".\"PageProposalComment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageProposalComment_proposalId_fkey\" on \"PageProposalComment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageProposalComment_proposalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageProposalComment\"\nADD CONSTRAINT \"PageProposalComment_proposalId_fkey\"\nFOREIGN KEY (\"proposalId\")\nREFERENCES \"public\".\"PageProposal\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageProposalComment_proposalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageProposalComment_proposalId_fkey",
+          "public",
+          "\"public\".\"PageProposalComment\"",
+          "f",
+          "[\"proposalId\"]",
+          "\"public\".\"PageProposal\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageProposalReview.PageProposalReview_proposalId_fkey",
+    "label": "Add foreign key \"PageProposalReview_proposalId_fkey\" on \"PageProposalReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageProposalReview_proposalId_fkey",
+        "table": "PageProposalReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageProposalReview_proposalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageProposalReview_proposalId_fkey",
+          "public",
+          "\"public\".\"PageProposalReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageProposalReview_proposalId_fkey\" on \"PageProposalReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageProposalReview_proposalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageProposalReview\"\nADD CONSTRAINT \"PageProposalReview_proposalId_fkey\"\nFOREIGN KEY (\"proposalId\")\nREFERENCES \"public\".\"PageProposal\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageProposalReview_proposalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageProposalReview_proposalId_fkey",
+          "public",
+          "\"public\".\"PageProposalReview\"",
+          "f",
+          "[\"proposalId\"]",
+          "\"public\".\"PageProposal\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageProposalReview.PageProposalReview_userId_fkey",
+    "label": "Add foreign key \"PageProposalReview_userId_fkey\" on \"PageProposalReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageProposalReview_userId_fkey",
+        "table": "PageProposalReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageProposalReview_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageProposalReview_userId_fkey",
+          "public",
+          "\"public\".\"PageProposalReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageProposalReview_userId_fkey\" on \"PageProposalReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageProposalReview_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageProposalReview\"\nADD CONSTRAINT \"PageProposalReview_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageProposalReview_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageProposalReview_userId_fkey",
+          "public",
+          "\"public\".\"PageProposalReview\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]

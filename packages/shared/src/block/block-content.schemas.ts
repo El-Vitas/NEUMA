@@ -38,7 +38,8 @@ import {
 } from '../schemas/page-content.schema.js';
 import { pageCoverValueSchema } from '../schemas/page-cover.schema.js';
 import { pageIconSchema } from '../schemas/page-icon.schema.js';
-import { AGENT_RULES_MAX_LENGTH, AGENT_RULES_SCOPE_VALUES } from '../constants/agent-rules.constants.js';
+import { AGENT_GUIDE_ATTACHMENT_MAX, AGENT_GUIDE_SUMMARY_MAX_LENGTH } from '../constants/agent-guides.constants.js';
+import { AGENT_RULES_MAX_LENGTH, AGENT_RULES_SCOPE } from '../constants/agent-rules.constants.js';
 import { PAGE_TITLE_MAX_LENGTH } from '../types/page.types.js';
 import { extractPlainText } from './block-text.lib.js';
 import { blockPlainTextSchema, blockRichTextSchema } from './block-text.schemas.js';
@@ -174,8 +175,20 @@ export const BLOCK_CONTENT_SCHEMAS = {
     format: z.object({ cover: pageCoverValueSchema.optional(), icon: pageIconSchema.optional() }).strict(),
     properties: z
       .object({
+        agentGuide: z
+          .object({ summary: z.string().trim().min(1).max(AGENT_GUIDE_SUMMARY_MAX_LENGTH) })
+          .strict()
+          .optional(),
+        agentGuides: z
+          .object({
+            ids: z.array(z.string().min(1).max(PAGE_BLOCK_ID_MAX_LENGTH)).max(AGENT_GUIDE_ATTACHMENT_MAX),
+            // Stored blocks may still carry `space`; it is read as `section`.
+            scope: z.enum(AGENT_RULES_SCOPE),
+          })
+          .strict()
+          .optional(),
         agentRules: z.string().trim().min(1).max(AGENT_RULES_MAX_LENGTH).optional(),
-        agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).optional(),
+        agentRulesScope: z.enum(AGENT_RULES_SCOPE).optional(),
         defaultTemplateId: z.string().min(1).max(PAGE_BLOCK_ID_MAX_LENGTH).optional(),
         template: pageTemplateMarkerSchema.optional(),
         title: blockPlainTextSchema,

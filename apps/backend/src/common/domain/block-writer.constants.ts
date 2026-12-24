@@ -32,6 +32,7 @@ export const BLOCK_WRITE_FAILURE_CODE = {
   invalidLifecycle: 'PAGE_INVALID_LIFECYCLE',
   locked: 'PAGE_LOCKED',
   transactionIdTaken: 'BLOCK_TRANSACTION_ID_TAKEN',
+  underReview: 'PAGE_UNDER_REVIEW',
   treeInvalid: 'BLOCK_TREE_INVALID',
   versionConflict: 'BLOCK_VERSION_CONFLICT',
 } as const;
