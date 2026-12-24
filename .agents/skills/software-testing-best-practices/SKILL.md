@@ -43,47 +43,32 @@ Test names are documentation. When a test fails, its name should immediately cla
 
 ## 2.2 Naming Conventions
 
+`describe` names the unit or the feature, and `it` completes a sentence in English about what it does.
+
 ### A. Unit Tests
 
-Pattern:
-
-```
-[MethodUnderTest]_When[Condition]_Should[ExpectedOutcome]
-
-```
-
-Example:
-
-```
-CalculateTotal_WhenItemsEmpty_ShouldReturnZero
-
+```typescript
+describe('calculateTotal', () => {
+  it('returns zero when there are no items', () => { /* ... */ });
+});
 ```
 
-This pattern clarifies:
+The sentence says:
 
-1. **What** is being tested.
+1. **What outcome** is expected.
 2. **Under what condition**.
-3. **What outcome** is expected.
 
-Good names are **specific** and **consistent across the suite**.
+`describe` already says **what** is being tested. Good names are **specific** and **consistent across the suite**.
 
 ### B. Integration Tests
 
-Pattern:
+Name the scenario and its result, as someone using the feature would tell it:
 
+```typescript
+describe('collection properties', () => {
+  it('writes nothing when an entry is not an option of the property', async () => { /* ... */ });
+});
 ```
-[Module1]_[Module2]_When[Scenario]_Should[Result]
-
-```
-
-Example:
-
-```
-OrderService_PaymentGateway_WhenPaymentFails_ShouldRollbackOrder
-
-```
-
-This names both the interacting components and the expected result.
 
 ## 2.3 Recommended Naming Style
 
@@ -182,20 +167,17 @@ Tests must have consistent outcomes every run. Flaky tests (random results) unde
 
 ## 6.1 Directory Structure
 
-Keep test code separate from production code. Typical layouts:
+Tests live in `tests/`, outside `src/`, and mirror the structure of the code they test:
 
 ```
-src/
-  main/
-    java/
-  test/
-    java/
-      com/
-        project/
-
+apps/backend/tests/unit/             # mirrors src/             *.spec.ts
+apps/backend/tests/integration/      # one file per feature     *.integration.spec.ts
+apps/portal/tests/unit/              # mirrors the app          *.spec.ts, *.spec.tsx
+packages/shared/tests/               # mirrors src/             *.test.ts
 ```
 
-Match test package structure with production code for easier navigation.
+Property tests are named `*.properties.spec.ts` (`*.properties.test.ts` in `packages/shared`). Each app's `AGENTS.md`
+has the tools and the rules of its suite.
 
 ## 6.2 Test Suites
 

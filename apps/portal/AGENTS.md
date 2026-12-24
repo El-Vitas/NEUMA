@@ -36,7 +36,7 @@ Client (React) → Server Action/Query (Next.js) → API Backend (NestJS)
 ```
 
 - **Mutations (POST/PUT/PATCH/DELETE):** Server actions (`server/actions/`). The component calls the action, the action uses `apiServer` (or `fetch` for multipart), invalidates cache with `updateTag()`, and returns the result.
-- **Reads (GET):** Server queries (`server/queries/`). The parent Server Component calls the query with `await`, the query uses `apiServer` with `'use cache'`.
+- **Reads (GET):** Server queries (`server/queries/`). The parent Server Component calls the query with `await`. The exported query wraps a private cached function in `withQuery` (`shared/lib/with-query.lib.ts`), which reads the session cookie and passes the token in; the cached function calls `apiRequest(endpoint, accessToken)`. `apiServer` reads cookies, so it never runs inside `'use cache'`.
 - **No direct `fetch()` calls in client components.** No exceptions. Server actions may use `fetch()` because they run on the server.
 - **No `useEffect` for API calls.** Client-side fetching is an anti-pattern for initial data.
 - **`import "server-only"`** at the top of every server file (queries, actions, server utilities).
@@ -51,7 +51,7 @@ Client (React) → Server Action/Query (Next.js) → API Backend (NestJS)
 
 ## Server Actions
 
-- **NSA pattern:** Use `adminAction` / `authenticatedAction` / `publicAction` (from `server/nsa.ts` or `lib/safe-action.ts`).
+- **One client:** every action is built with `actionClient.inputSchema(schema).action(...)` (`lib/safe-action.ts`). Actions in `server/actions/` run their body inside `withAction({ action: '<name>' }, ...)` (`shared/lib/with-action.lib.ts`), which logs it with its duration.
 - **Invalidate cache after mutations.** Always call `updateTag()` after creates, updates, and deletes.
 - **Actions mutate, Components read.** An action should not return rendered data — just the result.
 
@@ -60,7 +60,7 @@ Client (React) → Server Action/Query (Next.js) → API Backend (NestJS)
 - **Never use `process.env` directly.** All env vars go through a typed config object validated with Zod at `config/env.config.ts`.
 - **Export a typed `env` object** from `config/env.config.ts` using `envSchema.parse(process.env)` — fail fast at startup.
 - **Import `env` everywhere** instead of reading `process.env`. Server Components, Server Actions, `lib/`, and `config/` all consume the typed object.
-- **Public env vars** (NEXT*PUBLIC*\*) must also be declared in the schema. Next.js inlines them at build time; validation still catches missing values early.
+- **Public env vars** (`NEXT_PUBLIC_*`) must also be declared in the schema. Next.js inlines them at build time; validation still catches missing values early.
 - **Default values** are defined in the Zod schema, not with `??` or `||` in service code.
 
 ## Module Structure
@@ -139,11 +139,10 @@ Non-module paths (`shared/`, `config/`, etc.) follow the same rule: `api.client.
 
 ## Caching
 
-- **All queries use `"use cache"`.** Every file in `server/queries/` starts with `"use cache"`, imports `cacheLife` and `cacheTag` from `next/cache`.
+- **All queries use `'use cache'`.** The private cached function in each query file starts with `'use cache'` and calls `cacheLife` and `cacheTag` from `next/cache`. The token is one of its arguments, so each session gets its own cache entry.
 - **`cacheLife()` duration** set per query: `"seconds"`, `"minutes"`, `"hours"`, `"days"`, `"weeks"`.
 - **`cacheTag()` for selective invalidation.** Tag individual items (`user-${id}`) and collections (`users`). Invalidate with `updateTag()` in actions.
-- **Cache tags in constants.** All cache tags defined in `constants/cache.constants.ts` as a `CACHE_TAGS` object.
-- **Return type as exported type.** `export type Entity = Awaited<ReturnType<typeof getEntity>>` at the bottom of query files.
+- **Cache tags in constants**, named `*_CACHE_TAG`: in the module's `constants/`, or in `shared/constants/` when several modules use them. A tag for one item is a function, e.g. `PAGES_CACHE_TAG(spaceId)`.
 
 ## Routes
 
@@ -162,26 +161,27 @@ Non-module paths (`shared/`, `config/`, etc.) follow the same rule: `api.client.
 | `@/hooks/*`      | `./shared/hooks/*`      |
 | `@/config/*`     | `./config/*`            |
 | `@/types/*`      | `./types/*`             |
-| `@/mocks/*`      | `./mocks/*`             |
+| `@/i18n/*`       | `./i18n/*`              |
 
 ## Testing
 
 ### Stack
 
-- **Vitest 4** (jsdom), RTL, MSW 2 (setupServer)
+- **Bun test** (happy-dom via `@happy-dom/global-registrator`), RTL, MSW 3 (setupServer)
+- Run them with `bun run test`: `--isolate` keeps one file's mocks out of the next.
 
 ### Structure
 
 ```
 tests/
-├── unit/                     # mirrors modules/
-├── integration/              # MSW + RTL
-├── app/                      # page-level tests
+├── unit/                     # mirrors the app: modules/, shared/, lib/, i18n/, app/
 ├── mocks/
-│   ├── server.ts             # setupServer + lifecycle
+│   ├── server.ts             # setupServer
 │   └── handlers/             # one per domain
-└── vitest.setup.ts           # jest-dom matchers + MSW lifecycle
+└── bun-setup.ts              # happy-dom registration + MSW lifecycle
 ```
+
+`bunfig.toml` preloads `tests/bun-setup.ts` and roots the runner at `tests/`.
 
 ### What & How
 
@@ -191,15 +191,15 @@ tests/
 | Sync Server Components             | RTL                         |
 | Async Server Components            | ❌ (E2E)                    |
 | Server Actions                     | Logic function in isolation |
-| Pure functions, schemas, constants | Direct Vitest, no MSW       |
+| Pure functions, schemas, constants | Direct `bun test`, no MSW   |
 
 ### Rules
 
-- Unit tests mirror `modules/`. `tests/unit/auth/lib/auth.form.lib.spec.ts` → `modules/auth/lib/auth.form.lib.ts`.
-- Never mock `fetch` or `api-client.ts` directly — MSW intercepts at network level.
-- Default handlers in `handlers/` for happy path; `server.use(...)` for per-test overrides.
+- Unit tests mirror the app. `tests/unit/modules/auth/lib/auth.token.expiry.lib.spec.ts` → `modules/auth/lib/auth.token.expiry.lib.ts`.
+- Components and client code reach the network through MSW: default handlers in `handlers/` for the happy path, `server.use(...)` for per-test overrides.
 - `onUnhandledFrame: 'error'` — any unmatched fetch fails the test.
-- Files that `import "server-only"` or use `next/headers` cannot be imported in jsdom. Test `apiRequest` (no `next/headers` dependency) instead of `apiServer`.
+- A test that must replace `fetch` itself uses `installFetchMock` (`tests/mocks/global-fetch.mock.ts`), which installs it above MSW's interceptor.
+- Server code is tested with `mock.module` for what only exists inside a Next request, such as `server-only` and `next/headers`. Import the module under test after the mocks.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

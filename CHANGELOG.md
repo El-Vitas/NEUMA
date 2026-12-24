@@ -2,6 +2,24 @@
 
 Versions follow [semantic versioning](https://semver.org/). The rules for choosing a number are in `AGENTS.md`.
 
+## Unreleased
+
+### Upgrading
+
+- **Sign the database once.** Prisma ORM 8.0.1 asks for more capabilities than the release candidate that last signed
+  it. Deploy the migrations as always, then run once from `packages/db`:
+  `bunx prisma db sign --db <owner url> --no-advance-ref`. Until then `db:verify` fails with
+  `CONTRACT.SIGNATURE_MISMATCH`. The tables and the data do not change, and a new database needs nothing.
+
+### Changed
+
+- Prisma ORM is 8.0.1, the stable release, instead of a release candidate. Writes to one row are `updateFirst` and
+  `deleteFirst`.
+- Every other dependency is on its latest version except Mermaid, which stays on 12: version 13 redraws every stored
+  diagram with other colours and moves icons, formulas and HTML labels to separate plugins.
+- The guides and skills for agents describe the code as it is: the cached queries and the action client of the portal,
+  Bun test, Prisma ORM 8, the design tokens, the release flow through `develop`, and where the button that decides goes.
+
 ## 1.1.1
 
 ### Added

@@ -1,13 +1,39 @@
 ---
 name: shadcn-ui
-description: Provides complete shadcn/ui component library patterns including installation, configuration, and implementation of accessible React components. Use when setting up shadcn/ui, installing components, building forms with React Hook Form and Zod, customizing themes with Tailwind CSS, or implementing UI patterns like buttons, dialogs, dropdowns, tables, and complex form layouts.
+description: How this repo uses shadcn/ui, followed by the generic component library patterns, including installation, configuration, and implementation of accessible React components. Use when installing components, building forms, customizing themes with Tailwind CSS, or implementing UI patterns like buttons, dialogs, dropdowns, tables, and complex form layouts.
 metadata:
-  version: '1.0'
-  scope: [general]
+  version: '1.1'
+  scope: [apps/portal]
   auto_invoke: 'Writing React components / Use Shadcn/ui components'
 ---
 
 # shadcn/ui Component Patterns
+
+## In This Repo
+
+This section wins over the rest of the skill and over `references/`, which are generic upstream documentation: their
+examples use `function` components, palette colors and libraries this repo does not have. Copy the shape of a component
+in `apps/portal/shared/components/ui/`, not of an example below.
+
+- **Where:** components live in `apps/portal/shared/components/ui/`, imported as `@/components/ui/<name>`. Look there
+  before adding one. Add with `bunx shadcn add <name>` from `apps/portal`, then adapt the result to the rules below.
+- **Tailwind 4, no config file.** The tokens come from `packages/design/src/tokens.css`; use the semantic classes
+  (`bg-background`, `text-muted-foreground`, `border-border`), never palette colors. See the `tailwind-4` skill.
+- **Radix comes from the `radix-ui` package:** `import { Dialog as DialogPrimitive } from 'radix-ui'`.
+- **Components are arrow functions with named exports.** React 19 passes `ref` as a prop, so there is no `forwardRef`.
+  Each part carries a `data-slot`.
+- **Corners are square:** `rounded-none`.
+- **Variants use `cva` in their own file**, as in `button.variants.ts`. The variants of `Button` are `default`,
+  `primary`, `destructive`, `secondary`, `ghost`, `outline` and `link`; its sizes are `default`, `xs`, `sm`, `lg` and
+  their `icon` forms. The `*_legacy` variants are not for new code.
+- **Forms use React state, a Zod schema and a server action.** `react-hook-form` and the shadcn `Form` component are
+  not installed. `modules/spaces/components/spaces.create.form.tsx` is a complete example.
+- **Shared pieces before new markup:** `FormField`, `FormErrorBanner`, `EmptyState`, `PageHeader`, `ListRow` and
+  `SectionHeader` in `ui/`; `FormActions`, `PrimaryButton` and `SearchInput` in `shared/components/forms/`.
+- **The action that decides goes at the bottom right:** `FormActions` in forms, `DialogFooter` in dialogs.
+- **Overlays portal into `useThemeRoot()`,** not `document.body`, or they lose the theme. A new overlay does the same.
+- **Toasts use `toast` from `sonner`.** Charts (`recharts`) are not installed.
+- **Every visible text and `sr-only` label comes from `next-intl`.**
 
 ## Overview
 
@@ -15,6 +41,7 @@ Expert guide for building accessible, customizable UI components with shadcn/ui,
 
 ## Table of Contents
 
+- [In This Repo](#in-this-repo)
 - [When to Use](#when-to-use)
 - [Quick Start](#quick-start)
 - [Installation & Setup](#installation--setup)
