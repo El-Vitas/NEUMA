@@ -68,7 +68,7 @@ export class RefreshSessionRepository {
       familyId,
       userId: request.userId,
     });
-    await models.RefreshSession.where({ id: request.tokenId }).update({ replacedById: successor.id });
+    await models.RefreshSession.where({ id: request.tokenId }).updateFirst({ replacedById: successor.id });
     return successor;
   }
 

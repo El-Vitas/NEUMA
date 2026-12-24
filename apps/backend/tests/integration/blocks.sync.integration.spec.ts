@@ -111,8 +111,8 @@ describe('POST /sync: block reads (Integration)', () => {
     const workerEmail = `blocks-sync-worker-${timestamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Sync Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Sync Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     adminToken = (await loginUser(testApp, adminEmail, PASSWORD)).accessToken;
     workerToken = (await loginUser(testApp, workerEmail, PASSWORD)).accessToken;
     adminId = required(await prisma.models.User.where({ email: adminEmail }).first(), 'the admin').id;
@@ -186,7 +186,7 @@ describe('POST /sync: block reads (Integration)', () => {
     });
 
     it('hands out the text state as base64, and null for a block that has none', async () => {
-      await prisma.models.Block.where({ id: introId }).update({ textState: Buffer.from([1, 2, 3]) });
+      await prisma.models.Block.where({ id: introId }).updateFirst({ textState: Buffer.from([1, 2, 3]) });
 
       const response = await sync(workerToken, { pageId });
       const catchUp = await sync(workerToken, { blocks: [{ id: introId, version: 0 }] });
@@ -194,7 +194,7 @@ describe('POST /sync: block reads (Integration)', () => {
       expect(findSynced(response.body, introId).textState).toBe('AQID');
       expect(findSynced(response.body, pageId).textState).toBeNull();
       expect(findSynced(catchUp.body, introId).textState).toBe('AQID');
-      await prisma.models.Block.where({ id: introId }).update({ textState: null });
+      await prisma.models.Block.where({ id: introId }).updateFirst({ textState: null });
     });
 
     it('shows the hidden branch and its permissions to the one it was shared with', async () => {

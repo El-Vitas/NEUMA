@@ -30,7 +30,7 @@ export class McpActionRepository implements McpActionLog {
   }
 
   async finish(actionId: string, outcome: McpActionClosing, createdPageId?: string): Promise<void> {
-    const updated = await this.prisma.models.AgentAction.where({ id: actionId }).update({
+    const updated = await this.prisma.models.AgentAction.where({ id: actionId }).updateFirst({
       finishedAt: new Date(),
       outcome,
       ...(createdPageId === undefined ? {} : { pageId: createdPageId }),

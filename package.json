@@ -30,16 +30,16 @@
     "formal:check": "bash formal/run-tlc.sh && bash formal/run-lean.sh"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@next/bundle-analyzer": "16.5.3",
     "concurrently": "^10.1.0",
     "dependency-cruiser": "^18.9.1",
-    "jscpd": "^5.4.3",
+    "jscpd": "^5.4.4",
     "react-scan": "^0.5.7",
     "sherif": "^1.13.0",
     "turbo": "^2.11.17",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-7": "npm:typescript@^7.0.2"
+    "typescript-7": "npm:typescript@^7.1.2"
   },
   "packageManager": "bun@1.5.0",
   "overrides": {

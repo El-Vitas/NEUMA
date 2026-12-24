@@ -78,7 +78,7 @@ describe('Page agent rules (Integration)', () => {
     baseUrl = await listenForMcp(testApp);
     const email = `agent-rules-owner-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Ana Pérez', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role: 'ADMIN' });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const session = await loginUser(testApp, email, PASSWORD);
     owner = { token: session.accessToken };
     spaceId = await createSpace('Documentos');
@@ -186,7 +186,7 @@ describe('Page agent rules (Integration)', () => {
   it('keeps whole-space rules for workspace administrators, and lets editors clear their page rules', async () => {
     const workerEmail = `agent-rules-worker-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Luis Soto', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
 
     await setRules(hostId, worker.accessToken, { agentRules: 'Steer the space.', agentRulesScope: 'space' }).expect(
@@ -221,7 +221,7 @@ describe('Page agent rules (Integration)', () => {
   it('refuses an editor who tries to set agent rules through a client transaction', async () => {
     const workerEmail = `agent-rules-writer-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Marta Rivas', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
     const pageId = await createPage('Reglas por transacción');
     const attempts = [
@@ -267,7 +267,7 @@ describe('Page agent rules (Integration)', () => {
   it('does not let an editor move a page with whole-space rules to another space', async () => {
     const workerEmail = `agent-rules-mover-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Bruno Paz', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
     const otherSpaceId = await createSpace('Documentos externos');
     const pageId = await createPage('Con reglas del espacio');

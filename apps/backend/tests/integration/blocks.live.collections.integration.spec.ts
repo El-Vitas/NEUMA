@@ -58,7 +58,7 @@ describe('Live channel: change notices per collection (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'WORKER'): Promise<Person> => {
     const email = `collection-live-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `Live ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = required(await prisma.models.User.where({ email }).first(), `the ${label}`);
     return { id: user.id, token };

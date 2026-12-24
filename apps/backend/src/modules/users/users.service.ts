@@ -55,7 +55,7 @@ export class UsersService {
 
     const updated = await this.prisma.models.User.select('id', 'email', 'name')
       .where({ id })
-      .update({ name: dto.name });
+      .updateFirst({ name: dto.name });
     if (updated === null) throw new NotFoundException('User not found');
 
     return updated;

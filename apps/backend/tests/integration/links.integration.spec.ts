@@ -251,14 +251,14 @@ describe('Backlinks (Integration)', () => {
       await createLinkingParagraph(sourceId, sharedSpaceId, targetId);
       expect((await readBacklinks(admin.token, targetId)).count).toBe(1);
 
-      await prisma.models.Block.where({ id: sourceId }).update({ lifecycle: 'TRASHED' });
+      await prisma.models.Block.where({ id: sourceId }).updateFirst({ lifecycle: 'TRASHED' });
       expect(await readBacklinks(admin.token, targetId)).toEqual({ count: 0, items: [] });
 
-      await prisma.models.Block.where({ id: sourceId }).update({ lifecycle: 'ACTIVE' });
-      await prisma.models.Block.where({ id: targetId }).update({ lifecycle: 'TRASHED' });
+      await prisma.models.Block.where({ id: sourceId }).updateFirst({ lifecycle: 'ACTIVE' });
+      await prisma.models.Block.where({ id: targetId }).updateFirst({ lifecycle: 'TRASHED' });
       expect(await readBacklinks(admin.token, targetId)).toEqual({ count: 0, items: [] });
 
-      await prisma.models.Block.where({ id: targetId }).update({ lifecycle: 'ACTIVE' });
+      await prisma.models.Block.where({ id: targetId }).updateFirst({ lifecycle: 'ACTIVE' });
       expect((await readBacklinks(admin.token, targetId)).items.map((item) => item.id)).toEqual([sourceId]);
     });
 

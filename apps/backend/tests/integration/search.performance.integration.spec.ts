@@ -152,7 +152,7 @@ describe('Search over blocks: indexes and speed (Integration)', () => {
     testApp = await bootstrapTestApp();
     prisma = testApp.get(PrismaService);
     await createAccount(testApp, { email: viewerEmail, name: 'Search Perf', password: 'plainPassword123' });
-    await prisma.models.User.where({ email: viewerEmail }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: viewerEmail }).updateFirst({ role: 'ADMIN' });
     adminId = (await prisma.models.User.where({ email: viewerEmail }).first())?.id ?? '';
     const session = await request(testApp.getServer())
       .post('/api/v1/auth/sessions')

@@ -25,7 +25,7 @@ describe('Login answers (Integration)', () => {
   it('answers the same for an unknown email, a wrong password and a deactivated account', async () => {
     const email = `login-inactive-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Inactive User', password });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ isActive: false });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ isActive: false });
 
     const unknown = await login(`nobody-${String(Date.now())}@test.com`, password);
     const wrong = await login(email, 'notThePassword1');

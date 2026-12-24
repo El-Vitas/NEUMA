@@ -133,7 +133,7 @@ describe('MCP closed places (Integration)', () => {
     baseUrl = await listenForMcp(testApp);
     const email = `mcp-closed-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Ana Pérez', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role: 'ADMIN' });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     ownerToken = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const space = await api()
       .post('/api/v1/spaces')

@@ -187,10 +187,10 @@ describe('The page tree on demand (Integration)', () => {
       const parent = await createPage('Con reservada');
       const open = await createPage('Abierta', parent);
       const hidden = await createPage('Reservada', parent);
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
       const lonely = await createPage('Solo reservada');
       const lonelyChild = await createPage('Unica hija', lonely);
-      await prisma.models.Block.where({ id: lonelyChild }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: lonelyChild }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
       const asWorker = await readTree(worker, parent);
       const asAdmin = await readTree(admin, parent);
@@ -210,13 +210,13 @@ describe('The page tree on demand (Integration)', () => {
       const open = await createPage('Editable', parent);
       const readOnly = await createPage('Solo lectura', parent);
       const locked = await createPage('Bloqueada', parent);
-      await prisma.models.Block.where({ id: readOnly }).update({
+      await prisma.models.Block.where({ id: readOnly }).updateFirst({
         permissions: [
           { principal: { kind: 'user', userId: admin.id }, role: 'full' },
           { principal: { kind: 'space' }, role: 'reader' },
         ],
       });
-      await prisma.models.Block.where({ id: locked }).update({ lockedAt: new Date() });
+      await prisma.models.Block.where({ id: locked }).updateFirst({ lockedAt: new Date() });
 
       const asWorker = await readTree(worker, parent);
       const asAdmin = await readTree(admin, parent);
@@ -294,8 +294,8 @@ describe('The page tree on demand (Integration)', () => {
     it('does not name an ancestor the reader cannot open', async () => {
       const top = await createPage('Reservada arriba');
       const child = await createPage('Visible abajo', top);
-      await prisma.models.Block.where({ id: top }).update({ permissions: onlyUserPermissions(admin.id) });
-      await prisma.models.Block.where({ id: child }).update({
+      await prisma.models.Block.where({ id: top }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: child }).updateFirst({
         permissions: [
           ...onlyUserPermissions(admin.id),
           { principal: { kind: 'user', userId: worker.id }, role: 'read' },
@@ -311,7 +311,7 @@ describe('The page tree on demand (Integration)', () => {
 
     it('answers not found for a page the reader cannot open', async () => {
       const hidden = await createPage('Cerrada del todo');
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
       await api().get(`/api/v1/spaces/${spaceId}/pages/${hidden}/path`).set(as(worker)).expect(HTTP_FORBIDDEN);
     });
@@ -355,7 +355,7 @@ describe('The page tree on demand (Integration)', () => {
 
     it('answers a missing page and a closed one the same way: absent', async () => {
       const hidden = await createPage('No me ves');
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
       const missing = crypto.randomUUID();
 
       const response = await api()
@@ -377,7 +377,7 @@ describe('The page tree on demand (Integration)', () => {
     it('answers the document of the pages asked for and only the ones the reader may open', async () => {
       const open = await createPage('Con texto');
       const hidden = await createPage('Texto cerrado');
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
       const response = await api()
         .post('/api/v1/pages/lookup-content')
@@ -401,7 +401,7 @@ describe('The page tree on demand (Integration)', () => {
       const recentSpace = await createSeededSpace(testApp, admin.token, SpaceVisibility.PUBLIC_INTERNAL);
       const older = await createPage('Antigua', undefined, recentSpace);
       const newer = await createPage('Nueva', undefined, recentSpace);
-      await prisma.models.Block.where({ id: older }).update({ editedAt: new Date(Date.now() - 60_000) });
+      await prisma.models.Block.where({ id: older }).updateFirst({ editedAt: new Date(Date.now() - 60_000) });
 
       const response = await api()
         .get(`/api/v1/spaces/${recentSpace}/pages/recent`)
@@ -418,7 +418,7 @@ describe('The page tree on demand (Integration)', () => {
       const recentSpace = await createSeededSpace(testApp, admin.token, SpaceVisibility.PUBLIC_INTERNAL);
       const open = await createPage('Visible reciente', undefined, recentSpace);
       const hidden = await createPage('Oculta reciente', undefined, recentSpace);
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
       const response = await api().get(`/api/v1/spaces/${recentSpace}/pages/recent`).set(as(worker)).expect(HTTP_OK);
 
@@ -431,10 +431,10 @@ describe('The page tree on demand (Integration)', () => {
       const recentSpace = await createSeededSpace(testApp, admin.token, SpaceVisibility.PUBLIC_INTERNAL);
       const page = await createPage('Con bloque oculto', undefined, recentSpace);
       const longAgo = new Date(Date.now() - 3_600_000);
-      await prisma.models.Block.where({ id: page }).update({ editedAt: longAgo, editedById: worker.id });
+      await prisma.models.Block.where({ id: page }).updateFirst({ editedAt: longAgo, editedById: worker.id });
       const [paragraph] = await prisma.models.Block.select('id').where({ parentId: page }).all();
       if (paragraph === undefined) throw new Error('The page has no content block');
-      await prisma.models.Block.where({ id: paragraph.id }).update({
+      await prisma.models.Block.where({ id: paragraph.id }).updateFirst({
         editedAt: new Date(),
         editedById: admin.id,
         permissions: onlyUserPermissions(admin.id),

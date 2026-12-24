@@ -17,7 +17,7 @@ interface MemberResponse {
 
 const promoteToRole = async (testApp: TestApp, email: string, role: 'ADMIN' | 'WORKER'): Promise<void> => {
   const prisma = testApp.get(PrismaService);
-  await prisma.models.User.where({ email }).update({ role });
+  await prisma.models.User.where({ email }).updateFirst({ role });
 };
 
 const addSpaceMember = async (testApp: TestApp, spaceId: string, email: string): Promise<void> => {
@@ -414,7 +414,7 @@ describe('Private Spaces (Integration)', () => {
     const privateSpace = findOwnPrivateSpace(ownerSpaces);
     await shareSpace(testApp, ownerToken, privateSpace.id, sharedMemberUserId);
     const workerSessionOf = async (userId: string): Promise<string> => {
-      const updated = await prisma.models.User.select('email').where({ id: userId }).update({ role: 'WORKER' });
+      const updated = await prisma.models.User.select('email').where({ id: userId }).updateFirst({ role: 'WORKER' });
       return (await loginUser(testApp, updated?.email ?? '', 'plainPassword123')).accessToken;
     };
     const space = await prisma.models.Space.select('ownerId').where({ id: privateSpace.id }).first();

@@ -84,8 +84,8 @@ describe('Writing the content of a page (Integration)', () => {
 
     await createAccount(testApp, { email: adminEmail, name: 'Content Admin', password });
     await createAccount(testApp, { email: clientEmail, name: 'Content Client', password });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: clientEmail }).update({ role: 'CLIENT' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: clientEmail }).updateFirst({ role: 'CLIENT' });
     adminToken = (await loginUser(testApp, adminEmail, password)).accessToken;
     clientToken = (await loginUser(testApp, clientEmail, password)).accessToken;
 

@@ -73,7 +73,7 @@ describe('MCP access (Integration)', () => {
   const signUp = async (label: string, role: 'ADMIN' | 'CLIENT' | 'WORKER'): Promise<Session> => {
     const email = `mcp-access-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `MCP ${label}`, password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role });
     const session = await loginUser(testApp, email, PASSWORD);
     return { id: session.user.id, token: session.accessToken };
   };

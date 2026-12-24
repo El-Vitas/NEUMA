@@ -108,7 +108,7 @@ describe('MCP page management (Integration)', () => {
     baseUrl = await listenForMcp(testApp);
     const email = `mcp-management-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Ana Pérez', password: PASSWORD });
-    await prisma().models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma().models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     ownerToken = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const space = await api()
       .post('/api/v1/spaces')
@@ -283,7 +283,7 @@ describe('MCP page management (Integration)', () => {
       const pageId = await freshPage('Bloque oculto');
       const strangerEmail = `mcp-stranger-${crypto.randomUUID()}@test.com`;
       const created = await createAccount(testApp, { email: strangerEmail, name: 'Extraña', password: PASSWORD });
-      await prisma().models.User.where({ id: created.user.id }).update({ role: 'ADMIN' });
+      await prisma().models.User.where({ id: created.user.id }).updateFirst({ role: 'ADMIN' });
       const stranger = await loginUser(testApp, strangerEmail, PASSWORD);
       const hiddenBlockId = crypto.randomUUID();
       await prisma().models.Block.create({

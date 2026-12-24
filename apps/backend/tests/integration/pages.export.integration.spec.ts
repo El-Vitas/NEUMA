@@ -22,7 +22,7 @@ describe('Exporting pages (Integration)', () => {
     const email = `export-${String(Date.now())}@test.com`;
     const password = 'plainPassword123';
     await createAccount(testApp, { email, name: 'Exporter', password });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role: 'ADMIN' });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     token = (await loginUser(testApp, email, password)).accessToken;
     const space = await request(testApp.getServer())
       .post('/api/v1/spaces')

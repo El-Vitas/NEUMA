@@ -55,7 +55,7 @@ export class PageViewRepository implements PageViewRepositoryContract {
   }
 
   async setPageViewsEnabled(workspaceId: string, enabled: boolean): Promise<boolean> {
-    const workspace = await this.prisma.models.Workspace.where({ id: workspaceId }).update({
+    const workspace = await this.prisma.models.Workspace.where({ id: workspaceId }).updateFirst({
       pageViewsEnabled: enabled,
     });
     if (workspace === null) throw new Error(`Workspace ${workspaceId} not found while updating its page views setting`);
