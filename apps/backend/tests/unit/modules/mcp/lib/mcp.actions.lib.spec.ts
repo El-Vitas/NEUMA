@@ -64,8 +64,7 @@ describe('recordMcpAttempt', () => {
 
     const answer = recordMcpAttempt(dependencies, call, attempt, () => Promise.reject(new McpToolError('No.')));
 
-    expect(answer).rejects.toThrow('No.');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('No.');
     expect(history).toEqual(['action-1:PENDING', 'action-1:REFUSED']);
     expect(entries[0]).toMatchObject({
       blockIds: [],
@@ -80,8 +79,7 @@ describe('recordMcpAttempt', () => {
 
     const answer = recordMcpAttempt(dependencies, call, attempt, () => Promise.reject(new Error('Boom')));
 
-    expect(answer).rejects.toThrow('Boom');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('Boom');
     expect(history).toEqual(['action-1:PENDING', 'action-1:FAILED']);
   });
 
@@ -101,8 +99,7 @@ describe('recordMcpAttempt', () => {
 
     const answer = recordMcpAttempt(dependencies, call, attempt, () => Promise.reject(new McpToolError('No.')));
 
-    expect(answer).rejects.toThrow('No.');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('No.');
     expect(unexpected).toEqual(['writing down a refused update_row']);
   });
 
@@ -135,8 +132,7 @@ describe('recordMcpWrite', () => {
 
     const attempt = recordMcpWrite(dependencies, call, request, () => Promise.reject(new McpToolError('No.')));
 
-    expect(attempt).rejects.toThrow('No.');
-    await attempt.catch(() => undefined);
+    await expect(attempt).rejects.toThrow('No.');
     expect(history).toEqual(['action-1:PENDING', 'action-1:REFUSED']);
   });
 
@@ -149,8 +145,7 @@ describe('recordMcpWrite', () => {
       return Promise.resolve('written');
     });
 
-    expect(attempt).rejects.toThrow('The log is down');
-    await attempt.catch(() => undefined);
+    await expect(attempt).rejects.toThrow('The log is down');
     expect(wasWritten).toBe(false);
   });
 
@@ -187,8 +182,7 @@ describe('recordMcpAttempt with a request id', () => {
 
     const answer = recordMcpAttempt(dependencies, call, retried, writeOnce(wasWritten));
 
-    expect(answer).rejects.toThrow('create_page');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('create_page');
     expect(wasWritten.count).toBe(0);
   });
 
@@ -199,8 +193,7 @@ describe('recordMcpAttempt with a request id', () => {
 
     const answer = recordMcpAttempt(dependencies, call, retried, writeOnce(wasWritten));
 
-    expect(answer).rejects.toThrow('page-9');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('page-9');
     expect(wasWritten.count).toBe(0);
   });
 
@@ -211,8 +204,7 @@ describe('recordMcpAttempt with a request id', () => {
 
     const answer = recordMcpAttempt(dependencies, call, retried, writeOnce(wasWritten));
 
-    expect(answer).rejects.toThrow('still under way');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('still under way');
     expect(wasWritten.count).toBe(0);
   });
 
@@ -224,8 +216,7 @@ describe('recordMcpAttempt with a request id', () => {
 
     const answer = recordMcpAttempt(dependencies, call, retried, writeOnce(wasWritten));
 
-    expect(answer).rejects.toThrow('new request id');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('new request id');
     expect(wasWritten.count).toBe(0);
     expect(history).not.toContain('action-0:FAILED');
   });
@@ -236,8 +227,7 @@ describe('recordMcpAttempt with a request id', () => {
 
     const answer = recordMcpAttempt(dependencies, call, retried, writeOnce(wasWritten));
 
-    expect(answer).rejects.toThrow('still under way');
-    await answer.catch(() => undefined);
+    await expect(answer).rejects.toThrow('still under way');
     expect(wasWritten.count).toBe(0);
   });
 });

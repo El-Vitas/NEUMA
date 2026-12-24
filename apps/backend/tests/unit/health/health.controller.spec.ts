@@ -28,9 +28,9 @@ describe('HealthController', () => {
     expect(seenTimeouts).toEqual([HEALTH_READINESS_TIMEOUT_MS]);
   });
 
-  it('readiness answers 503 when the database is unreachable', () => {
+  it('readiness answers 503 when the database is unreachable', async () => {
     const controller = new HealthController(databaseThatIs(false));
 
-    expect(controller.ready()).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(controller.ready()).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 });
