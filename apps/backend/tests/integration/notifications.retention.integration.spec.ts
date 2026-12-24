@@ -64,7 +64,7 @@ describe('Notification retention (Integration)', () => {
 
   it('never deletes an unread notification, however old', async () => {
     const ancient = await createNotification(null);
-    await prisma.models.Notification.where({ id: ancient }).update({
+    await prisma.models.Notification.where({ id: ancient }).updateFirst({
       createdAt: new Date(Date.now() - 3000 * DAY_MS),
     });
 

@@ -123,7 +123,7 @@ describe('Search over blocks (Integration)', () => {
   const createViewer = async (role: UserRole, label: string): Promise<Viewer> => {
     const email = `search-${label}-${String(Date.now())}-${uniqueWord()}@test.com`;
     await createAccount(testApp, { email, name: `Search ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const session = await loginUser(testApp, email, PASSWORD);
     const user = required(await prisma.models.User.where({ email }).first(), 'the user');
     return { token: session.accessToken, userId: user.id, userRole: role };
@@ -295,7 +295,7 @@ describe('Search over blocks (Integration)', () => {
     });
 
     it('keeps the blocks of verified pages when asked, and says which pages are verified', async () => {
-      await prisma.models.Block.where({ id: ids.plainPage }).update({ verifiedAt: new Date() });
+      await prisma.models.Block.where({ id: ids.plainPage }).updateFirst({ verifiedAt: new Date() });
 
       const verified = await searchBlocks(worker, marker, { verifiedOnly: true });
       const unverified = await searchBlocks(worker, rankTerm, { verifiedOnly: true });
@@ -391,7 +391,7 @@ describe('Search over blocks (Integration)', () => {
       const removedIndex = 3;
 
       const seen = await collect(async () => {
-        await prisma.models.Block.where({ id: pagedIds[removedIndex] ?? '' }).update({ alive: false });
+        await prisma.models.Block.where({ id: pagedIds[removedIndex] ?? '' }).updateFirst({ alive: false });
         await blocks.create({
           createdById: admin.userId,
           editedById: admin.userId,

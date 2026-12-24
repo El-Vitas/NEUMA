@@ -38,7 +38,7 @@ export class WorkspaceContextService {
     if (membership?.role === role) return;
 
     await this.prisma.models.WorkspaceMember.upsert({
-      conflictOn: { userId, workspaceId },
+      conflictOn: ['userId', 'workspaceId'],
       create: { role, userId, workspaceId },
       update: { role },
     });

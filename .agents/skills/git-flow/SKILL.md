@@ -17,14 +17,12 @@ Strict conventions for commits, branches, and PRs.
 
 # Critical Rules
 
-## 🚫 NEVER Push
+## Push only when the user asks
 
-**The AI agent must NEVER execute `git push`.**
-
-- AI creates branches, stages files, writes commits
-- **USER manually pushes and opens PRs**
-
-This is non-negotiable. The push is the user's responsibility.
+- The agent creates branches, stages files and writes commits. It pushes **only when the user asks for it**, for
+  example "push" or "open the PR", which needs the branch on the remote.
+- It pushes the work branch, never `develop` or `main`, and never with `--force`.
+- One request covers that push, not the next ones. Without a request, report the branch and stop.
 
 ## 🚫 NEVER Stage Everything
 
@@ -40,9 +38,10 @@ git add -A
 git add src/
 ```
 
-## 🚫 NEVER Commit to main
+## 🚫 NEVER Commit to develop or main
 
-Work happens on a feature branch. `main` only receives merges.
+Work happens on a branch created from `develop`, and its pull request goes to `develop`. `main` only receives the
+release pull request from `develop` (see Versioning in the root `AGENTS.md`).
 
 ---
 
@@ -169,9 +168,9 @@ instead of unix epoch. Clients must update date parsing.
 # AI Commit Workflow
 
 ```bash
-# 1. Create branch from main
-git checkout main
-git checkout -b feat/user-registration
+# 1. Create branch from the current develop
+git fetch origin develop
+git checkout -b feat/user-registration --no-track origin/develop
 
 # 2. Inspect what's actually changed
 git status
@@ -185,7 +184,7 @@ git add src/modules/users/users.controller.ts
 # 4. Create commit
 git commit -m "feat(users): add user registration endpoint"
 
-# 5. Report to user (NEVER PUSH)
+# 5. Report to the user; push only if they asked for it
 echo "Branch 'feat/user-registration' ready. Run: git push origin feat/user-registration"
 ```
 
@@ -195,11 +194,12 @@ Group related files into logical commits. Don't dump everything in one commit.
 
 ```bash
 # Commit 1: Domain layer
-git add src/modules/users/domain/
+git add src/modules/users/domain/entities/user.entity.ts
 git commit -m "feat(users): add UserEntity with create and rehydrate"
 
 # Commit 2: Infrastructure
-git add src/modules/users/infrastructure/
+git add src/modules/users/infrastructure/users.repository.ts
+git add src/modules/users/infrastructure/users.mapper.ts
 git commit -m "feat(users): add UsersRepository and UsersMapper"
 
 # Commit 3: Service
@@ -232,7 +232,7 @@ command -v gh && gh auth status
 Use this PR description format. The `gh` command will prompt for title interactively; pass it with `--title`.
 
 ```bash
-gh pr create --base main --title "feat(users): add user registration endpoint" --body "$(cat <<'EOF'
+gh pr create --base develop --title "feat(users): add user registration endpoint" --body "$(cat <<'EOF'
 ## Summary
 
 - Add user registration endpoint with email/password
@@ -333,9 +333,9 @@ feat(users): add user registration endpoint
 
 # What NEVER to Do
 
-- ❌ Execute `git push` (any branch, any reason)
+- ❌ Push without the user asking for it
+- ❌ Push directly to `develop` or `main`, or push with `--force`
 - ❌ Use `git add .` or `git add -A`
-- ❌ Push directly to `main`
 - ❌ Mix multiple features in one branch
 - ❌ Vague commit messages ("fix", "update", "changes")
 - ❌ Commit unrelated changes together
@@ -358,17 +358,21 @@ git add src/modules/users/users.service.ts
 # Commit
 git commit -m "feat(users): add registration endpoint"
 
-# Report to user (DO NOT PUSH)
+# Report to the user
 # "Branch ready. Push with: git push origin feat/user-registration"
+
+# Push the work branch, only when the user asked for it
+git push origin feat/user-registration
 
 # Check gh availability
 command -v gh && gh auth status
 
 # Create PR with gh
-gh pr create --base main --title "feat(...): ..." --body "..."
+gh pr create --base develop --title "feat(...): ..." --body "..."
 
 # NEVER
-git push origin feat/user-registration
+git push origin develop
 git push origin main
+git push --force
 git add .
 ```

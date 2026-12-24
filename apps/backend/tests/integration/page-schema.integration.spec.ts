@@ -43,7 +43,7 @@ const plainContent = (text: string): PageContent => ({
 
 const promoteToAdmin = async (testApp: TestApp, email: string): Promise<void> => {
   const prisma = testApp.get(PrismaService);
-  await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+  await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
 };
 
 const createSpace = async (
@@ -587,7 +587,7 @@ describe('Page Schema (Integration)', () => {
         type: 'page',
       }));
       await prisma.models.Block.createAndCount(rows);
-      await prisma.models.Block.where({ id: collection.id }).update({ children: rows.map((row) => row.id) });
+      await prisma.models.Block.where({ id: collection.id }).updateFirst({ children: rows.map((row) => row.id) });
 
       const listed = await queryRows(testApp, adminToken, sharedSpaceId, collection.id, 5).expect(200);
 

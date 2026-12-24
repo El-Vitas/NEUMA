@@ -118,8 +118,8 @@ describe('Page version history (Integration)', () => {
     const workerEmail = `pages-versions-worker-${timestamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Versions Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Versions Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: USER_ROLE.ADMIN });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: USER_ROLE.WORKER });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: USER_ROLE.ADMIN });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: USER_ROLE.WORKER });
     adminToken = (await loginUser(testApp, adminEmail, PASSWORD)).accessToken;
     workerToken = (await loginUser(testApp, workerEmail, PASSWORD)).accessToken;
     const workerId = required(await prisma.models.User.where({ email: workerEmail }).first(), 'the worker').id;
@@ -191,7 +191,7 @@ describe('Page version history (Integration)', () => {
 
     it('answers a page of another space or one the reader cannot reach as forbidden', async () => {
       const { page } = await createPageEditedInTwoStretches('Cerrada al historial');
-      await prisma.models.Block.where({ id: page.id }).update({
+      await prisma.models.Block.where({ id: page.id }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: adminId }, role: BLOCK_ROLE.full }],
       });
 
@@ -241,7 +241,7 @@ describe('Page version history (Integration)', () => {
         type: 'doc',
       });
       await closeStretch(page.id);
-      await prisma.models.Block.where({ id: secret }).update({
+      await prisma.models.Block.where({ id: secret }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: adminId }, role: BLOCK_ROLE.full }],
       });
       await rewriteContent(page.id, documentSaying([shown, 'Visible otra vez']));
@@ -275,7 +275,7 @@ describe('Page version history (Integration)', () => {
         schemaVersion: 1,
         type: 'doc',
       });
-      await prisma.models.Block.where({ id: secret }).update({
+      await prisma.models.Block.where({ id: secret }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: adminId }, role: BLOCK_ROLE.full }],
       });
 
@@ -415,7 +415,7 @@ describe('Page version history (Integration)', () => {
       });
       await closeStretch(page.id);
       await rewriteContent(page.id, documentSaying([shown, 'Cambiado'], [secret, 'Reservado cambiado']));
-      await prisma.models.Block.where({ id: secret }).update({
+      await prisma.models.Block.where({ id: secret }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: adminId }, role: BLOCK_ROLE.full }],
       });
 

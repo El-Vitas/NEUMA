@@ -67,7 +67,7 @@ describe('The top-level pages of a space (Integration)', () => {
     prisma = testApp.get(PrismaService);
     const email = `pages-roots-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Roots Admin', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: USER_ROLE.ADMIN });
+    await prisma.models.User.where({ email }).updateFirst({ role: USER_ROLE.ADMIN });
     adminToken = (await loginUser(testApp, email, PASSWORD)).accessToken;
     spaceId = await createSpace('roots');
     otherSpaceId = await createSpace('roots-other');

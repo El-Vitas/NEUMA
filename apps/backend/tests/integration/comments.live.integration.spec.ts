@@ -44,7 +44,7 @@ describe('Comments over the live channel (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'WORKER'): Promise<Person> => {
     const email = `comments-live-${label}-${crypto.randomUUID()}@test.com`;
     await createAccount(testApp, { email, name: `Live ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = await prisma.models.User.where({ email }).first();
     if (user === null) throw new Error(`The ${label} was not created`);

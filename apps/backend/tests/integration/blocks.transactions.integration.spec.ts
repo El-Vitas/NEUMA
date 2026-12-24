@@ -160,7 +160,7 @@ describe('POST /transactions: block writes (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'CLIENT' | 'WORKER') => {
     const email = `blocks-tx-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `Tx ${label}`, password: PASSWORD });
-    if (role !== 'CLIENT') await prisma.models.User.where({ email }).update({ role });
+    if (role !== 'CLIENT') await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = required(await prisma.models.User.where({ email }).first(), `the ${label}`);
     return { id: user.id, token };

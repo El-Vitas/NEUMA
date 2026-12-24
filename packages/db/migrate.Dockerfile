@@ -12,7 +12,7 @@ WORKDIR /app
 # pruned sources in out/full. turbo is a glibc binary, so Alpine needs libc6-compat.
 FROM base AS pruner
 RUN apk add --no-cache libc6-compat
-RUN bun install -g turbo@2.11.7
+RUN bun install -g turbo@2.11.17
 COPY . .
 RUN turbo prune @neuma/db --docker
 

@@ -14,7 +14,7 @@ const upsertUser = async (
   password: string,
 ): Promise<string> => {
   const users = database.orm.public.User;
-  const updatedUser = await users.where({ email }).update({ name, role });
+  const updatedUser = await users.where({ email }).updateFirst({ name, role });
   if (updatedUser !== null) return updatedUser.id;
   const createdUser = await users.create({ email, name, password, role });
   return createdUser.id;

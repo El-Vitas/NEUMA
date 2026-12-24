@@ -103,9 +103,9 @@ describe('Access tokens (Integration)', () => {
     const body = (await createToken(ownerToken, 'Hasta desactivar').expect(201)).body as CreatedTokenResponse;
     const prisma = testApp.get(PrismaService);
 
-    await prisma.models.User.where({ id: ownerId }).update({ isActive: false });
+    await prisma.models.User.where({ id: ownerId }).updateFirst({ isActive: false });
     const principal = await testApp.get(AccessTokensService).resolvePrincipal(body.secret);
-    await prisma.models.User.where({ id: ownerId }).update({ isActive: true });
+    await prisma.models.User.where({ id: ownerId }).updateFirst({ isActive: true });
 
     expect(principal).toBeNull();
   });

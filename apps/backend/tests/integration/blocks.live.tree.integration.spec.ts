@@ -53,7 +53,7 @@ describe('Live channel: changes to the page tree (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'WORKER'): Promise<Person> => {
     const email = `tree-live-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `Tree ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = required(await prisma.models.User.where({ email }).first(), `the ${label}`);
     return { id: user.id, token };
@@ -183,8 +183,8 @@ describe('Live channel: changes to the page tree (Integration)', () => {
   it('does not name a parent the follower cannot read', async () => {
     const closed = await createPage('Cerrada');
     const inside = await createPage('Dentro', closed);
-    await prisma.models.Block.where({ id: closed }).update({ permissions: onlyUserPermissions(admin.id) });
-    await prisma.models.Block.where({ id: inside }).update({ permissions: onlyUserPermissions(admin.id) });
+    await prisma.models.Block.where({ id: closed }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
+    await prisma.models.Block.where({ id: inside }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
     const follower = await openClient(worker);
     await followTree(follower, spaceId);
 
@@ -292,7 +292,7 @@ describe('Live channel: changes to the page tree (Integration)', () => {
       const page = await createPage('Dentro del espacio', undefined, privateSpace.id);
       const follower = await openClient(worker);
       await followTree(follower, privateSpace.id);
-      await prisma.models.SpaceMember.where({ spaceId: privateSpace.id, userId: worker.id }).delete();
+      await prisma.models.SpaceMember.where({ spaceId: privateSpace.id, userId: worker.id }).deleteFirst();
 
       await rename(page, 'Dentro del espacio renombrada', privateSpace.id);
       await follower.waitFor((message) => message.type === 'tree-resync' && message.spaceId === privateSpace.id);

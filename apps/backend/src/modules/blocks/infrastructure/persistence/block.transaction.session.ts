@@ -225,7 +225,7 @@ export class PostgresBlockTransactionSession implements BlockTransactionSession 
 
   async writeViews(writes: readonly ViewWrite[]): Promise<void> {
     for (const write of writes) {
-      const updated = await this.transaction.orm.public.PageSchemaView.where({ id: write.id }).update({
+      const updated = await this.transaction.orm.public.PageSchemaView.where({ id: write.id }).updateFirst({
         configuration: blockFieldSchemas.properties.parse(write.configuration),
         manualOrder: write.manualOrder === null ? null : [...write.manualOrder],
         version: write.version,
@@ -250,7 +250,7 @@ export class PostgresBlockTransactionSession implements BlockTransactionSession 
 
   async writeSpaces(spaces: readonly SpaceRoots[]): Promise<void> {
     for (const space of spaces) {
-      const updated = await this.transaction.orm.public.Space.where({ id: space.id }).update({
+      const updated = await this.transaction.orm.public.Space.where({ id: space.id }).updateFirst({
         rootPageIds: [...space.rootPageIds],
       });
       requireRow(updated, `Space ${space.id}`);
@@ -350,7 +350,7 @@ export class PostgresBlockTransactionSession implements BlockTransactionSession 
   }
 
   async recordResult(result: BlockTransactionResult): Promise<void> {
-    const updated = await this.transaction.orm.public.BlockTransaction.where({ id: result.id }).update({
+    const updated = await this.transaction.orm.public.BlockTransaction.where({ id: result.id }).updateFirst({
       result: blockJsonValueSchema.parse(result),
     });
     requireRow(updated, `Transaction ${result.id}`);
@@ -460,7 +460,7 @@ export class PostgresBlockTransactionSession implements BlockTransactionSession 
   }
 
   private async updateBlock(block: WorkingBlock): Promise<void> {
-    const updated = await this.transaction.orm.public.Block.where({ id: block.id }).update({
+    const updated = await this.transaction.orm.public.Block.where({ id: block.id }).updateFirst({
       alive: block.alive,
       children: [...block.children],
       editedAt: block.editedAt,

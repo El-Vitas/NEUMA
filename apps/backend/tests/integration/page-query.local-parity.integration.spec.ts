@@ -236,8 +236,8 @@ describe('Querying in the browser and in the server (Integration)', () => {
     const workerEmail = `local-worker-${stamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Local Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Local Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const admin = await loginUser(testApp, adminEmail, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;

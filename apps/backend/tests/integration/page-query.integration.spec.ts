@@ -194,8 +194,8 @@ describe('Querying a collection by reducers (Integration)', () => {
     const workerEmail = `query-worker-${stamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Query Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Query Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const admin = await loginUser(testApp, adminEmail, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;
@@ -571,7 +571,7 @@ describe('Querying a collection by reducers (Integration)', () => {
 
     const configure = async (name: string, configuration: Record<string, unknown>): Promise<string> => {
       const { id } = viewNamed(name);
-      await prisma.models.PageSchemaView.where({ id }).update({
+      await prisma.models.PageSchemaView.where({ id }).updateFirst({
         configuration: z.json().parse(configuration),
       });
       return id;

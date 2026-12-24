@@ -198,8 +198,8 @@ describe('Querying with relative dates and "me" (Integration)', () => {
     const workerEmail = `relative-worker-${stamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Relative Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Relative Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const admin = await loginUser(testApp, adminEmail, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;
@@ -278,7 +278,7 @@ describe('Querying with relative dates and "me" (Integration)', () => {
         .expect(201);
       const id = (created.body as { id: string }).id;
       idsByTitle.set(seed.title, id);
-      await prisma.models.Block.where({ id }).update({
+      await prisma.models.Block.where({ id }).updateFirst({
         createdAt: new Date(seed.createdAt),
         createdById: userOf(seed.createdBy),
       });

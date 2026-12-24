@@ -38,7 +38,7 @@ describe('MCP query_collection with relative dates and "@me" (Integration)', () 
   const signUp = async (label: string, name: string): Promise<Session> => {
     const email = `mcp-relative-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name, password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role: 'ADMIN' });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const session = await loginUser(testApp, email, PASSWORD);
     return { id: session.user.id, token: session.accessToken };
   };

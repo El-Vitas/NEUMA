@@ -26,9 +26,9 @@ describe('Readable spaces of many readers at once (Integration)', () => {
     const restricted = await createSeededSpace(testApp, admin.token, SpaceVisibility.PUBLIC_INTERNAL);
     const sharedRestricted = await createSeededSpace(testApp, admin.token, SpaceVisibility.PUBLIC_INTERNAL);
     const privateSpace = await createSeededSpace(testApp, admin.token, SpaceVisibility.PUBLIC_INTERNAL);
-    await prisma.models.Space.where({ id: restricted }).update({ visibility: SpaceVisibility.RESTRICTED });
-    await prisma.models.Space.where({ id: sharedRestricted }).update({ visibility: SpaceVisibility.RESTRICTED });
-    await prisma.models.Space.where({ id: privateSpace }).update({
+    await prisma.models.Space.where({ id: restricted }).updateFirst({ visibility: SpaceVisibility.RESTRICTED });
+    await prisma.models.Space.where({ id: sharedRestricted }).updateFirst({ visibility: SpaceVisibility.RESTRICTED });
+    await prisma.models.Space.where({ id: privateSpace }).updateFirst({
       ownerId: admin.id,
       visibility: SpaceVisibility.PRIVATE,
     });
