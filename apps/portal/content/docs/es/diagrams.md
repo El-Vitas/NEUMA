@@ -102,13 +102,22 @@ flowchart LR
   A --> B
 ```
 
+## Qué puede llevar una etiqueta
+
+Una etiqueta admite `<br>` para cortar la línea, `<b>` e `<i>` para negrita y cursiva, y una
+fórmula escrita en LaTeX entre `$$` y `$$`. Cualquier otro HTML se quita y su texto se conserva.
+
+```mermaid
+flowchart LR
+  A["Dos líneas<br>y <b>negrita</b>"] --> B["$$x^2 + \frac{1}{2}$$"]
+```
+
 ## Cuando el dibujo queda apretado
 
-El reparto normal amontona los diagramas grandes, sobre todo si tienen grupos y etiquetas en
-las flechas. Para esos casos hay un segundo repartidor: escribe la primera línea del ejemplo y
-el mismo diagrama queda ordenado, con las flechas en ángulo recto y sin etiquetas encimadas.
-No hace falta usarlo siempre: en diagramas pequeños el reparto normal es igual de bueno y más
-liviano.
+El reparto normal puede amontonar los diagramas grandes, sobre todo si tienen grupos y muchas
+flechas. Para esos casos hay un segundo repartidor: escribe la primera línea del ejemplo y el
+mismo diagrama se ordena de otra manera. No hace falta usarlo siempre: en diagramas pequeños
+el reparto normal es igual de bueno y más liviano.
 
 ```mermaid
 %%{init: {"layout": "elk"}}%%

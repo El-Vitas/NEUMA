@@ -13,10 +13,10 @@ import { McpDiagramCheckerBusyError } from '../errors/mcp.diagram-busy.error';
 import { McpDiagramCheckTimeoutError } from '../errors/mcp.diagram-timeout.error';
 
 /**
- * Mermaid runs in a separate worker because it needs a fake window, which in the backend process
- * would make other libraries think they run in a browser. If the worker fails to start, answer or
- * dies, the check fails as infrastructure does (write skipped, error logged) and the next check
- * restarts the worker. A diagram that could not be checked is never accepted.
+ * Mermaid runs in a separate worker so a diagram that takes too long can be stopped without holding
+ * up the backend. If the worker fails to start, answer or dies, the check fails as infrastructure
+ * does (write skipped, error logged) and the next check restarts the worker. A diagram that could
+ * not be checked is never accepted.
  */
 @Injectable()
 export class McpDrawingValidatorAdapter implements McpDrawingValidator, OnModuleDestroy {

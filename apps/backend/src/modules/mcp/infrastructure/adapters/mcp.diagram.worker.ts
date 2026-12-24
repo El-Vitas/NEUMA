@@ -1,10 +1,6 @@
-/** Imported bare and first: it installs the DOM Mermaid needs before Mermaid loads. */
-import './mcp.diagram.dom';
-import zenuml from '@mermaid-js/mermaid-zenuml';
 import mermaid from 'mermaid';
 import { MCP_DIAGRAM_WORKER_READY } from '../../constants/mcp.constants';
 import type { McpDiagramCheckAnswer, McpDiagramCheckRequest } from '../../types/mcp.pages.types';
-import { mainThread } from './mcp.diagram.dom';
 
 /** The first lines of Mermaid's error say where and what. */
 const describeFault = (error: unknown): string =>
@@ -19,11 +15,11 @@ const check = async (request: McpDiagramCheckRequest): Promise<McpDiagramCheckAn
   }
 };
 
-// If registering the external diagrams fails, the rejection goes unhandled and the backend sees a worker error.
-const learned = mermaid.registerExternalDiagrams([zenuml]);
-mainThread.listen('message', (event: MessageEvent<McpDiagramCheckRequest>) => {
-  void learned.then(() => check(event.data)).then(mainThread.reply);
+const answer = async (request: McpDiagramCheckRequest): Promise<void> => {
+  globalThis.postMessage(await check(request));
+};
+
+globalThis.addEventListener('message', (event: MessageEvent<McpDiagramCheckRequest>) => {
+  void answer(event.data);
 });
-void learned.then(() => {
-  mainThread.reply(MCP_DIAGRAM_WORKER_READY);
-});
+globalThis.postMessage(MCP_DIAGRAM_WORKER_READY);

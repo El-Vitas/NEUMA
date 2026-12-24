@@ -2,16 +2,12 @@ import DOMPurify from 'dompurify';
 import {
   DIAGRAM_FETCHING_ATTRIBUTES,
   DIAGRAM_FETCHING_ELEMENTS,
-  DIAGRAM_FETCHING_TAG,
-  DIAGRAM_HARDCODED_GREY,
   DIAGRAM_OUTSIDE_URL,
   DIAGRAM_SANITIZE_OPTIONS,
   DIAGRAM_SHEET_IMPORT,
+  DIAGRAM_UNDRAWN_ICON,
+  DIAGRAM_UNDRAWN_TAG,
 } from '@/shared/constants/diagram.constants';
-
-/** One family hardcodes a grey for a white page that no setting reaches; it is unreadable at night. */
-export const mendTheDrawing = (svg: string): string =>
-  svg.replaceAll(`fill="${DIAGRAM_HARDCODED_GREY}"`, 'fill="currentColor"');
 
 const staysInside = (address: string): boolean => {
   const said = address.trim().toLowerCase();
@@ -35,9 +31,9 @@ const holdsAnAddressOutside = (piece: Element): boolean =>
     return address !== null && !staysInside(address);
   });
 
-/** The drawing is measured while attached to the page, which fetches any address in it; clean the source first. */
+/** Lines are never removed: a fault names the line of the source as it was written. */
 export const keepTheDiagramSourceToItself = (source: string): string =>
-  forgetWhatIsAskedOfOthers(source).replace(DIAGRAM_FETCHING_TAG, '');
+  forgetWhatIsAskedOfOthers(source).replace(DIAGRAM_UNDRAWN_TAG, '').replace(DIAGRAM_UNDRAWN_ICON, '');
 
 /**
  * An external address in a drawing would make every reader's browser contact a third party. The sanitiser is a
