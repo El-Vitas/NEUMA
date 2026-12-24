@@ -21,7 +21,7 @@ describe('BlockTransactionRepository.run: deadlock retry (Integration)', () => {
     const prisma = testApp.get(PrismaService);
     const email = `blocks-retry-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Retry', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = await prisma.models.User.where({ email }).first();
     const space = await request(testApp.getServer())

@@ -63,7 +63,7 @@ describe('MCP collections (Integration)', () => {
       name: role === 'ADMIN' ? OWNER_NAME : `Trabajador ${label}`,
       password: PASSWORD,
     });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role });
     const session = await loginUser(testApp, email, PASSWORD);
     return { id: session.user.id, token: session.accessToken };
   };
@@ -663,7 +663,7 @@ describe('MCP collections (Integration)', () => {
       await testApp
         .get(PrismaService)
         .models.Block.where({ id: sealedProjectId })
-        .update({ permissions: [{ principal: { kind: 'space' }, role: 'reader' }] });
+        .updateFirst({ permissions: [{ principal: { kind: 'space' }, role: 'reader' }] });
 
       const answer = await call(secret, 'update_row', {
         properties: { Proyectos: { add: [sealedProjectId] } },

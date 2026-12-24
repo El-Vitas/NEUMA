@@ -22,7 +22,7 @@ export class SpaceAgentContextRepository {
   }
 
   async save(spaceId: string, context: SpaceAgentContext): Promise<void> {
-    await this.prisma.models.Space.where({ id: spaceId }).update({
+    await this.prisma.models.Space.where({ id: spaceId }).updateFirst({
       agentGuideIds: [...context.guideIds],
       agentRules: context.agentRules,
     });

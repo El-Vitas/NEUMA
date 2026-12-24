@@ -87,7 +87,7 @@ describe('GET /blocks/:blockId/access (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'CLIENT' | 'WORKER') => {
     const email = `blocks-access-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `Access ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = required(await prisma.models.User.where({ email }).first(), `the ${label}`);
     return { id: user.id, token };

@@ -153,9 +153,9 @@ const seedPageBlocks = async (
     type: 'paragraph',
     version: 1,
   };
-  await models.Block.upsert({ conflictOn: { id: page.id }, create: { ...pageBlock, id: page.id }, update: pageBlock });
+  await models.Block.upsert({ conflictOn: ['id'], create: { ...pageBlock, id: page.id }, update: pageBlock });
   await models.Block.upsert({
-    conflictOn: { id: page.paragraphId },
+    conflictOn: ['id'],
     create: { ...paragraphBlock, id: page.paragraphId },
     update: paragraphBlock,
   });
@@ -359,7 +359,7 @@ const seedPageSchema = async (models: SeedModels): Promise<void> => {
     .deleteAndCount();
   for (const property of properties) {
     await models.PageSchemaProperty.upsert({
-      conflictOn: { id: property.id },
+      conflictOn: ['id'],
       create: { ...property, pageId: tasksPageId },
       update: { ...property, pageId: tasksPageId },
     });
@@ -387,7 +387,7 @@ const seedPageSchema = async (models: SeedModels): Promise<void> => {
     .deleteAndCount();
   for (const view of views) {
     await models.PageSchemaView.upsert({
-      conflictOn: { id: view.id },
+      conflictOn: ['id'],
       create: { ...view, pageId: tasksPageId },
       update: { ...view, pageId: tasksPageId },
     });

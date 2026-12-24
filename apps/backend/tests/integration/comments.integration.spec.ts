@@ -377,7 +377,9 @@ describe('Threaded comments (Integration)', () => {
       const before = await readNotifications(otherWorker.token);
       expect(before.notifications.some((notification) => notification.discussionId === discussion.id)).toBe(true);
 
-      await prisma.models.Block.where({ id: revokedBlockId }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: revokedBlockId }).updateFirst({
+        permissions: onlyUserPermissions(admin.id),
+      });
 
       const after = await readNotifications(otherWorker.token);
       expect(after.notifications.some((notification) => notification.discussionId === discussion.id)).toBe(false);

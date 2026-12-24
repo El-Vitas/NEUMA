@@ -125,7 +125,7 @@ describe('GET /blocks/live: live block channel (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'WORKER'): Promise<Person> => {
     const email = `blocks-live-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `Live ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = required(await prisma.models.User.where({ email }).first(), `the ${label}`);
     return { id: user.id, token };
@@ -571,7 +571,7 @@ describe('GET /blocks/live: live block channel (Integration)', () => {
       const subscriber = await openClient(demoted);
       await subscribe(subscriber, restrictedPageId);
 
-      await prisma.models.User.where({ id: demoted.id }).update({ role: 'WORKER' });
+      await prisma.models.User.where({ id: demoted.id }).updateFirst({ role: 'WORKER' });
       await transact(admin, [op('update', restrictedChildId, ['format'], { textColor: 'red' })], restrictedSpaceId);
 
       await subscriber.waitFor(isMessage('revoked', restrictedPageId));
@@ -581,7 +581,7 @@ describe('GET /blocks/live: live block channel (Integration)', () => {
       const subscriber = await openClient(leaving);
       await subscribe(subscriber, restrictedPageId);
 
-      await prisma.models.User.where({ id: leaving.id }).update({ isActive: false });
+      await prisma.models.User.where({ id: leaving.id }).updateFirst({ isActive: false });
       await transact(admin, [op('update', restrictedChildId, ['format'], { textColor: 'blue' })], restrictedSpaceId);
 
       expect((await subscriber.closed).code).toBe(BLOCK_LIVE_CLOSE_CODE.unauthorized);

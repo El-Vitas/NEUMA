@@ -70,7 +70,7 @@ export class PageVersionRepository {
       };
       const canFold = options.fold && !this.restoringPages.has(pageId);
       if (canFold && latest !== null && isSameEditingStretch(latest, authorId, new Date())) {
-        requireRow(await versions.where({ id: latest.id }).update(version), `PageVersion ${latest.id}`);
+        requireRow(await versions.where({ id: latest.id }).updateFirst(version), `PageVersion ${latest.id}`);
         return;
       }
       await versions.create({ ...version, createdById: authorId, pageId });

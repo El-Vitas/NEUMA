@@ -38,7 +38,7 @@ describe('Space agent context (Integration)', () => {
   const signIn = async (prefix: string, role: 'ADMIN' | 'WORKER'): Promise<string> => {
     const email = `${prefix}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Ana Pérez', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role });
     return (await loginUser(testApp, email, PASSWORD)).accessToken;
   };
 

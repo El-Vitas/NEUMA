@@ -111,7 +111,7 @@ describe('live socket requests: transactions and sync (Integration)', () => {
   const createUser = async (label: string, role: 'ADMIN' | 'WORKER'): Promise<Person> => {
     const email = `blocks-live-requests-${label}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: `Requests ${label}`, password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role });
+    await prisma.models.User.where({ email }).updateFirst({ role });
     const token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const user = required(await prisma.models.User.where({ email }).first(), `the ${label}`);
     return { id: user.id, token };
@@ -274,7 +274,7 @@ describe('live socket requests: transactions and sync (Integration)', () => {
         spaceId,
         type: 'page',
       });
-      await prisma.models.Block.where({ id: rulePageId }).update({
+      await prisma.models.Block.where({ id: rulePageId }).updateFirst({
         properties: { agentRules: 'Steer agents.', agentRulesScope: 'space' },
       });
       const client = await openClient(worker);
@@ -345,7 +345,7 @@ describe('live socket requests: transactions and sync (Integration)', () => {
     it('rejects the transaction of a user who was demoted to CLIENT after the socket opened', async () => {
       const demoted = await createUser('demoted', 'ADMIN');
       const client = await openClient(demoted);
-      await prisma.models.User.where({ id: demoted.id }).update({ role: 'CLIENT' });
+      await prisma.models.User.where({ id: demoted.id }).updateFirst({ role: 'CLIENT' });
       const blockId = crypto.randomUUID();
 
       client.send({
@@ -362,7 +362,7 @@ describe('live socket requests: transactions and sync (Integration)', () => {
     it('closes with 4401 the socket of a user whose account was deactivated', async () => {
       const leaving = await createUser('leaving', 'WORKER');
       const client = await openClient(leaving);
-      await prisma.models.User.where({ id: leaving.id }).update({ isActive: false });
+      await prisma.models.User.where({ id: leaving.id }).updateFirst({ isActive: false });
 
       client.send({
         requestId: 'gone-1',
@@ -462,7 +462,7 @@ describe('live socket requests: transactions and sync (Integration)', () => {
     it('reads with the role the account has now', async () => {
       const demoted = await createUser('sync-demoted', 'ADMIN');
       const client = await openClient(demoted);
-      await prisma.models.User.where({ id: demoted.id }).update({ role: 'CLIENT' });
+      await prisma.models.User.where({ id: demoted.id }).updateFirst({ role: 'CLIENT' });
 
       client.send({ pageId, requestId: 'demoted-read', type: 'sync' });
 

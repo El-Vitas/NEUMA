@@ -154,7 +154,7 @@ describe('Reading big collections stays fast and uses the indexes (Integration)'
       await prisma.models.Block.createAndCount(rows);
     }
     const collection = await prisma.models.Block.where({ id: collectionId }).first();
-    await prisma.models.Block.where({ id: collectionId }).update({
+    await prisma.models.Block.where({ id: collectionId }).updateFirst({
       children: [...(collection?.children ?? []), ...ids],
     });
   };
@@ -220,7 +220,7 @@ describe('Reading big collections stays fast and uses the indexes (Integration)'
     const stamp = String(Date.now());
     const email = `perf-admin-${stamp}@test.com`;
     await createAccount(testApp, { email, name: 'Perf Admin', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const admin = await loginUser(testApp, email, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;

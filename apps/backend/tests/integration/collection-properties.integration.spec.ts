@@ -152,8 +152,8 @@ describe('Collection property types (Integration)', () => {
     const workerEmail = `props-worker-${stamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Props Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Props Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const admin = await loginUser(testApp, adminEmail, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;
@@ -508,7 +508,7 @@ describe('Collection property types (Integration)', () => {
 
     it('refuses the whole operation, naming the mirror side, when the writer cannot edit the other row', async () => {
       const { mirrorKey, project, task } = await setUp('forbidden');
-      await prisma.models.Block.where({ id: project.id }).update({
+      await prisma.models.Block.where({ id: project.id }).updateFirst({
         permissions: [{ principal: { kind: 'space' }, role: 'reader' }],
       });
 
@@ -522,7 +522,7 @@ describe('Collection property types (Integration)', () => {
     it('does not show a row the reader cannot see, in the cell or among the related rows', async () => {
       const { project, task, tasks } = await setUp('hidden');
       await transact(adminToken, [relationOp('addRelation', task.id, 'project', project.id)]);
-      await prisma.models.Block.where({ id: project.id }).update({
+      await prisma.models.Block.where({ id: project.id }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: adminId }, role: 'full' }],
       });
 
@@ -562,7 +562,7 @@ describe('Collection property types (Integration)', () => {
     it('numbers the existing rows in the same transaction as the schema, or changes nothing at all', async () => {
       const { collection } = await createCollection('Atomic backfill', []);
       const row = await createRow('Row the writer cannot edit', collection.id);
-      await prisma.models.Block.where({ id: row.id }).update({
+      await prisma.models.Block.where({ id: row.id }).updateFirst({
         permissions: [{ principal: { kind: 'space' }, role: 'reader' }],
       });
 
@@ -576,11 +576,11 @@ describe('Collection property types (Integration)', () => {
     it('leaves the counter where it was when the backfill fails', async () => {
       const { collection } = await createCollection('Atomic counter', []);
       const row = await createRow('Locked', collection.id);
-      await prisma.models.Block.where({ id: row.id }).update({
+      await prisma.models.Block.where({ id: row.id }).updateFirst({
         permissions: [{ principal: { kind: 'space' }, role: 'reader' }],
       });
       await define(collection.id, [title, code], workerToken);
-      await prisma.models.Block.where({ id: row.id }).update({ permissions: null });
+      await prisma.models.Block.where({ id: row.id }).updateFirst({ permissions: null });
 
       await define(collection.id, [title, code]).expect(201);
 

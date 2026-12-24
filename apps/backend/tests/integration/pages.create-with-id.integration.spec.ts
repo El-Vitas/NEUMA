@@ -35,7 +35,7 @@ describe('Creating a page with an id of the caller (Integration)', () => {
     const stamp = String(Date.now());
     const email = `create-id-${stamp}@test.com`;
     await createAccount(testApp, { email, name: 'Create Id', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const space = await request(testApp.getServer())
       .post('/api/v1/spaces')

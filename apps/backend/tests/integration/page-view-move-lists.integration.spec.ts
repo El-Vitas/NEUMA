@@ -71,7 +71,7 @@ describe('Moving a card of a list property by what changes (Integration)', () =>
     const stamp = String(Date.now());
     const email = `lists-admin-${stamp}@test.com`;
     await createAccount(testApp, { email, name: 'Lists Admin', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const space = await request(testApp.getServer())
       .post('/api/v1/spaces')

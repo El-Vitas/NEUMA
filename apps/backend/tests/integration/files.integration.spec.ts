@@ -202,7 +202,7 @@ describe('Files (Integration)', () => {
       const assetId = await uploadAttachment(admin.token, pageId);
       const trashedPageId = await createPage(publicSpaceId, 'Trashed page with the asset');
       await createReferencingBlock(trashedPageId, publicSpaceId, assetId);
-      await prisma.models.Block.where({ id: trashedPageId }).update({ lifecycle: 'TRASHED' });
+      await prisma.models.Block.where({ id: trashedPageId }).updateFirst({ lifecycle: 'TRASHED' });
 
       await download(outsider.token, assetId).expect(HTTP_FORBIDDEN);
     });

@@ -33,7 +33,7 @@ describe('Page proposals through the MCP (Integration)', () => {
     const email = `${prefix}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: prefix, password: PASSWORD });
     const { User } = testApp.get(PrismaService).models;
-    await User.where({ email }).update({ role });
+    await User.where({ email }).updateFirst({ role });
     person.id = (await User.select('id').where({ email }).first())?.id ?? '';
     person.token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     await api().get('/api/v1/spaces').set('Authorization', `Bearer ${person.token}`).expect(200);

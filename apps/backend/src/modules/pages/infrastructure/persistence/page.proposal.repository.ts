@@ -75,7 +75,7 @@ export class PageProposalRepository {
             baseTitle: edit.base.title,
             baseValues: proposalTextSchema.json.parse(edit.base.values),
           };
-    const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision }).update({
+    const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision }).updateFirst({
       ...toColumns(edit),
       ...base,
       revision: revision + 1,
@@ -92,12 +92,12 @@ export class PageProposalRepository {
   ): Promise<boolean> {
     const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision })
       .where((proposal) => proposal.status.in([...from]))
-      .update({ ...stamps, status: to, updatedAt: new Date() });
+      .updateFirst({ ...stamps, status: to, updatedAt: new Date() });
     return updated !== null;
   }
 
   async deleteDraft(proposalId: string): Promise<void> {
-    await this.prisma.models.PageProposal.where({ id: proposalId, status: PAGE_PROPOSAL_STATUS.draft }).delete();
+    await this.prisma.models.PageProposal.where({ id: proposalId, status: PAGE_PROPOSAL_STATUS.draft }).deleteFirst();
   }
 
   async readAnswers(proposalId: string): Promise<readonly StoredProposalAnswer[]> {
@@ -150,7 +150,7 @@ export class PageProposalRepository {
       .orderBy((version) => version.version.desc())
       .first();
     if (latest === null) return;
-    requireRow(await PageVersion.where({ id: latest.id }).update({ proposalId }), 'page version');
+    requireRow(await PageVersion.where({ id: latest.id }).updateFirst({ proposalId }), 'page version');
   }
 
   private toProposal(

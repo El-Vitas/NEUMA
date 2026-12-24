@@ -79,9 +79,35 @@ SPAs break the browser's focus-on-navigation contract — restore it:
 - **Unique page `<title>` per route** (2.4.2) — via Next.js Metadata API; first thing announced on navigation.
 - **Reflow/zoom** (1.4.10, 1.4.4) — usable at 200% zoom and 320px width, no horizontal scroll.
 - **Session time limits** (2.2.1) — warn + allow extension (relevant to the auth/admin apps).
+- **Dragging movements** (2.5.7, AA — new in 2.2) — every drag interaction needs a **single-pointer alternative that does not require dragging**. This is the criterion most often missed in modern app UIs, because drag-and-drop feels like a feature rather than a barrier.
+  - Failing: a reorderable tree or list you can only reorder by dragging; a kanban board with no "move to column" menu; a slider whose thumb you must drag; a resize handle with no keyboard/menu equivalent; an upload area that only accepts a dropped file.
+  - Passing: drag **plus** a kebab menu with "Move up / Move down / Move to…"; a slider you can also click on the track and drive with arrow keys; a resize handle that responds to arrow keys when focused; a drop zone with a "browse" button.
+  - Exceptions are narrow: dragging is *essential* to the function (freehand drawing, a jigsaw), or the user agent provides it (native scrollbars, `overflow` scrolling, pull-to-refresh).
+  - Note this is distinct from keyboard access (2.1.1): satisfying one does not satisfy the other. A drag handle that works with the keyboard still fails 2.5.7 if a mouse-only user cannot avoid dragging.
+- **Consistent help** (3.2.6, A — new in 2.2) — if a help mechanism (contact details, contact form, chat/chatbot, self-help/FAQ link) appears on multiple pages, it must occupy the **same position in the page's content order** across them. Visual position may reflow responsively; the relative order may not change from page to page. The criterion never forces you to *offer* help — only to keep what you offer predictable.
 - **Custom composite widgets** (combobox, tree, grid, date picker) — follow the WAI-ARIA APG pattern exactly, or use a headless a11y lib (Radix, React Aria). Hardest to hand-roll.
 - **Testing:** automated tools (axe-core, `eslint-plugin-jsx-a11y`, Lighthouse) catch only ~30–40% — also do keyboard-only walkthroughs and a real screen reader (NVDA+Firefox / VoiceOver+Safari).
-- **Legal:** WCAG 2.2 AA is the practical target for the EU EAA (June 2025) and ADA/Section 508.
+
+## Cognitive accessibility (COGA)
+
+WCAG 2.2 covers cognitive and learning disabilities only thinly. W3C's COGA design patterns are **supplemental** — not required for conformance — but they are the largest affected population and the cheapest wins in an admin UI. Cognitive accessibility is mostly interaction design, not vocabulary simplification:
+
+- **Don't make the user remember.** Show what they entered, keep context visible across steps, never require re-entering data already given in the same process (that part *is* normative — SC 3.3.7 Redundant Entry). Don't rely on a code sent to another device without letting it be pasted (3.3.8).
+- **Be forgiving of errors.** Clear, specific messages next to the field; preserve what was typed; allow undo; make destructive steps reversible or confirmable. Never punish a mistake with lost work.
+- **Be predictable.** Same navigation in the same place, same words for the same thing, same component for the same job. Surprise is expensive for everyone and disabling for some.
+- **Generous or removable time limits.** A silent timeout mid-form is a hard failure for slower readers — warn and allow extension (2.2.1).
+- **Plain language.** Short sentences, familiar words, one idea per sentence, expand an acronym on first use, no idioms. Aim roughly at a lower-secondary reading level for interface copy — this helps non-native speakers and stressed users too, not only people with cognitive disabilities.
+- **Explain what will happen before it happens.** "This deletes 3 pages and cannot be undone" beats a bare "Are you sure?".
+- **One task per screen** where a process is long, with visible progress and a way back.
+
+## Which standard to target (as of 2026)
+
+- **Build to WCAG 2.2 Level AA.** It is the current W3C Recommendation and the version legislation is converging on. Level A alone is not a defensible target; AAA is selective, not a goal to hit wholesale.
+- **WCAG 3.0 is a Working Draft, not a target.** The March 2026 draft renamed "outcomes" to "requirements" (174 of them) and proposes a graded conformance model instead of pass/fail, but a Candidate Recommendation is not expected before late 2027 and finalisation not before 2028. **Do not design against it or cite it as a requirement.** Watch it; ship 2.2.
+- **APCA** (Advanced Perceptual Contrast Algorithm) is the contrast method being explored for WCAG 3. It models perceived lightness better than the 2.x ratio, and it will sometimes disagree with 4.5:1. It is **not normative** — conform to the WCAG 2.2 ratios, and treat APCA as a tiebreaker when a 2.x-passing pair still looks wrong (common with light text on mid-tone fills).
+- **EU — European Accessibility Act:** enforceable since **28 June 2025** for consumer-facing e-commerce, banking, transport ticketing, telecoms and audiovisual services. The harmonised standard is **EN 301 549 v3.2.1**, which incorporates **WCAG 2.1 AA**; **v4.1.1 (expected 2026) moves to WCAG 2.2**. Building to 2.2 AA now covers both. Enforcement is live — several national regulators began market surveillance of e-commerce sites during 2025–2026.
+- **An accessibility statement is a deliverable, not a nicety.** The EAA requires an accurate, published declaration of the product's conformance. It states the standard targeted, known non-conformances and why, and a feedback channel for users to report barriers. Treat a missing statement as a compliance gap, the same as a missing label.
+- **US:** ADA Title II/III litigation and Section 508 both use WCAG as the yardstick; 2.1/2.2 AA is the practical bar.
 
 ## Sources
 - WCAG 2.2 — https://www.w3.org/TR/WCAG22/

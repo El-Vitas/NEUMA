@@ -160,7 +160,7 @@ export class AccessTokenRepository implements AccessTokenRepositoryContract {
       const models = transaction.orm.public;
       await models.AccessTokenGrant.where({ tokenId }).deleteAndCount();
       await models.AccessTokenPageGrant.where({ tokenId }).deleteAndCount();
-      const updated = await models.AccessToken.where({ id: tokenId }).update({
+      const updated = await models.AccessToken.where({ id: tokenId }).updateFirst({
         allSpacesPermissions: [...access.allSpaces],
       });
       if (updated === null) throw new Error(`The access token ${tokenId} to replace no longer exists`);

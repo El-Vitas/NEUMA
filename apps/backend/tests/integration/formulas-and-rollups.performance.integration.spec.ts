@@ -81,7 +81,7 @@ describe('Formulas and rollups over 10,000 rows with relations (Integration)', (
       );
     }
     const collection = await prisma.models.Block.where({ id: collectionId }).first();
-    await prisma.models.Block.where({ id: collectionId }).update({
+    await prisma.models.Block.where({ id: collectionId }).updateFirst({
       children: [...(collection?.children ?? []), ...ids],
     });
     return ids;
@@ -110,7 +110,7 @@ describe('Formulas and rollups over 10,000 rows with relations (Integration)', (
     const stamp = String(Date.now());
     const email = `formula-perf-${stamp}@test.com`;
     await createAccount(testApp, { email, name: 'Formula Perf', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const admin = await loginUser(testApp, email, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;

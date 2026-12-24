@@ -99,7 +99,7 @@ export class PageReviewRepository {
       const { PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
       const current = await PageReviewer.select('userId', 'decision').where({ pageId }).all();
       for (const row of current.filter((entry) => !approverIds.includes(entry.userId))) {
-        await PageReviewer.where({ pageId, userId: row.userId }).delete();
+        await PageReviewer.where({ pageId, userId: row.userId }).deleteFirst();
       }
       const known = new Set(current.map((row) => row.userId));
       for (const userId of approverIds.filter((id) => !known.has(id))) {
@@ -108,9 +108,9 @@ export class PageReviewRepository {
       for (const row of current) {
         if (!approverIds.includes(row.userId)) continue;
         if (!isAskedAgain && row.decision !== PAGE_REVIEW_DECISION.rejected) continue;
-        await PageReviewer.where({ pageId, userId: row.userId }).update(PAGE_APPROVER_UNDECIDED);
+        await PageReviewer.where({ pageId, userId: row.userId }).updateFirst(PAGE_APPROVER_UNDECIDED);
       }
-      await PageVerificationRequest.where({ pageId }).delete();
+      await PageVerificationRequest.where({ pageId }).deleteAll();
       if (approverIds.length > 0) await PageVerificationRequest.create({ ...ask, pageId });
     });
   }
@@ -119,7 +119,7 @@ export class PageReviewRepository {
     pageId: string,
     { acceptedRevision, decision, tokenId, userId }: PageDecisionRecord,
   ): Promise<void> {
-    await this.prisma.models.PageReviewer.where({ pageId, userId }).update({
+    await this.prisma.models.PageReviewer.where({ pageId, userId }).updateFirst({
       acceptedRevision,
       decidedAt: new Date(),
       decidedByTokenId: tokenId,
@@ -132,11 +132,13 @@ export class PageReviewRepository {
       const { Block, PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
       await PageReviewer.where({ pageId }).deleteAll();
       await PageVerificationRequest.where({ pageId }).deleteAll();
-      await Block.where({ id: pageId }).update({ reviewProtectedAt: null });
+      await Block.where({ id: pageId }).updateFirst({ reviewProtectedAt: null });
     });
   }
 
   async setProtection(pageId: string, isProtected: boolean): Promise<void> {
-    await this.prisma.models.Block.where({ id: pageId }).update({ reviewProtectedAt: isProtected ? new Date() : null });
+    await this.prisma.models.Block.where({ id: pageId }).updateFirst({
+      reviewProtectedAt: isProtected ? new Date() : null,
+    });
   }
 }

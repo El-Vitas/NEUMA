@@ -20,17 +20,19 @@ import { twMerge } from 'tailwind-merge';
 /**
  * Merges Tailwind classes and resolves conflicts (e.g., p-4 vs p-2).
  */
-export function cn(...inputs: ClassValue[]) {
+export const cn = (...inputs: ClassValue[]) => {
   return twMerge(clsx(inputs));
-}
+};
 ```
+
+It already exists in `apps/portal/lib/utils.ts`: import it, do not write another.
 
 ### Usage Strategy
 
 | Scenario          | Approach          | Example                                          |
 | ----------------- | ----------------- | ------------------------------------------------ |
 | **Static Styles** | String literal    | `className="flex gap-2"`                         |
-| **Conditional**   | `cn()` wrapper    | `className={cn("p-4", isOpen && "bg-blue-500")}` |
+| **Conditional**   | `cn()` wrapper    | `className={cn("p-4", isOpen && "bg-primary")}`  |
 | **Prop Merging**  | `cn()` with prop  | `className={cn("text-sm", className)}`           |
 | **Dynamic Math**  | `style` attribute | `style={{ width: `${percent}%` }}`               |
 
@@ -54,8 +56,8 @@ Strictly avoid hardcoded values to maintain theme consistency and dark mode comp
 ### ✅ Best Practices (Allowed)
 
 ```typescript
-// Use semantic tokens defined in your theme
-<div className="bg-slate-900" />
+// Use the semantic tokens of packages/design/src/tokens.css, not palette colors such as bg-slate-900
+<div className="bg-background" />
 <div className="text-foreground" />
 
 ```
@@ -170,7 +172,7 @@ Use standard t-shirt sizing or fractionals.
 Combine size, weight, and color.
 
 ```typescript
-<h2 className="text-3xl font-extrabold tracking-tight text-slate-900" />
+<h2 className="text-3xl font-extrabold tracking-tight text-foreground" />
 <div className="shadow-lg ring-1 ring-black/5 rounded-xl" />
 
 ```
@@ -181,17 +183,19 @@ Group modifiers for hover/focus interactions.
 
 ```typescript
 <a className="hover:underline focus:ring-2 focus:ring-offset-2 active:opacity-80" />
-<div className="group hover:bg-slate-100">
-  <span className="group-hover:text-blue-600">Nested Change</span>
+<div className="group hover:bg-accent">
+  <span className="group-hover:text-primary">Nested Change</span>
 </div>
 
 ```
 
 ### Dark Mode
 
-Prefix styles with `dark:`.
+The semantic tokens already change with the theme, so most components need no `dark:` prefix. Use it only where the
+dark version needs something the token does not give.
 
 ```typescript
-<div className="bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50" />
+<div className="bg-background text-foreground" />
+<div className="bg-background dark:bg-input/30" />
 
 ```

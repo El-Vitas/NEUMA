@@ -184,8 +184,8 @@ describe('Pages stored as blocks (Integration)', () => {
     const workerEmail = `pages-blocks-worker-${timestamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Pages Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Pages Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: USER_ROLE.ADMIN });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: USER_ROLE.WORKER });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: USER_ROLE.ADMIN });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: USER_ROLE.WORKER });
     adminToken = (await loginUser(testApp, adminEmail, PASSWORD)).accessToken;
     workerToken = (await loginUser(testApp, workerEmail, PASSWORD)).accessToken;
     workerId = required(await prisma.models.User.where({ email: workerEmail }).first(), 'the worker').id;
@@ -920,7 +920,7 @@ describe('Pages stored as blocks (Integration)', () => {
           type: 'doc',
         },
       });
-      await prisma.models.Block.where({ id: secret }).update({
+      await prisma.models.Block.where({ id: secret }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: adminId }, role: BLOCK_ROLE.full }],
       });
       return { after, inner, page, secret, shown };
@@ -976,7 +976,7 @@ describe('Pages stored as blocks (Integration)', () => {
   describe('who can read a page', () => {
     it('hides a page whose permissions leave a reader out, in the list and in the page itself', async () => {
       const closed = await createPage('Cerrada');
-      await prisma.models.Block.where({ id: closed.id }).update({
+      await prisma.models.Block.where({ id: closed.id }).updateFirst({
         permissions: [{ principal: { kind: 'user', userId: workerId }, role: BLOCK_ROLE.none }],
       });
 

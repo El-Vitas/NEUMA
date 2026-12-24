@@ -4,7 +4,7 @@
 
 ## Stack
 
-- NestJS 11 (modules, guards, interceptors)
+- NestJS 12 (modules, guards, interceptors) on its Node adapter (ADR 031)
 - Prisma ORM 8 (PostgreSQL), see `packages/db/AGENTS.md`
 - TypeScript strict
 - bun
@@ -82,7 +82,7 @@ Dot-separated. No kebab-case. Files describe their role.
 - A raw row-returning statement declares every column with `.returnsRow(...)`; enum and array columns are read as
   text or JSON and narrowed in TypeScript. `Date`, arrays and `null` are never interpolated: use
   `toISOString()::timestamptz`, `buildSqlTextList` (`src/prisma/prisma.sql.lib.ts`) or a literal `NULL::type`.
-- `update()` returns `null` when nothing matched; throw an error with context where a row was expected
+- `updateFirst()` returns `null` when nothing matched; throw an error with context where a row was expected
   (`requireRow` in `src/common/utils/required-row.utils.ts`).
 - Detect a unique violation with `isUniqueViolation(error)` from `@neuma/db`.
 - `PrismaModule` is `@Global()` so all modules can inject `PrismaService` without re-importing.

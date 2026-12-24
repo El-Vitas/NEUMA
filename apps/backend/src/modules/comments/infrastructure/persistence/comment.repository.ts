@@ -117,7 +117,7 @@ export class CommentRepository implements CommentRepositoryContract {
   async editComment(edit: CommentEdit): Promise<CommentRecord> {
     return this.prisma.transaction(async (transaction) => {
       const updated = requireRow(
-        await transaction.orm.public.Comment.where({ id: edit.comment.id }).update({
+        await transaction.orm.public.Comment.where({ id: edit.comment.id }).updateFirst({
           body: storedJsonSchema.parse(edit.body),
           editedAt: new Date(),
         }),
@@ -140,7 +140,7 @@ export class CommentRepository implements CommentRepositoryContract {
   async deleteComment({ comment, discussion }: StoredComment): Promise<DeletionOutcome> {
     return this.prisma.transaction(async (transaction) => {
       const { Comment, Discussion, Notification } = transaction.orm.public;
-      await Comment.where({ id: comment.id }).update({ body: [], deletedAt: new Date() });
+      await Comment.where({ id: comment.id }).updateFirst({ body: [], deletedAt: new Date() });
       await Notification.where({ commentId: comment.id }).deleteAndCount();
       const remaining = await Comment.select('id')
         .where({ discussionId: discussion.id })
@@ -155,7 +155,7 @@ export class CommentRepository implements CommentRepositoryContract {
   async setResolved(discussion: DiscussionRecord, resolvedById: string | null): Promise<DiscussionWithComments> {
     return this.prisma.transaction(async (transaction) => {
       const updated = requireRow(
-        await transaction.orm.public.Discussion.where({ id: discussion.id }).update({
+        await transaction.orm.public.Discussion.where({ id: discussion.id }).updateFirst({
           resolvedAt: resolvedById === null ? null : new Date(),
           resolvedById,
         }),
@@ -228,7 +228,7 @@ export class CommentRepository implements CommentRepositoryContract {
   ): Promise<DiscussionRow> {
     if (!isAnchored) return discussion;
     return requireRow(
-      await transaction.orm.public.Discussion.where({ id: discussion.id }).update({ anchorMarkId: discussion.id }),
+      await transaction.orm.public.Discussion.where({ id: discussion.id }).updateFirst({ anchorMarkId: discussion.id }),
       `Discussion ${discussion.id}`,
     );
   }
