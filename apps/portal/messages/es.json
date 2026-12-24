@@ -320,6 +320,16 @@
       "actions": "Acciones"
     }
   },
+  "agentGuidesPicker": {
+    "add": "Agregar guía",
+    "count": "{count} de {max} elegidas",
+    "remove": "Quitar {title}",
+    "searchPlaceholder": "Buscar por nombre o resumen",
+    "results": "Guías que puedes agregar",
+    "noMatches": "Ninguna guía coincide con lo que escribiste.",
+    "allChosen": "Ya elegiste todas las guías.",
+    "full": "Llegaste al máximo de {max}. Quita una para agregar otra."
+  },
   "users": {
     "title": "Usuarios",
     "subtitle": "Administra los usuarios del sistema.",
@@ -665,7 +675,7 @@
       "count": "{count}/{max} caracteres",
       "mark": "Usar como guía",
       "unmark": "Dejar de usar como guía",
-      "attachLabel": "Guías disponibles",
+      "attachLabel": "Guías elegidas",
       "empty": "Todavía no hay páginas marcadas como guía.",
       "scopeLabel": "Aplicar a",
       "scopePage": "Solo esta página",

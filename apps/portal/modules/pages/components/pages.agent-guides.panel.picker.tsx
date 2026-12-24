@@ -4,7 +4,7 @@ import { AGENT_RULES_PAGE_SCOPE_VALUES, AGENT_RULES_SCOPE, type AgentRulesPageSc
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { AgentGuidesChecklist } from '@/shared/components/agents/agent-guides.checklist';
+import { AgentGuidesPicker } from '@/shared/components/agents/agent-guides.picker';
 import { Button } from '@/shared/components/ui/button';
 import { callAction, isActionSuccess } from '@/shared/lib/action-result';
 import type { AgentGuideOption } from '@/shared/types/agent-guides.types';
@@ -47,7 +47,7 @@ export const PagesAgentGuidesPanelPicker = ({ initialGuideIds, initialScope, opt
     <fieldset className="space-y-2" disabled={isPending}>
       <legend className="text-sm font-medium">{t('attachLabel')}</legend>
       {options.length === 0 && <p className="text-muted-foreground text-sm">{t('empty')}</p>}
-      <AgentGuidesChecklist guideIds={guideIds} onToggle={toggle} options={options} />
+      <AgentGuidesPicker guideIds={guideIds} onToggle={toggle} options={options} />
       <label className="block text-sm font-medium" htmlFor={scopeId}>
         {t('scopeLabel')}
       </label>

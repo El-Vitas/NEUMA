@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'bun:test';
+import { AGENT_GUIDE_ATTACHMENT_MAX } from '@neuma/shared';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { useState } from 'react';
+import { AgentGuidesPicker } from '@/shared/components/agents/agent-guides.picker';
+import en from '../../../../../messages/en.json';
+
+const buildGuides = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `guide-${index + 1}`,
+    summary: `Summary ${index + 1}`,
+    title: `Guide ${index + 1}`,
+  }));
+
+const GUIDES = buildGuides(AGENT_GUIDE_ATTACHMENT_MAX + 2);
+
+const Host = ({ initialIds }: { readonly initialIds: readonly string[] }) => {
+  const [guideIds, setGuideIds] = useState(initialIds);
+  return (
+    <NextIntlClientProvider locale="en" messages={en}>
+      <AgentGuidesPicker
+        guideIds={guideIds}
+        onToggle={(guideId, isChosen) =>
+          setGuideIds((current) => (isChosen ? [...current, guideId] : current.filter((id) => id !== guideId)))
+        }
+        options={GUIDES}
+      />
+    </NextIntlClientProvider>
+  );
+};
+
+const addButton = () => screen.getByRole('button', { name: 'Add a guide' });
+const listChosen = () => screen.queryAllByRole('listitem').map((item) => item.querySelector('p')?.textContent);
+
+describe('AgentGuidesPicker', () => {
+  it('shows only the chosen guides until one is being added', () => {
+    render(<Host initialIds={['guide-2']} />);
+
+    expect(listChosen()).toEqual(['Guide 2']);
+    expect(screen.queryByText('Guide 1')).toBeNull();
+    expect(screen.getByText('1 of 8 chosen')).toBeTruthy();
+  });
+
+  it('finds a guide by its summary and adds it, never offering a chosen one', async () => {
+    render(<Host initialIds={['guide-2']} />);
+    fireEvent.click(addButton());
+
+    const search = await screen.findByRole('combobox');
+    expect(screen.queryByRole('option', { name: /Guide 2/ })).toBeNull();
+    fireEvent.change(search, { target: { value: 'summary 5' } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('option', { name: /Guide 5/ }));
+
+    await waitFor(() => expect(screen.getByText('2 of 8 chosen')).toBeTruthy());
+    expect(screen.queryByRole('option', { name: /Guide 5/ })).toBeNull();
+  });
+
+  it('removes a guide and keeps the focus on the count', () => {
+    render(<Host initialIds={['guide-1', 'guide-2']} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Guide 1' }));
+
+    expect(listChosen()).toEqual(['Guide 2']);
+    expect(document.activeElement).toBe(screen.getByText('1 of 8 chosen'));
+  });
+
+  it('says why nothing else can be added at the limit, until one is removed', () => {
+    render(<Host initialIds={buildGuides(AGENT_GUIDE_ATTACHMENT_MAX).map((guide) => guide.id)} />);
+
+    expect(addButton().hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText('You reached the limit of 8. Remove one to add another.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Guide 1' }));
+
+    expect(addButton().hasAttribute('disabled')).toBe(false);
+  });
+});
