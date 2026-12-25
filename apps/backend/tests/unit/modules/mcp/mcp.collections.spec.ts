@@ -495,6 +495,12 @@ const connect = async (
       send: notUsedHere,
       write: notUsedHere,
     },
+    reviewInbox: {
+      listPending: notUsedHere,
+      readHistory: notUsedHere,
+      readNoticesEnabled: notUsedHere,
+      setNoticesEnabled: notUsedHere,
+    },
     reviews: { decide: notUsedHere, read: notUsedHere, setApprovers: notUsedHere },
     spaceContext: { read: notUsedHere, save: notUsedHere },
     discussions: {

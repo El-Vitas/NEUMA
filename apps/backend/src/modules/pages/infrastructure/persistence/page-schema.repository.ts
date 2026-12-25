@@ -33,7 +33,7 @@ import type { NeumaModels } from '../../../../prisma/types/prisma.types';
 import { TAB_RENAME_PREFIX } from '../../constants/page-view.constants';
 import { SCHEMA_CHANGED_MEANWHILE, SCHEMA_OPTION_ALREADY_MOVED } from '../../constants/pages.constants';
 import { readPageValues } from '../../domain/page.block.domain';
-import { PageAccessDeniedError } from '../../domain/page.error';
+import { PageAccessDeniedError, PageUnderReviewError } from '../../domain/page.error';
 import { buildValueRewriteOperations, diffPageValues } from '../../domain/page.operation.domain';
 import { keepFilesTheViewerMayName } from '../../domain/page-schema.domain';
 import type { PageSchemaSideEffects, RollupDependent } from '../../domain/page-schema.domain.types';
@@ -499,6 +499,8 @@ export class PageSchemaRepository implements PageSchemaRepositoryContract {
     const operations = rows.flatMap((row) => {
       const stored = readPageValues(row.properties);
       if (stored === null || !propertyValueMentions(stored[propertyKey], change.optionId)) return [];
+      // Its values only change by proposal, so the option stays until its approvers let them go.
+      if (row.reviewProtectedAt !== null) throw new PageUnderReviewError();
       const rewritten = rewritePropertyValues(stored, propertyKey, change.optionId, change.replacementId);
       return buildValueRewriteOperations(row.id, diffPageValues(stored, rewritten));
     });

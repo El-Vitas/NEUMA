@@ -59,7 +59,7 @@ describe('Deleting a row for good cleans what pointed at it (Integration)', () =
     prisma = testApp.get(PrismaService);
     const email = `purge-admin-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Purge Admin', password: PASSWORD });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     const space = await request(testApp.getServer())
       .post('/api/v1/spaces')

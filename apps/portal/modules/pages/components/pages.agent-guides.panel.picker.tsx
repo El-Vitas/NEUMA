@@ -30,11 +30,9 @@ export const PagesAgentGuidesPanelPicker = ({ initialGuideIds, initialScope, opt
   };
 
   const save = (): void => {
+    const offered = guideIds.filter((guideId) => options.some((option) => option.id === guideId));
     startTransition(async () => {
-      const offered = guideIds.filter((guideId) => options.some((option) => option.id === guideId));
-      const result = await callAction(() =>
-        setPageAgentGuidesAction({ guideIds: [...offered], pageId, scope, spaceId }),
-      );
+      const result = await callAction(() => setPageAgentGuidesAction({ guideIds: offered, pageId, scope, spaceId }));
       if (!isActionSuccess(result)) {
         toast.error(t('error'));
         return;

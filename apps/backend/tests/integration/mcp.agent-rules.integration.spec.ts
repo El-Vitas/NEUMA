@@ -77,7 +77,7 @@ describe('Page agent rules (Integration)', () => {
     baseUrl = await listenForMcp(testApp);
     const email = `agent-rules-owner-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: 'Ana Pérez', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role: 'ADMIN' });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const session = await loginUser(testApp, email, PASSWORD);
     owner = { token: session.accessToken };
     spaceId = await createSpace('Documentos');
@@ -198,7 +198,7 @@ describe('Page agent rules (Integration)', () => {
   it('lets editors set the rules of a page, and administrators clear them', async () => {
     const workerEmail = `agent-rules-worker-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Luis Soto', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
 
     await setRules(childId, worker.accessToken, { agentRules: 'Local rule.', agentRulesScope: 'section' }).expect(200);
@@ -220,7 +220,7 @@ describe('Page agent rules (Integration)', () => {
   it('refuses an editor who tries to set agent rules through a client transaction', async () => {
     const workerEmail = `agent-rules-writer-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Marta Rivas', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
     const pageId = await createPage('Reglas por transacción');
     const attempts = [
@@ -268,7 +268,7 @@ describe('Page agent rules (Integration)', () => {
   it('keeps page rules when an editor replaces the page properties through a client transaction', async () => {
     const workerEmail = `agent-rules-replacer-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Inés Rojas', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
     const pageId = await createPage('Reemplazo de propiedades');
     await setRules(pageId, owner.token, {
@@ -324,7 +324,7 @@ describe('Page agent rules (Integration)', () => {
   it('does not let an editor delete a page with rules through a client transaction', async () => {
     const workerEmail = `agent-rules-deleter-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Rosa Díaz', password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
     const pageId = await createPage('Reglas que no se borran por transacción');
     await setRules(pageId, owner.token, {

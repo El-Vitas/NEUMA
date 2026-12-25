@@ -1,17 +1,41 @@
 import { Injectable } from '@nestjs/common';
-import { BLOCK_TYPE, PAGE_REVIEW_DECISION, type UserRole } from '@neuma/shared';
+import type { NeumaTransaction } from '@neuma/db';
+import {
+  BLOCK_TYPE,
+  NOTIFICATION_KIND,
+  PAGE_REVIEW_DECISION,
+  type PageReviewEvent,
+  type UserRole,
+} from '@neuma/shared';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { PAGE_APPROVER_UNDECIDED } from '../../constants/page.review.constants';
+import {
+  PAGE_APPROVER_UNDECIDED,
+  PAGE_EXPIRY_NOTICE_BATCH,
+  PAGE_REVIEW_HISTORY_MAX,
+} from '../../constants/page.review.constants';
 import type { PageReviewSubject, PageRevisionBlock, StoredPageApprover } from '../../domain/page.review.domain.types';
+import { listNotices } from '../../domain/page.review.notice.domain';
+import type { PageReviewTrail, ReviewNotice } from '../../domain/page.review.notice.domain.types';
 import type { PageApproverList, PageDecisionRecord, PageVerificationAsk } from '../../types/page.review.types';
+import { PageReviewNoticeWriter } from './page.review.notice.writer';
 
 @Injectable()
 export class PageReviewRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notices: PageReviewNoticeWriter,
+  ) {}
 
   async readSubject(pageId: string, workspaceId: string): Promise<null | PageReviewSubject> {
     const { Block, Space } = this.prisma.models;
-    const page = await Block.select('id', 'spaceId', 'createdById', 'verifiedAt', 'verificationExpiresAt')
+    const page = await Block.select(
+      'id',
+      'spaceId',
+      'createdById',
+      'reviewProtectedAt',
+      'verifiedAt',
+      'verificationExpiresAt',
+    )
       .where({ id: pageId, type: BLOCK_TYPE.page })
       .first();
     if (page === null) return null;
@@ -20,6 +44,7 @@ export class PageReviewRepository {
     return {
       createdById: page.createdById,
       id: page.id,
+      reviewProtectedAt: page.reviewProtectedAt,
       spaceOwnerId: space.ownerId,
       verificationExpiresAt: page.verificationExpiresAt,
       verifiedAt: page.verifiedAt,
@@ -94,12 +119,17 @@ export class PageReviewRepository {
   }
 
   /** Keeps the decisions of those who stay, unless the page is being asked about again. */
-  async saveApprovers(pageId: string, { approverIds, ask, isAskedAgain }: PageApproverList): Promise<void> {
+  async saveApprovers(
+    pageId: string,
+    { approverIds, ask, isAskedAgain }: PageApproverList,
+    trail: PageReviewTrail,
+  ): Promise<void> {
     await this.prisma.transaction(async (transaction) => {
+      await this.leaveTrail(trail, transaction);
       const { PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
       const current = await PageReviewer.select('userId', 'decision').where({ pageId }).all();
       for (const row of current.filter((entry) => !approverIds.includes(entry.userId))) {
-        await PageReviewer.where({ pageId, userId: row.userId }).delete();
+        await PageReviewer.where({ pageId, userId: row.userId }).deleteFirst();
       }
       const known = new Set(current.map((row) => row.userId));
       for (const userId of approverIds.filter((id) => !known.has(id))) {
@@ -108,9 +138,9 @@ export class PageReviewRepository {
       for (const row of current) {
         if (!approverIds.includes(row.userId)) continue;
         if (!isAskedAgain && row.decision !== PAGE_REVIEW_DECISION.rejected) continue;
-        await PageReviewer.where({ pageId, userId: row.userId }).update(PAGE_APPROVER_UNDECIDED);
+        await PageReviewer.where({ pageId, userId: row.userId }).updateFirst(PAGE_APPROVER_UNDECIDED);
       }
-      await PageVerificationRequest.where({ pageId }).delete();
+      await PageVerificationRequest.where({ pageId }).deleteAll();
       if (approverIds.length > 0) await PageVerificationRequest.create({ ...ask, pageId });
     });
   }
@@ -118,25 +148,98 @@ export class PageReviewRepository {
   async recordDecision(
     pageId: string,
     { acceptedRevision, decision, tokenId, userId }: PageDecisionRecord,
+    notices: readonly ReviewNotice[],
   ): Promise<void> {
-    await this.prisma.models.PageReviewer.where({ pageId, userId }).update({
-      acceptedRevision,
-      decidedAt: new Date(),
-      decidedByTokenId: tokenId,
-      decision,
+    await this.prisma.transaction(async (transaction) => {
+      await this.prisma.modelsFor(transaction).PageReviewer.where({ pageId, userId }).updateFirst({
+        acceptedRevision,
+        decidedAt: new Date(),
+        decidedByTokenId: tokenId,
+        decision,
+      });
+      await this.notices.tell(notices, transaction);
     });
   }
 
-  async clearApprovers(pageId: string): Promise<void> {
+  async clearApprovers(pageId: string, trail: PageReviewTrail): Promise<void> {
     await this.prisma.transaction(async (transaction) => {
+      await this.leaveTrail(trail, transaction);
       const { Block, PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
       await PageReviewer.where({ pageId }).deleteAll();
       await PageVerificationRequest.where({ pageId }).deleteAll();
-      await Block.where({ id: pageId }).update({ reviewProtectedAt: null });
+      await Block.where({ id: pageId }).updateFirst({ reviewProtectedAt: null });
     });
   }
 
   async setProtection(pageId: string, isProtected: boolean): Promise<void> {
-    await this.prisma.models.Block.where({ id: pageId }).update({ reviewProtectedAt: isProtected ? new Date() : null });
+    await this.prisma.models.Block.where({ id: pageId }).updateFirst({
+      reviewProtectedAt: isProtected ? new Date() : null,
+    });
+  }
+
+  /** Newest first, with the names of who acted and of the approvers the page was left with. */
+  async readEvents(pageId: string): Promise<readonly PageReviewEvent[]> {
+    const { PageReviewEvent: events, User } = this.prisma.models;
+    const rows = await events
+      .where({ pageId })
+      .include('actor', (actor) => actor.select('name'))
+      .orderBy([(event) => event.createdAt.desc(), (event) => event.id.desc()])
+      .limit(PAGE_REVIEW_HISTORY_MAX)
+      .all();
+    const approverIds = [...new Set(rows.flatMap((row) => row.approverIds))];
+    const approvers =
+      approverIds.length === 0
+        ? []
+        : await User.select('id', 'name')
+            .where((user) => user.id.in(approverIds))
+            .all();
+    const names = new Map(approvers.map((user) => [user.id, user.name]));
+    return rows.map((row) => ({
+      actorName: row.actor?.name ?? '',
+      approverNames: row.approverIds.map((id) => names.get(id) ?? ''),
+      createdAt: row.createdAt.toISOString(),
+      id: row.id,
+      isByAgent: row.tokenId !== null,
+      kind: row.kind,
+    }));
+  }
+
+  /** Pages whose seal ran out and whose approvers have not been told yet. */
+  async listUnnoticedExpiries(now: Date): Promise<readonly string[]> {
+    const rows = await this.prisma.models.Block.select('id')
+      .where((block) => block.verificationExpiresAt.lt(now))
+      .where((block) => block.verificationRequests.some((ask) => ask.expiryNoticedAt.isNull()))
+      .limit(PAGE_EXPIRY_NOTICE_BATCH)
+      .all();
+    return rows.map((row) => row.id);
+  }
+
+  /** Claims the page first, so of two runs at once only one tells. */
+  async noticeExpiry(pageId: string, now: Date): Promise<void> {
+    await this.prisma.transaction(async (transaction) => {
+      const { PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
+      const claimed = await PageVerificationRequest.where({ pageId })
+        .where((ask) => ask.expiryNoticedAt.isNull())
+        .updateFirst({ expiryNoticedAt: now });
+      if (claimed === null) return;
+      const approvers = await PageReviewer.select('userId').where({ pageId }).all();
+      await this.notices.tell(
+        listNotices([...approvers.map((approver) => approver.userId), claimed.requestedById], {
+          actorId: claimed.requestedById,
+          blockId: pageId,
+          kind: NOTIFICATION_KIND.verificationExpired,
+        }),
+        transaction,
+      );
+    });
+  }
+
+  private async leaveTrail({ event, notices }: PageReviewTrail, transaction: NeumaTransaction): Promise<void> {
+    if (event !== null) {
+      await this.prisma
+        .modelsFor(transaction)
+        .PageReviewEvent.create({ ...event, approverIds: [...event.approverIds] });
+    }
+    await this.notices.tell(notices, transaction);
   }
 }

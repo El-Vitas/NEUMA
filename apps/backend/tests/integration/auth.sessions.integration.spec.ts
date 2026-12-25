@@ -46,7 +46,7 @@ describe('Rotating and revoking sessions (Integration)', () => {
 
   /** Moves the use into the past so the request is a real reuse, not a double-send inside the grace window. */
   const ageUse = async (refreshToken: string): Promise<void> => {
-    await prisma.models.RefreshSession.where({ id: readTokenId(refreshToken) }).update({
+    await prisma.models.RefreshSession.where({ id: readTokenId(refreshToken) }).updateFirst({
       usedAt: new Date(Date.now() - MINUTE_MS),
     });
   };
@@ -120,7 +120,7 @@ describe('Rotating and revoking sessions (Integration)', () => {
 
   it('refuses a refresh token whose row has expired', async () => {
     const { session } = await newAccount('expired');
-    await prisma.models.RefreshSession.where({ id: readTokenId(session.refreshToken) }).update({
+    await prisma.models.RefreshSession.where({ id: readTokenId(session.refreshToken) }).updateFirst({
       expiresAt: new Date(Date.now() - MINUTE_MS),
     });
 
@@ -130,7 +130,7 @@ describe('Rotating and revoking sessions (Integration)', () => {
   it('deletes expired rows and keeps the rest', async () => {
     const { session } = await newAccount('purge');
     const expiredId = readTokenId(session.refreshToken);
-    await prisma.models.RefreshSession.where({ id: expiredId }).update({
+    await prisma.models.RefreshSession.where({ id: expiredId }).updateFirst({
       expiresAt: new Date(Date.now() - MINUTE_MS),
     });
     const live = await loginUser(testApp, session.user.email, password);

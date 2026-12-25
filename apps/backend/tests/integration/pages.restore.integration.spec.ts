@@ -37,7 +37,7 @@ const plainContent = (text: string): PageContent => ({
 
 const promoteToAdmin = async (testApp: TestApp, email: string): Promise<void> => {
   const prisma = testApp.get(PrismaService);
-  await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+  await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
 };
 
 const createSpace = async (testApp: TestApp, token: string, name: string, slug: string): Promise<string> => {
@@ -304,7 +304,7 @@ describe('Restoring a trashed page (Integration)', () => {
     const workerEmail = `restore-worker-${timestamp}@test.com`;
     const password = 'plainPassword123';
     await createAccount(testApp, { email: workerEmail, name: 'Restore Worker', password });
-    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).update({ role: 'WORKER' });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const workerToken = (await loginUser(testApp, workerEmail, password)).accessToken;
     const page = await createPage(testApp, adminToken, spaceId, 'Solo admin la borra');
     await trashPage(testApp, adminToken, spaceId, page.id);

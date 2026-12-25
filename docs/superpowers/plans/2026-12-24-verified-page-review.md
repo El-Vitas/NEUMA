@@ -151,9 +151,12 @@ Decisiones tomadas al leer el código:
 
 Avance al 24/12:
 
-- **Etapas 1 a 5 hechas, sin commit.** Probadas por MCP y en pantalla, en una copia desechable de la app, con uno y dos aprobadores, lector y agentes.
-- **Etapa 6 sin empezar:** avisos, historial de propuestas, aviso de vencimiento, páginas pendientes, y registro y aviso cuando se quita un aprobador.
-- Falta integrar `origin/develop` (Prisma ORM 8.0.1) antes de crear la migración de la etapa 6.
+- **Etapas 1 a 5 hechas**, con commit en `feat/agent-guides`. Probadas por MCP y en pantalla, en una copia desechable
+  de la app, con uno y dos aprobadores, lector y agentes. `origin/develop` (Prisma ORM 8.0.1) ya está integrado.
+- **Etapa 6 hecha, sin commit:** avisos que se pueden apagar, lista de pendientes con lo atrasado marcado (campana y
+  herramienta `list_reviews`), registro de cambios de aprobadores con aviso y advertencia antes de quitarlos, aviso de
+  vencimiento y nombre de la propuesta en el historial de versiones.
+- El aviso de vencimiento está probado solo con pruebas automáticas.
 - Falta que Jonathan revise antes de marcar el diseño.
 
 ## Fuera de este plan

@@ -8,9 +8,13 @@ Users scan, they don't read. Match layout to the pattern:
 - **Spotted** — eyes lock onto differentiated elements: numbers, bold terms, links. **Do:** bold key terms, use numerals.
 
 ## Button placement & hierarchy
-Placement is convention-driven and depends on the container — don't apply one rule everywhere:
-- **Dialogs / alerts / wizards (horizontal):** primary/confirming action on the **right/last**, cancel immediately to its left (Material 3 & Apple HIG). Deviating from the platform's OK/Cancel order measurably slows users (NN/g). Legacy Windows put OK on the left — match the dominant platform, but web/mobile default is right.
-- **Forms:** primary button **left-aligned, directly under the last field** — not far-right. This minimizes the distance the eye/cursor travels from the last input to the submit (Fitts). A form is a top-to-bottom flow, not a dialog.
+**One rule for every container: the decision goes at the bottom right**, where a path that starts at the top left ends.
+
+- **Dialogs, alerts, wizards, sheets, drawers, card and page footers, sticky action bars:** primary/confirming action **right/last**, cancel immediately to its left (Material 3 & Apple HIG; the Z-pattern terminus). Deviating from the platform's OK/Cancel order measurably slows users (NN/g). Legacy Windows put OK on the left — web and mobile default is right.
+- **Plain vertical forms, too.** A column of fields with the submit beneath it also ends bottom-right, aligned with the **right edge of the fields**, not of the screen, which keeps the cursor travel short (Fitts).
+- **This is a chosen convention, not the only defensible one.** Wroblewski's eye-tracking work favors a submit aligned with the fields' left edge in a plain form. One position everywhere is preferred here because it is predictable, so do not move the button left on the strength of that study.
+- **The only exception is a deliberately different layout:** full-width buttons, side by side or stacked, as in a login or on mobile. A missing footer is not an exception.
+- **Back in a wizard** is navigation, not a decision: left end of the row, with Continue at the right.
 - **Stacked (vertical) buttons:** the confirming action goes **on top** (reverses the horizontal order); on mobile, full-width in the thumb zone.
 - **Destructive actions:** separate spatially from benign ones (deliberate Fitts friction), style red, never make them the Enter-key default, and confirm irreversible ones — consider making Cancel the default.
 - **Hierarchy — one primary only:**

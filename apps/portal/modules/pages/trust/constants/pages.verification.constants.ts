@@ -1,4 +1,4 @@
-import type { PageReviewDecision, PageVerificationStatus } from '@neuma/shared';
+import type { PageReviewDecision, PageReviewEventKind, PageVerificationStatus } from '@neuma/shared';
 import { BadgeCheck, CircleAlert, ShieldQuestion } from 'lucide-react';
 
 export const PAGE_VERIFICATION_STATUS_ICON: Record<PageVerificationStatus, typeof BadgeCheck> = {
@@ -11,6 +11,12 @@ export const PAGE_VERIFICATION_STATUS_TEXT_CLASS: Record<PageVerificationStatus,
   EXPIRED: 'text-warning',
   UNVERIFIED: 'text-muted-foreground',
   VERIFIED: 'text-success',
+};
+
+export const PAGE_REVIEW_EVENT_LABEL_KEY: Record<PageReviewEventKind, string> = {
+  APPROVERS_CHANGED: 'eventChanged',
+  APPROVERS_REMOVED: 'eventRemoved',
+  VERIFICATION_REMOVED: 'eventSealRemoved',
 };
 
 export const PAGE_REVIEW_DECISION_LABEL_KEY: Record<PageReviewDecision, string> = {

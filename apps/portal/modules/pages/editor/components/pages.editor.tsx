@@ -20,7 +20,7 @@ import { PagesCover } from '../../appearance/components/pages.cover';
 import { PagesHeader } from '../../appearance/components/pages.header';
 import { usePagesAppearance } from '../../appearance/hooks/use.pages.appearance';
 import { usePagesCover } from '../../appearance/hooks/use.pages.cover';
-import { getPageAppearanceLayoutStyleClasses } from '../../appearance/lib/pages.appearance.lib';
+import { canDecoratePage, getPageAppearanceLayoutStyleClasses } from '../../appearance/lib/pages.appearance.lib';
 import type { PageIcon } from '../../appearance/types/pages.icon.types';
 import {
   buildPageAssetInsertOptionsFromAttachment,
@@ -346,6 +346,7 @@ export const PagesEditor = forwardRef(
                   </>
                 }
                 appearance={appearance}
+                canDecorate={canDecoratePage(canEdit, isLocked)}
                 canEdit={canWrite}
                 content={page.content}
                 cover={cover}
@@ -374,11 +375,11 @@ export const PagesEditor = forwardRef(
                 proposalsControl={
                   <PagesProposalDialog
                     canEdit={canEdit}
-                    content={page.content}
                     isAvailable={canSeeProposals}
                     isLocked={isLocked}
                     lifecycle={page.lifecycle}
                     pageId={page.id}
+                    readContent={() => contentRef.current}
                     spaceId={spaceId}
                     title={title}
                   />

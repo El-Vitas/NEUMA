@@ -1,5 +1,4 @@
-export type { ResultType } from '@prisma/orm-postgres/components/runtime';
-export type { Scalars, Shape } from '@prisma/orm-postgres/family-contract/types';
+export type { ResultType, Scalars, Shape } from '@prisma/orm-postgres/components/runtime';
 export { and, not, or } from '@prisma/orm-postgres/orm-client';
 export { createNeumaDatabase } from './client.js';
 export * from './constants/database-enums.constants.js';

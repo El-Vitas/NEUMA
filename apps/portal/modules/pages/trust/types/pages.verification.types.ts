@@ -1,4 +1,4 @@
-import type { PageReview } from '@neuma/shared';
+import type { PageReview, PageReviewEvent } from '@neuma/shared';
 import type { PageAuthor } from '../../types/pages.types';
 
 export interface UsePageReviewInput {
@@ -8,6 +8,8 @@ export interface UsePageReviewInput {
 }
 
 export interface PageReviewState {
+  /** Empty for whoever may neither write the page nor approve it. */
+  readonly history: readonly PageReviewEvent[];
   readonly review: PageReview;
   readonly verification: PageVerificationChange;
 }

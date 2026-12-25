@@ -6,6 +6,7 @@ const versionNumberSchema = z.number().int().positive();
 export const pageVersionSummarySchema = z.object({
   author: pageAuthorSchema.nullable(),
   createdAt: z.coerce.date(),
+  proposalLabel: z.string().nullable(),
   title: z.string(),
   version: versionNumberSchema,
 });

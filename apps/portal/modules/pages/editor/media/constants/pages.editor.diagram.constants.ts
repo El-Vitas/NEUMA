@@ -1,4 +1,4 @@
-import { DIAGRAM_MENDED_STYLE_CLASS } from '@/shared/constants/diagram.constants';
+import { DIAGRAM_INK_STYLE_CLASS } from '@/shared/constants/diagram.constants';
 
 export const PAGE_EDITOR_DIAGRAM_STALE_STYLE_CLASS = 'opacity-40';
 
@@ -13,7 +13,7 @@ export const PAGE_EDITOR_DIAGRAM_DRAWING_STYLE_CLASS = [
   '[&_svg]:h-auto [&_svg]:shrink-0',
   // Print has no scrolling, so a wide drawing is fitted to the sheet instead of cut.
   'print:overflow-visible print:[&_svg]:max-w-full!',
-  DIAGRAM_MENDED_STYLE_CLASS,
+  DIAGRAM_INK_STYLE_CLASS,
 ].join(' ');
 
 export const PAGE_EDITOR_DIAGRAM_ZOOM_LEVEL_STYLE_CLASS = 'min-w-12 px-1 text-xs tabular-nums';

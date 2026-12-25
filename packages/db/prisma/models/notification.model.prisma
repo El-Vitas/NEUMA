@@ -10,6 +10,8 @@ model Notification {
   discussionId String?
   commentId    String?
   actorId      String
+  /// What the notice says when it is not about a comment or a text: a proposal's name or an approver's answer.
+  note         String?
   readAt       TimestamptzJsDate?
   createdAt    TimestamptzJsDate         @default(now())
   recipient    User                      @relation(fields: [recipientId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Notification_recipientId_fkey", index: false)

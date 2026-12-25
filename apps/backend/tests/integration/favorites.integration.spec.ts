@@ -103,10 +103,10 @@ describe('Favorites (Integration)', () => {
     const pageId = await createPage('Favorite Then Trashed');
     await addFavorite(reader.token, pageId).expect(HTTP_CREATED);
 
-    await prisma.models.Block.where({ id: pageId }).update({ lifecycle: 'TRASHED' });
+    await prisma.models.Block.where({ id: pageId }).updateFirst({ lifecycle: 'TRASHED' });
     expect((await listFavorites(reader.token)).map((favorite) => favorite.pageId)).not.toContain(pageId);
 
-    await prisma.models.Block.where({ id: pageId }).update({ lifecycle: 'ACTIVE' });
+    await prisma.models.Block.where({ id: pageId }).updateFirst({ lifecycle: 'ACTIVE' });
     expect((await listFavorites(reader.token)).map((favorite) => favorite.pageId)).toContain(pageId);
   });
 
@@ -116,7 +116,7 @@ describe('Favorites (Integration)', () => {
     await addFavorite(reader.token, pageId).expect(HTTP_CREATED);
     await addFavorite(reader.token, nestedPageId).expect(HTTP_CREATED);
 
-    await prisma.models.Block.where({ id: pageId }).update({ permissions: onlyUserPermissions(admin.id) });
+    await prisma.models.Block.where({ id: pageId }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
     const favoritedIds = (await listFavorites(reader.token)).map((favorite) => favorite.pageId);
     expect(favoritedIds).not.toContain(pageId);

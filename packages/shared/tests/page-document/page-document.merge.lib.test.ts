@@ -121,4 +121,56 @@ describe('mergePageProposal', () => {
 
     expect(mergePageProposal(before, proposed, before)).toEqual({ conflicts: [], content: proposed });
   });
+
+  it('keeps a block someone moved into a container the proposal removes', () => {
+    const quote = (...content: unknown[]) => ({ attrs: { id: 'q' }, content, type: 'blockquote' });
+    const before = page(quote(A), B);
+    const current = page(quote(A, B));
+
+    expect(mergePageProposal(before, page(B), current)).toEqual({ conflicts: ['q'], content: current });
+  });
+});
+
+describe('lists, which have no id of their own', () => {
+  const bare = (...items: unknown[]) => ({ content: items, type: 'bullet_list' });
+  const X = item('x', 'first');
+  const Y = item('y', 'second');
+  const Z = item('z', 'third');
+  const before = page(A, bare(X, Y));
+
+  it('stay when the proposal does not touch them', () => {
+    expect(mergePageProposal(before, before, before)).toEqual({ conflicts: [], content: before });
+    expect(redoPageProposal(before, before, before)).toEqual(before);
+  });
+
+  it('take the changes, additions and removals of their items', () => {
+    const proposed = page(A, bare(item('y', 'SECOND'), Z));
+
+    expect(mergePageProposal(before, proposed, before)).toEqual({ conflicts: [], content: proposed });
+    const changes = diffPageDocument(before, proposed).map(({ blockId, kind }) => `${kind} ${blockId}`);
+    expect(changes).toEqual(['changed y-p', 'added z', 'removed x']);
+  });
+
+  it('keep what someone else added to them', () => {
+    const current = page(A, bare(X, Y, Z));
+
+    expect(mergePageProposal(before, page(paragraph('a', 'ONE'), bare(X, Y)), current)).toEqual({
+      conflicts: [],
+      content: page(paragraph('a', 'ONE'), bare(X, Y, Z)),
+    });
+  });
+
+  it('go away with all their items, and split in two around a new block', () => {
+    expect(mergePageProposal(before, page(A), before).content).toEqual(page(A));
+    const split = page(A, bare(X), B, bare(Y));
+
+    expect(mergePageProposal(before, split, before)).toEqual({ conflicts: [], content: split });
+  });
+
+  it('are the same list whether or not one side gave it an id', () => {
+    const stamped = page(A, list('l', X, Y));
+
+    expect(mergePageProposal(before, stamped, before).content.content).toHaveLength(2);
+    expect(diffPageDocument(before, page(A, bare(X, Y)))).toEqual([]);
+  });
 });

@@ -30,24 +30,20 @@ Apply these rules consistently.
 ### ✅ Use `unknown` for truly unknown values
 
 ```typescript
-function parse(input: unknown): User {
-  if (isUser(input)) return input;
-  throw new Error('Invalid input');
-}
+const parseUser = (input: unknown): Result<User, InvalidUserError> =>
+  isUser(input) ? Result.ok(input) : Result.fail(new InvalidUserError());
 ```
 
 ### ✅ Use generics for flexibility
 
 ```typescript
-function first<T>(items: T[]): T | undefined {
-  return items[0];
-}
+const first = <T>(items: readonly T[]): T | undefined => items[0];
 ```
 
 ### ❌ Forbidden
 
 ```typescript
-function parse(input: any): any {}
+const parse = (input: any): any => {};
 ```
 
 ---
@@ -132,14 +128,11 @@ Inline nested structures reduce reusability and clarity.
 When working with `unknown`, validate using type predicates.
 
 ```typescript
-function isUser(value: unknown): value is User {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    'name' in value
-  );
-}
+const isUser = (value: unknown): value is User =>
+  typeof value === 'object' &&
+  value !== null &&
+  'id' in value &&
+  'name' in value;
 ```
 
 Type guards must:
@@ -197,9 +190,7 @@ Benefits:
 ### ✅ Constrained Generic
 
 ```typescript
-function getId<T extends { id: string }>(entity: T): string {
-  return entity.id;
-}
+const getId = <T extends { id: string }>(entity: T): string => entity.id;
 ```
 
 ---

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import {
   diffPageDocument,
   givePageBlocksTheirIds,
+  NOTIFICATION_KIND,
   PAGE_PROPOSAL_DECISION,
   PAGE_PROPOSAL_STATUS,
   type PageProposal,
@@ -28,6 +29,8 @@ import {
   listRequiredApprovers,
 } from './domain/page.proposal.domain';
 import type { PageReviewViewer } from './domain/page.review.domain.types';
+import { listNotices } from './domain/page.review.notice.domain';
+import type { ReviewNotice } from './domain/page.review.notice.domain.types';
 import { PageBlockWriter } from './infrastructure/persistence/page.block.writer';
 import { PageProposalRepository } from './infrastructure/persistence/page.proposal.repository';
 import { PageVersionRepository } from './infrastructure/persistence/page.version.repository';
@@ -38,6 +41,7 @@ import type {
   OpenedProposal,
   PageProposalFailure,
   ProposalAnswerInput,
+  ProposalAnswerOutcome,
   ProposalDraft,
   ProposalEdit,
   ProposalPageText,
@@ -52,6 +56,13 @@ const isApprover = (scope: ProposalScope, userId: string): boolean =>
 /** A draft is its author's alone; once sent, those who can write the page or approve it see it too. */
 const canSee = ({ authorId, status }: StoredProposal, scope: ProposalScope, userId: string): boolean =>
   authorId === userId || (status !== PAGE_PROPOSAL_STATUS.draft && (scope.canWrite || isApprover(scope, userId)));
+
+const describeOutcome = (decision: ProposalAnswerInput['decision']): ProposalAnswerOutcome => {
+  if (decision === PAGE_PROPOSAL_DECISION.approved) return {};
+  const isRejection = decision === PAGE_PROPOSAL_DECISION.rejected;
+  const status = isRejection ? PAGE_PROPOSAL_STATUS.rejected : PAGE_PROPOSAL_STATUS.changesRequested;
+  return { closedAt: isRejection ? new Date() : null, status };
+};
 
 const toSummary = (proposal: StoredProposal): PageProposalSummary => ({
   authorId: proposal.authorId,
@@ -101,7 +112,7 @@ export class PageProposalService {
     viewer: PageReviewViewer,
   ): Promise<Result<PageProposal, PageProposalFailure>> {
     const scope = await this.scopes.read(pageId, viewer);
-    if (scope === null || !scope.canWrite) return Result.fail(new PageAccessDeniedError());
+    if (!scope?.canWrite) return Result.fail(new PageAccessDeniedError());
     if (scope.isLocked) return Result.fail(new PageLockedError());
     const draftId = await this.proposals.findDraftId(pageId, viewer.userId);
     if (draftId !== null) return this.revise(pageId, draftId, draft, viewer);
@@ -124,7 +135,8 @@ export class PageProposalService {
     const { proposal, scope } = opened.getValue();
     const edit = await this.writeOver(pageId, scope, proposal, draft, viewer);
     if (edit.isFail()) return Result.fail(edit.getError());
-    const isSaved = await this.proposals.update(proposalId, proposal.revision, edit.getValue());
+    const notices = await this.listAskedAgain(proposal, viewer);
+    const isSaved = await this.proposals.update(proposalId, proposal.revision, edit.getValue(), notices);
     return isSaved ? this.read(pageId, proposalId, viewer) : Result.fail(new PageReviewOutdatedError());
   }
 
@@ -135,13 +147,23 @@ export class PageProposalService {
   ): Promise<Result<PageProposal, PageProposalFailure>> {
     const opened = await this.openOwn(pageId, proposalId, viewer);
     if (opened.isFail()) return Result.fail(opened.getError());
-    const { proposal } = opened.getValue();
+    const { proposal, scope } = opened.getValue();
     if (!canSendProposal(proposal.status)) return Result.fail(new PageProposalStateError('It has already been sent'));
+    const notices = listNotices(
+      listRequiredApprovers(scope.approvers, proposal.authorId).map(({ userId }) => userId),
+      {
+        actorId: viewer.userId,
+        blockId: pageId,
+        kind: NOTIFICATION_KIND.proposalSent,
+        note: proposal.label,
+      },
+    );
     await this.proposals.move(
       proposalId,
       proposal.revision,
       { from: [proposal.status], to: PAGE_PROPOSAL_STATUS.open },
       { sentAt: new Date() },
+      notices,
     );
     return this.read(pageId, proposalId, viewer);
   }
@@ -178,9 +200,15 @@ export class PageProposalService {
     if (input.revision !== proposal.revision) return Result.fail(new PageReviewOutdatedError());
     const isApproval = input.decision === PAGE_PROPOSAL_DECISION.approved;
     if (!isApproval && input.comment.trim() === '') return Result.fail(new PageProposalCommentRequiredError());
-    await this.proposals.addAnswer(proposalId, input, { tokenId: viewer.tokenId ?? null, userId: viewer.userId });
-    if (!isApproval) await this.moveOnRefusal(proposal, input);
-    return this.read(pageId, proposalId, viewer);
+    const notices = listNotices([proposal.authorId], {
+      actorId: viewer.userId,
+      blockId: pageId,
+      kind: NOTIFICATION_KIND.proposalAnswered,
+      note: input.comment.trim() === '' ? proposal.label : input.comment.trim(),
+    });
+    const by = { tokenId: viewer.tokenId ?? null, userId: viewer.userId };
+    const isStored = await this.proposals.addAnswer(proposalId, input, by, describeOutcome(input.decision), notices);
+    return isStored ? this.read(pageId, proposalId, viewer) : Result.fail(new PageReviewOutdatedError());
   }
 
   async remark(
@@ -208,21 +236,36 @@ export class PageProposalService {
     const opened = await this.openOwn(pageId, proposalId, viewer);
     if (opened.isFail()) return Result.fail(opened.getError());
     const { proposal, scope } = opened.getValue();
-    const isSaved = await this.proposals.update(proposalId, proposal.revision, {
+    const rewritten = {
       base: scope.current,
       label: proposal.label,
       proposed: redoProposalOn(proposal.base, proposal.proposed, scope.current),
       reason: proposal.reason,
       trashes: proposal.trashes,
-    });
+    };
+    const notices = await this.listAskedAgain(proposal, viewer);
+    const isSaved = await this.proposals.update(proposalId, proposal.revision, rewritten, notices);
     return isSaved ? this.read(pageId, proposalId, viewer) : Result.fail(new PageReviewOutdatedError());
   }
 
   /**
-   * Puts an approved proposal on the page. The state moves first, so of two people applying it only one writes; a
-   * write that fails puts it back.
+   * Puts an approved proposal on the page. One page takes one proposal at a time: the next one reads the page with
+   * the earlier one already on it, instead of writing over it.
    */
   async apply(
+    pageId: string,
+    proposalId: string,
+    revision: number,
+    viewer: PageReviewViewer,
+  ): Promise<Result<PageProposal, PageProposalFailure>> {
+    const applied = await this.proposals.holdingPage(pageId, () =>
+      this.applyHeld(pageId, proposalId, revision, viewer),
+    );
+    return applied === null ? Result.fail(new PageReviewOutdatedError()) : applied.value;
+  }
+
+  /** The state moves first, so of two people applying it only one writes; a write that fails puts it back. */
+  private async applyHeld(
     pageId: string,
     proposalId: string,
     revision: number,
@@ -325,16 +368,17 @@ export class PageProposalService {
     return Result.ok(givePageBlocksTheirIds(checked.getValue(), randomUUID));
   }
 
-  private async moveOnRefusal(proposal: StoredProposal, { decision }: ProposalAnswerInput): Promise<void> {
-    const isRejection = decision === PAGE_PROPOSAL_DECISION.rejected;
-    await this.proposals.move(
-      proposal.id,
-      proposal.revision,
-      {
-        from: [PAGE_PROPOSAL_STATUS.open, PAGE_PROPOSAL_STATUS.changesRequested],
-        to: isRejection ? PAGE_PROPOSAL_STATUS.rejected : PAGE_PROPOSAL_STATUS.changesRequested,
-      },
-      { closedAt: isRejection ? new Date() : null },
+  /** Changing a proposal somebody already answered asks them again, so they are told. */
+  private async listAskedAgain(
+    { authorId, id, label, pageId, revision, status }: StoredProposal,
+    viewer: PageReviewViewer,
+  ): Promise<readonly ReviewNotice[]> {
+    if (status !== PAGE_PROPOSAL_STATUS.open) return [];
+    const answers = await this.proposals.readAnswers(id);
+    const answered = answers.filter((answer) => answer.proposalRevision === revision).map(({ userId }) => userId);
+    return listNotices(
+      answered.filter((userId) => userId !== authorId),
+      { actorId: viewer.userId, blockId: pageId, kind: NOTIFICATION_KIND.proposalSent, note: label },
     );
   }
 

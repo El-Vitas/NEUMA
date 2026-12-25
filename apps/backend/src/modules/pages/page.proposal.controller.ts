@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import type { Result } from '@neuma/shared';
 import { User } from '../../common/infrastructure/decorators/user.decorator';
+import { BlockWriteThrottlerGuard } from '../../common/infrastructure/guards/block-write-throttler.guard';
 import { JwtAuthGuard } from '../../common/infrastructure/guards/jwt.auth.guard';
 import { WorkspaceContextService } from '../../common/infrastructure/persistence/workspace-context.service';
 import type { TokenPayload } from '../../common/types/auth.types';
@@ -20,7 +21,7 @@ const unwrap = <Value>(result: Result<Value, PageProposalFailure>): Value => {
 };
 
 @Controller('pages/:pageId/proposals')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, BlockWriteThrottlerGuard)
 export class PageProposalController {
   constructor(
     private readonly proposalService: PageProposalService,

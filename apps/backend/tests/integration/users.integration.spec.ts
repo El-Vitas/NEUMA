@@ -33,7 +33,7 @@ describe('Users Module (Integration)', () => {
     clientToken = clientSession.accessToken;
 
     const prisma = testApp.get(PrismaService);
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
     const adminSession = await loginUser(testApp, adminEmail, password);
     adminToken = adminSession.accessToken;
   });

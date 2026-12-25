@@ -14,6 +14,7 @@ import { pageSummarySchema } from '../../../schemas/pages.schemas';
 import {
   pageApprovalSchema,
   pageApproversSchema,
+  pageReviewHistorySchema,
   pageReviewReadSchema,
   pageReviewSchema,
 } from '../../schemas/pages.review.schemas';
@@ -23,8 +24,16 @@ import type { PageReviewState } from '../../types/pages.verification.types';
 const readState = async (spaceId: string, pageId: string, review: unknown): Promise<PageReviewState> => {
   const accessToken = await requireAccessTokenCookie();
   const page = pageSummarySchema.parse(await apiRequest<unknown>(PAGE_API_ROUTES.item(spaceId, pageId), accessToken));
+  const parsed = pageReviewSchema.parse(review);
+  // The backend keeps the record for these two, and refuses anybody else.
+  const history =
+    parsed.canManage || parsed.canDecide
+      ? pageReviewHistorySchema.parse(await apiRequest<unknown>(PAGE_API_ROUTES.reviewHistory(pageId), accessToken))
+          .events
+      : [];
   return {
-    review: pageReviewSchema.parse(review),
+    history,
+    review: parsed,
     verification: {
       verificationExpiresAt: page.verificationExpiresAt ?? null,
       verifiedAt: page.verifiedAt ?? null,

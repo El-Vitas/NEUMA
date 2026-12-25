@@ -69,6 +69,7 @@ export const PAGE_API_ROUTES = {
   review: (pageId: string) => `/api/v1/pages/${pageId}/review`,
   reviewApprovers: (pageId: string) => `/api/v1/pages/${pageId}/review/approvers`,
   reviewDecision: (pageId: string) => `/api/v1/pages/${pageId}/review/decision`,
+  reviewHistory: (pageId: string) => `/api/v1/pages/${pageId}/review/history`,
   proposals: (pageId: string) => `/api/v1/pages/${pageId}/proposals`,
   proposal: (pageId: string, proposalId: string) => `/api/v1/pages/${pageId}/proposals/${proposalId}`,
   assigned: '/api/v1/pages/assigned',

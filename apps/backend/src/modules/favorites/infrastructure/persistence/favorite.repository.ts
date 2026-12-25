@@ -69,8 +69,8 @@ export class FavoriteRepository implements FavoriteRepositoryContract {
       const swapTarget = favorites.at(swapIndex);
       if (current === undefined || swapTarget === undefined) return false;
 
-      await transaction.orm.public.PageFavorite.where({ id: current.id }).update({ order: swapTarget.order });
-      await transaction.orm.public.PageFavorite.where({ id: swapTarget.id }).update({ order: current.order });
+      await transaction.orm.public.PageFavorite.where({ id: current.id }).updateFirst({ order: swapTarget.order });
+      await transaction.orm.public.PageFavorite.where({ id: swapTarget.id }).updateFirst({ order: current.order });
       return true;
     });
   }

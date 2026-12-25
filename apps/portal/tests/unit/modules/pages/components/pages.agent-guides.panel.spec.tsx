@@ -46,6 +46,20 @@ describe('PagesAgentGuidePanel', () => {
 });
 
 describe('PagesAgentGuidesPanel', () => {
+  it('offers nothing to save while the guides are not known, so none is removed by accident', async () => {
+    listGuides.mockImplementationOnce(async () => ({ serverError: 'Unavailable' }) as never);
+    open(
+      <PagesAgentGuidesPanel canManage initialGuideIds={['guide-1']} pageId="page-1" spaceId="space-1" />,
+      'Apply guides',
+    );
+
+    await waitFor(() => expect(listGuides).toHaveBeenCalled());
+
+    expect(screen.queryByRole('button', { name: 'Save guides' })).toBeNull();
+    expect(screen.queryByText(en.pages.agentGuides.empty)).toBeNull();
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(en.pages.agentGuides.error));
+  });
+
   it('attaches the chosen guides, never offering the page itself nor the guide summary', async () => {
     open(<PagesAgentGuidesPanel canManage pageId="page-1" spaceId="space-1" />, 'Apply guides');
 

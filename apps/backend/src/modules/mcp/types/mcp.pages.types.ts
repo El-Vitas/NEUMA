@@ -61,11 +61,6 @@ export interface McpArchitectureMember {
   readonly parent: string | null;
 }
 
-export interface McpDiagramMainThread {
-  readonly listen: (type: 'message', listener: (event: MessageEvent<McpDiagramCheckRequest>) => void) => void;
-  readonly reply: (message: unknown) => void;
-}
-
 export interface McpDiagramCheckRequest {
   readonly id: number;
   readonly source: string;

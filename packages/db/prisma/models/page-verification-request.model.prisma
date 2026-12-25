@@ -2,12 +2,14 @@
 
 /// Who asked for a page to be vouched for, and until when. It lives as long as the page has approvers.
 model PageVerificationRequest {
-  pageId        String             @id(map: "PageVerificationRequest_pkey")
-  requestedById String
-  expiresAt     TimestamptzJsDate?
-  createdAt     TimestamptzJsDate  @default(now())
-  page          Block              @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageVerificationRequest_pageId_fkey", index: false)
-  requestedBy   User               @relation(fields: [requestedById], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageVerificationRequest_requestedById_fkey", index: "PageVerificationRequest_requestedById_idx")
+  pageId          String             @id(map: "PageVerificationRequest_pkey")
+  requestedById   String
+  expiresAt       TimestamptzJsDate?
+  /// When the approvers were told that the seal ran out, so they are told once.
+  expiryNoticedAt TimestamptzJsDate?
+  createdAt       TimestamptzJsDate  @default(now())
+  page            Block              @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageVerificationRequest_pageId_fkey", index: false)
+  requestedBy     User               @relation(fields: [requestedById], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageVerificationRequest_requestedById_fkey", index: "PageVerificationRequest_requestedById_idx")
 
   @@index([requestedById], map: "PageVerificationRequest_requestedById_idx")
 }

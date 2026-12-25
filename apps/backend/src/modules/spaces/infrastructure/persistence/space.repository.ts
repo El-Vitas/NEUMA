@@ -82,7 +82,7 @@ export class SpaceRepository implements SpaceRepositoryContract {
     if (reordered === null) return null;
     await this.prisma.transaction(async (transaction) => {
       for (const [position, space] of reordered.entries()) {
-        const updated = await transaction.orm.public.Space.where({ id: space.id }).update({ order: position });
+        const updated = await transaction.orm.public.Space.where({ id: space.id }).updateFirst({ order: position });
         if (updated === null) throw new Error(`The space ${space.id} to reorder no longer exists`);
       }
     });
@@ -115,7 +115,7 @@ export class SpaceRepository implements SpaceRepositoryContract {
     if (changeableId === null) return null;
     const space = await this.prisma.models.Space.select(...SPACE_SUMMARY_FIELDS)
       .where({ id: changeableId })
-      .update({ name });
+      .updateFirst({ name });
     if (space === null) throw new Error(`The space ${changeableId} to rename no longer exists`);
     return { ...space, icon: parseStoredPageIcon(space.icon) };
   }
@@ -131,7 +131,7 @@ export class SpaceRepository implements SpaceRepositoryContract {
     if (changeableId === null) return null;
     const space = await this.prisma.models.Space.select(...SPACE_SUMMARY_FIELDS)
       .where({ id: changeableId })
-      .update({ description });
+      .updateFirst({ description });
     if (space === null) throw new Error(`The space ${changeableId} to describe no longer exists`);
     return { ...space, icon: parseStoredPageIcon(space.icon) };
   }
@@ -171,7 +171,7 @@ export class SpaceRepository implements SpaceRepositoryContract {
       'visibility',
     )
       .where({ id: changeableId })
-      .update({ icon: toPageIconInput(icon) });
+      .updateFirst({ icon: toPageIconInput(icon) });
     if (space === null) throw new Error(`The space ${changeableId} to change the icon of no longer exists`);
     return { ...space, icon };
   }

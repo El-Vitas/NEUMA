@@ -18,6 +18,7 @@ TLC is downloaded to `~/.cache/neuma-formal` on first use; Lean comes from `~/.e
 | Model | Kind | What it says | Code it mirrors |
 |---|---|---|---|
 | `restore-vs-live-save` | TLA+ | Restoring a version never erases what it replaced, even if the live save runs in the middle | `PageBlockWriter.restore`, `PageVersionRepository.record` |
+| `concurrent-proposal-apply` | TLA+ | Applying two proposals of one page at once never writes one of them away | `PageProposalService.apply`, `PageProposalRepository.holdingPage` |
 | `block-permissions` | Lean | A client never edits; the nearest block that declares permissions decides; blocks that declare nothing change nothing | `resolveBlockRole` in `packages/shared/src/block/block.permissions.lib.ts` |
 
 ## The Lean model and the code

@@ -341,6 +341,8 @@ export interface PageVersionSnapshot {
 export interface PageVersionSummary {
   readonly author: null | { readonly id: string; readonly name: string };
   readonly createdAt: Date;
+  /** The name of the proposal whose application left this version. */
+  readonly proposalLabel: null | string;
   readonly title: string;
   readonly version: number;
 }

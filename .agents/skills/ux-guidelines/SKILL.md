@@ -1,6 +1,6 @@
 ---
 name: ux-guidelines
-description: Apply evidence-based UI/UX best practices when building, modifying, or reviewing any user interface — button placement and hierarchy, touch-target sizing, WCAG 2.2 contrast and keyboard/ARIA accessibility, form layout and validation, typography and spacing, tables, charts and dashboards (colorblind-safe palettes), responsive/mobile ergonomics, navigation, loading/empty/error states, toasts, UI copy, i18n/RTL, auth/security UX, and dark-pattern avoidance. Use it whenever you create or change a form, modal, table, chart, page, button, or interactive component, and whenever you audit existing UI — even if the user never says "UX", "usability", or "accessibility" (e.g. "is this contrast ok", "where should this button go", "make it mobile-friendly", "review this component", "add a delete confirmation", "build a login form"). Supplies objective, research-backed rules (Laws of UX, Nielsen, WCAG 2.2, Material 3, Apple HIG, NIST) for the mechanics of usability and accessibility, not visual style.
+description: Apply evidence-based UI/UX best practices when building, modifying, or reviewing any user interface — button placement and hierarchy, touch-target sizing, WCAG 2.2 contrast and keyboard/ARIA accessibility, form layout and validation, typography and spacing, tables, charts and dashboards (colorblind-safe palettes), responsive/mobile ergonomics, navigation, loading/empty/error states, toasts, UI copy, i18n/RTL, auth/security UX, drag-and-drop alternatives, and dark-pattern avoidance. Use it whenever you create or change a form, modal, table, chart, page, button, or interactive component, and whenever you audit existing UI — even if the user never says "UX", "usability", or "accessibility" (e.g. "is this contrast ok", "where should this button go", "make it mobile-friendly", "review this component", "build a login form"). Supplies objective, research-backed rules (Laws of UX, Nielsen, WCAG 2.2, Material 3, Apple HIG, NIST) for the mechanics of usability and accessibility, not visual style.
 ---
 
 # UI/UX Guidelines
@@ -19,10 +19,12 @@ Don't recite theory at the user. Apply the rules silently in the code you write;
 ## Core Rules (apply by default)
 
 ### Actions & buttons
-- **Primary action placement depends on the container:**
-  - **Dialogs / alerts / wizards** → primary on the **right** (Material & Apple convention; the Z-pattern terminal), cancel to its left and quieter.
-  - **Forms** → primary **left-aligned directly under the last field** (minimizes eye/cursor travel — Fitts). Don't push a form's submit to the far right.
-  - **Narrow / mobile** → stack vertically, primary **on top** or full-width pinned to the bottom (thumb zone).
+- **The decision goes at the bottom right.** People read from top left to bottom right, so the action that saves, submits or confirms sits where the reading path ends. This holds for every container: dialog, sheet, drawer, wizard, card, sticky bar, and also a plain form whose button just follows the last field.
+  - **Primary right/last, cancel immediately to its left** and quieter (Material 3 & Apple HIG). If there are two decisions, both go there together. A wizard's Back is not a decision: it stays at the left end of the row.
+  - **Align it to the right edge of its own container, not of the screen.** In a form with a narrow column, that is the right edge of the fields, so the button stays next to what it submits.
+  - **Narrow / mobile** → stack vertically, primary **on top** of the stack or full-width pinned to the bottom (thumb zone).
+- **The only exception is a deliberately different layout**, such as full-width buttons (common in a login), side by side or stacked. "There is no footer" is not an exception.
+- **Check the order and alignment of the buttons before delivering a screen.**
 - **One primary action per view.** Everything else is secondary, tertiary, or ghost. If two buttons look equally important, the user has to stop and think — that's a failure.
 - **Separate destructive actions.** Never place "Delete" flush against "Save" with equal weight. Add spacing (≥16px dead-space), a different color (destructive/red variant), and ideally a confirmation. Costly mis-clicks are a Fitts's Law failure.
 - **Touch targets ≥ 44×44px** (Apple HIG / WCAG 2.5.5). shadcn's default `size="icon"` and small buttons can fall short — check on mobile. Bigger + closer = faster and fewer errors (Fitts's Law).
@@ -56,6 +58,8 @@ Don't recite theory at the user. Apply the rules silently in the code you write;
 - **Keyboard operable + visible focus** on every interactive element. Don't remove `outline` without replacing it (`:focus-visible`).
 - **Icon-only buttons need an accessible name** (`aria-label` or an `sr-only` span), with the icon `aria-hidden`.
 - **Respect `prefers-reduced-motion`** — disable non-essential animation for users who set it.
+- **Anything you can drag must also work with a single click or tap** (WCAG 2.2 SC 2.5.7, AA). Reorderable lists, kanban boards, sliders, resize handles, map panning, file drop zones: add a menu item, arrow buttons, a click-on-track, a "move to…" action, or a file-picker fallback. Dragging may only be the sole method when it is genuinely essential (freehand drawing) or the browser owns it (scrollbars).
+- **Help stays in the same place on every page** (SC 3.2.6, A). If a contact link, chat widget, FAQ link or support phone number appears on several pages, it must keep the same position in the page order. It doesn't have to exist — but if it does, it can't move around.
 - Radix/shadcn handle focus-trap, roles, and keyboard nav for you — but you still owe accessible names, heading structure, route-change focus, and label/error wiring (see `references/keyboard-and-aria.md`).
 
 ### Typography & spacing
@@ -90,7 +94,7 @@ Read the one that matches the depth of the task. Each stands alone.
 
 - **`references/laws.md`** — Cognitive & perceptual laws (Fitts, Hick, Jakob, Miller, Doherty, Zeigarnik, serial position, Von Restorff, aesthetic-usability, Prägnanz, peak-end), Nielsen's 10 heuristics, and Gestalt principles — each with its concrete UI implication. Read to justify a layout decision or run a heuristic audit.
 - **`references/accessibility.md`** — WCAG 2.2 contrast ratios & touch targets, color-blindness-safe design, the 60-30-10 color rule, and full dark-mode rules (surfaces, elevation, desaturation, OLED, `prefers-color-scheme`). Read for color systems, theming, or a *visual* a11y audit.
-- **`references/keyboard-and-aria.md`** — Non-visual accessibility: POUR, semantic HTML before ARIA, keyboard operability & focus order, focus management in React SPAs (modals, route changes, live regions), ARIA name/role/value, form & image a11y, and exactly what Radix/shadcn give you vs. what you still owe. Read whenever you build interactive components, modals, or forms, or run an a11y audit.
+- **`references/keyboard-and-aria.md`** — Non-visual accessibility: POUR, semantic HTML before ARIA, keyboard operability & focus order, focus management in React SPAs (modals, route changes, live regions), ARIA name/role/value, form & image a11y, and exactly what Radix/shadcn give you vs. what you still owe. Also: cognitive accessibility (COGA) patterns, and which standard to target in 2026 — WCAG 2.2 AA vs the WCAG 3.0 draft, APCA, the EU EAA and EN 301 549, and the accessibility statement. Read whenever you build interactive components, modals, or forms, or run an a11y audit.
 - **`references/layout-and-forms.md`** — Reading patterns (F/Z/layer-cake), button placement & hierarchy in depth, form field alignment & validation, dropdown-vs-radio-vs-autocomplete thresholds, and mobile thumb-zone ergonomics. Read for any non-trivial form or mobile layout.
 - **`references/typography-and-spacing.md`** — Line length (45–75ch), line height, modular type scale, 16px minimums, the 8-point spacing grid, fluid `clamp()` type, and Tailwind mappings. Read when setting up type/spacing systems or when a layout feels visually off.
 - **`references/data-tables.md`** — Density, column alignment, sorting/filtering, pagination vs infinite scroll, bulk actions, sticky headers, responsive strategies, and table a11y (TanStack + shadcn). Read for any table or data grid (i.e. most admin dashboard work).
@@ -105,7 +109,7 @@ Read the one that matches the depth of the task. Each stands alone.
 
 When asked to review UX/accessibility, walk the interface against this and report findings grouped **Critical / Important / Minor**, each with: the element, the rule broken, and a concrete fix.
 
-- Is there exactly one clear primary action, placed conventionally?
+- Is there exactly one clear primary action, and is it at the **bottom right** of its form, dialog or panel (or full-width, if the layout is deliberately so)?
 - Are destructive actions separated and de-emphasized?
 - Are all touch targets ≥ 44px on mobile?
 - Are labels real (not placeholder-only)? Single column? Right control for option count?
@@ -113,4 +117,7 @@ When asked to review UX/accessibility, walk the interface against this and repor
 - Text contrast ≥ 4.5:1, UI ≥ 3:1? Is color ever the *only* signal? Focus states visible?
 - Does layout respect reading patterns (key info top-left/first, CTA at the visual terminus)?
 - On mobile, are primary actions in the thumb-safe zone (bottom/center)?
+- Can everything draggable also be operated with a single click/tap (2.5.7)?
+- Do help mechanisms sit in the same place on every page (3.2.6)?
+- Is the flow forgiving — data never re-entered, errors recoverable, timeouts warned, copy in plain language?
 - Any dark patterns? Is cancelling as easy as subscribing (symmetry test)?

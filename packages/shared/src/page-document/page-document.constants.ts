@@ -23,5 +23,11 @@ export const PAGE_DOCUMENT_BLOCK_HOLDERS: readonly string[] = [
   'toggle',
 ];
 
+/** In a tree of blocks, the key of the document itself. */
+export const PAGE_DOCUMENT_ROOT_KEY = '';
+
+/** Marks the key made up for a block that has no id of its own, such as a list. */
+export const PAGE_DOCUMENT_UNNAMED_KEY_PREFIX = '~';
+
 /** What remains when a page is emptied, as in the editor. */
 export const PAGE_DOCUMENT_EMPTY_PARAGRAPH = { content: [], type: 'paragraph' } as const;

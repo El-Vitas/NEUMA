@@ -18,11 +18,11 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'adfd20fb0cf707d1b8c86bc03450cd04190fba60bef1ec4aa4edced2a8c3c6e5'>;
+  StorageHashBase<'23c6c8b4369cce8f07d33dbee8667fe8807c719b5b23dc9866671ff5d64ac80d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'adef01e2731f26f0290ff3b0e6761839478b1b6f4c8cc8bc779aaa8063626576'>;
+  ExecutionHashBase<'ef401311a21325e527d2e1028ad3af560db19ea84cd6dad9eb86cec9164e12b4'>;
 export type ProfileHash =
-  ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
+  ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
 export type CodecTypes = PgTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -43,6 +43,10 @@ export type AggregateTypes = {
         readonly nullable: true;
       };
       readonly 'pg/interval@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
+      readonly 'pg/numeric-bignumber@1': {
+        readonly output: 'pg/numeric-bignumber@1';
+        readonly nullable: true;
+      };
       readonly 'pg/numeric@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/time-string@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
       readonly 'pg/time-temporal@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
@@ -58,6 +62,10 @@ export type AggregateTypes = {
       readonly 'pg/int8@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/int@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
+      readonly 'pg/numeric-bignumber@1': {
+        readonly output: 'pg/numeric@1';
+        readonly nullable: true;
+      };
       readonly 'pg/numeric@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/unboundedint@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'sql/int@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
@@ -97,6 +105,10 @@ export type AggregateTypes = {
       };
       readonly 'pg/interval@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
       readonly 'pg/money@1': { readonly output: 'pg/money@1'; readonly nullable: true };
+      readonly 'pg/numeric-bignumber@1': {
+        readonly output: 'pg/numeric-bignumber@1';
+        readonly nullable: true;
+      };
       readonly 'pg/numeric@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/oid@1': { readonly output: 'pg/oid@1'; readonly nullable: true };
       readonly 'pg/text-array@1': { readonly output: 'pg/text-array@1'; readonly nullable: true };
@@ -171,6 +183,10 @@ export type AggregateTypes = {
       };
       readonly 'pg/interval@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
       readonly 'pg/money@1': { readonly output: 'pg/money@1'; readonly nullable: true };
+      readonly 'pg/numeric-bignumber@1': {
+        readonly output: 'pg/numeric-bignumber@1';
+        readonly nullable: true;
+      };
       readonly 'pg/numeric@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/oid@1': { readonly output: 'pg/oid@1'; readonly nullable: true };
       readonly 'pg/text-array@1': { readonly output: 'pg/text-array@1'; readonly nullable: true };
@@ -237,6 +253,10 @@ export type AggregateTypes = {
       };
       readonly 'pg/interval@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
       readonly 'pg/money@1': { readonly output: 'pg/money@1'; readonly nullable: true };
+      readonly 'pg/numeric-bignumber@1': {
+        readonly output: 'pg/numeric-bignumber@1';
+        readonly nullable: true;
+      };
       readonly 'pg/numeric@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/time-string@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
       readonly 'pg/time-temporal@1': { readonly output: 'pg/interval@1'; readonly nullable: true };
@@ -293,8 +313,26 @@ type FieldTypeOverrides = {
       };
       readonly Notification: {
         readonly kind: {
-          readonly output: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
-          readonly input: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
+          readonly output:
+            | 'MENTION'
+            | 'REPLY'
+            | 'PAGE_CHANGE'
+            | 'PROPOSAL_SENT'
+            | 'PROPOSAL_ANSWERED'
+            | 'VERIFICATION_ASKED'
+            | 'VERIFICATION_REJECTED'
+            | 'VERIFICATION_EXPIRED'
+            | 'APPROVERS_CHANGED';
+          readonly input:
+            | 'MENTION'
+            | 'REPLY'
+            | 'PAGE_CHANGE'
+            | 'PROPOSAL_SENT'
+            | 'PROPOSAL_ANSWERED'
+            | 'VERIFICATION_ASKED'
+            | 'VERIFICATION_REJECTED'
+            | 'VERIFICATION_EXPIRED'
+            | 'APPROVERS_CHANGED';
         };
       };
       readonly PageProposal: {
@@ -307,6 +345,12 @@ type FieldTypeOverrides = {
         readonly decision: {
           readonly output: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
           readonly input: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+        };
+      };
+      readonly PageReviewEvent: {
+        readonly kind: {
+          readonly output: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
+          readonly input: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
         };
       };
       readonly PageReviewer: {
@@ -430,8 +474,26 @@ type ColumnTypeOverrides = {
     };
     readonly Notification: {
       readonly kind: {
-        readonly output: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
-        readonly input: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
+        readonly output:
+          | 'MENTION'
+          | 'REPLY'
+          | 'PAGE_CHANGE'
+          | 'PROPOSAL_SENT'
+          | 'PROPOSAL_ANSWERED'
+          | 'VERIFICATION_ASKED'
+          | 'VERIFICATION_REJECTED'
+          | 'VERIFICATION_EXPIRED'
+          | 'APPROVERS_CHANGED';
+        readonly input:
+          | 'MENTION'
+          | 'REPLY'
+          | 'PAGE_CHANGE'
+          | 'PROPOSAL_SENT'
+          | 'PROPOSAL_ANSWERED'
+          | 'VERIFICATION_ASKED'
+          | 'VERIFICATION_REJECTED'
+          | 'VERIFICATION_EXPIRED'
+          | 'APPROVERS_CHANGED';
       };
     };
     readonly PageProposal: {
@@ -444,6 +506,12 @@ type ColumnTypeOverrides = {
       readonly decision: {
         readonly output: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
         readonly input: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+      };
+    };
+    readonly PageReviewEvent: {
+      readonly kind: {
+        readonly output: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
+        readonly input: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
       };
     };
     readonly PageReviewer: {
@@ -631,6 +699,7 @@ export namespace Models {
     owner: public_User | null;
     parent: public_Block | null;
     proposals: public_PageProposal[];
+    reviewEvents: public_PageReviewEvent[];
     reviewers: public_PageReviewer[];
     schemaProperties: public_PageSchemaProperty[];
     schemaViews: public_PageSchemaView[];
@@ -651,6 +720,7 @@ export namespace Models {
       | 'owner'
       | 'parent'
       | 'proposals'
+      | 'reviewEvents'
       | 'reviewers'
       | 'schemaProperties'
       | 'schemaViews'
@@ -734,6 +804,7 @@ export namespace Models {
     discussionId: FieldOutputTypes['public']['Notification']['discussionId'];
     id: FieldOutputTypes['public']['Notification']['id'];
     kind: FieldOutputTypes['public']['Notification']['kind'];
+    note: FieldOutputTypes['public']['Notification']['note'];
     readAt: FieldOutputTypes['public']['Notification']['readAt'];
     recipientId: FieldOutputTypes['public']['Notification']['recipientId'];
     block: public_Block;
@@ -817,6 +888,18 @@ export namespace Models {
     workspaceId: FieldOutputTypes['public']['PagePurge']['workspaceId'];
     readonly [RelationKeys]?: never;
   };
+  export type public_PageReviewEvent = {
+    actorId: FieldOutputTypes['public']['PageReviewEvent']['actorId'];
+    approverIds: FieldOutputTypes['public']['PageReviewEvent']['approverIds'];
+    createdAt: FieldOutputTypes['public']['PageReviewEvent']['createdAt'];
+    id: FieldOutputTypes['public']['PageReviewEvent']['id'];
+    kind: FieldOutputTypes['public']['PageReviewEvent']['kind'];
+    pageId: FieldOutputTypes['public']['PageReviewEvent']['pageId'];
+    tokenId: FieldOutputTypes['public']['PageReviewEvent']['tokenId'];
+    actor: public_User;
+    page: public_Block;
+    readonly [RelationKeys]?: 'actor' | 'page';
+  };
   export type public_PageReviewer = {
     acceptedRevision: FieldOutputTypes['public']['PageReviewer']['acceptedRevision'];
     createdAt: FieldOutputTypes['public']['PageReviewer']['createdAt'];
@@ -862,6 +945,7 @@ export namespace Models {
   export type public_PageVerificationRequest = {
     createdAt: FieldOutputTypes['public']['PageVerificationRequest']['createdAt'];
     expiresAt: FieldOutputTypes['public']['PageVerificationRequest']['expiresAt'];
+    expiryNoticedAt: FieldOutputTypes['public']['PageVerificationRequest']['expiryNoticedAt'];
     pageId: FieldOutputTypes['public']['PageVerificationRequest']['pageId'];
     requestedById: FieldOutputTypes['public']['PageVerificationRequest']['requestedById'];
     page: public_Block;
@@ -940,6 +1024,7 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['User']['isActive'];
     name: FieldOutputTypes['public']['User']['name'];
     password: FieldOutputTypes['public']['User']['password'];
+    reviewNoticesOff: FieldOutputTypes['public']['User']['reviewNoticesOff'];
     role: FieldOutputTypes['public']['User']['role'];
     tokenVersion: FieldOutputTypes['public']['User']['tokenVersion'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
@@ -954,6 +1039,7 @@ export namespace Models {
     proposalReviews: public_PageProposalReview[];
     proposals: public_PageProposal[];
     refreshSessions: public_RefreshSession[];
+    reviewEvents: public_PageReviewEvent[];
     reviewing: public_PageReviewer[];
     spaceMemberships: public_SpaceMember[];
     verificationRequests: public_PageVerificationRequest[];
@@ -971,6 +1057,7 @@ export namespace Models {
       | 'proposalReviews'
       | 'proposals'
       | 'refreshSessions'
+      | 'reviewEvents'
       | 'reviewing'
       | 'spaceMemberships'
       | 'verificationRequests'
@@ -1019,6 +1106,7 @@ export declare const models: {
     PageProposalComment: Models.public_PageProposalComment;
     PageProposalReview: Models.public_PageProposalReview;
     PagePurge: Models.public_PagePurge;
+    PageReviewEvent: Models.public_PageReviewEvent;
     PageReviewer: Models.public_PageReviewer;
     PageSchemaProperty: Models.public_PageSchemaProperty;
     PageSchemaView: Models.public_PageSchemaView;
@@ -2230,6 +2318,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'NotificationKind' };
                   readonly many: false;
                 };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly readAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2872,6 +2966,103 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly PageReviewEvent: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly approverIds: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'ReviewEventKind' };
+                  readonly many: false;
+                };
+                readonly pageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tokenId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'PageReviewEvent_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageReviewEvent_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageReviewEvent_pageId_createdAt_idx';
+                  readonly columns: readonly ['pageId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageReviewEvent';
+                    readonly columns: readonly ['actorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageReviewEvent_actorId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageReviewEvent';
+                    readonly columns: readonly ['pageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Block';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageReviewEvent_pageId_fkey';
+                },
+              ];
+            };
             readonly PageReviewer: {
               columns: {
                 readonly acceptedRevision: {
@@ -3212,6 +3403,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expiryNoticedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: true;
@@ -3780,6 +3977,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly reviewNoticesOff: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly role: {
                   readonly dataType: 'pg/enum';
                   readonly codecId: 'pg/enum@1';
@@ -4015,7 +4222,17 @@ type ContractBase = Omit<
             };
             readonly NotificationKind: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['MENTION', 'REPLY', 'PAGE_CHANGE'];
+              readonly values: readonly [
+                'MENTION',
+                'REPLY',
+                'PAGE_CHANGE',
+                'PROPOSAL_SENT',
+                'PROPOSAL_ANSWERED',
+                'VERIFICATION_ASKED',
+                'VERIFICATION_REJECTED',
+                'VERIFICATION_EXPIRED',
+                'APPROVERS_CHANGED',
+              ];
             };
             readonly PageLifecycle: {
               readonly kind: 'valueSet';
@@ -4033,6 +4250,14 @@ type ContractBase = Omit<
                 'CHANGES_REQUESTED',
                 'REJECTED',
                 'APPLIED',
+              ];
+            };
+            readonly ReviewEventKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'APPROVERS_CHANGED',
+                'APPROVERS_REMOVED',
+                'VERIFICATION_REMOVED',
               ];
             };
             readonly ReviewerDecision: {
@@ -4107,6 +4332,10 @@ type ContractBase = Omit<
       readonly model: 'PageProposalReview';
     };
     readonly PagePurge: { readonly namespace: 'public' & NamespaceId; readonly model: 'PagePurge' };
+    readonly PageReviewEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageReviewEvent';
+    };
     readonly PageReviewer: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PageReviewer';
@@ -4717,6 +4946,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['pageId'];
                 };
               };
+              readonly reviewEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageReviewEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pageId'];
+                };
+              };
               readonly reviewers: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5294,6 +5534,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'NotificationKind' };
                 };
               };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly readAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -5364,6 +5608,7 @@ type ContractBase = Omit<
                 readonly discussionId: { readonly column: 'discussionId' };
                 readonly id: { readonly column: 'id' };
                 readonly kind: { readonly column: 'kind' };
+                readonly note: { readonly column: 'note' };
                 readonly readAt: { readonly column: 'readAt' };
                 readonly recipientId: { readonly column: 'recipientId' };
               };
@@ -5825,6 +6070,82 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PageReviewEvent: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly approverIds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ReviewEventKind' };
+                };
+              };
+              readonly pageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly page: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Block';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageReviewEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly approverIds: { readonly column: 'approverIds' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly pageId: { readonly column: 'pageId' };
+                readonly tokenId: { readonly column: 'tokenId' };
+              };
+            };
+          };
           readonly PageReviewer: {
             readonly fields: {
               readonly acceptedRevision: {
@@ -6092,6 +6413,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
+              readonly expiryNoticedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
               readonly pageId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -6130,6 +6458,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly expiryNoticedAt: { readonly column: 'expiryNoticedAt' };
                 readonly pageId: { readonly column: 'pageId' };
                 readonly requestedById: { readonly column: 'requestedById' };
               };
@@ -6567,6 +6896,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly reviewNoticesOff: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly role: {
                 readonly nullable: false;
                 readonly type: {
@@ -6709,6 +7042,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly reviewEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageReviewEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorId'];
+                };
+              };
               readonly reviewing: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -6775,6 +7119,7 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'isActive' };
                 readonly name: { readonly column: 'name' };
                 readonly password: { readonly column: 'password' };
+                readonly reviewNoticesOff: { readonly column: 'reviewNoticesOff' };
                 readonly role: { readonly column: 'role' };
                 readonly tokenVersion: { readonly column: 'tokenVersion' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -6940,6 +7285,8 @@ type ContractBase = Omit<
     | 'db.forNoKeyUpdate'
     | 'db.forShare'
     | 'db.forUpdate'
+    | 'db.fullJoin'
+    | 'db.indexNullsOrder'
     | 'db.insertOnConflictSkip'
     | 'db.insertOnConflictTarget'
     | 'db.insertOnConflictWithoutTarget'
@@ -6951,6 +7298,7 @@ type ContractBase = Omit<
     | 'db.lockSkipLocked'
     | 'db.outerReferencesInDerivedTables'
     | 'db.returning'
+    | 'db.rightJoin'
     | 'db.scalarList'
   )[];
   readonly extensions: {};
@@ -7092,6 +7440,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'PagePurge';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PageReviewEvent';
             readonly field: 'id';
             readonly namespace: 'public';
           };

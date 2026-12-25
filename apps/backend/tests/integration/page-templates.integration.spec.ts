@@ -95,8 +95,8 @@ describe('Templates of a collection (Integration)', () => {
     const workerEmail = `templates-worker-${stamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Templates Admin', password: PASSWORD });
     await createAccount(testApp, { email: workerEmail, name: 'Templates Worker', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
-    await prisma.models.User.where({ email: workerEmail }).update({ role: 'CLIENT' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: workerEmail }).updateFirst({ role: 'CLIENT' });
     const admin = await loginUser(testApp, adminEmail, PASSWORD);
     adminToken = admin.accessToken;
     adminId = admin.user.id;

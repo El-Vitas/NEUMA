@@ -204,6 +204,17 @@ export {
   PAGE_PROPOSAL_TEXT_MAX_LENGTH,
 } from './page-proposal/page-proposal.definitions.js';
 export type {
+  PageReviewEvent,
+  PageReviewEventKind,
+  ReviewPendingItem,
+  ReviewPendingKind,
+} from './page-proposal/page-review-trail.definitions.js';
+export {
+  PAGE_REVIEW_EVENT_KIND,
+  REVIEW_OVERDUE_DAYS,
+  REVIEW_PENDING_KIND,
+} from './page-proposal/page-review-trail.definitions.js';
+export type {
   PageBlockChange,
   PageBlockChangeKind,
   PageBlockPlace,

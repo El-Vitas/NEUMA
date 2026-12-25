@@ -28,8 +28,17 @@ export const settleApprover = (approver: StoredPageApprover, revision: string): 
 export const haveAllAccepted = (approvers: readonly PageApprover[]): boolean =>
   approvers.length > 0 && approvers.every((approver) => approver.decision === PAGE_REVIEW_DECISION.accepted);
 
-export const isPageProtectedByReview = (verifiedAt: Date | null, approverCount: number): boolean =>
-  verifiedAt !== null && approverCount >= PAGE_APPROVERS_TO_PROTECT;
+export const isPageProtectedByReview = (
+  { reviewProtectedAt }: Pick<PageReviewSubject, 'reviewProtectedAt'>,
+  approverCount: number,
+): boolean => reviewProtectedAt !== null && approverCount >= PAGE_APPROVERS_TO_PROTECT;
+
+/** A page becomes protected once enough approvers have all accepted it, and stays so while they are its approvers. */
+export const shouldProtectPage = (
+  { reviewProtectedAt }: Pick<PageReviewSubject, 'reviewProtectedAt'>,
+  approvers: readonly PageApprover[],
+): boolean =>
+  approvers.length >= PAGE_APPROVERS_TO_PROTECT && (reviewProtectedAt !== null || haveAllAccepted(approvers));
 
 export const resolvePageReviewStatus = (
   verifiedAt: Date | null,

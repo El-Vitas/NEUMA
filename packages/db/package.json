@@ -26,14 +26,14 @@
     "db:verify": "prisma db verify"
   },
   "dependencies": {
-    "@prisma/orm-postgres": "8.0.0-rc.28",
+    "@prisma/orm-postgres": "^8.0.1",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
     "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
-    "prisma": "8.0.0-rc.45",
+    "prisma": "^8.0.1",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "yjs": "^13.6.33"

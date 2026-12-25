@@ -221,6 +221,12 @@ const createDependencies = (resolvedPrincipal: McpPrincipal | null = principal):
     send: notUsedHere,
     write: notUsedHere,
   },
+  reviewInbox: {
+    listPending: () => Promise.reject(new Error('Not used in this test')),
+    readHistory: () => Promise.reject(new Error('Not used in this test')),
+    readNoticesEnabled: () => Promise.reject(new Error('Not used in this test')),
+    setNoticesEnabled: () => Promise.reject(new Error('Not used in this test')),
+  },
   reviews: {
     decide: notUsedHere,
     read: () =>
@@ -355,6 +361,7 @@ describe('MCP read contract', () => {
       'fetch',
       'list_spaces',
       'list_pages',
+      'list_reviews',
       'list_trash',
       'list_discussions',
       'get_collection',

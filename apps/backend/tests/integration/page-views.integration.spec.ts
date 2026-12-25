@@ -102,7 +102,7 @@ describe('Page Views (Integration)', () => {
   it('stops reporting a page once it becomes hidden to the reader of the summary', async () => {
     const pageId = await createPage('Hidden Later Page');
     await recordView(testApp, workerToken, pageId).expect(201);
-    await prisma.models.Block.where({ id: pageId }).update({ lifecycle: 'TRASHED' });
+    await prisma.models.Block.where({ id: pageId }).updateFirst({ lifecycle: 'TRASHED' });
 
     await getUsageSummary(testApp, adminToken, pageId).expect(403);
   });

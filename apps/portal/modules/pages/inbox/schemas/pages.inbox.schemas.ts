@@ -1,4 +1,4 @@
-import { NOTIFICATION_KIND_VALUES } from '@neuma/shared';
+import { NOTIFICATION_KIND_VALUES, REVIEW_PENDING_KIND } from '@neuma/shared';
 import { z } from 'zod';
 
 export const notificationViewSchema = z.object({
@@ -24,6 +24,23 @@ export const notificationPageViewSchema = z.object({
 });
 
 export const unreadCountSchema = z.object({ count: z.number().int().min(0) });
+
+export const reviewPendingSchema = z.object({
+  items: z.array(
+    z.object({
+      isOverdue: z.boolean(),
+      kind: z.enum(REVIEW_PENDING_KIND),
+      label: z.string(),
+      pageId: z.string(),
+      pageTitle: z.string(),
+      proposalId: z.string().nullable(),
+      since: z.string(),
+      spaceId: z.string(),
+    }),
+  ),
+});
+
+export const reviewNoticesSchema = z.object({ enabled: z.boolean() });
 
 export const inboxListSchema = z.object({ cursor: z.string().max(500).optional() });
 

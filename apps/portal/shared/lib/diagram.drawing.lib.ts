@@ -1,23 +1,33 @@
 import type { IconifyJSON } from '@iconify/types';
-import zenumlDiagram from '@mermaid-js/mermaid-zenuml';
+import { elkLayouts } from '@mermaid-js/layout-elk';
+import { handDrawn } from '@mermaid-js/plugin-hand-drawn';
+import { icons } from '@mermaid-js/plugin-icons';
+import { math } from '@mermaid-js/plugin-math';
 import mermaid from 'mermaid';
 import {
-  DIAGRAM_BRAND_ICONS_NAME,
+  DIAGRAM_DARK_NOTE_COLOURS,
   DIAGRAM_GROUND_TOKEN,
   DIAGRAM_ICONS_PATH,
-  DIAGRAM_MATERIAL_ICONS_NAME,
   DIAGRAM_NAME_PREFIX,
   DIAGRAM_SHARE_COLOURS,
+  DIAGRAM_SHARE_TEXT_COLOUR,
 } from '@/shared/constants/diagram.constants';
 import { DARK_THEME_CLASS, THEME_ROOT_ATTRIBUTE } from '@/shared/constants/theme.constants';
 import { describeDiagramFault } from '@/shared/lib/diagram.fault.lib';
-import { hideWhatIsHungOnTheRoot } from '@/shared/lib/diagram.root.lib';
-import { keepTheDiagramSourceToItself, keepTheDrawingToItself, mendTheDrawing } from '@/shared/lib/diagram.trust.lib';
+import {
+  addUnknownIcons,
+  drawMarkedIcons,
+  markIconsTheEngineFlattens,
+  readNamedIcons,
+} from '@/shared/lib/diagram.icon-marks.lib';
+import { keepTheDiagramSourceToItself, keepTheDrawingToItself } from '@/shared/lib/diagram.trust.lib';
 import type { Drawn } from '@/shared/types/diagram.types';
 
 let named = 0;
 let taught: Promise<void> | null = null;
 let inTurn: Promise<unknown> = Promise.resolve();
+const wholeBooks = new Map<string, IconifyJSON>();
+const markedBooks = new Map<string, IconifyJSON>();
 
 const isBookOfPictures = (answered: unknown): answered is IconifyJSON =>
   typeof answered === 'object' && answered !== null && 'prefix' in answered && 'icons' in answered;
@@ -30,31 +40,42 @@ const askForBookOfPictures = async (name: string): Promise<IconifyJSON> => {
   return said;
 };
 
-/**
- * Icon packs are served by us, so drawing a diagram never contacts a third-party server. The engine brings ELK itself:
- * registering it from its own package would draw the nodes with a second engine that knows none of these packs.
- */
-const teachTheEngine = async (): Promise<void> => {
-  mermaid.registerIconPacks([
-    { loader: () => askForBookOfPictures(DIAGRAM_BRAND_ICONS_NAME), name: DIAGRAM_BRAND_ICONS_NAME },
-    { loader: () => askForBookOfPictures(DIAGRAM_MATERIAL_ICONS_NAME), name: DIAGRAM_MATERIAL_ICONS_NAME },
-  ]);
-  await mermaid.registerExternalDiagrams([zenumlDiagram]);
+const bringMarkedBook = async (name: string): Promise<IconifyJSON> => {
+  const kept = markedBooks.get(name);
+  if (kept !== undefined) return kept;
+  const whole = await askForBookOfPictures(name);
+  const marked = markIconsTheEngineFlattens(whole);
+  wholeBooks.set(name, whole);
+  markedBooks.set(name, marked);
+  return marked;
 };
 
-/** A failed registration is forgotten so the next diagram retries instead of failing all session. */
+/** Icon packs are served by us and only when a diagram names one, so drawing never contacts a third-party server. */
+const bringTheIconsOf = async (source: string): Promise<void> => {
+  const books = await Promise.all(
+    [...readNamedIcons(source)].map(async ([name, wanted]) => ({
+      icons: addUnknownIcons(await bringMarkedBook(name), wanted),
+      name,
+    })),
+  );
+  if (books.length > 0) mermaid.registerIconPacks(books);
+};
+
+/**
+ * The engine draws icons, formulas, the hand-drawn look and ELK layouts only with these plugins. The HTML labels
+ * plugin stays out: it returns a drawing with holes that only a live page fills, so a download would lose its text.
+ * A failed registration is forgotten so the next diagram retries instead of failing all session.
+ */
 const teachTheEngineOnce = (): Promise<void> => {
-  taught ??= teachTheEngine().catch((reason: unknown) => {
+  taught ??= mermaid.registerPlugins([icons, math, handDrawn, elkLayouts]).catch((reason: unknown) => {
     taught = null;
     throw reason;
   });
   return taught;
 };
 
-const readGround = (): 'dark' | 'default' =>
-  document.querySelector(`[${THEME_ROOT_ATTRIBUTE}]`)?.classList.contains(DARK_THEME_CLASS) === true
-    ? 'dark'
-    : 'default';
+const isNight = (): boolean =>
+  document.querySelector(`[${THEME_ROOT_ATTRIBUTE}]`)?.classList.contains(DARK_THEME_CLASS) === true;
 
 const readToken = (worn: CSSStyleDeclaration, name: string, otherwise: string): string => {
   const said = worn.getPropertyValue(name).trim();
@@ -74,17 +95,28 @@ const readLook = (): { readonly edgeLabelBackground: string; readonly fontFamily
 const nameTheShareColours = (): Record<string, string> =>
   Object.fromEntries(DIAGRAM_SHARE_COLOURS.map((colour, index) => [`pie${String(index + 1)}`, colour]));
 
-/** Applied before each drawing. Labels are laid out as HTML so words are measured, not guessed. */
+const nameTheNightNoteColours = (): Record<string, string> => ({
+  noteBkgColor: DIAGRAM_DARK_NOTE_COLOURS.GROUND,
+  noteBorderColor: DIAGRAM_DARK_NOTE_COLOURS.BORDER,
+  noteTextColor: DIAGRAM_DARK_NOTE_COLOURS.TEXT,
+});
+
+/** Applied before each drawing, so a diagram follows the page from day to night. */
 const dressTheEngine = (): void => {
   const look = readLook();
+  const isDark = isNight();
   mermaid.initialize({
     fontFamily: look.fontFamily,
     securityLevel: 'strict',
     startOnLoad: false,
-    theme: readGround(),
-    themeVariables: { edgeLabelBackground: look.edgeLabelBackground, ...nameTheShareColours() },
+    theme: isDark ? 'dark' : 'default',
+    themeVariables: {
+      edgeLabelBackground: look.edgeLabelBackground,
+      pieSectionTextColor: DIAGRAM_SHARE_TEXT_COLOUR,
+      ...nameTheShareColours(),
+      ...(isDark ? nameTheNightNoteColours() : {}),
+    },
   });
-  hideWhatIsHungOnTheRoot();
 };
 
 /** The source is untrusted: links are disarmed, tags stripped and no external address survives. */
@@ -102,13 +134,12 @@ export const drawDiagram = async (source: string): Promise<Drawn> => {
 const drawInTurn = async (source: string): Promise<Drawn> => {
   try {
     await teachTheEngineOnce();
+    await bringTheIconsOf(source);
     dressTheEngine();
     named += 1;
-    const { svg } = await mermaid.render(
-      `${DIAGRAM_NAME_PREFIX}${String(named)}`,
-      keepTheDiagramSourceToItself(source),
-    );
-    return { fault: null, html: keepTheDrawingToItself(mendTheDrawing(svg)) };
+    const name = `${DIAGRAM_NAME_PREFIX}${String(named)}`;
+    const { svg } = await mermaid.render(name, keepTheDiagramSourceToItself(source));
+    return { fault: null, html: keepTheDrawingToItself(drawMarkedIcons(svg, name, wholeBooks)) };
   } catch (error) {
     return { fault: describeDiagramFault(error), html: null };
   }

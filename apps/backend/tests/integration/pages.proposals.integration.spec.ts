@@ -47,7 +47,7 @@ describe('Page proposals (Integration)', () => {
     const email = `${prefix}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: prefix, password: PASSWORD });
     const { User } = testApp.get(PrismaService).models;
-    await User.where({ email }).update({ role });
+    await User.where({ email }).updateFirst({ role });
     const user = await User.select('id').where({ email }).first();
     return { id: user?.id ?? '', token: (await loginUser(testApp, email, PASSWORD)).accessToken };
   };

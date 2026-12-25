@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { SpaceVisibility } from '@neuma/db';
+import { PageLifecycle, SpaceVisibility } from '@neuma/db';
 import { ACCESS_TOKEN_PERMISSIONS, type AccessTokenPermission } from '@neuma/shared';
 import request from 'supertest';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -33,7 +33,7 @@ describe('Page proposals through the MCP (Integration)', () => {
     const email = `${prefix}-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: prefix, password: PASSWORD });
     const { User } = testApp.get(PrismaService).models;
-    await User.where({ email }).update({ role });
+    await User.where({ email }).updateFirst({ role });
     person.id = (await User.select('id').where({ email }).first())?.id ?? '';
     person.token = (await loginUser(testApp, email, PASSWORD)).accessToken;
     await api().get('/api/v1/spaces').set('Authorization', `Bearer ${person.token}`).expect(200);
@@ -95,6 +95,48 @@ describe('Page proposals through the MCP (Integration)', () => {
 
   afterAll(async () => {
     await testApp.close();
+  });
+
+  it('does not let a token trash a page by proposing it without the permission to trash', async () => {
+    const page = await createPage();
+
+    const written = await propose(writer.secret, {
+      action: 'write',
+      label: 'Remove it',
+      page,
+      requestId: 'trash-write',
+      trash: true,
+    });
+
+    expect(written.isError).toBe(true);
+    const listed = await api()
+      .get(`/api/v1/pages/${page}/proposals`)
+      .set('Authorization', `Bearer ${writer.token}`)
+      .expect(200);
+    expect(listed.body).toEqual([]);
+  });
+
+  it('does not let that token apply a trash somebody else proposed for its owner', async () => {
+    const page = await createPage();
+    await api()
+      .put(`/api/v1/pages/${page}/review/approvers`)
+      .set('Authorization', `Bearer ${writer.token}`)
+      .send({ approverIds: [approver.id] })
+      .expect(200);
+    const written = await api()
+      .post(`/api/v1/pages/${page}/proposals`)
+      .set('Authorization', `Bearer ${writer.token}`)
+      .send({ label: 'Remove it', reason: '', trashes: true })
+      .expect(201);
+    const { id, revision } = written.body as { id: string; revision: number };
+    await propose(writer.secret, { action: 'send', page, proposal: id });
+    await propose(approver.secret, { action: 'answer', decision: 'APPROVED', page, proposal: id, revision });
+
+    const applied = await propose(writer.secret, { action: 'apply', page, proposal: id, revision });
+
+    expect(applied.isError).toBe(true);
+    const stored = await testApp.get(PrismaService).models.Block.select('lifecycle').where({ id: page }).first();
+    expect(stored?.lifecycle).toBe(PageLifecycle.ACTIVE);
   });
 
   it('tells an agent to propose when it writes a protected page directly', async () => {

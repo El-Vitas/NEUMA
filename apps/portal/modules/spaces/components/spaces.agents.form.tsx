@@ -31,8 +31,8 @@ export const SpacesAgentsForm = ({ context, guides, spaceId }: IProps) => {
 
   const save = (event: FormEvent): void => {
     event.preventDefault();
+    const offered = guideIds.filter((guideId) => guides.some((guide) => guide.id === guideId));
     startTransition(async () => {
-      const offered = guideIds.filter((guideId) => guides.some((guide) => guide.id === guideId));
       const result = await callAction(() =>
         saveSpaceAgentContextAction({ agentRules: rules, guideIds: offered, spaceId }),
       );

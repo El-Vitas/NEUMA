@@ -18,8 +18,8 @@ import { PagesProposalReview } from './pages.proposals.review';
 
 interface IProps {
   readonly canEdit: boolean;
-  /** The page as it is, which a new proposal starts from. */
-  readonly content: PageContent;
+  /** The page as the editor holds it now, which a new proposal starts from. */
+  readonly readContent: () => PageContent;
   /** False for accounts the server answers no proposals to. */
   readonly isAvailable: boolean;
   readonly isLocked: boolean;
@@ -30,17 +30,23 @@ interface IProps {
 }
 
 export const PagesProposalDialog = (props: IProps) => {
-  const { canEdit, content, isLocked, lifecycle, pageId, spaceId, title } = props;
+  const { canEdit, isLocked, lifecycle, pageId, readContent, spaceId, title } = props;
   const canPropose = canEdit && !isLocked && lifecycle === 'ACTIVE';
   const t = useTranslations('pages.proposals');
   const [isOpen, setIsOpen] = useState(false);
   const [isWriting, setIsWriting] = useState(false);
+  const [startingContent, setStartingContent] = useState<PageContent | null>(null);
   const proposals = usePageProposals({ pageId, spaceId });
   const { proposal, summaries } = proposals;
 
   const showList = (): void => {
     setIsWriting(false);
     proposals.load();
+  };
+
+  const startWriting = (): void => {
+    setStartingContent(readContent());
+    setIsWriting(true);
   };
 
   const openDialog = (): void => {
@@ -77,9 +83,9 @@ export const PagesProposalDialog = (props: IProps) => {
               </Button>
             </div>
           )}
-          {isWriting && (
+          {isWriting && startingContent !== null && (
             <PagesProposalComposer
-              initial={toProposalWriting(proposal, { content, title })}
+              initial={toProposalWriting(proposal, { content: startingContent, title })}
               isPending={proposals.isPending}
               onSave={save}
               spaceId={spaceId}
@@ -95,7 +101,7 @@ export const PagesProposalDialog = (props: IProps) => {
               />
               {proposal.draft !== null && (
                 <div className="flex justify-end">
-                  <Button onClick={() => setIsWriting(true)} size="sm" type="button" variant="outline">
+                  <Button onClick={startWriting} size="sm" type="button" variant="outline">
                     {t('edit')}
                   </Button>
                 </div>
@@ -107,7 +113,7 @@ export const PagesProposalDialog = (props: IProps) => {
               <PagesProposalList isPending={proposals.isPending} onOpen={proposals.open} summaries={summaries} />
               {canPropose && !summaries.some((summary) => summary.status === 'DRAFT') && (
                 <div className="flex justify-end">
-                  <Button onClick={() => setIsWriting(true)} size="sm" type="button">
+                  <Button onClick={startWriting} size="sm" type="button">
                     {t('propose')}
                   </Button>
                 </div>

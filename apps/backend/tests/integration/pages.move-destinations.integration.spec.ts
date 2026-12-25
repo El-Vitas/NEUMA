@@ -121,7 +121,7 @@ describe('Move destinations on demand (Integration)', () => {
     it('does not list a page the reader cannot open', async () => {
       const moved = await createPage('Movida por el usuario');
       const hidden = await createPage('Reservada para administradores');
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
       const asWorker = await listDestinations(worker, moved);
       const asAdmin = await listDestinations(admin, moved);
@@ -174,7 +174,7 @@ describe('Move destinations on demand (Integration)', () => {
       const moved = await createPage('Origen privado');
       const open = await createPage(`Abierta ${word}`);
       const hidden = await createPage(`Reservada ${word}`);
-      await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+      await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
       const asWorker = await listDestinations(worker, moved, word);
 
@@ -185,7 +185,7 @@ describe('Move destinations on demand (Integration)', () => {
       const word = uniqueWord();
       const moved = await createPage('Origen y papelera');
       const trashed = await createPage(`Descartada ${word}`);
-      await prisma.models.Block.where({ id: trashed }).update({ lifecycle: 'TRASHED' });
+      await prisma.models.Block.where({ id: trashed }).updateFirst({ lifecycle: 'TRASHED' });
 
       const destinations = await listDestinations(admin, moved, word);
 
@@ -195,7 +195,7 @@ describe('Move destinations on demand (Integration)', () => {
 
   it('refuses a page the reader cannot open', async () => {
     const hidden = await createPage('Cerrada al movedor');
-    await prisma.models.Block.where({ id: hidden }).update({ permissions: onlyUserPermissions(admin.id) });
+    await prisma.models.Block.where({ id: hidden }).updateFirst({ permissions: onlyUserPermissions(admin.id) });
 
     await api().get(`/api/v1/pages/move-destinations/${hidden}`).set(as(worker)).expect(HTTP_FORBIDDEN);
   });

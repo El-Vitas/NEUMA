@@ -1,0 +1,19 @@
+// use prisma-8
+
+/// Who changed who answers for a page, or took its seal off. Never edited or deleted while the page exists.
+model PageReviewEvent {
+  id          String                   @id(map: "PageReviewEvent_pkey") @onCreate(uuid(7))
+  pageId      String
+  kind        pg.enum(ReviewEventKind)
+  actorId     String
+  /// Set when it was done through an access token.
+  tokenId     String?
+  /// The approvers the page was left with.
+  approverIds String[]                 @default([])
+  createdAt   TimestamptzJsDate        @default(now())
+  page        Block                    @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageReviewEvent_pageId_fkey", index: false)
+  actor       User                     @relation(fields: [actorId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageReviewEvent_actorId_fkey", index: "PageReviewEvent_actorId_idx")
+
+  @@index([pageId, createdAt], map: "PageReviewEvent_pageId_createdAt_idx")
+  @@index([actorId], map: "PageReviewEvent_actorId_idx")
+}

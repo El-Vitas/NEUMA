@@ -97,7 +97,7 @@ describe('Changing a view by operations (Integration)', () => {
     const clientEmail = `ops-client-${stamp}@test.com`;
     await createAccount(testApp, { email: adminEmail, name: 'Ops Admin', password: PASSWORD });
     await createAccount(testApp, { email: clientEmail, name: 'Ops Client', password: PASSWORD });
-    await prisma.models.User.where({ email: adminEmail }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email: adminEmail }).updateFirst({ role: 'ADMIN' });
     adminToken = (await loginUser(testApp, adminEmail, PASSWORD)).accessToken;
     clientToken = (await loginUser(testApp, clientEmail, PASSWORD)).accessToken;
     const space = await request(testApp.getServer())

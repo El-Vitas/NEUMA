@@ -23,6 +23,7 @@ const toRecord = (row: NotificationRow): NotificationRecord => {
     discussionId: row.discussionId,
     id: row.id,
     kind: row.kind,
+    note: row.note,
     readAt: row.readAt,
     recipientId: row.recipientId,
   };

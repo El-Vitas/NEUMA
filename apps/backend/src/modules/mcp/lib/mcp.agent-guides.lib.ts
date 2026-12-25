@@ -68,7 +68,12 @@ export const listMcpAgentGuides = async (
 ): Promise<readonly McpAgentGuide[]> => {
   const idLists = await Promise.all(targets.map((target) => readTargetGuideIds(dependencies, call, target)));
   const ids = [...new Set(idLists.flat())];
-  const guides = await Promise.all(ids.map((guideId) => readGuide(dependencies, call, guideId)));
+  if (ids.length === 0) return [];
+  const reachable = await dependencies.outline.listReadable(ids, await call.readOutlineViewer());
+  const reachableIds = new Set(reachable.map((guide) => guide.id));
+  const guides = await Promise.all(
+    ids.filter((guideId) => reachableIds.has(guideId)).map((guideId) => readGuide(dependencies, call, guideId)),
+  );
   return guides.filter((guide) => guide !== null).slice(0, MCP_FETCH_GUIDE_LIMIT);
 };
 

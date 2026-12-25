@@ -80,10 +80,10 @@ describe('MCP per-block permissions (Integration)', () => {
     pageId = (created.body as { id: string }).id;
 
     const prisma = testApp.get(PrismaService);
-    await prisma.models.Block.where({ id: blockIds.hidden }).update({
+    await prisma.models.Block.where({ id: blockIds.hidden }).updateFirst({
       permissions: onlyUserPermissions(admin.id, BLOCK_ROLE.full),
     });
-    await prisma.models.Block.where({ id: blockIds.readOnly }).update({
+    await prisma.models.Block.where({ id: blockIds.readOnly }).updateFirst({
       permissions: [
         { principal: { kind: 'user', userId: admin.id }, role: BLOCK_ROLE.full },
         { principal: { kind: 'user', userId: worker.id }, role: BLOCK_ROLE.reader },

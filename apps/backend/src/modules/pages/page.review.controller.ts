@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { User } from '../../common/infrastructure/decorators/user.decorator';
+import { BlockWriteThrottlerGuard } from '../../common/infrastructure/guards/block-write-throttler.guard';
 import { JwtAuthGuard } from '../../common/infrastructure/guards/jwt.auth.guard';
 import { WorkspaceContextService } from '../../common/infrastructure/persistence/workspace-context.service';
 import type { TokenPayload } from '../../common/types/auth.types';
@@ -8,7 +9,7 @@ import { DecidePageApprovalDto, SetPageApproversDto } from './dto/page.review.dt
 import { PageReviewService } from './page.review.service';
 
 @Controller('pages/:pageId/review')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, BlockWriteThrottlerGuard)
 export class PageReviewController {
   constructor(
     private readonly reviewService: PageReviewService,
@@ -20,6 +21,13 @@ export class PageReviewController {
     const result = await this.reviewService.read(pageId, await this.viewerOf(payload));
     if (result.isFail()) throw result.getError();
     return result.getValue();
+  }
+
+  @Get('history')
+  async readHistory(@Param('pageId') pageId: string, @User('payload') payload: TokenPayload) {
+    const result = await this.reviewService.readHistory(pageId, await this.viewerOf(payload));
+    if (result.isFail()) throw result.getError();
+    return { events: result.getValue() };
   }
 
   @Put('approvers')

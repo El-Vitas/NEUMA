@@ -20,7 +20,7 @@ export const createSeededUser = async (testApp: TestApp, label: string, role: Se
   const prisma = testApp.get(PrismaService);
   const email = `${label.toLowerCase().replaceAll(' ', '-')}-${crypto.randomUUID()}@test.com`;
   await createAccount(testApp, { email, name: label, password: SEEDED_PASSWORD });
-  if (role !== 'CLIENT') await prisma.models.User.where({ email }).update({ role });
+  if (role !== 'CLIENT') await prisma.models.User.where({ email }).updateFirst({ role });
   const session = await loginUser(testApp, email, SEEDED_PASSWORD);
   return { id: session.user.id, token: session.accessToken };
 };

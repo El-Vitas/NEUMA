@@ -44,7 +44,13 @@ describe('listing the versions of a page', () => {
     answer = () =>
       json({
         items: [
-          { author: { id: 'user-a', name: 'Ana' }, createdAt: '2026-10-20T10:00:00.000Z', title: 'T', version: 3 },
+          {
+            author: { id: 'user-a', name: 'Ana' },
+            createdAt: '2026-10-20T10:00:00.000Z',
+            proposalLabel: null,
+            title: 'T',
+            version: 3,
+          },
         ],
         nextCursor: 3,
       });

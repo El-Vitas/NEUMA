@@ -28,7 +28,7 @@ describe('Thinning old page history (Integration)', () => {
     const password = 'plainPassword123';
     const prisma = testApp.get(PrismaService);
     await createAccount(testApp, { email, name: 'Retention Admin', password });
-    await prisma.models.User.where({ email }).update({ role: 'ADMIN' });
+    await prisma.models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const token = (await loginUser(testApp, email, password)).accessToken;
     authorId = (await prisma.models.User.where({ email }).select('id').all().firstOrThrow()).id;
     const space = await request(testApp.getServer())

@@ -58,6 +58,44 @@ describe('PagesProposalReview', () => {
     expect(screen.getByText('Waiting for Ana')).toBeTruthy();
   });
 
+  it('shows a change of where a link goes even when the words stay the same', () => {
+    const linked = (href: string) => ({
+      content: [{ marks: [{ attrs: { href }, type: 'link' }], text: 'Manual', type: 'text' }],
+      type: 'paragraph',
+    });
+
+    renderReview({
+      ...PROPOSAL,
+      changes: [
+        {
+          after: linked('https://other.example'),
+          before: linked('https://ok.example'),
+          blockId: 'one',
+          kind: 'changed',
+        },
+      ],
+    });
+
+    expect(screen.getByText('Manual (https://ok.example)')).toBeTruthy();
+    expect(screen.getByText('Manual (https://other.example)')).toBeTruthy();
+  });
+
+  it('shows a ticked box and formatting, which are not words', () => {
+    const item = (checked: boolean, marks: readonly { type: string }[]) => ({
+      attrs: { checked, id: 'one' },
+      content: [{ marks, text: 'Sign', type: 'text' }],
+      type: 'taskItem',
+    });
+
+    renderReview({
+      ...PROPOSAL,
+      changes: [{ after: item(true, [{ type: 'bold' }]), before: item(false, []), blockId: 'one', kind: 'changed' }],
+    });
+
+    expect(screen.getByText('Sign [checked: false]')).toBeTruthy();
+    expect(screen.getByText('Sign [bold] [checked: true]')).toBeTruthy();
+  });
+
   it('lets an approver accept, with the accepting button last', () => {
     const handlers = renderReview(PROPOSAL);
 

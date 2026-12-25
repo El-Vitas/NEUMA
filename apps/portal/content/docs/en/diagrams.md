@@ -101,12 +101,22 @@ flowchart LR
   A --> B
 ```
 
+## What a label can hold
+
+A label takes `<br>` to break the line, `<b>` and `<i>` for bold and italics, and a formula
+written in LaTeX between `$$` and `$$`. Any other HTML is left out and its text is kept.
+
+```mermaid
+flowchart LR
+  A["Two lines<br>and <b>bold</b>"] --> B["$$x^2 + \frac{1}{2}$$"]
+```
+
 ## When the drawing comes out cramped
 
-The ordinary layout crowds big diagrams, above all ones with groups and labelled arrows. For
-those there is a second one: write the first line of the example and the same diagram comes
-out tidy, with right-angled arrows and no labels on top of each other. There is no need to use
-it everywhere: on small diagrams the ordinary layout is just as good and lighter.
+The ordinary layout can crowd big diagrams, above all ones with groups and many arrows. For
+those there is a second one: write the first line of the example and the same diagram is laid
+out in another way. There is no need to use it everywhere: on small diagrams the ordinary
+layout is just as good and lighter.
 
 ```mermaid
 %%{init: {"layout": "elk"}}%%

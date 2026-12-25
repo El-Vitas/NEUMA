@@ -63,7 +63,7 @@ describe('MCP templates (Integration)', () => {
     baseUrl = await listenForMcp(testApp);
     const email = `mcp-templates-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email, name: OWNER_NAME, password: PASSWORD });
-    await testApp.get(PrismaService).models.User.where({ email }).update({ role: 'ADMIN' });
+    await testApp.get(PrismaService).models.User.where({ email }).updateFirst({ role: 'ADMIN' });
     const session = await loginUser(testApp, email, PASSWORD);
     ownerToken = session.accessToken;
     ownerId = session.user.id;

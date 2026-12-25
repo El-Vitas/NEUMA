@@ -1,4 +1,4 @@
-import { PAGE_APPROVERS_MAX, PAGE_REVIEW_DECISION, PAGE_REVIEW_STATUS } from '@neuma/shared';
+import { PAGE_APPROVERS_MAX, PAGE_REVIEW_DECISION, PAGE_REVIEW_EVENT_KIND, PAGE_REVIEW_STATUS } from '@neuma/shared';
 import { z } from 'zod';
 import { pageLocatorSchema } from '../../schemas/pages.schemas';
 
@@ -19,6 +19,19 @@ export const pageReviewSchema = z.object({
   requestedById: z.string().nullable(),
   revision: z.string(),
   status: z.enum(PAGE_REVIEW_STATUS),
+});
+
+export const pageReviewHistorySchema = z.object({
+  events: z.array(
+    z.object({
+      actorName: z.string(),
+      approverNames: z.array(z.string()),
+      createdAt: z.string(),
+      id: z.string(),
+      isByAgent: z.boolean(),
+      kind: z.enum(PAGE_REVIEW_EVENT_KIND),
+    }),
+  ),
 });
 
 export const pageReviewReadSchema = pageLocatorSchema;

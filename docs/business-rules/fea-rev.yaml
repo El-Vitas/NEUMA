@@ -5,6 +5,29 @@ purpose: >-
   goes in.
 scope: pages
 rules:
+  - id: BR-22b4123
+    status: active
+    title: Approvers decide when a page is verified
+    rule: >-
+      The author of a page or whoever administers its space may choose up to ten approvers for it, all active members
+      who can read the whole page. The page is verified only while every approver has accepted the text they read;
+      adding one who has not, or a rejection, leaves it without the seal. While it has approvers nobody can verify it by
+      hand. Choosing oneself counts as accepting. An approver who later loses access to the page is still required, so
+      taking access away never lowers who must approve; a deactivated account is not.
+    why: A seal that one person can put on alone does not say that the people who answer for the page agree with it.
+    context: >-
+      An acceptance belongs to the text that was read, so a change before everybody answered asks for it again. Taking
+      the seal off by hand also takes the approvers off, and only they or whoever may manage them can do it.
+    supersedes: BR-8781377
+    scenarios:
+      - title: Not everybody has answered
+        given: A page with two approvers and one acceptance
+        when: Someone opens it
+        then: It is not verified and it shows who is still pending
+      - title: The text changed
+        given: An approver who read an earlier version of the page
+        when: They try to accept it
+        then: They are told to read it again and nothing is recorded
   - id: BR-2f47b79
     status: active
     title: A change can be proposed without touching the page
@@ -22,44 +45,82 @@ rules:
         given: A proposal waiting for an approver
         when: They reject it or ask for changes without a comment
         then: It is refused and the proposal stays open
-  - id: BR-8781377
+  - id: BR-34aa5bc
     status: active
-    title: Approvers decide when a page is verified
+    title: A protected page changes only through an approved proposal, also while it waits
     rule: >-
-      The author of a page or whoever administers its space may choose up to ten approvers for it, all active members
-      who can read the whole page. The page is verified only when every approver has accepted the text as it stands; a
-      rejection leaves it without the seal. While it has approvers nobody can verify it by hand. Choosing oneself counts
-      as accepting.
-    why: A seal that one person can put on alone does not say that the people who answer for the page agree with it.
-    context: >-
-      An acceptance belongs to the text that was read, so a change before everybody answered asks for it again. Taking
-      the seal off also takes the approvers off, and only they or whoever may manage them can do it.
-    scenarios:
-      - title: Not everybody has answered
-        given: A page with two approvers and one acceptance
-        when: Someone opens it
-        then: It is not verified and it shows who is still pending
-      - title: The text changed
-        given: An approver who read an earlier version of the page
-        when: They try to accept it
-        then: They are told to read it again and nothing is recorded
-  - id: BR-c0920a5
-    status: active
-    title: A protected page changes only through an approved proposal
-    rule: >-
-      A verified page with two or more approvers refuses direct changes to its text, title and values, and going to the
-      trash or to another space, on its own or inside a branch. Its icon, cover, lock and position among siblings can
-      still change. A new subpage is a change to its text. Existing subpages are not protected.
-    why: A seal is worth nothing if the text under it can be rewritten by one person.
+      A page becomes protected when two or more approvers have all accepted it. It stays protected while it has two or
+      more approvers, even if the seal comes off because a new approver has not answered or somebody rejected it. A
+      protected page refuses direct changes to its text, title and values, including a schema change that would rewrite
+      its values, and going to the trash or to another space, on its own or inside a branch. Its icon, cover, lock and
+      position among siblings can still change. A new subpage is a change to its text. Existing subpages are not
+      protected.
+    why: Protection that ends when the seal does lets one person remove it by adding an approver and then edit alone.
+    supersedes: BR-c0920a5
     scenarios:
       - title: Editing it directly
         given: A protected page
         when: A person or an agent writes its text
         then: It is refused and they are told to propose the change
-      - title: Trashing the page above it
-        given: A protected page below another page
-        when: Someone trashes the page above
-        then: Nothing goes to the trash
+      - title: A new approver
+        given: A protected page
+        when: An approver who has not accepted it is added
+        then: The seal comes off and the page stays protected
+  - id: BR-76f433b
+    status: active
+    title: Changing who approves is recorded and told
+    rule: >-
+      Every change to the approvers of a page, and every removal of its verification by hand, is recorded with who did
+      it and whether it was through an agent, and the previous approvers and the requester are notified. The record is
+      visible to whoever may write the page or approves it. A version left by an applied proposal keeps naming that
+      proposal and later edits do not fold into it.
+    why: Whoever can manage approvers can take them off and then edit alone, so it must not be possible to do it quietly.
+    context: The record stays after the page stops being protected.
+    scenarios:
+      - title: ''
+        given: a protected page with two approvers
+        when: whoever manages it removes one of them
+        then: the removal is in the record and the removed approver is notified
+  - id: BR-7b0af2a
+    status: active
+    title: Whoever has to act is told, and can see what waits for them
+    rule: >-
+      A person is notified when asked to approve a page, when an approval of one they asked for is rejected, when a
+      proposal waits for their answer, when their proposal is answered, when the approvers of a page change and when its
+      verification expires. Each person has a list of what waits for them, with what has waited more than seven days
+      marked. They can turn these notifications off and the list stays.
+    why: A review nobody hears about does not happen.
+    context: An expired verification is told once.
+    scenarios:
+      - title: ''
+        given: a person turned review notifications off
+        when: a proposal is sent for their answer
+        then: they get no notification and the proposal is still in their pending list
+  - id: BR-9dbf617
+    status: active
+    title: One proposal at a time goes on a page
+    rule: >-
+      Proposals of one page are applied one at a time: a second apply running at the same moment is refused and can be
+      tried again on the page as it is then. A proposal that was applied or closed cannot be rewritten or answered.
+    why: Two applies at once would write one of the two changes away.
+    scenarios:
+      - title: Two approved proposals
+        given: Two approved proposals of one page
+        when: Both are applied at the same moment
+        then: Whatever is reported as applied is on the page
+  - id: BR-b9ce310
+    status: active
+    title: A proposal takes the permissions of what it does
+    rule: >-
+      An agent can only propose or apply sending a page to the trash with the permission to trash it and everything
+      under it, and can only propose or apply a new title or values on a collection row with the permission to write
+      that collection. Agent guides outside what a token can read are not shown to it.
+    why: A proposal must not be a way around the permissions of a token.
+    scenarios:
+      - title: Trashing by proposal
+        given: A token that writes pages and cannot trash them
+        when: It writes or applies a proposal that trashes a page
+        then: It is refused and the page stays
   - id: BR-f38f161
     status: active
     title: An agent approves only with a permission chosen on purpose
@@ -75,3 +136,43 @@ rules:
         given: A token allowed to manage pages and not to approve them
         when: The agent tries to accept a page or to take its approvers off
         then: It is refused and nothing changes
+  - id: BR-8781377
+    status: superseded
+    title: Approvers decide when a page is verified
+    rule: >-
+      The author of a page or whoever administers its space may choose up to ten approvers for it, all active members
+      who can read the whole page. The page is verified only when every approver has accepted the text as it stands; a
+      rejection leaves it without the seal. While it has approvers nobody can verify it by hand. Choosing oneself counts
+      as accepting.
+    why: A seal that one person can put on alone does not say that the people who answer for the page agree with it.
+    context: >-
+      An acceptance belongs to the text that was read, so a change before everybody answered asks for it again. Taking
+      the seal off also takes the approvers off, and only they or whoever may manage them can do it.
+    superseded_by: BR-22b4123
+    scenarios:
+      - title: Not everybody has answered
+        given: A page with two approvers and one acceptance
+        when: Someone opens it
+        then: It is not verified and it shows who is still pending
+      - title: The text changed
+        given: An approver who read an earlier version of the page
+        when: They try to accept it
+        then: They are told to read it again and nothing is recorded
+  - id: BR-c0920a5
+    status: superseded
+    title: A protected page changes only through an approved proposal
+    rule: >-
+      A verified page with two or more approvers refuses direct changes to its text, title and values, and going to the
+      trash or to another space, on its own or inside a branch. Its icon, cover, lock and position among siblings can
+      still change. A new subpage is a change to its text. Existing subpages are not protected.
+    why: A seal is worth nothing if the text under it can be rewritten by one person.
+    superseded_by: BR-34aa5bc
+    scenarios:
+      - title: Editing it directly
+        given: A protected page
+        when: A person or an agent writes its text
+        then: It is refused and they are told to propose the change
+      - title: Trashing the page above it
+        given: A protected page below another page
+        when: Someone trashes the page above
+        then: Nothing goes to the trash

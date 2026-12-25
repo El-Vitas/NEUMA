@@ -1996,7 +1996,15 @@ describe('pages service: the history and the content of a page', () => {
 
   it('lists the versions of a page the reader can reach, and nothing for one who may not', async () => {
     const listing = {
-      items: [{ author: { id: 'user-a', name: 'Ana' }, createdAt: new Date(0), title: 'Page A', version: 2 }],
+      items: [
+        {
+          author: { id: 'user-a', name: 'Ana' },
+          createdAt: new Date(0),
+          proposalLabel: null,
+          title: 'Page A',
+          version: 2,
+        },
+      ],
       nextCursor: null,
     };
     const service = buildService({ listVersions: () => Promise.resolve(listing) });
