@@ -667,6 +667,7 @@
       "unmark": "Stop using as a guide",
       "attachLabel": "Available guides",
       "empty": "No pages are marked as guides yet.",
+      "loading": "Loading the guides…",
       "scopeLabel": "Apply to",
       "scopePage": "Only this page",
       "scopeSection": "This page and its subpages",

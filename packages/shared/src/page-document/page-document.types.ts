@@ -35,6 +35,16 @@ export interface PageTreeBlock {
   readonly parentId: string;
 }
 
+/** The blocks of a document by their key. */
+export type PageDocumentTree = Map<string, PageTreeBlock>;
+
+/** A block of a sequence that keeps its order, linked to the one before it. */
+export interface PageKeptBlock {
+  readonly id: string;
+  readonly position: number;
+  readonly previous: PageKeptBlock | undefined;
+}
+
 /** Without a default, the attribute is required. */
 export interface PageDocumentAttributeStructure {
   readonly default?: unknown;

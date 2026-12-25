@@ -10,6 +10,7 @@ import { requireAccessTokenCookie } from '@/shared/lib/auth.token.lib';
 import { withAction } from '@/shared/lib/with-action.lib';
 import { authenticatedRequest } from '@/shared/server/lib/authenticated-request.server';
 import { PAGE_API_ROUTES } from '../../../constants/pages.constants';
+import { PAGE_TRASH_CACHE_TAG } from '../../../trash/constants/pages.trash.constants';
 import {
   pageProposalApplySchema,
   pageProposalDecisionSchema,
@@ -89,9 +90,12 @@ export const applyPageProposalAction = actionClient
   .action(async ({ parsedInput }) =>
     withAction({ action: 'applyPageProposal' }, async (): Promise<PageProposalView> => {
       const route = `${PAGE_API_ROUTES.proposal(parsedInput.pageId, parsedInput.proposalId)}/apply`;
-      const applied = await authenticatedRequest(route, 'POST', { revision: parsedInput.revision });
+      const applied = pageProposalSchema.parse(
+        await authenticatedRequest(route, 'POST', { revision: parsedInput.revision }),
+      );
       updateTag(PAGES_CACHE_TAG(parsedInput.spaceId));
-      return pageProposalSchema.parse(applied);
+      if (applied.trashes) updateTag(PAGE_TRASH_CACHE_TAG);
+      return applied;
     }),
   );
 

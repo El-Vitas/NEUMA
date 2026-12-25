@@ -220,6 +220,17 @@ export const MCP_REFUSAL_EXPLANATIONS: ReadonlyMap<string, string> = new Map([
     'Only the author of a comment can change it, and only an admin can delete one of someone else.',
   ],
   ['COMMENT_NOT_ALLOWED', 'The owner of this token can read that block but cannot comment on it.'],
+  ['PAGE_APPROVAL_REQUIRED', 'This page has approvers, so it is verified only when all of them accept it.'],
+  ['PAGE_APPROVER_INVALID', 'Every approver must be an active member who can read the whole page.'],
+  ['PAGE_APPROVER_REQUIRED', 'Only somebody chosen as approver of this page can accept or reject it.'],
+  ['PAGE_PROPOSAL_COMMENT_REQUIRED', 'Say why in comment when rejecting or requesting changes.'],
+  ['PAGE_PROPOSAL_FORBIDDEN', 'The owner of this token cannot do that to this proposal.'],
+  ['PAGE_PROPOSAL_NOT_FOUND', 'There is no such proposal on this page. List them with propose_change and only page.'],
+  [
+    'PAGE_PROPOSAL_STATE',
+    'The proposal is not in a state that allows that. Read it again to see its status, what it waits for and whether the page changed the same blocks.',
+  ],
+  ['PAGE_REVIEW_OUTDATED', 'It changed since you read it. Read it again and use the revision you get.'],
   ['PAGE_CYCLE', 'A page cannot go under itself or under a page that hangs from it.'],
   ['PAGE_ICON_INVALID', MCP_PAGE_ICON_INVALID_MESSAGE],
   [

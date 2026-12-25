@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { randomUUID } from 'node:crypto';
 import { SpaceVisibility } from '@neuma/db';
-import type {
-  NotificationPageView,
-  PageContent,
-  PageProposal,
-  PageReviewEvent,
-  ReviewPendingItem,
+import {
+  BLOCK_ROLE,
+  type NotificationPageView,
+  type PageContent,
+  type PageProposal,
+  type PageReview,
+  type PageReviewEvent,
+  type ReviewPendingItem,
 } from '@neuma/shared';
 import request from 'supertest';
 import { PageVerificationExpiryScheduler } from '@/modules/pages/infrastructure/schedulers/page.verification-expiry.scheduler';
@@ -299,5 +301,192 @@ describe('Review notices, pending list and trail (Integration)', () => {
 
     expect(listed.body).toMatchObject([{ id: proposal.id, status: 'APPLIED' }]);
     expect((versions.body as { items: { proposalLabel: null | string }[] }).items[0]?.proposalLabel).toBe('Kept');
+  });
+
+  const reviewOf = async (pageId: string): Promise<PageReview> => {
+    const response = await api()
+      .get(`/api/v1/pages/${pageId}/review`)
+      .set(...bearer(people.admin))
+      .expect(200);
+    return response.body as PageReview;
+  };
+
+  const rename = (pageId: string) =>
+    api()
+      .patch(`/api/v1/spaces/${spaceId}/pages/${pageId}/title`)
+      .set(...bearer(people.admin))
+      .send({ title: 'Renamed' });
+
+  it('takes the seal off a page given approvers who have not accepted it', async () => {
+    const page = await createPage();
+    await api()
+      .patch(`/api/v1/spaces/${spaceId}/pages/${page.id}/verification`)
+      .set(...bearer(people.admin))
+      .send({ verified: true })
+      .expect(200);
+
+    await setApprovers(page.id, [people.first, people.second]);
+
+    expect(await reviewOf(page.id)).toMatchObject({ isProtected: false, status: 'PENDING' });
+  });
+
+  it('keeps a protected page protected, without the seal, while new approvers have not accepted', async () => {
+    const page = await protectedPage();
+
+    await setApprovers(page.id, [people.first, people.writer]);
+
+    expect(await reviewOf(page.id)).toMatchObject({ isProtected: true, status: 'PENDING' });
+    await rename(page.id).expect(409);
+  });
+
+  it('takes the seal off when an approver rejects, and the page stays protected', async () => {
+    const page = await protectedPage();
+
+    await decide(page.id, people.first, false);
+
+    expect(await reviewOf(page.id)).toMatchObject({ isProtected: true, status: 'REJECTED' });
+    await rename(page.id).expect(409);
+  });
+
+  it('keeps asking an approver whose access to part of the page was taken away', async () => {
+    const page = await protectedPage();
+    const proposal = await sendProposal(page, 'Without second');
+    const full = [people.admin, people.first, people.writer].map(({ id }) => ({
+      principal: { kind: 'user', userId: id },
+      role: BLOCK_ROLE.full,
+    }));
+    await api()
+      .post('/api/v1/transactions')
+      .set(...bearer(people.admin))
+      .send({
+        transactions: [
+          {
+            id: randomUUID(),
+            operations: [
+              {
+                args: { permissions: full },
+                command: 'setPermission',
+                path: [],
+                pointer: { id: page.block, table: 'block' },
+              },
+            ],
+            spaceId,
+          },
+        ],
+      })
+      .expect(200);
+    await answer(page, proposal, people.first, 'APPROVED');
+
+    await api()
+      .post(`/api/v1/pages/${page.id}/proposals/${proposal.id}/apply`)
+      .set(...bearer(people.writer))
+      .send({ revision: proposal.revision })
+      .expect(409);
+  });
+
+  it('keeps both changes when two approved proposals are applied at once', async () => {
+    const blocks = [`block-${randomUUID()}`, `block-${randomUUID()}`] as const;
+    const written = (first: string, second: string): PageContent => ({
+      content: [
+        { attrs: { id: blocks[0] }, content: [{ text: first, type: 'text' }], type: 'paragraph' },
+        { attrs: { id: blocks[1] }, content: [{ text: second, type: 'text' }], type: 'paragraph' },
+      ],
+      schemaVersion: 1,
+      type: 'doc',
+    });
+    const response = await api()
+      .post(`/api/v1/spaces/${spaceId}/pages`)
+      .set(...bearer(people.admin))
+      .send({ content: written('One', 'Two'), parentId: null, title: 'Twice' })
+      .expect(201);
+    const pageId = (response.body as { id: string }).id;
+    await setApprovers(pageId, [people.first, people.second]);
+    await decide(pageId, people.first, true);
+    await decide(pageId, people.second, true);
+    const base = `/api/v1/pages/${pageId}/proposals`;
+    const sent: PageProposal[] = [];
+    for (const [author, content] of [
+      [people.writer, written('One changed', 'Two')],
+      [people.admin, written('One', 'Two changed')],
+    ] as const) {
+      const draft = await api()
+        .post(base)
+        .set(...bearer(author))
+        .send({ content, label: 'Half' })
+        .expect(201);
+      const open = await api()
+        .post(`${base}/${(draft.body as PageProposal).id}/send`)
+        .set(...bearer(author))
+        .expect(201);
+      sent.push(open.body as PageProposal);
+    }
+    for (const proposal of sent) {
+      for (const approver of [people.first, people.second]) {
+        await api()
+          .post(`${base}/${proposal.id}/decision`)
+          .set(...bearer(approver))
+          .send({ comment: '', decision: 'APPROVED', revision: proposal.revision })
+          .expect(201);
+      }
+    }
+    const apply = (proposal: PageProposal) =>
+      api()
+        .post(`${base}/${proposal.id}/apply`)
+        .set(...bearer(people.writer))
+        .send({ revision: proposal.revision });
+
+    const results = await Promise.all(sent.map(apply));
+    for (const [index, result] of results.entries()) {
+      const proposal = sent[index];
+      if (result.status !== 201 && proposal !== undefined) await apply(proposal).expect(201);
+    }
+
+    const after = await api()
+      .get(`/api/v1/spaces/${spaceId}/pages/${pageId}`)
+      .set(...bearer(people.admin))
+      .expect(200);
+    const text = JSON.stringify((after.body as { content: unknown }).content);
+    expect(text).toContain('One changed');
+    expect(text).toContain('Two changed');
+  });
+
+  it('refuses a schema change that would rewrite the values of a protected row', async () => {
+    const collection = await createPage();
+    const schemaPath = `/api/v1/spaces/${spaceId}/pages/${collection.id}/schema`;
+    const defined = await api()
+      .post(schemaPath)
+      .set(...bearer(people.admin))
+      .send({
+        properties: [
+          { key: 'title', label: 'Title', options: null, required: true, type: 'TITLE' },
+          { key: 'status', label: 'Status', options: ['todo', 'done'], required: false, type: 'SELECT' },
+        ],
+        views: [],
+      })
+      .expect(201);
+    const { properties } = defined.body as {
+      properties: { key: string; options: null | { id: string }[] }[];
+    };
+    const todo = properties.find(({ key }) => key === 'status')?.options?.[0]?.id;
+    const row = await api()
+      .post(`/api/v1/spaces/${spaceId}/pages`)
+      .set(...bearer(people.admin))
+      .send({
+        content: document(`block-${randomUUID()}`, 'Row'),
+        parentId: collection.id,
+        propertyValues: { status: todo },
+        title: 'Row',
+      })
+      .expect(201);
+    const rowId = (row.body as { id: string }).id;
+    await setApprovers(rowId, [people.first, people.second]);
+    await decide(rowId, people.first, true);
+    await decide(rowId, people.second, true);
+
+    await api()
+      .post(`${schemaPath}/properties/status/rewrite-option`)
+      .set(...bearer(people.admin))
+      .send({ optionId: todo, to: null })
+      .expect(409);
   });
 });

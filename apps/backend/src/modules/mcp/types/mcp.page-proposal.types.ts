@@ -26,6 +26,12 @@ export interface McpProposalCall {
   readonly pageId: string;
 }
 
+/** What acting on a proposal does to the page beyond its text. */
+export interface McpProposedEffects {
+  readonly changesRow: boolean;
+  readonly trashes: boolean;
+}
+
 type McpProposalResult = Promise<Result<PageProposal, DomainError>>;
 
 /** The same service as the portal, so the same rules apply. */

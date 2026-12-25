@@ -24,6 +24,7 @@ import {
   isPageProtectedByReview,
   resolvePageReviewStatus,
   settleApprover,
+  shouldProtectPage,
 } from './domain/page.review.domain';
 import type { PageReviewSubject, PageReviewViewer } from './domain/page.review.domain.types';
 import { listNotices, planApproverChange } from './domain/page.review.notice.domain';
@@ -58,7 +59,7 @@ export class PageReviewService {
 
   /**
    * Who answers for the page and whether it is protected, or null for whoever cannot read all of it. An approver who
-   * lost access stops counting.
+   * lost access is still asked for, so taking access away never lowers who must approve; a deactivated one is not.
    */
   async readStanding(
     pageId: string,
@@ -67,12 +68,14 @@ export class PageReviewService {
     const page = await this.readPage(pageId, viewer);
     if (page === null || !(await this.canAllRead([viewer.userId], page, viewer.workspaceId))) return null;
     const stored = await this.reviews.readApprovers(pageId);
-    const reading = await Promise.all(
-      stored.map(async ({ userId }) => this.canAllRead([userId], page, viewer.workspaceId)),
+    const people = await this.reviews.readPeople(
+      stored.map(({ userId }) => userId),
+      viewer.workspaceId,
     );
+    const active = new Set(people.map(({ id }) => id));
     return {
-      approvers: stored.filter((_, index) => reading[index]).map(({ name, userId }) => ({ name, userId })),
-      isProtected: isPageProtectedByReview(page.subject.verifiedAt, stored.length),
+      approvers: stored.filter(({ userId }) => active.has(userId)).map(({ name, userId }) => ({ name, userId })),
+      isProtected: isPageProtectedByReview(page.subject, stored.length),
     };
   }
 
@@ -229,31 +232,31 @@ export class PageReviewService {
   }
 
   /**
-   * Gives the seal once everybody has accepted the current text. It runs after each decision is stored, so of two
-   * people answering at once the later one always sees both answers.
+   * Gives the seal once everybody has accepted the current text, and takes it off a page somebody has not. It runs
+   * after each decision is stored, so of two people answering at once the later one always sees both answers.
    */
   private async settle(pageId: string, viewer: PageReviewViewer): Promise<Result<PageReview, PageReviewFailure>> {
     const page = await this.readPage(pageId, viewer);
     if (page === null) return Result.fail(new PageAccessDeniedError());
     const review = await this.describe(page, viewer);
     const needsSeal = page.subject.verifiedAt === null || isExpired(page.subject);
-    if (needsSeal && haveAllAccepted(review.approvers)) await this.seal(pageId, viewer.workspaceId);
+    const isAccepted = haveAllAccepted(review.approvers);
+    // Written before the seal moves, so the page is never left open between one and the other.
+    await this.reviews.setProtection(pageId, shouldProtectPage(page.subject, review.approvers));
+    if (needsSeal === isAccepted) await this.stampSeal(pageId, viewer.workspaceId, isAccepted);
     const settled = await this.readPage(pageId, viewer);
     if (settled === null) return Result.fail(new PageAccessDeniedError());
-    await this.reviews.setProtection(
-      pageId,
-      isPageProtectedByReview(settled.subject.verifiedAt, review.approvers.length),
-    );
     return Result.ok(await this.describe(settled, viewer));
   }
 
   /** Stamped in the name of whoever asked, through the same path as any other change to the page. */
-  private async seal(pageId: string, workspaceId: string): Promise<void> {
+  private async stampSeal(pageId: string, workspaceId: string, isSealed: boolean): Promise<void> {
     const ask = await this.reviews.readAsk(pageId);
     if (ask === null) return;
     const [requester] = await this.reviews.readPeople([ask.requestedById], workspaceId);
     if (requester === undefined) return;
-    await this.pageRepository.setVerification(pageId, true, ask.expiresAt, requester.id, workspaceId, requester.role);
+    const expiresAt = isSealed ? ask.expiresAt : null;
+    await this.pageRepository.setVerification(pageId, isSealed, expiresAt, requester.id, workspaceId, requester.role);
   }
 
   private async describe(page: PageUnderReview, viewer: PageReviewViewer): Promise<PageReview> {
@@ -272,7 +275,7 @@ export class PageReviewService {
       canDecide: approvers.some((approver) => approver.userId === viewer.userId),
       canManage: canManagePageReview(subject, viewer),
       expiresAt: ask?.expiresAt ?? null,
-      isProtected: isPageProtectedByReview(subject.verifiedAt, approvers.length),
+      isProtected: isPageProtectedByReview(subject, approvers.length),
       requestedById: ask?.requestedById ?? null,
       revision,
       status: resolvePageReviewStatus(isAwaitingRenewal ? null : subject.verifiedAt, approvers),

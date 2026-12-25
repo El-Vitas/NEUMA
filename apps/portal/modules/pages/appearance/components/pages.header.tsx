@@ -33,6 +33,8 @@ import { PagesIconField } from './pages.icon.field';
 interface IProps {
   readonly agentRulesControl?: ReactNode;
   readonly appearance: PagesAppearanceResult;
+  /** Icon and cover stay changeable where the text does not, as on a protected page. */
+  readonly canDecorate?: boolean;
   readonly canEdit: boolean;
   readonly content?: PageContent;
   readonly cover?: PagesCoverController;
@@ -61,6 +63,7 @@ export const PagesHeader = ({
   agentRulesControl = null,
   appearance,
   canEdit,
+  canDecorate = canEdit,
   content,
   cover,
   displayState,
@@ -106,7 +109,7 @@ export const PagesHeader = ({
           {pageId !== null && isFavorite !== undefined && (
             <PageFavoriteToggle isFavorite={isFavorite} pageId={pageId} title={title} />
           )}
-          {canEdit && cover !== undefined && <PagesCoverField controller={cover} />}
+          {canDecorate && cover !== undefined && <PagesCoverField controller={cover} />}
           <PagesAppearanceMenu
             onTextSizeChange={appearance.setTextSize}
             onTypographyChange={appearance.setTypography}
@@ -130,7 +133,7 @@ export const PagesHeader = ({
       </div>
       {pageId !== null && (
         <PagesIconField
-          canEdit={canEdit}
+          canEdit={canDecorate}
           icon={icon}
           onIconChange={onIconChange}
           pageId={pageId}

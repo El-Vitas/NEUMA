@@ -10,7 +10,7 @@ import type { PageProposalView } from '../types/pages.proposals.types';
 interface IProps {
   readonly comments: PageProposalView['comments'];
   readonly isPending: boolean;
-  readonly onRemark: (body: string) => void;
+  readonly onRemark: (body: string, onSaved: () => void) => void;
 }
 
 export const PagesProposalRemarks = ({ comments, isPending, onRemark }: IProps) => {
@@ -18,10 +18,8 @@ export const PagesProposalRemarks = ({ comments, isPending, onRemark }: IProps) 
   const fieldId = useId();
   const [body, setBody] = useState('');
 
-  const remark = (): void => {
-    onRemark(body.trim());
-    setBody('');
-  };
+  // The words stay until they are stored, so a failure does not lose them.
+  const remark = (): void => onRemark(body.trim(), () => setBody(''));
 
   return (
     <div className="space-y-2">

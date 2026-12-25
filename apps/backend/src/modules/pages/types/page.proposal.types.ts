@@ -77,6 +77,12 @@ export interface ProposalTransition {
   readonly to: PageProposalStatus;
 }
 
+/** What an answer does to the proposal; nothing for an approval. */
+export interface ProposalAnswerOutcome {
+  readonly closedAt?: Date | null;
+  readonly status?: PageProposalStatus;
+}
+
 /** The page as the person acting on it reaches it. */
 export interface ProposalScope {
   readonly approvers: readonly ProposalPerson[];

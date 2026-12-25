@@ -426,7 +426,7 @@ export class PageRepository implements PageRepositoryContract {
 
   private async readSpaceRuleSets(spaceId: string, workspaceId: string): Promise<readonly PageAgentRuleSet[]> {
     const space = await this.spaceContext.read(spaceId, workspaceId);
-    if (space === null || space.agentRules === null) return [];
+    if (space?.agentRules === undefined || space.agentRules === null) return [];
     const scope = AGENT_RULES_SCOPE.space;
     return [{ rules: space.agentRules, scope, sourceId: spaceId, spaceId, title: space.name }];
   }

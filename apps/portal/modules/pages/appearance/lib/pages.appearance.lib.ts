@@ -20,6 +20,9 @@ import type {
   PageAppearanceTypography,
 } from '../types/pages.appearance.types';
 
+/** Icon and cover only need the right to edit and an unlocked page: review protection covers the text. */
+export const canDecoratePage = (canEdit: boolean, isLocked: boolean): boolean => canEdit && !isLocked;
+
 export const buildPageAppearanceStorageKey = (pageId: string | null): string =>
   `${PAGE_APPEARANCE_STORAGE_KEY_PREFIX}${pageId ?? PAGE_APPEARANCE_NEW_PAGE_STORAGE_SCOPE}`;
 

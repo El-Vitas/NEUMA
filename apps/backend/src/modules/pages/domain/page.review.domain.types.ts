@@ -19,6 +19,8 @@ export interface PageRevisionBlock {
 export interface PageReviewSubject {
   readonly createdById: string;
   readonly id: string;
+  /** Protection outlasts the seal: a page waiting for new approvers, or rejected, still only changes by proposal. */
+  readonly reviewProtectedAt: Date | null;
   readonly spaceOwnerId: null | string;
   readonly verificationExpiresAt: Date | null;
   readonly verifiedAt: Date | null;

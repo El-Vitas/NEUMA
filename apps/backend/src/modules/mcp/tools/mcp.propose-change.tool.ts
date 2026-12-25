@@ -12,6 +12,7 @@ import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { buildMcpBlockUpdate, readMcpBlockPlace } from '../lib/mcp.block-update.lib';
 import { openMcpPage, readMcpPageId, requireMcpInput, requireMcpSuccess } from '../lib/mcp.page-access.lib';
+import { requireMcpProposedEffects } from '../lib/mcp.page-proposal.access.lib';
 import { describeMcpProposal, describeMcpProposalOverview, formatMcpProposalText } from '../lib/mcp.page-proposal.lib';
 import { readMcpReviewViewer } from '../lib/mcp.page-review.lib';
 import { prepareMcpBlocks } from '../lib/mcp.page-writes.lib';
@@ -124,11 +125,12 @@ const proposeChange = async (
   { call, record }: McpWriteSession,
 ): Promise<McpProposeChangeOutput> => {
   const pageId = readMcpPageId(input.page);
-  const { place } = await openMcpPage(dependencies, call, pageId, ACCESS_TOKEN_PERMISSIONS.pagesRead);
+  const opened = await openMcpPage(dependencies, call, pageId, ACCESS_TOKEN_PERMISSIONS.pagesRead);
   const acting = { call, dependencies, input, pageId };
   const { action } = input;
   if (action === undefined) return readProposals(acting);
-  requireActionPermission(call, place, action);
+  requireActionPermission(call, opened.place, action);
+  await requireMcpProposedEffects(acting, opened, action);
   await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId }], input.ruleRevisions);
   const request = { blockIds: [], detail: { action }, pageId, tool: MCP_TOOL_NAMES.proposeChange };
   const proposal = await record(request, () => act(acting, action));

@@ -4,7 +4,6 @@ import type { AgentRulesPageScope } from '@neuma/shared';
 import { BookPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/shared/components/ui/popover';
 import { callAction, isActionSuccess } from '@/shared/lib/action-result';
 import type { AgentGuideOption } from '@/shared/types/agent-guides.types';
@@ -29,14 +28,17 @@ export const PagesAgentGuidesPanel = ({
 }: IProps) => {
   const t = useTranslations('pages.agentGuides');
   const [, startTransition] = useTransition();
-  const [options, setOptions] = useState<readonly AgentGuideOption[]>([]);
+  const [options, setOptions] = useState<null | readonly AgentGuideOption[]>(null);
+
+  const [hasFailed, setHasFailed] = useState(false);
 
   const loadOptions = (isOpen: boolean): void => {
     if (!isOpen) return;
+    setHasFailed(false);
     startTransition(async () => {
       const result = await callAction(() => listAgentGuidesAction({ pageId, spaceId }));
       if (!isActionSuccess<readonly AgentGuideOption[]>(result)) {
-        toast.error(t('error'));
+        setHasFailed(true);
         return;
       }
       setOptions(result.data.filter((option) => option.id !== pageId));
@@ -62,13 +64,19 @@ export const PagesAgentGuidesPanel = ({
           <PopoverTitle>{t('title')}</PopoverTitle>
         </PopoverHeader>
         <p className="text-muted-foreground text-sm">{t('help')}</p>
-        <PagesAgentGuidesPanelPicker
-          initialGuideIds={initialGuideIds}
-          initialScope={initialScope}
-          options={options}
-          pageId={pageId}
-          spaceId={spaceId}
-        />
+        {options === null ? (
+          <p className="text-muted-foreground text-sm" role="status">
+            {hasFailed ? t('error') : t('loading')}
+          </p>
+        ) : (
+          <PagesAgentGuidesPanelPicker
+            initialGuideIds={initialGuideIds}
+            initialScope={initialScope}
+            options={options}
+            pageId={pageId}
+            spaceId={spaceId}
+          />
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -1,52 +1,41 @@
 import type { PageContent } from '../schemas/page-content.schema.js';
-import { isPageDocumentNode, readPageDocumentBlockId } from './page-document.node.lib.js';
+import { PAGE_DOCUMENT_ROOT_KEY as ROOT, PAGE_DOCUMENT_UNNAMED_KEY_PREFIX } from './page-document.constants.js';
+import { isPageDocumentBlock, readPageDocumentTree } from './page-document.tree.lib.js';
 import type {
   PageBlockChange,
   PageDocumentNodeShape,
+  PageDocumentTree,
+  PageKeptBlock,
   PageProposalMerge,
-  PageTreeBlock,
 } from './page-document.types.js';
 
-type Node = PageDocumentNodeShape;
-type Tree = Map<string, PageTreeBlock>;
+type Tree = PageDocumentTree;
 
-/** The blocks of a document are the nodes with an id; this is the key of the document itself. */
-const ROOT = '';
-
-const isBlock = (value: unknown): value is Node => isPageDocumentNode(value) && readPageDocumentBlockId(value) !== null;
-
-const idOf = (node: Node): string => readPageDocumentBlockId(node) ?? ROOT;
-
-/** What a block says by itself: everything but the blocks it holds. */
-const readOwnText = (node: Node): string =>
-  JSON.stringify([node.type, node.attrs, node.marks, node.text, (node.content ?? []).filter((c) => !isBlock(c))]);
-
-const addToTree = (tree: Tree, node: Node, parentId: string): void => {
-  const children = (node.content ?? []).filter(isBlock);
-  tree.set(idOf(node), { childIds: children.map(idOf), node, own: readOwnText(node), parentId });
-  for (const child of children) addToTree(tree, child, idOf(node));
-};
-
-const readTree = (content: PageContent): Tree => {
-  const tree: Tree = new Map();
-  const top = content.content.filter(isBlock);
-  const root: Node = { content: top, type: 'doc' };
-  tree.set(ROOT, { childIds: top.map(idOf), node: root, own: '', parentId: ROOT });
-  for (const node of top) addToTree(tree, node, ROOT);
-  return tree;
+/** How many of the kept blocks end before a position, which is where one at that position goes. */
+const countEndingBefore = (tails: readonly PageKeptBlock[], position: number): number => {
+  let low = 0;
+  let high = tails.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if ((tails[middle]?.position ?? position) < position) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 };
 
 /** The longest run of blocks that kept their order; whatever is left out of it was moved. */
 const listKeptOrder = (before: readonly string[], after: readonly string[]): ReadonlySet<string> => {
-  let best: readonly string[][] = [];
   const positions = new Map(before.map((id, index) => [id, index]));
+  const tails: PageKeptBlock[] = [];
   for (const id of after) {
     const position = positions.get(id);
     if (position === undefined) continue;
-    const length = best.filter((run) => (positions.get(run.at(-1) ?? '') ?? -1) < position).length;
-    best = [...best.slice(0, length), [...(best[length - 1] ?? []), id], ...best.slice(length + 1)];
+    const length = countEndingBefore(tails, position);
+    tails[length] = { id, position, previous: tails[length - 1] };
   }
-  return new Set(best.at(-1) ?? []);
+  const kept = new Set<string>();
+  for (let block = tails.at(-1); block !== undefined; block = block.previous) kept.add(block.id);
+  return kept;
 };
 
 const listMoved = (base: Tree, proposed: Tree): ReadonlySet<string> => {
@@ -61,9 +50,7 @@ const listMoved = (base: Tree, proposed: Tree): ReadonlySet<string> => {
   return moved;
 };
 
-export const diffPageDocument = (before: PageContent, after: PageContent): readonly PageBlockChange[] => {
-  const base = readTree(before);
-  const proposed = readTree(after);
+const diffTrees = (base: Tree, proposed: Tree): readonly PageBlockChange[] => {
   const moved = listMoved(base, proposed);
   const written = [...proposed].flatMap<PageBlockChange>(([blockId, block]) => {
     if (blockId === ROOT) return [];
@@ -72,8 +59,9 @@ export const diffPageDocument = (before: PageContent, after: PageContent): reado
       const isInsideAdded = block.parentId !== ROOT && !base.has(block.parentId);
       return isInsideAdded ? [] : [{ after: block.node, before: null, blockId, kind: 'added' }];
     }
-    const kind = earlier.own !== block.own ? 'changed' : moved.has(blockId) ? 'moved' : null;
-    return kind === null ? [] : [{ after: block.node, before: earlier.node, blockId, kind }];
+    const isChanged = earlier.own !== block.own;
+    if (!isChanged && !moved.has(blockId)) return [];
+    return [{ after: block.node, before: earlier.node, blockId, kind: isChanged ? 'changed' : 'moved' }];
   });
   const removed = [...base].flatMap<PageBlockChange>(([blockId, block]) => {
     const isWithin = block.parentId !== ROOT && !proposed.has(block.parentId);
@@ -81,6 +69,11 @@ export const diffPageDocument = (before: PageContent, after: PageContent): reado
     return [{ after: null, before: block.node, blockId, kind: 'removed' }];
   });
   return [...written, ...removed];
+};
+
+export const diffPageDocument = (before: PageContent, after: PageContent): readonly PageBlockChange[] => {
+  const base = readPageDocumentTree(before);
+  return diffTrees(base, readPageDocumentTree(after, base));
 };
 
 const detach = (tree: Tree, blockId: string): void => {
@@ -104,9 +97,13 @@ const attach = (tree: Tree, proposed: Tree, blockId: string): boolean => {
   return true;
 };
 
+/** A block written, or brought in from elsewhere, since the proposal was written. */
 const holdsSomethingElse = (current: Tree, base: Tree, blockId: string): boolean =>
   (current.get(blockId)?.childIds ?? []).some(
-    (id) => base.get(id)?.own !== current.get(id)?.own || holdsSomethingElse(current, base, id),
+    (id) =>
+      base.get(id)?.own !== current.get(id)?.own ||
+      base.get(id)?.parentId !== current.get(id)?.parentId ||
+      holdsSomethingElse(current, base, id),
   );
 
 const removeBlock = (merged: Tree, base: Tree, current: Tree, { blockId }: PageBlockChange): boolean => {
@@ -140,13 +137,16 @@ const applyChange = (merged: Tree, base: Tree, proposed: Tree, change: PageBlock
   return attach(merged, proposed, blockId);
 };
 
-const writeNode = (tree: Tree, blockId: string): Node => {
-  const block = tree.get(blockId);
-  if (block === undefined) return { type: 'doc' };
-  const inline = (block.node.content ?? []).filter((child) => !isBlock(child));
-  const content = [...inline, ...block.childIds.map((id) => writeNode(tree, id))];
-  return block.node.content === undefined && content.length === 0 ? block.node : { ...block.node, content };
-};
+/** A list left with no items is no list, so it is not written. */
+const writeNodes = (tree: Tree, blockIds: readonly string[]): PageDocumentNodeShape[] =>
+  blockIds.flatMap((blockId) => {
+    const block = tree.get(blockId);
+    const isEmptied = blockId.startsWith(PAGE_DOCUMENT_UNNAMED_KEY_PREFIX) && block?.childIds.length === 0;
+    if (block === undefined || isEmptied) return [];
+    const inline = (block.node.content ?? []).filter((child) => !isPageDocumentBlock(child));
+    const content = [...inline, ...writeNodes(tree, block.childIds)];
+    return [block.node.content === undefined && content.length === 0 ? block.node : { ...block.node, content }];
+  });
 
 const forceChange = (merged: Tree, proposed: Tree, { blockId, kind }: PageBlockChange): void => {
   if (kind === 'removed') {
@@ -168,7 +168,7 @@ const forceChange = (merged: Tree, proposed: Tree, { blockId, kind }: PageBlockC
 
 const writeDocument = (tree: Tree, current: PageContent): PageProposalMerge['content'] => ({
   ...current,
-  content: (tree.get(ROOT)?.childIds ?? []).map((id) => writeNode(tree, id)),
+  content: writeNodes(tree, tree.get(ROOT)?.childIds ?? []),
 });
 
 /**
@@ -180,9 +180,10 @@ export const redoPageProposal = (
   proposedContent: PageContent,
   currentContent: PageContent,
 ): PageProposalMerge['content'] => {
-  const proposed = readTree(proposedContent);
-  const merged: Tree = new Map(readTree(currentContent));
-  for (const change of diffPageDocument(base, proposedContent)) forceChange(merged, proposed, change);
+  const before = readPageDocumentTree(base);
+  const proposed = readPageDocumentTree(proposedContent, before);
+  const merged: Tree = new Map(readPageDocumentTree(currentContent, before));
+  for (const change of diffTrees(before, proposed)) forceChange(merged, proposed, change);
   return writeDocument(merged, currentContent);
 };
 
@@ -195,12 +196,11 @@ export const mergePageProposal = (
   proposedContent: PageContent,
   currentContent: PageContent,
 ): PageProposalMerge => {
-  const before = readTree(base);
-  const proposed = readTree(proposedContent);
-  const current = readTree(currentContent);
+  const before = readPageDocumentTree(base);
+  const proposed = readPageDocumentTree(proposedContent, before);
+  const current = readPageDocumentTree(currentContent, before);
   const merged: Tree = new Map(current);
-  const changes = diffPageDocument(base, proposedContent);
-  const conflicts = changes
+  const conflicts = diffTrees(before, proposed)
     .filter((change) =>
       change.kind === 'removed'
         ? !removeBlock(merged, before, current, change)

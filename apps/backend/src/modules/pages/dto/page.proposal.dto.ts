@@ -6,7 +6,19 @@ import {
   type PageContentJson,
   type PageProposalDecision,
 } from '@neuma/shared';
-import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { PAGE_PROPOSAL_BLOCK_ID_MAX_LENGTH } from '../constants/page.review.constants';
 
 export class WritePageProposalDto {
   @IsOptional()
@@ -66,9 +78,10 @@ export class RemarkPageProposalDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(PAGE_PROPOSAL_BLOCK_ID_MAX_LENGTH)
   blockId?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUUID()
   parentId?: string;
 }

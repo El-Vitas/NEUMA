@@ -28,7 +28,14 @@ export class PageReviewRepository {
 
   async readSubject(pageId: string, workspaceId: string): Promise<null | PageReviewSubject> {
     const { Block, Space } = this.prisma.models;
-    const page = await Block.select('id', 'spaceId', 'createdById', 'verifiedAt', 'verificationExpiresAt')
+    const page = await Block.select(
+      'id',
+      'spaceId',
+      'createdById',
+      'reviewProtectedAt',
+      'verifiedAt',
+      'verificationExpiresAt',
+    )
       .where({ id: pageId, type: BLOCK_TYPE.page })
       .first();
     if (page === null) return null;
@@ -37,6 +44,7 @@ export class PageReviewRepository {
     return {
       createdById: page.createdById,
       id: page.id,
+      reviewProtectedAt: page.reviewProtectedAt,
       spaceOwnerId: space.ownerId,
       verificationExpiresAt: page.verificationExpiresAt,
       verifiedAt: page.verifiedAt,

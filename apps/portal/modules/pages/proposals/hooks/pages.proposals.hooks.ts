@@ -82,7 +82,8 @@ export const usePageProposals = ({ pageId, spaceId }: UsePageProposalsInput) => 
       run<null>(() => discardPageProposalAction({ pageId, proposalId, spaceId }), load, t('actionError'));
     },
     rebase: () => change((proposalId) => rebasePageProposalAction({ pageId, proposalId, spaceId })),
-    remark: (body) => change((proposalId) => remarkPageProposalAction({ body, pageId, proposalId, spaceId })),
+    remark: (body, onSaved) =>
+      change((proposalId) => remarkPageProposalAction({ body, pageId, proposalId, spaceId }), onSaved),
     send: () => change((proposalId) => sendPageProposalAction({ pageId, proposalId, spaceId })),
   };
 

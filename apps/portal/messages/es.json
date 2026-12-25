@@ -667,6 +667,7 @@
       "unmark": "Dejar de usar como guía",
       "attachLabel": "Guías disponibles",
       "empty": "Todavía no hay páginas marcadas como guía.",
+      "loading": "Cargando las guías…",
       "scopeLabel": "Aplicar a",
       "scopePage": "Solo esta página",
       "scopeSection": "Esta página y sus subpáginas",

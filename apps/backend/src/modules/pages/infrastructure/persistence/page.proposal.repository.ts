@@ -2,11 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { PAGE_PROPOSAL_STATUS, type PageProposalRemark } from '@neuma/shared';
 import { requireRow } from '../../../../common/utils/required-row.utils';
 import { PrismaService } from '../../../../prisma/prisma.service';
+import {
+  PAGE_PROPOSAL_ANSWERABLE_STATUSES,
+  PAGE_PROPOSAL_APPLY_LOCK_PREFIX,
+  PAGE_PROPOSAL_EDITABLE_STATUSES,
+} from '../../constants/page.review.constants';
 import type { StoredProposalAnswer } from '../../domain/page.proposal.domain.types';
 import type { ReviewNotice } from '../../domain/page.review.notice.domain.types';
 import { proposalTextSchema } from '../../schemas/page.proposal.schemas';
 import type {
   ProposalAnswerInput,
+  ProposalAnswerOutcome,
   ProposalEdit,
   ProposalRemarkInput,
   ProposalTransition,
@@ -70,8 +76,29 @@ export class PageProposalRepository {
     return created.id;
   }
 
+  /**
+   * Runs `work` as the only one writing this page from a proposal, or not at all. It never waits, so callers cannot
+   * pile up on connections while the holder needs more of them.
+   */
+  async holdingPage<Value>(pageId: string, work: () => Promise<Value>): Promise<null | { readonly value: Value }> {
+    const lockKey = PAGE_PROPOSAL_APPLY_LOCK_PREFIX + pageId;
+    return this.prisma.transaction(async (transaction) => {
+      const rows = await transaction.query(
+        this.prisma.sql`SELECT pg_try_advisory_xact_lock(hashtext(${lockKey})) AS "isHeld"`
+          .returnsRow({ isHeld: 'pg/bool@1' })
+          .build(),
+      );
+      return rows[0]?.isHeld === true ? { value: await work() } : null;
+    });
+  }
+
   /** False when the proposal changed since `revision` was read. */
-  async update(proposalId: string, revision: number, edit: ProposalEdit): Promise<boolean> {
+  async update(
+    proposalId: string,
+    revision: number,
+    edit: ProposalEdit,
+    notices: readonly ReviewNotice[] = [],
+  ): Promise<boolean> {
     const base =
       edit.base === undefined
         ? {}
@@ -80,12 +107,17 @@ export class PageProposalRepository {
             baseTitle: edit.base.title,
             baseValues: proposalTextSchema.json.parse(edit.base.values),
           };
-    const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision }).updateFirst({
-      ...toColumns(edit),
-      ...base,
-      revision: revision + 1,
+    // Applying claims the proposal without moving its revision, so the state is checked here too.
+    return this.prisma.transaction(async (transaction) => {
+      const updated = await this.prisma
+        .modelsFor(transaction)
+        .PageProposal.where({ id: proposalId, revision })
+        .where((proposal) => proposal.status.in([...PAGE_PROPOSAL_EDITABLE_STATUSES]))
+        .updateFirst({ ...toColumns(edit), ...base, revision: revision + 1 });
+      if (updated === null) return false;
+      await this.notices.tell(notices, transaction);
+      return true;
     });
-    return updated !== null;
   }
 
   /** False when the proposal is no longer in one of the states it can move from. */
@@ -120,13 +152,24 @@ export class PageProposalRepository {
     return rows.map(({ user, ...row }) => ({ ...row, name: user?.name ?? '' }));
   }
 
+  /**
+   * Stores an answer and what it does to the proposal in one step, so nobody applies it in between. False when it
+   * changed or closed since it was read.
+   */
   async addAnswer(
     proposalId: string,
     { comment, decision, revision }: ProposalAnswerInput,
     by: { readonly tokenId: null | string; readonly userId: string },
+    outcome: ProposalAnswerOutcome,
     notices: readonly ReviewNotice[],
-  ): Promise<void> {
-    await this.prisma.transaction(async (transaction) => {
+  ): Promise<boolean> {
+    return this.prisma.transaction(async (transaction) => {
+      const claimed = await this.prisma
+        .modelsFor(transaction)
+        .PageProposal.where({ id: proposalId, revision })
+        .where((proposal) => proposal.status.in([...PAGE_PROPOSAL_ANSWERABLE_STATUSES]))
+        .updateFirst({ ...outcome, updatedAt: new Date() });
+      if (claimed === null) return false;
       await this.prisma.modelsFor(transaction).PageProposalReview.create({
         comment,
         decidedByTokenId: by.tokenId,
@@ -136,6 +179,7 @@ export class PageProposalRepository {
         userId: by.userId,
       });
       await this.notices.tell(notices, transaction);
+      return true;
     });
   }
 

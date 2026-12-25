@@ -4,13 +4,36 @@ import type { PageProposalView, ProposalWriting } from '../types/pages.proposals
 
 const isInlineText = (node: unknown): boolean => typeof node === 'object' && node !== null && 'text' in node;
 
-/** The words of a block and of what it holds, one line per block inside it. */
+const describeAttributes = (node: object): string => {
+  if (!('attrs' in node) || typeof node.attrs !== 'object' || node.attrs === null) return '';
+  return Object.entries(node.attrs)
+    .filter(([name, value]) => name !== 'id' && value !== null && value !== '')
+    .map(([name, value]) => ` [${name}: ${typeof value === 'string' ? value : JSON.stringify(value)}]`)
+    .join('');
+};
+
+const describeMark = (mark: unknown): string => {
+  if (typeof mark !== 'object' || mark === null || !('type' in mark) || typeof mark.type !== 'string') return '';
+  const attributes = 'attrs' in mark && typeof mark.attrs === 'object' && mark.attrs !== null ? mark.attrs : {};
+  if ('href' in attributes && typeof attributes.href === 'string') return ` (${attributes.href})`;
+  return ` [${mark.type}]${describeAttributes(mark)}`;
+};
+
+const readInlineText = (node: object, text: string): string => {
+  const marks: readonly unknown[] = 'marks' in node && Array.isArray(node.marks) ? node.marks : [];
+  return `${text}${marks.map(describeMark).join('')}`;
+};
+
+/**
+ * A block and what it holds, one line per block inside it. Links, formatting and settings are spelled out, since
+ * nobody can approve a change they cannot see.
+ */
 export const readNodeText = (node: unknown): string => {
   if (typeof node !== 'object' || node === null) return '';
-  if ('text' in node && typeof node.text === 'string') return node.text;
-  if (!('content' in node) || !Array.isArray(node.content)) return '';
-  const children: readonly unknown[] = node.content;
-  return children.map(readNodeText).join(children.every(isInlineText) ? '' : '\n');
+  if ('text' in node && typeof node.text === 'string') return readInlineText(node, node.text);
+  const children: readonly unknown[] = 'content' in node && Array.isArray(node.content) ? node.content : [];
+  const text = children.map(readNodeText).join(children.every(isInlineText) ? '' : '\n');
+  return `${text}${describeAttributes(node)}`.trim();
 };
 
 /** A draft being changed starts as it was saved; a new one, as the page is. */

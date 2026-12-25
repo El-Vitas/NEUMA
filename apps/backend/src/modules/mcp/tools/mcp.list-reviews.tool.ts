@@ -82,13 +82,16 @@ const listReviews = async (
   return { history: await readHistory(dependencies, call, input.page), notices, pending };
 };
 
+const formatPendingLine = (item: McpListReviewsOutput['pending'][number]): string => {
+  const proposal = item.proposal === null ? '' : `, proposal ${item.proposal} "${item.label}"`;
+  const overdue = item.overdue ? ', overdue' : '';
+  return `- ${item.kind}: ${item.title} (page ${item.page}${proposal})${overdue}`;
+};
+
 const formatReviewsText = ({ history, notices, pending }: McpListReviewsOutput): string =>
   [
     pending.length === 0 ? 'Nothing is waiting for you.' : 'Waiting for you:',
-    ...pending.map(
-      ({ kind, label, overdue, page, proposal, title }) =>
-        `- ${kind}: ${title} (page ${page}${proposal === null ? '' : `, proposal ${proposal} "${label}"`})${overdue ? ', overdue' : ''}`,
-    ),
+    ...pending.map(formatPendingLine),
     ...(history ?? []).map(
       ({ actor, approvers, at, byAgent, kind }) =>
         `${at.slice(0, 10)} ${kind} by ${actor}${byAgent ? ' (through an agent)' : ''}: ${approvers.join(', ')}`,

@@ -25,6 +25,6 @@ export interface ProposalHandlers {
   readonly decide: (decision: PageProposalDecision, comment: string) => void;
   readonly discard: () => void;
   readonly rebase: () => void;
-  readonly remark: (body: string) => void;
+  readonly remark: (body: string, onSaved: () => void) => void;
   readonly send: () => void;
 }

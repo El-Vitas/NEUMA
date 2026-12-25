@@ -220,6 +220,27 @@ describe('Page agent guides (Integration)', () => {
     expect(under.text).not.toContain('Solo (');
   });
 
+  it('leaves a guide outside the reach of the token out of what it shows', async () => {
+    await markGuide(guideId, adminToken, SUMMARY).expect(200);
+    await attachGuides(folderId, adminToken, [guideId]).expect(200);
+    const narrow = await api()
+      .post('/api/v1/access-tokens')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        access: { allSpaces: [], pages: [{ pageId: folderId, permissions: [pagesRead] }], spaces: [] },
+        name: 'Only the folder',
+      })
+      .expect(201);
+
+    const result = await callMcpTool(baseUrl, (narrow.body as { secret: string }).secret, 'fetch', {
+      address: childId,
+    });
+
+    expect(result.isError ?? false).toBe(false);
+    expect((result.structuredContent as FetchedGuides).page.guides).toBeUndefined();
+    expect(readMcpText(result)).not.toContain(SUMMARY);
+  });
+
   it('stops asking for a page that is no longer a guide', async () => {
     await attachGuides(folderId, adminToken, [guideId]).expect(200);
     await markGuide(guideId, adminToken, null).expect(200);
