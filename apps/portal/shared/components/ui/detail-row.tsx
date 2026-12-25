@@ -4,8 +4,8 @@ interface IProps {
 }
 
 export const DetailRow = ({ label, value }: IProps) => (
-  <div>
-    <p className="text-muted-foreground mb-1 text-xs">{label}</p>
-    <p className="text-foreground">{value}</p>
+  <div className="grid grid-cols-1 gap-1 py-4 last:pb-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6">
+    <dt className="text-muted-foreground text-sm">{label}</dt>
+    <dd className="text-foreground text-sm font-medium wrap-anywhere">{value}</dd>
   </div>
 );

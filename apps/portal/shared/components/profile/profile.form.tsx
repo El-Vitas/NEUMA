@@ -68,7 +68,7 @@ export const ProfileForm = ({ user }: IProps) => {
 
   return (
     <div className="border-border bg-card border p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold">{t('personalInformation')}</h3>
         <Dialog onOpenChange={setOpen} open={open}>
           <DialogTrigger asChild>
@@ -159,11 +159,11 @@ export const ProfileForm = ({ user }: IProps) => {
         </Dialog>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <dl className="divide-border border-border mt-6 divide-y border-t">
         <DetailRow label={t('name')} value={user.name} />
         <DetailRow label={t('email')} value={user.email} />
         <DetailRow label={t('role')} value={roleTranslations(user.role)} />
-      </div>
+      </dl>
     </div>
   );
 };

@@ -26,6 +26,7 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 - Formulas in the labels of a diagram are drawn; they came out blank.
 - A diagram whose box shows an image from another server no longer asks that server for it.
 - ZenUML diagrams, pie charts and coloured boxes can be read in dark mode.
+- The account page shows the name, the email and the role on separate rows, so long values no longer run together.
 
 ### Removed
 

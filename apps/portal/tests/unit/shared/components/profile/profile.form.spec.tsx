@@ -36,6 +36,18 @@ const renderForm = (user = baseUser) =>
 const openDialog = () => fireEvent.click(screen.getByRole('button', { name: 'Edit account' }));
 
 describe('ProfileForm', () => {
+  it('ties each account detail to its own label', () => {
+    renderForm();
+
+    const details = screen.getAllByRole('term').map((term) => [term.textContent, term.nextElementSibling?.textContent]);
+
+    expect(details).toEqual([
+      ['Name', 'Ana'],
+      ['Email', 'ana@example.com'],
+      ['Role', en.users.roles.WORKER],
+    ]);
+  });
+
   it('reflects a changed name prop when the account data is refreshed externally', () => {
     const { rerender } = renderForm();
     openDialog();
