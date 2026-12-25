@@ -18,6 +18,8 @@ import { usePageReview } from '../hooks/pages.review.hooks';
 import { fromVerificationExpiryInputValue, toVerificationExpiryInputValue } from '../lib/pages.verification.lib';
 import { setPageVerificationAction } from '../server/actions/pages.verification.actions';
 import type { PageVerificationChange } from '../types/pages.verification.types';
+import { PagesReviewConfirm } from './pages.review.confirm';
+import { PagesReviewHistory } from './pages.review.history';
 import { PagesReviewSection } from './pages.review.section';
 import { PagesVerificationBadge } from './pages.verification.badge';
 
@@ -56,6 +58,7 @@ export const PagesVerificationPanel = ({
   const ownerFieldId = useId();
   const approvers = usePageReview({ onVerificationChange, pageId, spaceId });
   const hasApprovers = (approvers.review?.approvers.length ?? 0) > 0;
+  const [isConfirmingUnverify, setIsConfirmingUnverify] = useState(false);
 
   const formatMoment = (moment: Date): string =>
     format.dateTime(moment, { dateStyle: 'medium', timeStyle: 'short', timeZone: APP_TIME_ZONE });
@@ -83,7 +86,16 @@ export const PagesVerificationPanel = ({
     });
   };
 
+  const askToUnverify = (): void => {
+    if (hasApprovers) {
+      setIsConfirmingUnverify(true);
+      return;
+    }
+    unverify();
+  };
+
   const unverify = (): void => {
+    setIsConfirmingUnverify(false);
     startTransition(async () => {
       const result = await callAction(() => setPageVerificationAction({ pageId, spaceId, verified: false }));
       if (!isActionSuccess<PageSummary>(result)) {
@@ -118,8 +130,9 @@ export const PagesVerificationPanel = ({
         <PagesVerificationBadge status={status} />
       </PopoverTrigger>
       <PopoverContent
-        align="end"
-        className="max-h-(--radix-popover-content-available-height) space-y-3 overflow-y-auto"
+        align="start"
+        className="max-h-(--radix-popover-content-available-height) w-[min(20rem,calc(100vw-1rem))] space-y-3 overflow-y-auto"
+        collisionPadding={8}
       >
         <PopoverHeader>
           <PopoverTitle>{t('title')}</PopoverTitle>
@@ -149,7 +162,7 @@ export const PagesVerificationPanel = ({
             {/* With approvers the seal comes from their answers, so it cannot be given by hand. */}
             <div className="flex justify-end gap-2">
               {status !== 'UNVERIFIED' && (
-                <Button disabled={isPending} onClick={unverify} size="sm" type="button" variant="outline">
+                <Button disabled={isPending} onClick={askToUnverify} size="sm" type="button" variant="outline">
                   {t('unverify')}
                 </Button>
               )}
@@ -159,6 +172,13 @@ export const PagesVerificationPanel = ({
                 </Button>
               )}
             </div>
+            {isConfirmingUnverify && (
+              <PagesReviewConfirm
+                isPending={isPending}
+                onCancel={() => setIsConfirmingUnverify(false)}
+                onConfirm={unverify}
+              />
+            )}
           </div>
         )}
         {approvers.review !== null && (
@@ -171,6 +191,7 @@ export const PagesVerificationPanel = ({
             review={approvers.review}
           />
         )}
+        <PagesReviewHistory events={approvers.history} />
         <div className="space-y-2">
           <span className="text-muted-foreground text-sm" id={ownerFieldId}>
             {ownerT('label')}

@@ -8,8 +8,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { usePagesInbox } from '../hooks/use.pages.inbox';
+import { usePagesInboxPending } from '../hooks/use.pages.inbox.pending';
 import { buildNotificationHref, formatUnreadBadge } from '../lib/pages.inbox.lib';
 import { PagesInboxItem } from './pages.inbox.item';
+import { PagesInboxNotices } from './pages.inbox.notices';
+import { PagesInboxPending } from './pages.inbox.pending';
 
 /**
  * The bell of the inbox: unread count on top, the list of notifications in a popover, each one leading to the block
@@ -20,6 +23,7 @@ export const PagesInboxBell = () => {
   const router = useRouter();
   const inbox = usePagesInbox();
   const [isOpen, setIsOpen] = useState(false);
+  const reviews = usePagesInboxPending();
   const badge = formatUnreadBadge(inbox.unreadCount);
 
   const open = (notification: NotificationView): void => {
@@ -28,8 +32,13 @@ export const PagesInboxBell = () => {
     router.push(buildNotificationHref(notification));
   };
 
+  const toggle = (isNextOpen: boolean): void => {
+    setIsOpen(isNextOpen);
+    if (isNextOpen) reviews.load();
+  };
+
   return (
-    <Popover onOpenChange={setIsOpen} open={isOpen}>
+    <Popover onOpenChange={toggle} open={isOpen}>
       <PopoverTrigger asChild>
         <Button
           aria-label={inbox.unreadCount > 0 ? t('unread', { count: inbox.unreadCount }) : t('open')}
@@ -47,11 +56,14 @@ export const PagesInboxBell = () => {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] p-0">
-        <div className="border-border flex items-center justify-between gap-2 border-b px-3 py-2">
+      <PopoverContent
+        align="end"
+        className="max-h-(--radix-popover-content-available-height) w-[min(24rem,calc(100vw-2rem))] overflow-y-auto p-0"
+      >
+        <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
           <h2 className="text-sm font-medium">{t('title')}</h2>
           <Button
-            className="min-h-11"
+            className="ml-auto min-h-11"
             disabled={inbox.isBusy || inbox.unreadCount === 0}
             onClick={() => void inbox.markAllRead()}
             size="sm"
@@ -61,6 +73,7 @@ export const PagesInboxBell = () => {
             {t('markAll')}
           </Button>
         </div>
+        <PagesInboxPending items={reviews.pending?.items ?? []} onOpen={() => setIsOpen(false)} />
         {inbox.status === 'failed' && <p className="text-destructive px-3 py-4 text-sm">{t('loadFailed')}</p>}
         {inbox.status === 'ready' && inbox.notifications.length === 0 && (
           <p className="text-muted-foreground px-3 py-4 text-sm">{t('empty')}</p>
@@ -80,6 +93,13 @@ export const PagesInboxBell = () => {
           >
             {t('loadMore')}
           </Button>
+        )}
+        {reviews.pending !== null && (
+          <PagesInboxNotices
+            isDisabled={reviews.isSaving}
+            isEnabled={reviews.pending.areNoticesEnabled}
+            onChange={reviews.setNotices}
+          />
         )}
       </PopoverContent>
     </Popover>

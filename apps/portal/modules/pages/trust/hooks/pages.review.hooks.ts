@@ -1,6 +1,6 @@
 'use client';
 
-import type { PageReview } from '@neuma/shared';
+import type { PageReview, PageReviewEvent } from '@neuma/shared';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -16,6 +16,7 @@ import type { PageReviewState, UsePageReviewInput } from '../types/pages.verific
 export const usePageReview = ({ onVerificationChange, pageId, spaceId }: UsePageReviewInput) => {
   const t = useTranslations('pages.review');
   const [review, setReview] = useState<PageReview | null>(null);
+  const [history, setHistory] = useState<readonly PageReviewEvent[]>([]);
   const [isPending, startTransition] = useTransition();
 
   const run = (request: () => Promise<unknown>, failure: string): void => {
@@ -25,6 +26,7 @@ export const usePageReview = ({ onVerificationChange, pageId, spaceId }: UsePage
         toast.error(failure);
         return;
       }
+      setHistory(result.data.history);
       setReview(result.data.review);
       onVerificationChange(result.data.verification);
     });
@@ -41,5 +43,5 @@ export const usePageReview = ({ onVerificationChange, pageId, spaceId }: UsePage
     run(() => decidePageApprovalAction({ accepted: isAccepted, pageId, revision, spaceId }), t('decideError'));
   };
 
-  return { decide, isPending, load, review, save };
+  return { decide, history, isPending, load, review, save };
 };

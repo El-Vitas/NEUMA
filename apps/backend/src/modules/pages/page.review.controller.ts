@@ -22,6 +22,13 @@ export class PageReviewController {
     return result.getValue();
   }
 
+  @Get('history')
+  async readHistory(@Param('pageId') pageId: string, @User('payload') payload: TokenPayload) {
+    const result = await this.reviewService.readHistory(pageId, await this.viewerOf(payload));
+    if (result.isFail()) throw result.getError();
+    return { events: result.getValue() };
+  }
+
   @Put('approvers')
   async setApprovers(
     @Param('pageId') pageId: string,

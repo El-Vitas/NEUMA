@@ -3,6 +3,7 @@ import { PAGE_PROPOSAL_STATUS, type PageProposalRemark } from '@neuma/shared';
 import { requireRow } from '../../../../common/utils/required-row.utils';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import type { StoredProposalAnswer } from '../../domain/page.proposal.domain.types';
+import type { ReviewNotice } from '../../domain/page.review.notice.domain.types';
 import { proposalTextSchema } from '../../schemas/page.proposal.schemas';
 import type {
   ProposalAnswerInput,
@@ -11,6 +12,7 @@ import type {
   ProposalTransition,
   StoredProposal,
 } from '../../types/page.proposal.types';
+import { PageReviewNoticeWriter } from './page.review.notice.writer';
 
 const toColumns = ({ label, proposed, reason, trashes }: ProposalEdit) => ({
   content: proposalTextSchema.json.parse(proposed.content),
@@ -24,7 +26,10 @@ const toColumns = ({ label, proposed, reason, trashes }: ProposalEdit) => ({
 
 @Injectable()
 export class PageProposalRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notices: PageReviewNoticeWriter,
+  ) {}
 
   async find(proposalId: string, pageId: string): Promise<null | StoredProposal> {
     const row = await this.prisma.models.PageProposal.where({ id: proposalId, pageId })
@@ -89,11 +94,18 @@ export class PageProposalRepository {
     revision: number,
     { from, to }: ProposalTransition,
     stamps: { readonly appliedById?: null | string; readonly closedAt?: Date | null; readonly sentAt?: Date } = {},
+    notices: readonly ReviewNotice[] = [],
   ): Promise<boolean> {
-    const updated = await this.prisma.models.PageProposal.where({ id: proposalId, revision })
-      .where((proposal) => proposal.status.in([...from]))
-      .updateFirst({ ...stamps, status: to, updatedAt: new Date() });
-    return updated !== null;
+    return this.prisma.transaction(async (transaction) => {
+      const updated = await this.prisma
+        .modelsFor(transaction)
+        .PageProposal.where({ id: proposalId, revision })
+        .where((proposal) => proposal.status.in([...from]))
+        .updateFirst({ ...stamps, status: to, updatedAt: new Date() });
+      if (updated === null) return false;
+      await this.notices.tell(notices, transaction);
+      return true;
+    });
   }
 
   async deleteDraft(proposalId: string): Promise<void> {
@@ -112,14 +124,18 @@ export class PageProposalRepository {
     proposalId: string,
     { comment, decision, revision }: ProposalAnswerInput,
     by: { readonly tokenId: null | string; readonly userId: string },
+    notices: readonly ReviewNotice[],
   ): Promise<void> {
-    await this.prisma.models.PageProposalReview.create({
-      comment,
-      decidedByTokenId: by.tokenId,
-      decision,
-      proposalId,
-      proposalRevision: revision,
-      userId: by.userId,
+    await this.prisma.transaction(async (transaction) => {
+      await this.prisma.modelsFor(transaction).PageProposalReview.create({
+        comment,
+        decidedByTokenId: by.tokenId,
+        decision,
+        proposalId,
+        proposalRevision: revision,
+        userId: by.userId,
+      });
+      await this.notices.tell(notices, transaction);
     });
   }
 

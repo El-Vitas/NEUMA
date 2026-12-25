@@ -59,6 +59,7 @@ export const MCP_TOOL_NAMES = {
   updatePage: 'update_page',
   updateRow: 'update_row',
   proposeChange: 'propose_change',
+  listReviews: 'list_reviews',
   reviewPage: 'review_page',
   updateSpaceAgentContext: 'update_space_agent_context',
   updateTable: 'update_table',

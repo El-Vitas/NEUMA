@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import {
   diffPageDocument,
   givePageBlocksTheirIds,
+  NOTIFICATION_KIND,
   PAGE_PROPOSAL_DECISION,
   PAGE_PROPOSAL_STATUS,
   type PageProposal,
@@ -28,6 +29,7 @@ import {
   listRequiredApprovers,
 } from './domain/page.proposal.domain';
 import type { PageReviewViewer } from './domain/page.review.domain.types';
+import { listNotices } from './domain/page.review.notice.domain';
 import { PageBlockWriter } from './infrastructure/persistence/page.block.writer';
 import { PageProposalRepository } from './infrastructure/persistence/page.proposal.repository';
 import { PageVersionRepository } from './infrastructure/persistence/page.version.repository';
@@ -135,13 +137,23 @@ export class PageProposalService {
   ): Promise<Result<PageProposal, PageProposalFailure>> {
     const opened = await this.openOwn(pageId, proposalId, viewer);
     if (opened.isFail()) return Result.fail(opened.getError());
-    const { proposal } = opened.getValue();
+    const { proposal, scope } = opened.getValue();
     if (!canSendProposal(proposal.status)) return Result.fail(new PageProposalStateError('It has already been sent'));
+    const notices = listNotices(
+      listRequiredApprovers(scope.approvers, proposal.authorId).map(({ userId }) => userId),
+      {
+        actorId: viewer.userId,
+        blockId: pageId,
+        kind: NOTIFICATION_KIND.proposalSent,
+        note: proposal.label,
+      },
+    );
     await this.proposals.move(
       proposalId,
       proposal.revision,
       { from: [proposal.status], to: PAGE_PROPOSAL_STATUS.open },
       { sentAt: new Date() },
+      notices,
     );
     return this.read(pageId, proposalId, viewer);
   }
@@ -178,7 +190,14 @@ export class PageProposalService {
     if (input.revision !== proposal.revision) return Result.fail(new PageReviewOutdatedError());
     const isApproval = input.decision === PAGE_PROPOSAL_DECISION.approved;
     if (!isApproval && input.comment.trim() === '') return Result.fail(new PageProposalCommentRequiredError());
-    await this.proposals.addAnswer(proposalId, input, { tokenId: viewer.tokenId ?? null, userId: viewer.userId });
+    const notices = listNotices([proposal.authorId], {
+      actorId: viewer.userId,
+      blockId: pageId,
+      kind: NOTIFICATION_KIND.proposalAnswered,
+      note: input.comment.trim() === '' ? proposal.label : input.comment.trim(),
+    });
+    const by = { tokenId: viewer.tokenId ?? null, userId: viewer.userId };
+    await this.proposals.addAnswer(proposalId, input, by, notices);
     if (!isApproval) await this.moveOnRefusal(proposal, input);
     return this.read(pageId, proposalId, viewer);
   }

@@ -1,4 +1,4 @@
-import type { NotificationView } from '@neuma/shared';
+import type { NotificationView, ReviewPendingItem } from '@neuma/shared';
 import type { BlockLiveSocket } from '../../block-sync/types/block-sync.types';
 
 export interface PagesInboxFeedOptions {
@@ -12,6 +12,11 @@ export interface PagesInboxFeedOptions {
 
 export interface PagesInboxFeed {
   readonly destroy: () => void;
+}
+
+export interface PendingReviewsState {
+  readonly areNoticesEnabled: boolean;
+  readonly items: readonly ReviewPendingItem[];
 }
 
 export type PagesInboxStatus = 'failed' | 'loading' | 'ready';

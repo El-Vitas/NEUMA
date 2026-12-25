@@ -25,6 +25,7 @@ import type { McpFileUploader, McpPrincipalResolver, McpServerDependencies } fro
 import { PageContentService } from './modules/pages/page.content.service';
 import { PageOutlineService } from './modules/pages/page.outline.service';
 import { PageProposalService } from './modules/pages/page.proposal.service';
+import { PageReviewInboxService } from './modules/pages/page.review.inbox.service';
 import { PageReviewService } from './modules/pages/page.review.service';
 import { PageChangesService } from './modules/pages/page-changes.service';
 import { PageComputedPreviewService } from './modules/pages/page-computed-preview.service';
@@ -69,6 +70,7 @@ export class McpServerDependenciesAdapter {
     private readonly spacesService: SpacesService,
     private readonly spaceContextService: SpaceAgentContextService,
     private readonly reviewService: PageReviewService,
+    private readonly reviewInboxService: PageReviewInboxService,
     private readonly proposalService: PageProposalService,
     private readonly workspacesService: WorkspacesService,
     private readonly configService: ConfigService,
@@ -104,6 +106,12 @@ export class McpServerDependenciesAdapter {
         revise: (pageId, proposalId, draft, viewer) => this.proposalService.revise(pageId, proposalId, draft, viewer),
         send: (pageId, proposalId, viewer) => this.proposalService.send(pageId, proposalId, viewer),
         write: (pageId, draft, viewer) => this.proposalService.write(pageId, draft, viewer),
+      },
+      reviewInbox: {
+        listPending: (viewer) => this.reviewInboxService.listPending(viewer),
+        readHistory: (pageId, viewer) => this.reviewService.readHistory(pageId, viewer),
+        readNoticesEnabled: (viewer) => this.reviewInboxService.readNoticesEnabled(viewer),
+        setNoticesEnabled: (viewer, isEnabled) => this.reviewInboxService.setNoticesEnabled(viewer, isEnabled),
       },
       reviews: {
         decide: (pageId, decision, viewer) => this.reviewService.decide(pageId, decision, viewer),

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BlockAccessRepository } from '../../common/infrastructure/persistence/block-access.repository';
+import { NotificationWriter } from '../../common/infrastructure/persistence/notification.writer';
 import { WorkspaceContextService } from '../../common/infrastructure/persistence/workspace-context.service';
 import { WorkspaceMemberRepository } from '../../common/infrastructure/persistence/workspace-member.repository';
 import { BlocksModule } from '../blocks/blocks.module';
@@ -21,6 +22,8 @@ import { PageBlockWriter } from './infrastructure/persistence/page.block.writer'
 import { PageProposalRepository } from './infrastructure/persistence/page.proposal.repository';
 import { PagePurgeRepository } from './infrastructure/persistence/page.purge.repository';
 import { PageRepository } from './infrastructure/persistence/page.repository';
+import { PageReviewInboxRepository } from './infrastructure/persistence/page.review.inbox.repository';
+import { PageReviewNoticeWriter } from './infrastructure/persistence/page.review.notice.writer';
 import { PageReviewRepository } from './infrastructure/persistence/page.review.repository';
 import { PageSummaryReader } from './infrastructure/persistence/page.summary.reader';
 import { PageTemplateRepository } from './infrastructure/persistence/page.template.repository';
@@ -35,6 +38,7 @@ import { PageSchemaRepository } from './infrastructure/persistence/page-schema.r
 import { PageTreeRepository } from './infrastructure/persistence/page-tree.repository';
 import { SpaceAgentContextRepository } from './infrastructure/persistence/space.agent-context.repository';
 import { PageRetentionScheduler } from './infrastructure/schedulers/page.retention.scheduler';
+import { PageVerificationExpiryScheduler } from './infrastructure/schedulers/page.verification-expiry.scheduler';
 import { systemPageVersionClock } from './infrastructure/schedulers/page.version.clock';
 import { PageVersionScheduler } from './infrastructure/schedulers/page.version.scheduler';
 import { PageAssignedController } from './page.assigned.controller';
@@ -47,6 +51,8 @@ import { PageProposalController } from './page.proposal.controller';
 import { PageProposalScopeReader } from './page.proposal.scope';
 import { PageProposalService } from './page.proposal.service';
 import { PageReviewController } from './page.review.controller';
+import { PageReviewInboxController } from './page.review.inbox.controller';
+import { PageReviewInboxService } from './page.review.inbox.service';
 import { PageReviewService } from './page.review.service';
 import { PageTrashController } from './page.trash.controller';
 import { PageVersionsController } from './page.versions.controller';
@@ -89,12 +95,15 @@ import { SpaceAgentContextService } from './space.agent-context.service';
     PageTemplateController,
     SpaceAgentContextController,
     PageReviewController,
+    PageReviewInboxController,
     PageProposalController,
   ],
   exports: [
     PagesService,
     PageReviewService,
+    PageReviewInboxService,
     PageProposalService,
+    PageVerificationExpiryScheduler,
     SpaceAgentContextService,
     PageTemplateService,
     PageSchemaService,
@@ -145,6 +154,11 @@ import { SpaceAgentContextService } from './space.agent-context.service';
     BlockAccessRepository,
     PageReviewRepository,
     PageReviewService,
+    PageReviewNoticeWriter,
+    NotificationWriter,
+    PageReviewInboxRepository,
+    PageReviewInboxService,
+    PageVerificationExpiryScheduler,
     PageProposalRepository,
     PageProposalScopeReader,
     PageProposalService,

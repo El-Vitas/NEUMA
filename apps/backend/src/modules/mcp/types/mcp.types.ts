@@ -42,6 +42,7 @@ import type { McpPageManager } from './mcp.page-management.types';
 import type { McpPageProposals } from './mcp.page-proposal.types';
 import type { McpPageReviews } from './mcp.page-review.types';
 import type { McpContentEditor, McpDrawingValidator } from './mcp.pages.types';
+import type { McpReviewInbox } from './mcp.reviews.types';
 import type { McpSpaceAgentContext } from './mcp.space-context.types';
 import type { McpTemplateService } from './mcp.templates.types';
 
@@ -388,6 +389,7 @@ export interface McpServerDependencies {
   readonly outline: McpOutlineReader;
   readonly pages: McpPageManager;
   readonly proposals: McpPageProposals;
+  readonly reviewInbox: McpReviewInbox;
   readonly reviews: McpPageReviews;
   readonly pagesService: McpPageReader;
   readonly people: McpPeopleReader;

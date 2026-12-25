@@ -43,5 +43,17 @@ export interface PageUnderReview {
   readonly subject: PageReviewSubject;
 }
 
+export interface PendingVerification {
+  readonly askedAt: Date;
+  readonly pageId: string;
+}
+
+export interface PendingProposal {
+  readonly id: string;
+  readonly label: string;
+  readonly pageId: string;
+  readonly since: Date;
+}
+
 export type PageReviewFailure =
   PageAccessDeniedError | PageApproverDecisionForbiddenError | PageApproverInvalidError | PageReviewOutdatedError;

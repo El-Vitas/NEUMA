@@ -68,6 +68,10 @@
       "model": "PagePurge",
       "namespace": "public"
     },
+    "PageReviewEvent": {
+      "model": "PageReviewEvent",
+      "namespace": "public"
+    },
     "PageReviewer": {
       "model": "PageReviewer",
       "namespace": "public"
@@ -970,6 +974,21 @@
                   "namespace": "public"
                 }
               },
+              "reviewEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pageId"
+                  ]
+                },
+                "to": {
+                  "model": "PageReviewEvent",
+                  "namespace": "public"
+                }
+              },
               "reviewers": {
                 "cardinality": "1:N",
                 "on": {
@@ -1869,6 +1888,13 @@
                   }
                 }
               },
+              "note": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "readAt": {
                 "nullable": true,
                 "type": {
@@ -1972,6 +1998,9 @@
                 },
                 "kind": {
                   "column": "kind"
+                },
+                "note": {
+                  "column": "note"
                 },
                 "readAt": {
                   "column": "readAt"
@@ -2707,6 +2736,126 @@
               "table": "PagePurge"
             }
           },
+          "PageReviewEvent": {
+            "fields": {
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "approverIds": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "ReviewEventKind"
+                  }
+                }
+              },
+              "pageId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "actorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "page": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "pageId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Block",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorId": {
+                  "column": "actorId"
+                },
+                "approverIds": {
+                  "column": "approverIds"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "pageId": {
+                  "column": "pageId"
+                },
+                "tokenId": {
+                  "column": "tokenId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PageReviewEvent"
+            }
+          },
           "PageReviewer": {
             "fields": {
               "acceptedRevision": {
@@ -3125,6 +3274,13 @@
                   "kind": "scalar"
                 }
               },
+              "expiryNoticedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
               "pageId": {
                 "nullable": false,
                 "type": {
@@ -3181,6 +3337,9 @@
                 },
                 "expiresAt": {
                   "column": "expiresAt"
+                },
+                "expiryNoticedAt": {
+                  "column": "expiryNoticedAt"
                 },
                 "pageId": {
                   "column": "pageId"
@@ -3864,6 +4023,13 @@
                   "kind": "scalar"
                 }
               },
+              "reviewNoticesOff": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -4055,6 +4221,21 @@
                   "namespace": "public"
                 }
               },
+              "reviewEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorId"
+                  ]
+                },
+                "to": {
+                  "model": "PageReviewEvent",
+                  "namespace": "public"
+                }
+              },
               "reviewing": {
                 "cardinality": "1:N",
                 "on": {
@@ -4150,6 +4331,9 @@
                 },
                 "password": {
                   "column": "password"
+                },
+                "reviewNoticesOff": {
+                  "column": "reviewNoticesOff"
                 },
                 "role": {
                   "column": "role"
@@ -4451,7 +4635,13 @@
               "members": [
                 "MENTION",
                 "REPLY",
-                "PAGE_CHANGE"
+                "PAGE_CHANGE",
+                "PROPOSAL_SENT",
+                "PROPOSAL_ANSWERED",
+                "VERIFICATION_ASKED",
+                "VERIFICATION_REJECTED",
+                "VERIFICATION_EXPIRED",
+                "APPROVERS_CHANGED"
               ],
               "typeName": "NotificationKind"
             },
@@ -4482,6 +4672,15 @@
                 "APPLIED"
               ],
               "typeName": "ProposalStatus"
+            },
+            "ReviewEventKind": {
+              "kind": "postgres-enum",
+              "members": [
+                "APPROVERS_CHANGED",
+                "APPROVERS_REMOVED",
+                "VERIFICATION_REMOVED"
+              ],
+              "typeName": "ReviewEventKind"
             },
             "ReviewerDecision": {
               "kind": "postgres-enum",
@@ -5968,6 +6167,11 @@
                     "plane": "storage"
                   }
                 },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "readAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -6747,6 +6951,139 @@
               },
               "uniques": []
             },
+            "PageReviewEvent": {
+              "checks": [
+                {
+                  "expression": "array_position(\"approverIds\", NULL) IS NULL",
+                  "name": "PageReviewEvent_approverIds_elem_not_null_24222719",
+                  "prefix": "PageReviewEvent_approverIds_elem_not_null"
+                }
+              ],
+              "columns": {
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "approverIds": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "ReviewEventKind"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ReviewEventKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "pageId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tokenId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PageReviewEvent_actorId_idx"
+                  },
+                  "name": "PageReviewEvent_actorId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "actorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PageReviewEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "name": "PageReviewEvent_pageId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "pageId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PageReviewEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Block"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorId"
+                  ],
+                  "name": "PageReviewEvent_actorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "pageId",
+                    "createdAt"
+                  ],
+                  "name": "PageReviewEvent_pageId_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "PageReviewEvent_pkey"
+              },
+              "uniques": []
+            },
             "PageReviewer": {
               "columns": {
                 "acceptedRevision": {
@@ -7168,6 +7505,11 @@
                   "nullable": false
                 },
                 "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "expiryNoticedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": true
@@ -7883,6 +8225,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "reviewNoticesOff": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "role": {
                   "codecId": "pg/enum@1",
                   "dataType": "pg/enum",
@@ -8186,7 +8537,13 @@
               "values": [
                 "MENTION",
                 "REPLY",
-                "PAGE_CHANGE"
+                "PAGE_CHANGE",
+                "PROPOSAL_SENT",
+                "PROPOSAL_ANSWERED",
+                "VERIFICATION_ASKED",
+                "VERIFICATION_REJECTED",
+                "VERIFICATION_EXPIRED",
+                "APPROVERS_CHANGED"
               ]
             },
             "PageLifecycle": {
@@ -8212,6 +8569,14 @@
                 "CHANGES_REQUESTED",
                 "REJECTED",
                 "APPLIED"
+              ]
+            },
+            "ReviewEventKind": {
+              "kind": "valueSet",
+              "values": [
+                "APPROVERS_CHANGED",
+                "APPROVERS_REMOVED",
+                "VERIFICATION_REMOVED"
               ]
             },
             "ReviewerDecision": {
@@ -8244,10 +8609,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "adfd20fb0cf707d1b8c86bc03450cd04190fba60bef1ec4aa4edced2a8c3c6e5"
+    "storageHash": "23c6c8b4369cce8f07d33dbee8667fe8807c719b5b23dc9866671ff5d64ac80d"
   },
   "execution": {
-    "executionHash": "adef01e2731f26f0290ff3b0e6761839478b1b6f4c8cc8bc779aaa8063626576",
+    "executionHash": "ef401311a21325e527d2e1028ad3af560db19ea84cd6dad9eb86cec9164e12b4",
     "mutations": {
       "defaults": [
         {
@@ -8441,6 +8806,17 @@
           },
           "ref": {
             "entry": "PagePurge",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PageReviewEvent",
             "field": "id",
             "namespace": "public"
           }

@@ -1,18 +1,9 @@
 import type { NotificationView } from '@neuma/shared';
 import { ROUTES } from '@/shared/routes/constants/routes.constants';
 import { DISCUSSION_QUERY_PARAMETER } from '../../discussions/constants/pages.discussions.constants';
-import { INBOX_UNREAD_DISPLAY_MAX } from '../constants/pages.inbox.constants';
+import { INBOX_UNREAD_DISPLAY_MAX, NOTIFICATION_SUMMARY_KEY } from '../constants/pages.inbox.constants';
 
-export const readNotificationSummaryKey = (kind: NotificationView['kind']): 'changed' | 'mentioned' | 'replied' => {
-  switch (kind) {
-    case 'MENTION':
-      return 'mentioned';
-    case 'REPLY':
-      return 'replied';
-    default:
-      return 'changed';
-  }
-};
+export const readNotificationSummaryKey = (kind: NotificationView['kind']): string => NOTIFICATION_SUMMARY_KEY[kind];
 
 export const formatUnreadBadge = (count: number): string | null => {
   if (count <= 0) return null;

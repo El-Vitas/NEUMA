@@ -14,6 +14,7 @@ import { getCollectionTool } from '../tools/mcp.get-collection.tool';
 import { insertBlocksTool } from '../tools/mcp.insert-blocks.tool';
 import { listDiscussionsTool } from '../tools/mcp.list-discussions.tool';
 import { listPagesTool } from '../tools/mcp.list-pages.tool';
+import { listReviewsTool } from '../tools/mcp.list-reviews.tool';
 import { listSpacesTool } from '../tools/mcp.list-spaces.tool';
 import { listTemplatesTool } from '../tools/mcp.list-templates.tool';
 import { listTrashTool } from '../tools/mcp.list-trash.tool';
@@ -51,6 +52,7 @@ export const MCP_TOOLS: readonly McpToolDefinition[] = [
   updatePageTool,
   reviewPageTool,
   proposeChangeTool,
+  listReviewsTool,
   movePageTool,
   duplicatePageTool,
   trashPageTool,

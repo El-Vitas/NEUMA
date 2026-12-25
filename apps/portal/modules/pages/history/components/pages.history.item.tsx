@@ -41,6 +41,11 @@ export const PagesHistoryItem = ({ isSelected, onSelect, summary }: IProps) => {
         >
           {format.relativeTime(summary.createdAt, now)}
         </time>
+        {summary.proposalLabel !== null && (
+          <span className="text-muted-foreground w-full truncate text-xs">
+            {t('fromProposal', { label: summary.proposalLabel })}
+          </span>
+        )}
       </button>
     </li>
   );

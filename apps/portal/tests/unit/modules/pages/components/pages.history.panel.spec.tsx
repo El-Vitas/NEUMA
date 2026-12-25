@@ -49,6 +49,7 @@ const documentOf = (version: number): PageVersionDocument => ({
 const summary = (version: number, authorName: string | null) => ({
   author: authorName === null ? null : { id: `user-${authorName}`, name: authorName },
   createdAt: new Date('2026-10-20T10:00:00.000Z'),
+  proposalLabel: null,
   title: `Title of version ${String(version)}`,
   version,
 });

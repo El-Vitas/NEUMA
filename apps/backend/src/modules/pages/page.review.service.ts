@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  NOTIFICATION_KIND,
   PAGE_APPROVERS_MAX,
   PAGE_REVIEW_DECISION,
   type PageReview,
+  type PageReviewEvent,
   Result,
   resolvePageVerificationStatus,
   USER_ROLE,
@@ -24,6 +26,8 @@ import {
   settleApprover,
 } from './domain/page.review.domain';
 import type { PageReviewSubject, PageReviewViewer } from './domain/page.review.domain.types';
+import { listNotices, planApproverChange } from './domain/page.review.notice.domain';
+import type { PageReviewTrail } from './domain/page.review.notice.domain.types';
 import { PageReviewRepository } from './infrastructure/persistence/page.review.repository';
 import { PagesService } from './pages.service';
 import type {
@@ -85,15 +89,17 @@ export class PageReviewService {
     if (!(await this.canAllRead(approverIds, page, viewer.workspaceId))) {
       return Result.fail(new PageApproverInvalidError());
     }
+    const trail = await this.planTrail(pageId, approverIds, viewer, false);
     if (approverIds.length === 0) {
-      await this.reviews.clearApprovers(pageId);
+      await this.reviews.clearApprovers(pageId, trail);
       return Result.ok(await this.describe(page, viewer));
     }
-    await this.reviews.saveApprovers(pageId, {
+    const list = {
       approverIds,
       ask: { expiresAt: request.expiresAt, requestedById: viewer.userId },
       isAskedAgain: isExpired(page.subject),
-    });
+    };
+    await this.reviews.saveApprovers(pageId, list, trail);
     if (request.acceptsForSelf && approverIds.includes(viewer.userId)) {
       await this.record(pageId, viewer, { accepted: true, revision: page.revision });
     }
@@ -141,8 +147,43 @@ export class PageReviewService {
       viewer.workspaceId,
       viewer.role,
     );
-    if (updated.isOk() && !isVerified) await this.reviews.clearApprovers(pageId);
+    if (updated.isOk() && !isVerified) {
+      await this.reviews.clearApprovers(pageId, await this.planTrail(pageId, [], viewer, approvers.length > 0));
+    }
     return updated;
+  }
+
+  /** Who changed the approvers, for whoever may write the page or approves it. */
+  async readHistory(
+    pageId: string,
+    viewer: PageReviewViewer,
+  ): Promise<Result<readonly PageReviewEvent[], PageAccessDeniedError>> {
+    const standing = viewer.role === USER_ROLE.CLIENT ? null : await this.readStanding(pageId, viewer);
+    if (standing === null) return Result.fail(new PageAccessDeniedError());
+    const isApprover = standing.approvers.some((approver) => approver.userId === viewer.userId);
+    const editable = await this.pageRepository.getEditable(pageId, viewer.workspaceId, viewer.userId, viewer.role);
+    return isApprover || editable !== null
+      ? Result.ok(await this.reviews.readEvents(pageId))
+      : Result.fail(new PageAccessDeniedError());
+  }
+
+  private async planTrail(
+    pageId: string,
+    nextIds: readonly string[],
+    viewer: PageReviewViewer,
+    isSealRemoval: boolean,
+  ): Promise<PageReviewTrail> {
+    const previous = await this.reviews.readApprovers(pageId);
+    const ask = await this.reviews.readAsk(pageId);
+    return planApproverChange({
+      actorId: viewer.userId,
+      isSealRemoval,
+      nextIds,
+      pageId,
+      previousIds: previous.map((approver) => approver.userId),
+      requestedById: ask?.requestedById ?? null,
+      tokenId: viewer.tokenId ?? null,
+    });
   }
 
   private async readPage(pageId: string, viewer: PageReviewViewer): Promise<null | PageUnderReview> {
@@ -166,17 +207,25 @@ export class PageReviewService {
     return readable.every((ids) => ids.size === page.blockIds.length);
   }
 
-  private record(
+  private async record(
     pageId: string,
     viewer: PageReviewViewer,
     { accepted, revision }: PageApprovalDecision,
   ): Promise<void> {
-    return this.reviews.recordDecision(pageId, {
+    const ask = accepted ? null : await this.reviews.readAsk(pageId);
+    const toTell = ask === null || ask.requestedById === viewer.userId ? [] : [ask.requestedById];
+    const notices = listNotices(toTell, {
+      actorId: viewer.userId,
+      blockId: pageId,
+      kind: NOTIFICATION_KIND.verificationRejected,
+    });
+    const decision = {
       acceptedRevision: accepted ? revision : null,
       decision: accepted ? PAGE_REVIEW_DECISION.accepted : PAGE_REVIEW_DECISION.rejected,
       tokenId: viewer.tokenId ?? null,
       userId: viewer.userId,
-    });
+    };
+    await this.reviews.recordDecision(pageId, decision, notices);
   }
 
   /**

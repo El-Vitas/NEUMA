@@ -22,6 +22,36 @@ rules:
         given: A proposal waiting for an approver
         when: They reject it or ask for changes without a comment
         then: It is refused and the proposal stays open
+  - id: BR-76f433b
+    status: active
+    title: Changing who approves is recorded and told
+    rule: >-
+      Every change to the approvers of a page, and every removal of its verification by hand, is recorded with who did
+      it and whether it was through an agent, and the previous approvers and the requester are notified. The record is
+      visible to whoever may write the page or approves it. A version left by an applied proposal keeps naming that
+      proposal and later edits do not fold into it.
+    why: Whoever can manage approvers can take them off and then edit alone, so it must not be possible to do it quietly.
+    context: The record stays after the page stops being protected.
+    scenarios:
+      - title: ''
+        given: a protected page with two approvers
+        when: whoever manages it removes one of them
+        then: the removal is in the record and the removed approver is notified
+  - id: BR-7b0af2a
+    status: active
+    title: Whoever has to act is told, and can see what waits for them
+    rule: >-
+      A person is notified when asked to approve a page, when an approval of one they asked for is rejected, when a
+      proposal waits for their answer, when their proposal is answered, when the approvers of a page change and when its
+      verification expires. Each person has a list of what waits for them, with what has waited more than seven days
+      marked. They can turn these notifications off and the list stays.
+    why: A review nobody hears about does not happen.
+    context: An expired verification is told once.
+    scenarios:
+      - title: ''
+        given: a person turned review notifications off
+        when: a proposal is sent for their answer
+        then: they get no notification and the proposal is still in their pending list
   - id: BR-8781377
     status: active
     title: Approvers decide when a page is verified

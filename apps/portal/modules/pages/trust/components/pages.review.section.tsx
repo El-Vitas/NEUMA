@@ -11,6 +11,7 @@ import {
   PAGE_REVIEW_DECISION_LABEL_KEY,
   PAGE_REVIEW_DECISION_TEXT_CLASS,
 } from '../constants/pages.verification.constants';
+import { PagesReviewConfirm } from './pages.review.confirm';
 
 interface IProps {
   readonly isPending: boolean;
@@ -28,9 +29,20 @@ export const PagesReviewSection = ({ isPending, onDecide, onSave, personOptions,
   const [chosen, setChosen] = useState<readonly string[]>(savedIds);
   const isWaitingForViewer = review.canDecide && review.status !== PAGE_REVIEW_STATUS.verified;
   const isUnchanged = chosen.length === savedIds.length && chosen.every((id) => savedIds.includes(id));
+  const isRemoving = savedIds.some((id) => !chosen.includes(id));
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const toggle = (personId: string, isChosen: boolean): void => {
+    setIsConfirming(false);
     setChosen(isChosen ? [...chosen, personId] : chosen.filter((id) => id !== personId));
+  };
+
+  const save = (): void => {
+    if (isRemoving) {
+      setIsConfirming(true);
+      return;
+    }
+    onSave(chosen);
   };
 
   return (
@@ -83,11 +95,19 @@ export const PagesReviewSection = ({ isPending, onDecide, onSave, personOptions,
             ))}
           </div>
           <p className="text-muted-foreground text-xs">{t('hint')}</p>
-          <div className="flex justify-end">
-            <Button disabled={isPending || isUnchanged} onClick={() => onSave(chosen)} size="sm" type="button">
-              {t('save')}
-            </Button>
-          </div>
+          {isConfirming ? (
+            <PagesReviewConfirm
+              isPending={isPending}
+              onCancel={() => setIsConfirming(false)}
+              onConfirm={() => onSave(chosen)}
+            />
+          ) : (
+            <div className="flex justify-end">
+              <Button disabled={isPending || isUnchanged} onClick={save} size="sm" type="button">
+                {t('save')}
+              </Button>
+            </div>
+          )}
         </fieldset>
       )}
     </section>
