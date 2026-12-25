@@ -3,6 +3,8 @@
 import { AGENT_GUIDE_ATTACHMENT_MAX } from '@neuma/shared';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { cn } from '@/lib/utils';
+import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
 import { splitAgentGuides } from '@/shared/lib/agent-guides.lib';
 import type { AgentGuideOption } from '@/shared/types/agent-guides.types';
 import { AgentGuidesPickerRow } from './agent-guides.picker.row';
@@ -32,7 +34,12 @@ export const AgentGuidesPicker = ({ guideIds, onToggle, options }: IProps) => {
 
   return (
     <div className="space-y-2">
-      <p aria-live="polite" className="text-muted-foreground text-xs outline-none" ref={countRef} tabIndex={-1}>
+      <p
+        aria-live="polite"
+        className={cn('text-muted-foreground text-xs outline-none', FOCUS_RING_CLASS)}
+        ref={countRef}
+        tabIndex={-1}
+      >
         {t('count', { count: chosen.length, max: AGENT_GUIDE_ATTACHMENT_MAX })}
       </p>
       {chosen.length > 0 && (

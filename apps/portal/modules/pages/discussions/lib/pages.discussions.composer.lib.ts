@@ -1,4 +1,5 @@
 import type { BlockRichText } from '@neuma/shared';
+import { foldAccentsAndCase } from '@/shared/lib/text.fold.lib';
 import type { PagePersonOption } from '../../collections/types/pages.schema.types';
 import { DISCUSSION_MENTION_TRIGGER, DISCUSSION_WHITESPACE } from '../constants/pages.discussions.constants';
 import type {
@@ -11,12 +12,6 @@ import type {
   DiscussionMentionState,
   PlacedDiscussionMention,
 } from '../types/pages.discussions.types';
-
-const simplify = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 /** An `@` opens a mention only at the start of a word, so an email address is left alone. */
 export const findMentionQuery = (text: string, caret: number): DiscussionMentionQuery | null => {
@@ -34,9 +29,11 @@ export const filterPersonOptions = (
   query: string,
   limit: number,
 ): readonly PagePersonOption[] => {
-  const wanted = simplify(query.trim());
+  const wanted = foldAccentsAndCase(query.trim());
   return options
-    .filter((option) => simplify(option.name).includes(wanted) || simplify(option.email).includes(wanted))
+    .filter(
+      (option) => foldAccentsAndCase(option.name).includes(wanted) || foldAccentsAndCase(option.email).includes(wanted),
+    )
     .slice(0, limit);
 };
 

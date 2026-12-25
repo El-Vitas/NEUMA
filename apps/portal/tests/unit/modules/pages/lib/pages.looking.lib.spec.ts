@@ -1,16 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { foldPageLookingCharacter, foldPageLookingText } from '@/modules/pages/links/lib/pages.looking.lib';
-
-describe('foldPageLookingCharacter', () => {
-  it('reads past capitals and accents, one character at a time', () => {
-    expect(foldPageLookingCharacter('É')).toBe('e');
-    expect(foldPageLookingCharacter('Ñ')).toBe('n');
-  });
-
-  it('leaves a character untouched when it carries nothing to fold', () => {
-    expect(foldPageLookingCharacter('x')).toBe('x');
-  });
-});
+import { foldPageLookingText } from '@/modules/pages/links/lib/pages.looking.lib';
 
 describe('foldPageLookingText', () => {
   it('folds capitals and accents so they no longer matter', () => {

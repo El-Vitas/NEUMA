@@ -65,6 +65,22 @@ describe('AgentGuidesPicker', () => {
     expect(document.activeElement).toBe(screen.getByText('1 of 8 chosen'));
   });
 
+  it('names the search box after what it searches', async () => {
+    render(<Host initialIds={[]} />);
+    fireEvent.click(addButton());
+
+    expect(await screen.findByRole('combobox', { name: 'Search by name or summary' })).toBeTruthy();
+  });
+
+  it('moves the focus to the count after adding the last guide that fits', async () => {
+    render(<Host initialIds={buildGuides(AGENT_GUIDE_ATTACHMENT_MAX - 1).map((guide) => guide.id)} />);
+    fireEvent.click(addButton());
+
+    fireEvent.click(await screen.findByRole('option', { name: /Guide 8/ }));
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('8 of 8 chosen')));
+  });
+
   it('says why nothing else can be added at the limit, until one is removed', () => {
     render(<Host initialIds={buildGuides(AGENT_GUIDE_ATTACHMENT_MAX).map((guide) => guide.id)} />);
 

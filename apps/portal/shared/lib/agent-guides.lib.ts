@@ -1,10 +1,6 @@
+import { WHITESPACE_RUN } from '@/shared/constants/text.constants';
+import { foldAccentsAndCase } from '@/shared/lib/text.fold.lib';
 import type { AgentGuideOption, AgentGuideSplit } from '@/shared/types/agent-guides.types';
-
-const fold = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 /** A chosen guide that is no longer offered is left out, as saving does. */
 export const splitAgentGuides = (
@@ -16,9 +12,9 @@ export const splitAgentGuides = (
 });
 
 export const findAgentGuides = (options: readonly AgentGuideOption[], query: string): readonly AgentGuideOption[] => {
-  const words = fold(query).split(/\s+/);
+  const words = foldAccentsAndCase(query).split(WHITESPACE_RUN);
   return options.filter((option) => {
-    const text = fold(`${option.title} ${option.summary}`);
+    const text = foldAccentsAndCase(`${option.title} ${option.summary}`);
     return words.every((word) => text.includes(word));
   });
 };

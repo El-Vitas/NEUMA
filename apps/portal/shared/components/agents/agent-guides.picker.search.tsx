@@ -49,13 +49,9 @@ export const AgentGuidesPickerSearch = ({ offered, onChoose, onCloseFull, remain
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] p-0" onCloseAutoFocus={placeFocus}>
-        <Command label={t('add')} shouldFilter={false}>
-          <CommandInput
-            aria-label={t('searchPlaceholder')}
-            onValueChange={setQuery}
-            placeholder={t('searchPlaceholder')}
-            value={query}
-          />
+        {/* cmdk names the input after this label and ignores an aria-label on it. */}
+        <Command label={t('searchPlaceholder')} shouldFilter={false}>
+          <CommandInput onValueChange={setQuery} placeholder={t('searchPlaceholder')} value={query} />
           <CommandList label={t('results')}>
             <CommandEmpty>{offered.length === 0 ? t('allChosen') : t('noMatches')}</CommandEmpty>
             {findAgentGuides(offered, query).map((guide) => (
