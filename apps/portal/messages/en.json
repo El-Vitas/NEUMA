@@ -320,6 +320,16 @@
       "actions": "Actions"
     }
   },
+  "agentGuidesPicker": {
+    "add": "Add a guide",
+    "count": "{count} of {max} chosen",
+    "remove": "Remove {title}",
+    "searchPlaceholder": "Search by name or summary",
+    "results": "Guides you can add",
+    "noMatches": "No guide matches what you wrote.",
+    "allChosen": "You already chose every guide.",
+    "full": "You reached the limit of {max}. Remove one to add another."
+  },
   "users": {
     "title": "Users",
     "subtitle": "Manage system users.",
@@ -665,7 +675,7 @@
       "count": "{count}/{max} characters",
       "mark": "Use as a guide",
       "unmark": "Stop using as a guide",
-      "attachLabel": "Available guides",
+      "attachLabel": "Chosen guides",
       "empty": "No pages are marked as guides yet.",
       "loading": "Loading the guides…",
       "scopeLabel": "Apply to",

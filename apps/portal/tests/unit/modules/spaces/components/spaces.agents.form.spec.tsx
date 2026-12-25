@@ -25,7 +25,8 @@ describe('SpacesAgentsForm', () => {
     renderForm();
 
     fireEvent.change(screen.getByLabelText('Rules for the whole space'), { target: { value: 'Be brief.' } });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Writing/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a guide' }));
+    fireEvent.click(await screen.findByRole('option', { name: /Writing/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save for agents' }));
 
     await waitFor(() =>

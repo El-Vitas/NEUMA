@@ -1,7 +1,8 @@
 import type { Node as EditorNode } from 'prosemirror-model';
 import { PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { foldPageLookingCharacter, foldPageLookingText } from '../../../links/lib/pages.looking.lib';
+import { foldAccentsAndCase } from '@/shared/lib/text.fold.lib';
+import { foldPageLookingText } from '../../../links/lib/pages.looking.lib';
 import { PAGE_EDITOR_TOGGLE_TYPE } from '../../blocks/constants/pages.editor.blocks.constants';
 import { createPageEditorAskCommand } from '../../lib/pages.editor.ask.lib';
 import { PAGE_EDITOR_HEADING_TYPE } from '../../text/constants/pages.editor.heading.constants';
@@ -40,7 +41,7 @@ const joinPageEditorFindSpans = (
       positions.push(expected);
     }
     for (let index = 0; index < span.text.length; index += 1) {
-      const foldedCharacter = foldPageLookingCharacter(span.text[index] ?? '');
+      const foldedCharacter = foldAccentsAndCase(span.text[index] ?? '');
       folded += foldedCharacter;
       positions.push(...Array.from({ length: foldedCharacter.length }, () => span.at + index));
     }

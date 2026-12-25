@@ -24,6 +24,7 @@ describe('portal message catalogs', () => {
       'settings',
       'account',
       'accessTokens',
+      'agentGuidesPicker',
       'users',
       'spaces',
       'pages',

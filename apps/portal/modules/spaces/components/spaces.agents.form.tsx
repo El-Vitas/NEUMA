@@ -4,7 +4,7 @@ import { AGENT_RULES_MAX_LENGTH } from '@neuma/shared';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { AgentGuidesChecklist } from '@/shared/components/agents/agent-guides.checklist';
+import { AgentGuidesPicker } from '@/shared/components/agents/agent-guides.picker';
 import { FormActions } from '@/shared/components/forms/form-actions';
 import { PrimaryButton } from '@/shared/components/forms/primary-button';
 import { callAction, isActionSuccess } from '@/shared/lib/action-result';
@@ -66,7 +66,7 @@ export const SpacesAgentsForm = ({ context, guides, spaceId }: IProps) => {
       <fieldset className="space-y-2" disabled={isPending}>
         <legend className="text-sm font-medium">{t('guidesLabel')}</legend>
         {guides.length === 0 && <p className="text-muted-foreground text-sm">{t('empty')}</p>}
-        <AgentGuidesChecklist guideIds={guideIds} onToggle={toggle} options={guides} />
+        <AgentGuidesPicker guideIds={guideIds} onToggle={toggle} options={guides} />
       </fieldset>
       <FormActions>
         <PrimaryButton disabled={isPending} type="submit">

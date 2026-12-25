@@ -1,11 +1,7 @@
-export const foldPageLookingCharacter = (character: string): string =>
-  character
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase();
+import { foldAccentsAndCase } from '@/shared/lib/text.fold.lib';
 
 export const foldPageLookingText = (text: string): string => {
   let folded = '';
-  for (const unit of text.split('')) folded += foldPageLookingCharacter(unit);
+  for (const unit of text.split('')) folded += foldAccentsAndCase(unit);
   return folded;
 };

@@ -63,10 +63,12 @@ describe('PagesAgentGuidesPanel', () => {
   it('attaches the chosen guides, never offering the page itself nor the guide summary', async () => {
     open(<PagesAgentGuidesPanel canManage pageId="page-1" spaceId="space-1" />, 'Apply guides');
 
-    fireEvent.click(await screen.findByRole('checkbox', { name: /Writing/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a guide' }));
+    const writing = await screen.findByRole('option', { name: /Writing/ });
+    expect(screen.queryByRole('option', { name: /Itself/ })).toBeNull();
+    fireEvent.click(writing);
     fireEvent.click(screen.getByRole('button', { name: 'Save guides' }));
 
-    expect(screen.queryByRole('checkbox', { name: /This page/ })).toBeNull();
     expect(screen.queryByLabelText('What this guide is for')).toBeNull();
     await waitFor(() =>
       expect(setGuides).toHaveBeenCalledWith({
