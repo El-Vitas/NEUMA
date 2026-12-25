@@ -31,7 +31,7 @@ import type {
 const readExcerpt = (record: NotificationRecord, sources: NotificationSources): string => {
   const body = record.commentId === null ? undefined : sources.commentBodies.get(record.commentId);
   if (body !== undefined) return readCommentExcerpt(body, NOTIFICATION_EXCERPT_MAX_LENGTH);
-  const text = sources.blockTexts.get(record.blockId)?.trim() ?? '';
+  const text = (record.note ?? sources.blockTexts.get(record.blockId) ?? '').trim();
   return text.length <= NOTIFICATION_EXCERPT_MAX_LENGTH ? text : `${text.slice(0, NOTIFICATION_EXCERPT_MAX_LENGTH)}…`;
 };
 

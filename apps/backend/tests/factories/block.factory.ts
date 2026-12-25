@@ -20,6 +20,7 @@ interface BlockSeed {
   lockedAt: Date | null;
   parentId: string | null;
   permissions: PermissionEntrySeed[] | null;
+  reviewProtectedAt: Date | null;
   /** When given, replaces the properties built from `title`. */
   properties: Record<string, unknown> | null;
   spaceId: string;
@@ -44,6 +45,7 @@ export const createBlockFactory = (models: NeumaModels) =>
         parentId: block.parentId,
         permissions: block.permissions,
         properties: jsonObjectSchema.parse(block.properties ?? { title: [{ insert: block.title }] }),
+        reviewProtectedAt: block.reviewProtectedAt,
         spaceId: block.spaceId,
         text: block.text,
         type: block.type,
@@ -63,6 +65,7 @@ export const createBlockFactory = (models: NeumaModels) =>
       parentId: null,
       permissions: null,
       properties: null,
+      reviewProtectedAt: null,
       spaceId: '',
       text: faker.lorem.words(3),
       title: faker.lorem.words(2),

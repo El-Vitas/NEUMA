@@ -198,6 +198,88 @@ export class PageOwnerInvalidError extends DomainError {
   }
 }
 
+export class PageAgentGuideValidationError extends DomainError {
+  public readonly code = 'PAGE_AGENT_GUIDE_INVALID';
+  public readonly httpStatus = 400;
+
+  constructor(details: string) {
+    super('Page agent guide is invalid', details);
+  }
+}
+
+export class PageApproverInvalidError extends DomainError {
+  public readonly code = 'PAGE_APPROVER_INVALID';
+  public readonly httpStatus = 400;
+
+  constructor() {
+    super('Every approver must be an active member who can read the whole page');
+  }
+}
+
+export class PageApproverDecisionForbiddenError extends DomainError {
+  public readonly code = 'PAGE_APPROVER_REQUIRED';
+  public readonly httpStatus = 403;
+
+  constructor() {
+    super('Only a chosen approver can accept or reject this page');
+  }
+}
+
+export class PageUnderReviewError extends DomainError {
+  public readonly code = 'PAGE_UNDER_REVIEW';
+  public readonly httpStatus = 409;
+
+  constructor() {
+    super('This page is protected: propose the change and let its approvers answer.');
+  }
+}
+
+export class PageProposalNotFoundError extends DomainError {
+  public readonly code = 'PAGE_PROPOSAL_NOT_FOUND';
+  public readonly httpStatus = 404;
+
+  constructor() {
+    super('There is no such proposal on this page');
+  }
+}
+
+export class PageProposalForbiddenError extends DomainError {
+  public readonly code = 'PAGE_PROPOSAL_FORBIDDEN';
+  public readonly httpStatus = 403;
+}
+
+export class PageProposalStateError extends DomainError {
+  public readonly code = 'PAGE_PROPOSAL_STATE';
+  public readonly httpStatus = 409;
+}
+
+export class PageProposalCommentRequiredError extends DomainError {
+  public readonly code = 'PAGE_PROPOSAL_COMMENT_REQUIRED';
+  public readonly httpStatus = 400;
+
+  constructor() {
+    super('Say why when rejecting or requesting changes');
+  }
+}
+
+export class PageReviewOutdatedError extends DomainError {
+  public readonly code = 'PAGE_REVIEW_OUTDATED';
+  public readonly httpStatus = 409;
+
+  constructor() {
+    super('The page has changed since it was read. Read it again before deciding.');
+  }
+}
+
+export class PageApprovalRequiredError extends DomainError {
+  public readonly code = 'PAGE_APPROVAL_REQUIRED';
+  public readonly httpStatus = 409;
+
+  constructor() {
+    super('This page has approvers: it is verified only when all of them accept it');
+  }
+}
+
 export class PageAgentRulesValidationError extends DomainError {
   public readonly code = 'PAGE_AGENT_RULES_INVALID';
   public readonly httpStatus = 400;

@@ -1,11 +1,18 @@
-import { AGENT_RULES_PROPERTY_KEY_VALUES } from '@neuma/shared';
+import { AGENT_GUIDE_PROPERTY_KEY_VALUES, AGENT_RULES_PROPERTY_KEY_VALUES, PAGE_TEMPLATE_KEY } from '@neuma/shared';
 import type { CollectionRowRules } from './block.transaction.domain.types';
 
-/** Page properties a client operation may not write: agent rules go through the pages API only. */
-export const BLOCK_RESERVED_PAGE_PROPERTIES: ReadonlySet<string> = new Set(AGENT_RULES_PROPERTY_KEY_VALUES);
+/** Page properties only the server writes: a template is left out of the space's agent rules. */
+export const BLOCK_RESERVED_PAGE_PROPERTIES: ReadonlySet<string> = new Set([
+  ...AGENT_RULES_PROPERTY_KEY_VALUES,
+  ...AGENT_GUIDE_PROPERTY_KEY_VALUES,
+  PAGE_TEMPLATE_KEY,
+]);
 
 /** An ordinary operation tolerates no blocker: a locked or trashed block refuses it. */
 export const BLOCK_NO_TOLERATED_BLOCKERS = [] as const;
+
+/** For what changes about a protected page without changing what it says. */
+export const BLOCK_REVIEW_TOLERANCE = ['review'] as const;
 
 /** The same words for a row that is not there, one that is hidden and one that is outside the relation. */
 export const BLOCK_CANNOT_RELATE_MESSAGE = 'The row cannot be related';

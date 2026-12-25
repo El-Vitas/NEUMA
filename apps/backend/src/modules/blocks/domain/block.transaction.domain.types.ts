@@ -310,7 +310,7 @@ export interface BlockTextEngine {
   readonly replace: BlockTextReplacer;
 }
 
-export type WriteBlocker = 'locked' | 'trashed';
+export type WriteBlocker = 'locked' | 'review' | 'trashed';
 
 /** `manage` is the right to change permissions; `edit` is the right to change content. */
 export type AuthorizationPower = 'edit' | 'manage';
@@ -340,6 +340,7 @@ export interface AuthorizationInput {
   readonly isSpaceReadable: boolean;
   readonly maxDepth: number;
   readonly recordsById: RecordsById;
+  readonly reviewedPageId?: string | undefined;
   readonly rolesById: RolesById;
   readonly spaceId: string;
   readonly viewer: BlockViewer;
@@ -358,6 +359,8 @@ export interface BlockTransactionInput {
   readonly members?: readonly BlockAccessHolder[] | undefined;
   readonly now: Date;
   readonly operations: readonly BlockOperation[];
+  /** The protected page whose approved proposal this transaction writes. */
+  readonly reviewedPageId?: string | undefined;
   /**
    * The row rules of the collections the operations write into. Given for a client transaction, which may not
    * write what the server assigns; left out for the backend's own, which does.

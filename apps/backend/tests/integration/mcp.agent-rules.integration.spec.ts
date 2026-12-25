@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { SpaceVisibility } from '@neuma/db';
-import { ACCESS_TOKEN_PERMISSIONS, type PageContent } from '@neuma/shared';
+import { ACCESS_TOKEN_PERMISSIONS, type AccessTokenPermission, type PageContent } from '@neuma/shared';
 import request from 'supertest';
 import { PrismaService } from '@/prisma/prisma.service';
 import { createAccount, loginUser } from '../helpers/auth.helper';
@@ -33,7 +33,6 @@ describe('Page agent rules (Integration)', () => {
   let spaceId = '';
   let parentId = '';
   let childId = '';
-  let hostId = '';
 
   const api = () => request(testApp.getServer());
 
@@ -61,12 +60,12 @@ describe('Page agent rules (Integration)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send(body);
 
-  const tokenFor = async (): Promise<string> => {
+  const tokenFor = async (allSpaces: readonly AccessTokenPermission[] = [pagesRead, pagesWrite]): Promise<string> => {
     const response = await api()
       .post('/api/v1/access-tokens')
       .set('Authorization', `Bearer ${owner.token}`)
       .send({
-        access: { allSpaces: [pagesRead, pagesWrite], pages: [], spaces: [] },
+        access: { allSpaces, pages: [], spaces: [] },
         name: `Agent rules test ${String(Date.now())}`,
       })
       .expect(201);
@@ -84,43 +83,56 @@ describe('Page agent rules (Integration)', () => {
     spaceId = await createSpace('Documentos');
     parentId = await createPage('Manual');
     childId = await createPage('Instalación', parentId);
-    hostId = await createPage('Reglas del espacio');
   });
 
   afterAll(async () => {
     await testApp.close();
   });
 
-  it('lists the rules as an index and sends their full text only when includeRules asks for it', async () => {
+  it('lists the rules as an index with title, scope and id, and sends their full text only when includeRules asks for it', async () => {
     const spaceRules = 'Use British spelling in this space.';
     const parentRules = 'Every command goes in a code block.';
-    await setRules(hostId, owner.token, { agentRules: spaceRules, agentRulesScope: 'space' }).expect(200);
+    await api()
+      .put(`/api/v1/spaces/${spaceId}/agent-context`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ agentRules: spaceRules, guideIds: [] })
+      .expect(200);
     await setRules(parentId, owner.token, { agentRules: parentRules, agentRulesScope: 'section' }).expect(200);
 
     const secret = await tokenFor();
     const first = await callMcpTool(baseUrl, secret, 'fetch', { address: childId });
     const index = first.structuredContent as {
-      page: { rules?: { content?: string; id: string; revision: string; scope: string; title?: string }[] };
+      page: { rules?: { content?: string; id: string; revision?: string; scope: string; title: string }[] };
     };
-    expect(index.page.rules?.map((rule) => ({ id: rule.id, scope: rule.scope }))).toEqual([
-      { id: hostId, scope: 'space' },
-      { id: parentId, scope: 'section' },
+    expect(index.page.rules).toEqual([
+      { id: spaceId, scope: 'space', title: 'Documentos' },
+      { id: parentId, scope: 'section', title: 'Manual' },
     ]);
-    expect(index.page.rules?.every((rule) => rule.content === undefined && rule.title === undefined)).toBe(true);
     const firstText = readMcpText(first);
-    expect(firstText).toContain(hostId);
+    expect(firstText).toContain('Documentos');
+    expect(firstText).toContain('Manual');
+    expect(firstText).toContain(spaceId);
     expect(firstText).toContain(parentId);
-    expect(firstText).toContain(index.page.rules?.[0]?.revision ?? '');
     expect(firstText).not.toContain(spaceRules);
     expect(firstText).not.toContain(parentRules);
 
     const full = await callMcpTool(baseUrl, secret, 'fetch', { address: childId, includeRules: true });
-    const rules = (full.structuredContent as { page: { rules?: { content: string; id: string; revision: string }[] } })
-      .page.rules;
-    expect(rules?.map((rule) => ({ content: rule.content, id: rule.id }))).toEqual([
-      { content: spaceRules, id: hostId },
-      { content: parentRules, id: parentId },
+    const rules = (
+      full.structuredContent as {
+        page: {
+          rules?: { content: string; id: string; revision: string; scope: string; title: string; url: string }[];
+        };
+      }
+    ).page.rules;
+    expect(
+      rules?.map((rule) => ({ content: rule.content, id: rule.id, scope: rule.scope, title: rule.title })),
+    ).toEqual([
+      { content: spaceRules, id: spaceId, scope: 'space', title: 'Documentos' },
+      { content: parentRules, id: parentId, scope: 'section', title: 'Manual' },
     ]);
+    expect(rules?.every((rule) => rule.revision.length > 0 && rule.url.length > 0)).toBe(true);
+    expect(firstText).not.toContain(rules?.[0]?.revision ?? '');
+    expect(firstText).not.toContain(rules?.[1]?.revision ?? '');
     expect(readMcpText(full)).toContain(spaceRules);
     expect(readMcpText(full)).toContain(parentRules);
 
@@ -133,7 +145,7 @@ describe('Page agent rules (Integration)', () => {
 
   it('refuses a write until the current rule revisions are sent, and returns the full rules', async () => {
     const secret = await tokenFor();
-    const current = await callMcpTool(baseUrl, secret, 'fetch', { address: childId });
+    const current = await callMcpTool(baseUrl, secret, 'fetch', { address: childId, includeRules: true });
     const revisions = (
       current.structuredContent as { page: { rules: { id: string; revision: string }[] } }
     ).page.rules.map((rule) => ({ id: rule.id, revision: rule.revision }));
@@ -166,7 +178,7 @@ describe('Page agent rules (Integration)', () => {
 
   it('asks for the whole-space rules before creating a page at the top of the space', async () => {
     const secret = await tokenFor();
-    const current = await callMcpTool(baseUrl, secret, 'fetch', { address: childId });
+    const current = await callMcpTool(baseUrl, secret, 'fetch', { address: childId, includeRules: true });
     const revisions = (
       current.structuredContent as { page: { rules: { id: string; revision: string }[] } }
     ).page.rules.map((rule) => ({ id: rule.id, revision: rule.revision }));
@@ -183,25 +195,12 @@ describe('Page agent rules (Integration)', () => {
     expect(created.isError).toBeUndefined();
   });
 
-  it('keeps whole-space rules for workspace administrators, and lets editors clear their page rules', async () => {
+  it('lets editors set the rules of a page, and administrators clear them', async () => {
     const workerEmail = `agent-rules-worker-${String(Date.now())}@test.com`;
     await createAccount(testApp, { email: workerEmail, name: 'Luis Soto', password: PASSWORD });
     await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
 
-    await setRules(hostId, worker.accessToken, { agentRules: 'Steer the space.', agentRulesScope: 'space' }).expect(
-      403,
-    );
-    await setRules(hostId, worker.accessToken, { agentRules: null }).expect(403);
-    await setRules(hostId, worker.accessToken, { agentRules: 'Downgraded', agentRulesScope: 'section' }).expect(403);
-    const spaceRule = await api()
-      .get(`/api/v1/spaces/${spaceId}/pages/${hostId}`)
-      .set('Authorization', `Bearer ${owner.token}`)
-      .expect(200);
-    expect(spaceRule.body).toMatchObject({
-      agentRules: 'Use British spelling in this space.',
-      agentRulesScope: 'space',
-    });
     await setRules(childId, worker.accessToken, { agentRules: 'Local rule.', agentRulesScope: 'section' }).expect(200);
 
     const saved = await api()
@@ -232,6 +231,8 @@ describe('Page agent rules (Integration)', () => {
       },
       { args: 'Steer every agent in the space.', command: 'set', path: ['properties', 'agentRules'] },
       { args: 'space', command: 'set', path: ['properties', 'agentRulesScope'] },
+      { args: { variables: {} }, command: 'set', path: ['properties', 'template'] },
+      { args: { template: null }, command: 'update', path: ['properties'] },
     ];
 
     for (const attempt of attempts) {
@@ -264,29 +265,160 @@ describe('Page agent rules (Integration)', () => {
     expect((page.body as PageResponse).agentRulesScope).toBeUndefined();
   });
 
-  it('does not let an editor move a page with whole-space rules to another space', async () => {
-    const workerEmail = `agent-rules-mover-${String(Date.now())}@test.com`;
-    await createAccount(testApp, { email: workerEmail, name: 'Bruno Paz', password: PASSWORD });
+  it('keeps page rules when an editor replaces the page properties through a client transaction', async () => {
+    const workerEmail = `agent-rules-replacer-${String(Date.now())}@test.com`;
+    await createAccount(testApp, { email: workerEmail, name: 'Inés Rojas', password: PASSWORD });
     await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
     const worker = await loginUser(testApp, workerEmail, PASSWORD);
-    const otherSpaceId = await createSpace('Documentos externos');
-    const pageId = await createPage('Con reglas del espacio');
+    const pageId = await createPage('Reemplazo de propiedades');
     await setRules(pageId, owner.token, {
-      agentRules: 'Answer in Spanish.',
-      agentRulesScope: 'space',
+      agentRules: 'Keep this page rule.',
+      agentRulesScope: 'section',
+    }).expect(200);
+    const attempts = [
+      {
+        args: { title: [{ insert: 'Replaced by set' }] },
+        command: 'set',
+        path: ['properties'],
+      },
+      {
+        args: { properties: { title: [{ insert: 'Replaced by update' }] } },
+        command: 'update',
+        path: [],
+      },
+    ];
+
+    for (const [_index, attempt] of attempts.entries()) {
+      const response = await api()
+        .post('/api/v1/transactions')
+        .set('Authorization', `Bearer ${worker.accessToken}`)
+        .send({
+          transactions: [
+            {
+              id: crypto.randomUUID(),
+              operations: [{ ...attempt, pointer: { id: pageId, table: 'block' } }],
+              spaceId,
+            },
+          ],
+        })
+        .expect(200);
+      const outcome = (response.body as { transactions: { error?: { code: string } }[] }).transactions[0];
+      expect(outcome?.error).toBeUndefined();
+
+      const page = await api()
+        .get(`/api/v1/spaces/${spaceId}/pages/${pageId}`)
+        .set('Authorization', `Bearer ${owner.token}`)
+        .expect(200);
+      expect(page.body).toMatchObject({
+        agentRules: 'Keep this page rule.',
+        agentRulesScope: 'section',
+      });
+      expect((page.body as PageResponse).id).toBe(pageId);
+    }
+
+    const secret = await tokenFor();
+    const fetched = await callMcpTool(baseUrl, secret, 'fetch', { address: pageId, includeRules: true });
+    expect(readMcpText(fetched)).toContain('Keep this page rule.');
+  });
+
+  it('does not let an editor delete a page with rules through a client transaction', async () => {
+    const workerEmail = `agent-rules-deleter-${String(Date.now())}@test.com`;
+    await createAccount(testApp, { email: workerEmail, name: 'Rosa Díaz', password: PASSWORD });
+    await testApp.get(PrismaService).models.User.where({ email: workerEmail }).updateFirst({ role: 'WORKER' });
+    const worker = await loginUser(testApp, workerEmail, PASSWORD);
+    const pageId = await createPage('Reglas que no se borran por transacción');
+    await setRules(pageId, owner.token, {
+      agentRules: 'Rule that survives a delete attempt.',
+      agentRulesScope: 'section',
     }).expect(200);
 
-    await api()
-      .patch(`/api/v1/spaces/${spaceId}/pages/${pageId}/move`)
+    const response = await api()
+      .post('/api/v1/transactions')
       .set('Authorization', `Bearer ${worker.accessToken}`)
-      .set('x-mutation-id', crypto.randomUUID())
-      .send({ targetSpaceId: otherSpaceId })
-      .expect(403);
+      .send({
+        transactions: [
+          {
+            id: crypto.randomUUID(),
+            operations: [
+              { args: { alive: false }, command: 'update', path: [], pointer: { id: pageId, table: 'block' } },
+            ],
+            spaceId,
+          },
+        ],
+      })
+      .expect(200);
+    const outcome = (response.body as { transactions: { error?: { code: string } }[] }).transactions[0];
+    expect(outcome?.error?.code).toBe('BLOCK_OPERATION_INVALID');
+
+    const secret = await tokenFor();
+    const fetched = await callMcpTool(baseUrl, secret, 'fetch', { address: pageId, includeRules: true });
+    expect(readMcpText(fetched)).toContain('Rule that survives a delete attempt.');
+  });
+
+  it('keeps agent rules when a page is restored to an earlier version', async () => {
+    const pageId = await createPage('Con reglas e historial');
+    await setRules(pageId, owner.token, {
+      agentRules: 'Rule that survives a version restore.',
+      agentRulesScope: 'section',
+    }).expect(200);
+    await api()
+      .put(`/api/v1/spaces/${spaceId}/pages/${pageId}/content`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ content: pageContent('Second version') })
+      .expect(200);
+
+    const versions = await api()
+      .get(`/api/v1/spaces/${spaceId}/pages/${pageId}/versions`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .expect(200);
+    const oldest = (versions.body as { items: { version: number }[] }).items.at(-1);
+    expect(oldest).toBeDefined();
+
+    await api()
+      .post(`/api/v1/spaces/${spaceId}/pages/${pageId}/versions/${String(oldest?.version)}/restore`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .expect(201);
 
     const page = await api()
       .get(`/api/v1/spaces/${spaceId}/pages/${pageId}`)
       .set('Authorization', `Bearer ${owner.token}`)
       .expect(200);
-    expect((page.body as { spaceId: string }).spaceId).toBe(spaceId);
+    expect(page.body).toMatchObject({
+      agentRules: 'Rule that survives a version restore.',
+      agentRulesScope: 'section',
+    });
+  });
+
+  it('does not require rule revisions to restore a trashed page, because rules do not apply in the trash', async () => {
+    const pageId = await createPage('En papelera con reglas');
+    await setRules(pageId, owner.token, {
+      agentRules: 'Rule that waits in the trash.',
+      agentRulesScope: 'section',
+    }).expect(200);
+    const secret = await tokenFor([pagesRead, pagesWrite, ACCESS_TOKEN_PERMISSIONS.pagesTrash]);
+    await api()
+      .post(`/api/v1/spaces/${spaceId}/pages/${pageId}/trash`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .set('x-mutation-id', crypto.randomUUID())
+      .expect(201);
+
+    const restored = await callMcpTool(baseUrl, secret, 'restore_page', { page: pageId });
+    expect(restored.isError).toBeUndefined();
+    const active = await callMcpTool(baseUrl, secret, 'fetch', { address: pageId });
+    expect((active.structuredContent as { page: { rules?: unknown } }).page.rules).toContainEqual({
+      id: pageId,
+      scope: 'section',
+      title: 'En papelera con reglas',
+    });
+
+    await api()
+      .post(`/api/v1/spaces/${spaceId}/pages/${pageId}/trash`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .set('x-mutation-id', crypto.randomUUID())
+      .expect(201);
+    const trashed = await callMcpTool(baseUrl, secret, 'fetch', { address: pageId });
+    expect(trashed.isError).not.toBe(true);
+    expect((trashed.structuredContent as { page: { rules?: unknown } }).page.rules).toBeUndefined();
+    expect(readMcpText(trashed)).not.toContain('Rule that waits in the trash.');
   });
 });

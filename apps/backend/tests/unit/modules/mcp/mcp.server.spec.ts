@@ -99,6 +99,7 @@ const page: PageSummary = {
   id: PAGE,
   lifecycle: 'ACTIVE',
   lockedAt: null,
+  reviewProtectedAt: null,
   order: 0,
   owner: null,
   parentId: null,
@@ -208,6 +209,42 @@ const createDependencies = (resolvedPrincipal: McpPrincipal | null = principal):
     start: () => Promise.resolve('action-1'),
   },
   backlinks: { listBacklinks: () => Promise.resolve({ items: [] }) },
+  proposals: {
+    answer: notUsedHere,
+    apply: notUsedHere,
+    discard: notUsedHere,
+    list: notUsedHere,
+    read: notUsedHere,
+    rebase: notUsedHere,
+    remark: notUsedHere,
+    revise: notUsedHere,
+    send: notUsedHere,
+    write: notUsedHere,
+  },
+  reviewInbox: {
+    listPending: () => Promise.reject(new Error('Not used in this test')),
+    readHistory: () => Promise.reject(new Error('Not used in this test')),
+    readNoticesEnabled: () => Promise.reject(new Error('Not used in this test')),
+    setNoticesEnabled: () => Promise.reject(new Error('Not used in this test')),
+  },
+  reviews: {
+    decide: notUsedHere,
+    read: () =>
+      Promise.resolve(
+        Result.ok({
+          approvers: [],
+          canDecide: false,
+          canManage: false,
+          expiresAt: null,
+          isProtected: false,
+          requestedById: null,
+          revision: 'revision',
+          status: 'NONE' as const,
+        }),
+      ),
+    setApprovers: notUsedHere,
+  },
+  spaceContext: { read: notUsedHere, save: notUsedHere },
   collections: collectionWith([]),
   content: { edit: notUsedHere },
   discussions: createDiscussions([]),
@@ -218,6 +255,8 @@ const createDependencies = (resolvedPrincipal: McpPrincipal | null = principal):
   outline,
   pagesService: {
     getAccessible: (pageId) => Promise.resolve(createPageReadResult(pageId === PAGE ? page : null)),
+    readAgentGuideIds: () => Promise.resolve([]),
+    readSpaceAgentGuideIds: () => Promise.resolve([]),
     readAgentRules: () => Promise.resolve([]),
     readSpaceAgentRules: () => Promise.resolve([]),
   },
@@ -269,6 +308,8 @@ const servingPage = (served: PageSummary, overrides: Partial<McpServerDependenci
   ...createDependencies(),
   pagesService: {
     getAccessible: () => Promise.resolve(createPageReadResult(served)),
+    readAgentGuideIds: () => Promise.resolve([]),
+    readSpaceAgentGuideIds: () => Promise.resolve([]),
     readAgentRules: () => Promise.resolve([]),
     readSpaceAgentRules: () => Promise.resolve([]),
   },
@@ -320,6 +361,7 @@ describe('MCP read contract', () => {
       'fetch',
       'list_spaces',
       'list_pages',
+      'list_reviews',
       'list_trash',
       'list_discussions',
       'get_collection',
@@ -652,6 +694,8 @@ describe('MCP fetch', () => {
       ...createDependencies(),
       pagesService: {
         getAccessible: () => Promise.resolve(createPageReadResult(unreadable)),
+        readAgentGuideIds: () => Promise.resolve([]),
+        readSpaceAgentGuideIds: () => Promise.resolve([]),
         readAgentRules: () => Promise.resolve([]),
         readSpaceAgentRules: () => Promise.resolve([]),
       },
@@ -665,7 +709,7 @@ describe('MCP fetch — agent rules', () => {
   const RULE_PAGE = '66666666-6666-4666-8666-666666666666';
   const rules = 'Write in short paragraphs and cite sources.';
   const dependenciesWithRules = (
-    ruleSets = [{ pageId: RULE_PAGE, rules, scope: 'section' as const, spaceId: SPACE, title: 'Writing rules' }],
+    ruleSets = [{ rules, scope: 'section' as const, sourceId: RULE_PAGE, spaceId: SPACE, title: 'Writing rules' }],
   ) => ({
     ...createDependencies(),
     outline: {
@@ -684,14 +728,47 @@ describe('MCP fetch — agent rules', () => {
     },
   });
 
-  it('lists the rule index on every fetch, and hides a rule whose page the token cannot reach', async () => {
+  it('lists the rule index with id, scope and title but no revision or text, and sends both only with includeRules', async () => {
     const client = await connectClient(dependenciesWithRules());
     const first = await client.callTool({ arguments: { address: PAGE }, name: 'fetch' });
     const second = await client.callTool({ arguments: { address: PAGE }, name: 'fetch' });
 
+    const index = z
+      .object({
+        page: z.object({ rules: z.array(z.object({ id: z.string(), scope: z.string(), title: z.string() }).strict()) }),
+      })
+      .parse(first.structuredContent).page.rules;
+    expect(index).toEqual([{ id: RULE_PAGE, scope: 'section', title: 'Writing rules' }]);
     expect(textOf(first)).toContain(RULE_PAGE);
+    expect(textOf(first)).toContain('Writing rules');
     expect(textOf(second)).toContain(RULE_PAGE);
     expect(textOf(second)).not.toContain(rules);
+
+    const full = await client.callTool({ arguments: { address: PAGE, includeRules: true }, name: 'fetch' });
+    const fullRule = z
+      .object({
+        page: z.object({
+          rules: z.array(
+            z.object({
+              content: z.string(),
+              id: z.string(),
+              revision: z.string(),
+              scope: z.string(),
+              title: z.string(),
+            }),
+          ),
+        }),
+      })
+      .parse(full.structuredContent).page.rules[0];
+    expect(fullRule).toMatchObject({
+      content: rules,
+      id: RULE_PAGE,
+      scope: 'section',
+      title: 'Writing rules',
+    });
+    expect(textOf(first)).not.toContain(fullRule?.revision ?? '');
+    expect(textOf(full)).toContain(fullRule?.revision ?? '');
+    expect(textOf(full)).toContain(rules);
 
     const hidden = await connectClient({
       ...dependenciesWithRules(),
@@ -704,13 +781,13 @@ describe('MCP fetch — agent rules', () => {
 
   it('caps the rules it lists and says how many were left out instead of failing', async () => {
     const ruleSets = Array.from({ length: 66 }, (_, index) => ({
-      pageId: `66666666-6666-4666-8666-${String(index).padStart(12, '0')}`,
+      sourceId: `66666666-6666-4666-8666-${String(index).padStart(12, '0')}`,
       rules: `Rule ${String(index)}`,
       scope: 'section' as const,
       spaceId: SPACE,
       title: `Rule page ${String(index)}`,
     }));
-    const reachable = [PAGE, ...ruleSets.map((ruleSet) => ruleSet.pageId)];
+    const reachable = [PAGE, ...ruleSets.map((ruleSet) => ruleSet.sourceId)];
     const client = await connectClient({
       ...dependenciesWithRules(ruleSets),
       outline: {
@@ -727,7 +804,7 @@ describe('MCP fetch — agent rules', () => {
       .object({
         page: z.object({
           moreRules: z.number().int(),
-          rules: z.array(z.object({ id: z.string(), revision: z.string(), scope: z.string() })),
+          rules: z.array(z.object({ id: z.string(), scope: z.string(), title: z.string() }).strict()),
         }),
       })
       .parse(result.structuredContent).page;

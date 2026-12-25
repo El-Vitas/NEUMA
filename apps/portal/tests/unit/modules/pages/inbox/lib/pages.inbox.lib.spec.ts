@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import type { NotificationView } from '@neuma/shared';
+import { NOTIFICATION_KIND_VALUES, type NotificationView } from '@neuma/shared';
 import {
   buildNotificationHref,
   formatUnreadBadge,
   markNotificationRead,
+  readNotificationSummaryKey,
 } from '@/modules/pages/inbox/lib/pages.inbox.lib';
 
 const notification = (overrides: Partial<NotificationView> = {}): NotificationView => ({
@@ -21,6 +22,18 @@ const notification = (overrides: Partial<NotificationView> = {}): NotificationVi
   readAt: null,
   spaceId: 's-1',
   ...overrides,
+});
+
+describe('readNotificationSummaryKey', () => {
+  it('has its own words for each notice of a review', () => {
+    expect(NOTIFICATION_KIND_VALUES.map(readNotificationSummaryKey)).not.toContain(undefined);
+    expect(readNotificationSummaryKey('PROPOSAL_SENT')).toBe('proposalSent');
+    expect(readNotificationSummaryKey('PROPOSAL_ANSWERED')).toBe('proposalAnswered');
+    expect(readNotificationSummaryKey('VERIFICATION_ASKED')).toBe('verificationAsked');
+    expect(readNotificationSummaryKey('VERIFICATION_REJECTED')).toBe('verificationRejected');
+    expect(readNotificationSummaryKey('VERIFICATION_EXPIRED')).toBe('verificationExpired');
+    expect(readNotificationSummaryKey('APPROVERS_CHANGED')).toBe('approversChanged');
+  });
 });
 
 describe('formatUnreadBadge', () => {

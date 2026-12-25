@@ -1,5 +1,5 @@
 export const BASE_BUTTON_CLASSES =
-  'inline-flex h-9 items-center gap-2 px-4 text-sm font-semibold shadow-sm shadow-primary/20 ' +
+  'inline-flex h-9 items-center justify-center gap-2 px-4 text-sm font-semibold shadow-sm shadow-primary/20 ' +
   'disabled:pointer-events-none disabled:opacity-50 ' +
   '[&_svg]:pointer-events-none ' +
   '[&_svg:not(' +
@@ -15,6 +15,8 @@ export const VARIANT_CLASSES = {
 
 export const FORM_ACTIONS_ROW_CLASS = 'flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between';
 
-export const FORM_ACTIONS_BACK_CLASS = 'flex flex-wrap items-center gap-2';
+export const FORM_ACTIONS_BACK_CLASS =
+  'flex flex-col gap-2 *:w-full sm:flex-row sm:flex-wrap sm:items-center sm:*:w-auto';
 
-export const FORM_ACTIONS_FORWARD_CLASS = 'flex flex-wrap items-center gap-2 sm:justify-end';
+export const FORM_ACTIONS_FORWARD_CLASS =
+  'flex flex-col gap-2 *:w-full sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:*:w-auto';

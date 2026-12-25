@@ -37,6 +37,7 @@ const page: PageSummary = {
   id: 'page-a',
   lifecycle: PageLifecycle.ACTIVE,
   lockedAt: null,
+  reviewProtectedAt: null,
   order: 0,
   owner: null,
   parentId: null,
@@ -53,6 +54,7 @@ const page: PageSummary = {
 
 const createPageRepository = (overrides: Partial<PageRepositoryContract> = {}): PageRepositoryContract => ({
   countDescendantsByLifecycle: () => Promise.resolve(0),
+  holdsProtectedPage: () => Promise.resolve(false),
   create: () => Promise.resolve(page),
   deleteForever: () => Promise.resolve('SCHEDULED'),
   duplicate: () => Promise.resolve(page),
@@ -87,7 +89,11 @@ const createPageRepository = (overrides: Partial<PageRepositoryContract> = {}): 
   setDefaultTemplate: () => Promise.resolve(page),
   setOwner: () => Promise.resolve(page),
   setVerification: () => Promise.resolve(page),
-  countSpaceAgentRules: () => Promise.resolve(0),
+  listAgentGuides: () => Promise.resolve([]),
+  readAgentGuideIds: () => Promise.resolve([]),
+  readSpaceAgentGuideIds: () => Promise.resolve([]),
+  updateAgentGuide: () => Promise.resolve(page),
+  updateAgentGuides: () => Promise.resolve(page),
   readAgentRules: () => Promise.resolve([]),
   readSpaceAgentRules: () => Promise.resolve([]),
   updateAgentRules: () => Promise.resolve(page),

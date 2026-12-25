@@ -483,6 +483,26 @@ const connect = async (
     backlinks: { listBacklinks: notUsedHere },
     collections: collections.service,
     content: { edit: notUsedHere },
+    proposals: {
+      answer: notUsedHere,
+      apply: notUsedHere,
+      discard: notUsedHere,
+      list: notUsedHere,
+      read: notUsedHere,
+      rebase: notUsedHere,
+      remark: notUsedHere,
+      revise: notUsedHere,
+      send: notUsedHere,
+      write: notUsedHere,
+    },
+    reviewInbox: {
+      listPending: notUsedHere,
+      readHistory: notUsedHere,
+      readNoticesEnabled: notUsedHere,
+      setNoticesEnabled: notUsedHere,
+    },
+    reviews: { decide: notUsedHere, read: notUsedHere, setApprovers: notUsedHere },
+    spaceContext: { read: notUsedHere, save: notUsedHere },
     discussions: {
       getDiscussion: notUsedHere,
       listPageDiscussions: notUsedHere,
@@ -507,6 +527,8 @@ const connect = async (
         const found = pages.get(pageId);
         return Promise.resolve(found === undefined ? Result.fail(new Error('No page')) : Result.ok(found));
       },
+      readAgentGuideIds: () => Promise.resolve([]),
+      readSpaceAgentGuideIds: () => Promise.resolve([]),
       readAgentRules: () => Promise.resolve([]),
       readSpaceAgentRules: () => Promise.resolve([]),
     },

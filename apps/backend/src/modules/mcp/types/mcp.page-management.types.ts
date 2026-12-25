@@ -1,4 +1,4 @@
-import type { Result } from '@neuma/shared';
+import type { PageAgentGuideAttachment, Result } from '@neuma/shared';
 import type { z } from 'zod';
 import type {
   duplicatePageInputSchema,
@@ -64,6 +64,8 @@ export interface McpPageManager {
   readonly restore: (
     input: McpOnPage & { readonly includeChildren: boolean },
   ) => McpPageAnswer<{ readonly restoredChildCount: number }>;
+  readonly setAgentGuide: (input: McpOnPage & { readonly summary: string | null }) => McpPageAnswer<McpManagedPage>;
+  readonly setAgentGuides: (input: McpOnPage & PageAgentGuideAttachment) => McpPageAnswer<McpManagedPage>;
   readonly setLocked: (input: McpOnPage & { readonly locked: boolean }) => McpPageAnswer<McpManagedPage>;
   readonly setOwner: (input: McpOnPage & { readonly ownerId: string | null }) => McpPageAnswer<McpManagedPage>;
   readonly setVerification: (

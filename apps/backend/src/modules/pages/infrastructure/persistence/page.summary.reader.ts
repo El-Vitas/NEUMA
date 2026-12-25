@@ -5,7 +5,14 @@ import { PinoLogger } from 'nestjs-pino';
 import { readBlockTitle } from '../../../../common/domain/block-access.domain';
 import { findLatestPageVersions } from '../../../../common/infrastructure/persistence/page-latest-version.lib';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import { readPageAgentRules, readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
+import {
+  readPageAgentGuideSummary,
+  readPageAgentGuides,
+  readPageAgentRules,
+  readPageCover,
+  readPageIcon,
+  readPageValues,
+} from '../../domain/page.block.domain';
 import type { PageContentBlock } from '../../domain/page.block.domain.types';
 import { buildPageDocument } from '../../domain/page.document.domain';
 import { pageStoredJsonSchema } from '../../schemas/page.block.schemas';
@@ -92,7 +99,11 @@ export class PageSummaryReader {
     const lastEdit = findLastEdit(block, content);
     const document = buildPageDocument(block, content);
     const agentRules = readPageAgentRules(block.properties);
+    const agentGuideSummary = readPageAgentGuideSummary(block.properties);
+    const agentGuides = readPageAgentGuides(block.properties);
     return {
+      ...(agentGuideSummary === null ? {} : { agentGuideSummary }),
+      ...(agentGuides === null ? {} : { agentGuideIds: agentGuides.guideIds, agentGuidesScope: agentGuides.scope }),
       ...(agentRules === null ? {} : { agentRules: agentRules.text, agentRulesScope: agentRules.scope }),
       canEdit: canEditBlock(access.role),
       content: document.isOk() ? pageStoredJsonSchema.parse(document.getValue()) : null,
@@ -104,6 +115,7 @@ export class PageSummaryReader {
       id: block.id,
       lifecycle: access.isInTrash ? PageLifecycle.TRASHED : block.lifecycle,
       lockedAt: block.lockedAt,
+      reviewProtectedAt: block.reviewProtectedAt,
       order: parts.positions.get(block.id) ?? 0,
       owner: block.ownerId === null ? null : (parts.users.get(block.ownerId) ?? null),
       parentId: block.parentId,

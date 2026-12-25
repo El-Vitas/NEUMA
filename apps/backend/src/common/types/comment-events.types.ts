@@ -24,5 +24,6 @@ export interface NotificationDraft {
   readonly commentId: string | null;
   readonly discussionId: string | null;
   readonly kind: NotificationKind;
+  readonly note?: string;
   readonly recipientId: string;
 }

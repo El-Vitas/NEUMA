@@ -14,15 +14,18 @@ import { getCollectionTool } from '../tools/mcp.get-collection.tool';
 import { insertBlocksTool } from '../tools/mcp.insert-blocks.tool';
 import { listDiscussionsTool } from '../tools/mcp.list-discussions.tool';
 import { listPagesTool } from '../tools/mcp.list-pages.tool';
+import { listReviewsTool } from '../tools/mcp.list-reviews.tool';
 import { listSpacesTool } from '../tools/mcp.list-spaces.tool';
 import { listTemplatesTool } from '../tools/mcp.list-templates.tool';
 import { listTrashTool } from '../tools/mcp.list-trash.tool';
 import { moveBlocksTool } from '../tools/mcp.move-blocks.tool';
 import { movePageTool } from '../tools/mcp.move-page.tool';
 import { moveRowTool } from '../tools/mcp.move-row.tool';
+import { proposeChangeTool } from '../tools/mcp.propose-change.tool';
 import { queryCollectionTool } from '../tools/mcp.query-collection.tool';
 import { replyToDiscussionTool } from '../tools/mcp.reply-to-discussion.tool';
 import { restorePageTool } from '../tools/mcp.restore-page.tool';
+import { reviewPageTool } from '../tools/mcp.review-page.tool';
 import { saveTemplateTool } from '../tools/mcp.save-template.tool';
 import { searchTool } from '../tools/mcp.search.tool';
 import { searchDiagramIconsTool } from '../tools/mcp.search-diagram-icons.tool';
@@ -32,6 +35,7 @@ import { updateBlockTool } from '../tools/mcp.update-block.tool';
 import { updateCollectionColumnsTool } from '../tools/mcp.update-collection-columns.tool';
 import { updatePageTool } from '../tools/mcp.update-page.tool';
 import { updateRowTool } from '../tools/mcp.update-row.tool';
+import { updateSpaceAgentContextTool } from '../tools/mcp.update-space-agent-context.tool';
 import { updateTableTool } from '../tools/mcp.update-table.tool';
 import { updateViewTool } from '../tools/mcp.update-view.tool';
 import { uploadFileTool } from '../tools/mcp.upload-file.tool';
@@ -42,9 +46,13 @@ export const MCP_TOOLS: readonly McpToolDefinition[] = [
   searchTool,
   fetchTool,
   listSpacesTool,
+  updateSpaceAgentContextTool,
   listPagesTool,
   createPageTool,
   updatePageTool,
+  reviewPageTool,
+  proposeChangeTool,
+  listReviewsTool,
   movePageTool,
   duplicatePageTool,
   trashPageTool,

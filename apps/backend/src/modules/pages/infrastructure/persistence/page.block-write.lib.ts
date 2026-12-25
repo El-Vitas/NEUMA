@@ -7,6 +7,7 @@ import {
   PageLifecycleError,
   PageLockedError,
   PageParentError,
+  PageUnderReviewError,
   PageVersionConflictError,
 } from '../../domain/page.error';
 import { PageBlockWriteError } from '../errors/page.block-write.error';
@@ -24,6 +25,8 @@ export const readWriteFailure = (failure: BlockWriteFailure): DomainError | null
       return null;
     case BLOCK_WRITE_FAILURE_CODE.locked:
       return new PageLockedError();
+    case BLOCK_WRITE_FAILURE_CODE.underReview:
+      return new PageUnderReviewError();
     case BLOCK_WRITE_FAILURE_CODE.invalidLifecycle:
       return new PageLifecycleError();
     case BLOCK_WRITE_FAILURE_CODE.cycle:

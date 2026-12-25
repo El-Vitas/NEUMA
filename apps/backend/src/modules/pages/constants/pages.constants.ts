@@ -55,6 +55,7 @@ export const PAGE_BLOCK_COLUMNS = [
   'permissions',
   'properties',
   'purgeAfter',
+  'reviewProtectedAt',
   'spaceId',
   'trashedAt',
   'verificationExpiresAt',

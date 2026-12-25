@@ -1,6 +1,7 @@
 import type {
   BlockDraft,
   BlockTree,
+  PageAgentGuideAttachment,
   PageAgentRules,
   PageCoverValue,
   PageIcon,
@@ -124,6 +125,20 @@ export const buildAgentRulesOperation = (pageId: string, rules: PageAgentRules |
       ? { [PAGE_PROPERTY_KEY.agentRules]: null, [PAGE_PROPERTY_KEY.agentRulesScope]: null }
       : { [PAGE_PROPERTY_KEY.agentRules]: rules.text, [PAGE_PROPERTY_KEY.agentRulesScope]: rules.scope },
   );
+
+export const buildAgentGuideOperation = (pageId: string, summary: null | string): PageBlockOperation =>
+  operate(pageId, BLOCK_WRITE_COMMAND.update, ['properties'], {
+    [PAGE_PROPERTY_KEY.agentGuide]: summary === null ? null : { summary },
+  });
+
+export const buildAgentGuidesOperation = (
+  pageId: string,
+  attachment: PageAgentGuideAttachment | null,
+): PageBlockOperation =>
+  operate(pageId, BLOCK_WRITE_COMMAND.update, ['properties'], {
+    [PAGE_PROPERTY_KEY.agentGuides]:
+      attachment === null ? null : { ids: [...attachment.guideIds], scope: attachment.scope },
+  });
 
 /** The words a template leaves in its columns; the marker itself is written when the template is created. */
 export const buildTemplateMarkerOperation = (pageId: string, marker: PageTemplateMarker): PageBlockOperation =>

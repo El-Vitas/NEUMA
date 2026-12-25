@@ -264,6 +264,39 @@ describe('live socket requests: transactions and sync (Integration)', () => {
       expect(page?.properties).not.toHaveProperty('agentRules');
     });
 
+    it('keeps page agent rules when a socket transaction replaces properties', async () => {
+      const rulePageId = crypto.randomUUID();
+      await createBlockFactory(prisma.models).create({
+        children: [],
+        createdById: admin.id,
+        editedById: admin.id,
+        id: rulePageId,
+        spaceId,
+        type: 'page',
+      });
+      await prisma.models.Block.where({ id: rulePageId }).updateFirst({
+        properties: { agentRules: 'Steer agents.', agentRulesScope: 'space' },
+      });
+      const client = await openClient(worker);
+
+      client.send({
+        requestId: 'replace-1',
+        transactions: [
+          transactionOf([op('update', rulePageId, [], { properties: { title: [{ insert: 'Replaced' }] } })]),
+        ],
+        type: 'transactions',
+      });
+
+      const result = await client.waitFor(isResultOf('transactionsResult', 'replace-1'));
+      expect(outcomesOf(result)[0]?.error).toBeUndefined();
+      const page = await prisma.models.Block.select('properties').where({ id: rulePageId }).first();
+      expect(page?.properties).toMatchObject({
+        agentRules: 'Steer agents.',
+        agentRulesScope: 'space',
+        title: [{ insert: 'Replaced' }],
+      });
+    });
+
     it('sends the answer only to the socket that asked, while the versions reach every subscriber', async () => {
       const writer = await openClient(worker);
       const watcher = await openClient(admin);

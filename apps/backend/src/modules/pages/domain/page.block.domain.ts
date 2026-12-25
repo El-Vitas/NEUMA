@@ -1,7 +1,9 @@
 import {
+  AGENT_GUIDE_ATTACHMENT_MAX,
   AGENT_RULES_MAX_LENGTH,
   AGENT_RULES_SCOPE,
   type AgentRulesScope,
+  type PageAgentGuideAttachment,
   type PageAgentRules,
   type PageCoverValue,
   type PageIcon,
@@ -43,10 +45,28 @@ export const readPageCover = (format: unknown): PageCoverValue | null => {
   return cover.isOk() ? cover.getValue() : null;
 };
 
+export const readPageAgentGuideSummary = (properties: unknown): null | string => {
+  const summary = readEntry(readEntry(properties, PAGE_PROPERTY_KEY.agentGuide), 'summary');
+  return typeof summary === 'string' && summary.trim() !== '' ? summary.trim() : null;
+};
+
+export const readPageAgentGuides = (properties: unknown): PageAgentGuideAttachment | null => {
+  const stored = readEntry(properties, PAGE_PROPERTY_KEY.agentGuides);
+  const ids = readEntry(stored, 'ids');
+  if (!Array.isArray(ids)) return null;
+  const guideIds = ids.filter((entry): entry is string => typeof entry === 'string');
+  if (guideIds.length === 0) return null;
+  const rawScope = readEntry(stored, 'scope');
+  return {
+    guideIds: guideIds.slice(0, AGENT_GUIDE_ATTACHMENT_MAX),
+    scope: readAgentRulesScope(rawScope) ?? AGENT_RULES_SCOPE.section,
+  };
+};
+
 const readAgentRulesScope = (value: unknown): AgentRulesScope | null => {
   switch (value) {
+    case AGENT_RULES_SCOPE.page:
     case AGENT_RULES_SCOPE.section:
-    case AGENT_RULES_SCOPE.space:
       return value;
     default:
       return null;

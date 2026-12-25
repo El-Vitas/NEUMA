@@ -1,0 +1,67 @@
+// use prisma-8
+
+/// A change to a page that is not on the page yet: what it said when the change was written and what it would say.
+/// Once sent it is never deleted.
+model PageProposal {
+  id            String                  @id(map: "PageProposal_pkey") @onCreate(uuid(7))
+  pageId        String
+  authorId      String
+  /// Set when it was written through an access token, so it shows that an agent proposed it.
+  authorTokenId String?
+  label         String                  @default("")
+  reason        String                  @default("")
+  status        pg.enum(ProposalStatus) @default("DRAFT")
+  /// Grows with every change to the proposal. An answer is to one revision.
+  revision      Int                     @default(1)
+  baseContent   Jsonb
+  content       Jsonb
+  baseTitle     String
+  title         String
+  baseValues    Jsonb
+  values        Jsonb
+  trashes       Boolean                 @default(false)
+  sentAt        TimestamptzJsDate?
+  closedAt      TimestamptzJsDate?
+  appliedById   String?
+  createdAt     TimestamptzJsDate       @default(now())
+  updatedAt     TimestamptzJsDate       @default(now())
+  page          Block                   @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageProposal_pageId_fkey", index: false)
+  author        User                    @relation(fields: [authorId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageProposal_authorId_fkey", index: "PageProposal_authorId_idx")
+  reviews       PageProposalReview[]
+  comments      PageProposalComment[]
+
+  @@index([pageId, status], map: "PageProposal_pageId_status_idx")
+  @@index([authorId], map: "PageProposal_authorId_idx")
+}
+
+/// Every answer ever given, so sending a proposal again leaves the earlier ones in view.
+model PageProposalReview {
+  id               String                    @id(map: "PageProposalReview_pkey") @onCreate(uuid(7))
+  proposalId       String
+  userId           String
+  decision         pg.enum(ProposalDecision)
+  comment          String                    @default("")
+  proposalRevision Int
+  decidedByTokenId String?
+  createdAt        TimestamptzJsDate         @default(now())
+  proposal         PageProposal              @relation(fields: [proposalId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageProposalReview_proposalId_fkey", index: false)
+  user             User                      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageProposalReview_userId_fkey", index: "PageProposalReview_userId_idx")
+
+  @@index([proposalId, createdAt], map: "PageProposalReview_proposalId_createdAt_idx")
+  @@index([userId], map: "PageProposalReview_userId_idx")
+}
+
+model PageProposalComment {
+  id         String            @id(map: "PageProposalComment_pkey") @onCreate(uuid(7))
+  proposalId String
+  blockId    String?
+  parentId   String?
+  authorId   String
+  body       String
+  createdAt  TimestamptzJsDate @default(now())
+  proposal   PageProposal      @relation(fields: [proposalId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageProposalComment_proposalId_fkey", index: false)
+  author     User              @relation(fields: [authorId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageProposalComment_authorId_fkey", index: "PageProposalComment_authorId_idx")
+
+  @@index([proposalId, createdAt], map: "PageProposalComment_proposalId_createdAt_idx")
+  @@index([authorId], map: "PageProposalComment_authorId_idx")
+}

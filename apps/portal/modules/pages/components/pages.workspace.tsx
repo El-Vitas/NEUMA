@@ -36,6 +36,8 @@ interface IProps {
   readonly blockSyncFailed?: boolean;
   readonly canManageAgentRules?: boolean;
   readonly canSeePageUsage?: boolean;
+  /** Proposals are the work of the team; an account that only reads is never offered them. */
+  readonly canSeeProposals?: boolean;
   readonly collectionSection?: ReactNode;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
   readonly currentUserDisplayName?: string;
@@ -66,6 +68,7 @@ export const PagesWorkspace = ({
   blockSyncFailed = false,
   canManageAgentRules = false,
   canSeePageUsage = false,
+  canSeeProposals = false,
   collectionSection = null,
   embeddedCollections = EMPTY_PAGE_EMBEDDED_COLLECTIONS,
   currentUserDisplayName,
@@ -96,6 +99,7 @@ export const PagesWorkspace = ({
         blockSync={blockSync}
         canEdit={canEditPage(page) && !blockSyncFailed}
         canManageAgentRules={canManageAgentRules}
+        canSeeProposals={canSeeProposals}
         canSeeUsage={canSeePageUsage}
         collectionSection={collectionSection}
         currentUserDisplayName={currentUserDisplayName}

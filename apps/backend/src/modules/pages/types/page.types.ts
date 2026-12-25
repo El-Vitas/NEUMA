@@ -1,6 +1,7 @@
 import type { JsonValue, PageLifecycle } from '@neuma/db';
 import type {
   AgentRulesScope,
+  PageAgentGuideAttachment,
   PageAgentRules,
   PageContent,
   PageCoverValue,
@@ -38,6 +39,7 @@ export interface StoredPageBlock {
   readonly lifecycle: PageLifecycle;
   readonly lockedAt: Date | null;
   readonly ownerId: null | string;
+  readonly reviewProtectedAt: Date | null;
   readonly parentId: null | string;
   readonly permissions: JsonValue;
   readonly properties: JsonValue;
@@ -84,6 +86,7 @@ export interface UpdatePagePropertyValuesInput {
   /** Operations in the wire shape that land in the same transaction as the values, such as placing a card in a view. */
   readonly extraOperations?: readonly PageBlockOperation[];
   readonly pageId: string;
+  readonly reviewedPageId?: string;
   readonly role: UserRole;
   /** Saved in the same write; omitted leaves the title untouched. */
   readonly title?: string;
@@ -136,6 +139,8 @@ export interface UpdatePagePropertiesInput {
   readonly listChanges?: PageValueListChanges;
   readonly pageId: string;
   readonly propertyValues: Readonly<Record<string, unknown>>;
+  /** Set by an approved proposal, which is the one way into a protected page. */
+  readonly reviewedPageId?: string;
   readonly role: UserRole;
   /** Saved in the same write as the properties so both land or neither does. */
   readonly title?: string;
@@ -144,15 +149,26 @@ export interface UpdatePagePropertiesInput {
   readonly workspaceId: string;
 }
 
+export interface PageAgentGuideOption {
+  readonly id: string;
+  readonly summary: string;
+  readonly title: string;
+}
+
 export interface PageAgentRuleSet {
-  readonly pageId: string;
   readonly rules: string;
   readonly scope: AgentRulesScope;
+  /** The page the rules are written on, or the space when they cover all of it. */
+  readonly sourceId: string;
   readonly spaceId: string;
   readonly title: string;
 }
 
 export interface PageSummary {
+  readonly agentGuideIds?: readonly string[] | null;
+  readonly agentGuidesScope?: AgentRulesScope | null;
+  /** Present when the page is a guide agents can be pointed to. */
+  readonly agentGuideSummary?: string | null;
   readonly agentRules?: string | null;
   readonly agentRulesScope?: AgentRulesScope | null;
   /** True when the viewer's role on the page is the one the write path asks for; lock and trash are shown apart. */
@@ -167,6 +183,8 @@ export interface PageSummary {
   readonly id: string;
   readonly lifecycle: PageLifecycle;
   readonly lockedAt: Date | null;
+  /** Set while the page changes only through a proposal its approvers accept. */
+  readonly reviewProtectedAt: Date | null;
   readonly order: number;
   readonly owner: null | { readonly id: string; readonly name: string };
   readonly parentId: null | string;
@@ -323,6 +341,8 @@ export interface PageVersionSnapshot {
 export interface PageVersionSummary {
   readonly author: null | { readonly id: string; readonly name: string };
   readonly createdAt: Date;
+  /** The name of the proposal whose application left this version. */
+  readonly proposalLabel: null | string;
   readonly title: string;
   readonly version: number;
 }
@@ -446,12 +466,14 @@ export interface PageRepositoryContract {
     mutationId: string,
     includeChildren: boolean,
   ) => Promise<null | PageRestoreOutcome>;
+  readonly holdsProtectedPage: (pageId: string, reviewedPageId?: string) => Promise<boolean>;
   readonly trashCascade: (
     pageId: string,
     userId: string,
     workspaceId: string,
     role: UserRole,
     mutationId: string,
+    reviewedPageId?: string,
   ) => Promise<boolean>;
   /** Null when the page does not exist or the writer cannot change it. */
   readonly writeContent: (writer: PageContentWriter, rewrite: PageContentRewrite) => Promise<PageContent | null>;
@@ -522,7 +544,37 @@ export interface PageRepositoryContract {
     workspaceId: string,
     role: UserRole,
   ) => Promise<PageSummary | null>;
-  readonly countSpaceAgentRules: (spaceId: string, excludingPageId: string) => Promise<number>;
+  readonly listAgentGuides: (
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly PageAgentGuideOption[]>;
+  readonly readAgentGuideIds: (
+    pageId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly string[]>;
+  readonly readSpaceAgentGuideIds: (
+    spaceId: string,
+    workspaceId: string,
+    userId: string,
+    role: UserRole,
+  ) => Promise<readonly string[]>;
+  readonly updateAgentGuide: (
+    pageId: string,
+    summary: null | string,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ) => Promise<PageSummary | null>;
+  readonly updateAgentGuides: (
+    pageId: string,
+    attachment: PageAgentGuideAttachment | null,
+    userId: string,
+    workspaceId: string,
+    role: UserRole,
+  ) => Promise<PageSummary | null>;
   readonly readAgentRules: (
     pageId: string,
     workspaceId: string,

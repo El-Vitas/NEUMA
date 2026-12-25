@@ -23,8 +23,9 @@ import { WorkspaceContextService } from '../../common/infrastructure/persistence
 import type { TokenPayload } from '../../common/types/auth.types';
 import { buildZipArchive } from '../../common/utils/zip.utils';
 import { EXPORT_ARCHIVE_MEDIA_TYPE, EXPORT_MARKDOWN_MEDIA_TYPE } from './constants/pages.constants';
-import { PageAccessDeniedError, type PageLifecycleError } from './domain/page.error';
+import { PageAccessDeniedError, type PageLifecycleError, type PageUnderReviewError } from './domain/page.error';
 import { readExportScope } from './domain/page-export.domain';
+import { SetPageAgentGuideDto, SetPageAgentGuidesDto } from './dto/page.agent-guide.dto';
 import { SetPageAgentRulesDto } from './dto/page.agent-rules.dto';
 import { UpdatePageCoverDto } from './dto/page.cover.update.dto';
 import { CreatePageDto } from './dto/page.create.dto';
@@ -40,6 +41,7 @@ import { RenamePageDto } from './dto/page.rename.dto';
 import { ReorderPageDto } from './dto/page.reorder.dto';
 import { RestorePageDto } from './dto/page.restore.dto';
 import { SetPageVerificationDto } from './dto/page.verification.dto';
+import { PageReviewService } from './page.review.service';
 import { PageRowComputedService } from './page-row-computed.service';
 import { PagesService } from './pages.service';
 import type { PageDescendantsPreview, PagePurgeSchedule, PageRestoreOutcome } from './types/page.types';
@@ -48,6 +50,7 @@ import type { PageDescendantsPreview, PagePurgeSchedule, PageRestoreOutcome } fr
 export class PagesController {
   constructor(
     private readonly pagesService: PagesService,
+    private readonly pageReviewService: PageReviewService,
     private readonly pageRowComputedService: PageRowComputedService,
     private readonly workspaceContextService: WorkspaceContextService,
   ) {}
@@ -57,6 +60,13 @@ export class PagesController {
   async list(@Param('spaceId') spaceId: string, @Query() dto: ListPagesDto, @User('payload') payload: TokenPayload) {
     const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
     return this.pagesService.list(spaceId, workspace.id, payload.sub, payload.role, dto.includeTrashed);
+  }
+
+  @Get('agent-guides')
+  @UseGuards(JwtAuthGuard, PageReadThrottlerGuard)
+  async listAgentGuides(@User('payload') payload: TokenPayload) {
+    const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
+    return this.pagesService.listAgentGuides(workspace.id, payload.sub, payload.role);
   }
 
   @Get(':pageId')
@@ -178,14 +188,11 @@ export class PagesController {
     @User('payload') payload: TokenPayload,
   ) {
     const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
-    const result = await this.pagesService.setVerification(
-      pageId,
-      dto.verified,
-      dto.expiresAt,
-      payload.sub,
-      workspace.id,
-      payload.role,
-    );
+    const result = await this.pageReviewService.setVerification(pageId, dto.verified, dto.expiresAt, {
+      role: payload.role,
+      userId: payload.sub,
+      workspaceId: workspace.id,
+    });
     if (result.isFail()) {
       throw result.getError();
     }
@@ -223,6 +230,36 @@ export class PagesController {
       workspace.id,
       payload.role,
     );
+    if (result.isFail()) {
+      throw result.getError();
+    }
+    return result.getValue();
+  }
+
+  @Patch(':pageId/agent-guide')
+  @UseGuards(JwtAuthGuard)
+  async setAgentGuide(
+    @Param('pageId') pageId: string,
+    @Body() dto: SetPageAgentGuideDto,
+    @User('payload') payload: TokenPayload,
+  ) {
+    const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
+    const result = await this.pagesService.setAgentGuide(pageId, dto.summary, payload.sub, workspace.id, payload.role);
+    if (result.isFail()) {
+      throw result.getError();
+    }
+    return result.getValue();
+  }
+
+  @Patch(':pageId/agent-guides')
+  @UseGuards(JwtAuthGuard)
+  async setAgentGuides(
+    @Param('pageId') pageId: string,
+    @Body() dto: SetPageAgentGuidesDto,
+    @User('payload') payload: TokenPayload,
+  ) {
+    const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
+    const result = await this.pagesService.setAgentGuides(pageId, dto, payload.sub, workspace.id, payload.role);
     if (result.isFail()) {
       throw result.getError();
     }
@@ -445,7 +482,9 @@ export class PagesController {
 
   private async resolveLifecycleMutation(
     payload: TokenPayload,
-    action: (workspaceId: string) => Promise<Result<boolean, PageAccessDeniedError | PageLifecycleError>>,
+    action: (
+      workspaceId: string,
+    ) => Promise<Result<boolean, PageAccessDeniedError | PageLifecycleError | PageUnderReviewError>>,
   ): Promise<boolean> {
     const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
     const result = await action(workspace.id);

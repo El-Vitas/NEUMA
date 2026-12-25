@@ -10,6 +10,7 @@ export interface NotificationRow {
   readonly discussionId: string | null;
   readonly id: string;
   readonly kind: string;
+  readonly note: string | null;
   readonly readAt: Date | null;
   readonly recipientId: string;
 }
@@ -28,6 +29,7 @@ export interface NotificationRecord {
   readonly discussionId: string | null;
   readonly id: string;
   readonly kind: NotificationKind;
+  readonly note: string | null;
   readonly readAt: Date | null;
   readonly recipientId: string;
 }

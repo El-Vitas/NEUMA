@@ -1,6 +1,7 @@
 import {
+  AGENT_GUIDE_SUMMARY_MAX_LENGTH,
   AGENT_RULES_MAX_LENGTH,
-  AGENT_RULES_SCOPE_VALUES,
+  AGENT_RULES_SCOPE,
   PAGE_VERIFICATION_STATUSES,
   SPACE_VISIBILITY_VALUES,
 } from '@neuma/shared';
@@ -20,6 +21,8 @@ import {
   MCP_FETCH_BACKLINK_LIMIT,
   MCP_FETCH_CHILD_LIMIT,
   MCP_FETCH_COMMENT_LIMIT,
+  MCP_FETCH_GUIDE_LIMIT,
+  MCP_FETCH_GUIDE_VERSION_LENGTH,
   MCP_FETCH_RULE_LIMIT,
   MCP_FETCH_RULE_REVISION_MAX_LENGTH,
   MCP_LISTED_PAGE_LIMIT,
@@ -56,6 +59,7 @@ const mcpPersonSchema = z.object({ id: idSchema, name: z.string().max(MCP_TITLE_
 const daySchema = z.iso.date();
 
 const mcpPageStateSchema = z.object({
+  approval: z.string().optional().describe('Who approves this page, and who still has to.'),
   locked: z.boolean(),
   owner: mcpPersonSchema.nullable(),
   verification: z.object({
@@ -157,19 +161,27 @@ export const fetchInputSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      'Include the full text of each agent rule that applies here. Without it, fetch returns only each rule id, scope and revision, so reading pages does not fill your context.',
+      'Include the full text of each agent rule that applies here, with its revision. Without it, fetch returns only each rule id, scope and title, so reading pages does not fill your context.',
     ),
+});
+
+export const mcpAgentGuideIndexSchema = z.object({
+  id: idSchema,
+  summary: z.string().max(AGENT_GUIDE_SUMMARY_MAX_LENGTH),
+  title: titleSchema,
+  url: urlSchema,
+  version: z.string().length(MCP_FETCH_GUIDE_VERSION_LENGTH),
 });
 
 export const mcpAgentRuleIndexSchema = z.object({
   id: idSchema,
-  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
-  scope: z.enum(AGENT_RULES_SCOPE_VALUES),
+  scope: z.enum(AGENT_RULES_SCOPE),
+  title: titleSchema,
 });
 
 export const mcpAgentRuleSchema = mcpAgentRuleIndexSchema.extend({
   content: z.string().max(AGENT_RULES_MAX_LENGTH),
-  title: titleSchema,
+  revision: z.string().min(1).max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
   url: urlSchema,
 });
 
@@ -197,6 +209,13 @@ const mcpFetchedPageSchema = z.object({
     )
     .max(MCP_FETCH_COMMENT_LIMIT)
     .optional(),
+  guide: z
+    .object({
+      revision: z.string().max(MCP_FETCH_RULE_REVISION_MAX_LENGTH),
+      summary: z.string().max(AGENT_GUIDE_SUMMARY_MAX_LENGTH),
+    })
+    .optional(),
+  guides: z.array(mcpAgentGuideIndexSchema).max(MCP_FETCH_GUIDE_LIMIT).optional(),
   id: idSchema,
   markdown: z.string().optional(),
   moreChildren: z.number().int().positive().optional(),

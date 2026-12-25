@@ -104,13 +104,19 @@ export { PAGE_ICON_SYMBOL_WORDS } from './constants/page-icon.symbol-words.const
 export { PAGE_ICON_SYMBOL_NAME_SET, PAGE_ICON_SYMBOL_NAMES } from './constants/page-icon.symbols.constants.js';
 export {
   AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_PAGE_SCOPE_VALUES,
   AGENT_RULES_PROPERTY_KEY_VALUES,
   AGENT_RULES_PROPERTY_KEYS,
   AGENT_RULES_SCOPE,
-  AGENT_RULES_SCOPE_VALUES,
-  AGENT_RULES_SPACE_MAX,
 } from './constants/agent-rules.constants.js';
-export type { AgentRulesScope, PageAgentRules } from './types/agent-rules.types.js';
+export {
+  AGENT_GUIDE_ATTACHMENT_MAX,
+  AGENT_GUIDE_PROPERTY_KEY_VALUES,
+  AGENT_GUIDE_PROPERTY_KEYS,
+  AGENT_GUIDE_SUMMARY_MAX_LENGTH,
+} from './constants/agent-guides.constants.js';
+export type { PageAgentGuideAttachment } from './types/agent-guides.types.js';
+export type { AgentRulesPageScope, AgentRulesScope, PageAgentRules } from './types/agent-rules.types.js';
 export { UNASSIGNED_GROUP_KEY } from './constants/page-view.constants.js';
 export { API_SEGMENTS, RESOURCE_ROUTES } from './constants/route.constants.js';
 export { MILLISECONDS_IN_A_DAY } from './constants/time.constants.js';
@@ -181,13 +187,43 @@ export {
   PAGE_DOCUMENT_NODES,
   PAGE_DOCUMENT_UNSUPPORTED_NODE,
 } from './page-document/page-document.structure.js';
+export { diffPageDocument, mergePageProposal, redoPageProposal } from './page-document/page-document.merge.lib.js';
 export type {
+  PageProposal,
+  PageProposalAnswer,
+  PageProposalDecision,
+  PageProposalRemark,
+  PageProposalStatus,
+  PageProposalSummary,
+  PageProposalValueChange,
+} from './page-proposal/page-proposal.definitions.js';
+export {
+  PAGE_PROPOSAL_DECISION,
+  PAGE_PROPOSAL_LABEL_MAX_LENGTH,
+  PAGE_PROPOSAL_STATUS,
+  PAGE_PROPOSAL_TEXT_MAX_LENGTH,
+} from './page-proposal/page-proposal.definitions.js';
+export type {
+  PageReviewEvent,
+  PageReviewEventKind,
+  ReviewPendingItem,
+  ReviewPendingKind,
+} from './page-proposal/page-review-trail.definitions.js';
+export {
+  PAGE_REVIEW_EVENT_KIND,
+  REVIEW_OVERDUE_DAYS,
+  REVIEW_PENDING_KIND,
+} from './page-proposal/page-review-trail.definitions.js';
+export type {
+  PageBlockChange,
+  PageBlockChangeKind,
   PageBlockPlace,
   PageDocumentAttributeStructure,
   PageDocumentAttributes,
   PageDocumentMarkStructure,
   PageDocumentNodeShape,
   PageDocumentNodeStructure,
+  PageProposalMerge,
 } from './page-document/page-document.types.js';
 export type { ExportedPageFile, PageForExport } from './page-export.lib.js';
 export { writePageAsMarkdownFile, writePagesAsMarkdownFiles } from './page-export.lib.js';
@@ -371,8 +407,19 @@ export type {
   PageTemplateVariables,
   PageTemplateViewer,
 } from './page-template/page-template.types.js';
-export type { PageVerificationStatus } from './page-verification/page-verification.definitions.js';
-export { PAGE_VERIFICATION_STATUSES } from './page-verification/page-verification.definitions.js';
+export type {
+  PageApprover,
+  PageReview,
+  PageReviewDecision,
+  PageReviewStatus,
+  PageVerificationStatus,
+} from './page-verification/page-verification.definitions.js';
+export {
+  PAGE_APPROVERS_MAX,
+  PAGE_REVIEW_DECISION,
+  PAGE_REVIEW_STATUS,
+  PAGE_VERIFICATION_STATUSES,
+} from './page-verification/page-verification.definitions.js';
 export { resolvePageVerificationStatus } from './page-verification/page-verification.lib.js';
 export {
   computePageCalculation,
@@ -587,6 +634,7 @@ export type {
   PageContentDate,
   PageContentFormula,
   PageContentInlineNode,
+  PageContentJson,
   PageContentKnownNode,
   PageContentMention,
   PageContentNode,

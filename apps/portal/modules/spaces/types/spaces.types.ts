@@ -14,6 +14,11 @@ export interface SpaceSummary {
   readonly visibility: SpaceVisibility;
 }
 
+export interface SpaceAgentContext {
+  readonly agentRules: null | string;
+  readonly guideIds: readonly string[];
+}
+
 export type SpaceFieldErrorCode = 'tooShort' | 'tooLong';
 
 export type BadgeVariant = 'outline' | 'secondary' | 'warning';

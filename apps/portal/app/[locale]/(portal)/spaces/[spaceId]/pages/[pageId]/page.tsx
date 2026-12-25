@@ -379,6 +379,7 @@ export default async function Page({ params, searchParams }: IProps) {
         blockSyncFailed={blockStart.isFailed}
         canManageAgentRules={canManageAgentRules}
         canSeePageUsage={canSeePageUsage}
+        canSeeProposals={(user?.role ?? USER_ROLE.CLIENT) !== USER_ROLE.CLIENT}
         collectionSection={mainBundle.collectionSection}
         currentUserDisplayName={user?.name}
         currentUserId={user?.id}

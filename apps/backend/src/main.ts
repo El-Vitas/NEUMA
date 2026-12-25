@@ -15,6 +15,7 @@ import { RefreshSessionRetentionScheduler } from './modules/auth/infrastructure/
 import { BlockLiveGateway } from './modules/blocks/block.live.gateway';
 import { NotificationRetentionScheduler } from './modules/notifications/infrastructure/schedulers/notification.retention.scheduler';
 import { PageRetentionScheduler } from './modules/pages/infrastructure/schedulers/page.retention.scheduler';
+import { PageVerificationExpiryScheduler } from './modules/pages/infrastructure/schedulers/page.verification-expiry.scheduler';
 
 const bootstrap = async (): Promise<void> => {
   const app = await NestFactory.create<NestNodeApplication>(
@@ -55,6 +56,7 @@ const bootstrap = async (): Promise<void> => {
   await app.get(BlockLiveGateway).start();
   await app.listen(configService.getOrThrow<number>(PORT_KEY), '0.0.0.0');
   app.get(PageRetentionScheduler).start();
+  app.get(PageVerificationExpiryScheduler).start();
   app.get(NotificationRetentionScheduler).start();
   app.get(RefreshSessionRetentionScheduler).start();
 };

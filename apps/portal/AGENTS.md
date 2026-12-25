@@ -49,6 +49,14 @@ Client (React) → Server Action/Query (Next.js) → API Backend (NestJS)
 - **Leaf Pattern:** Push `"use client"` boundaries down to the smallest possible component. Server Components wrap Client Components, not the other way.
 - **Responsive by default.** Every component must work across all viewports — mobile, tablet, desktop. No horizontal overflow, no content cut off. Test at 320px width. Use Tailwind responsive prefixes (`sm:`, `md:`, `lg:`, `xl:`) instead of hidden duplicate components.
 
+## Action Buttons
+
+People read from top left to bottom right, so **the decision goes at the bottom right**.
+
+- The action that submits or confirms sits at the bottom right of its form, dialog or panel. Two actions go there together.
+- Use `FormActions` in forms and `DialogFooter` in dialogs instead of placing buttons by hand.
+- The only exception is a deliberately different layout, such as full-width buttons, side by side or stacked as on mobile.
+
 ## Server Actions
 
 - **One client:** every action is built with `actionClient.inputSchema(schema).action(...)` (`lib/safe-action.ts`). Actions in `server/actions/` run their body inside `withAction({ action: '<name>' }, ...)` (`shared/lib/with-action.lib.ts`), which logs it with its duration.

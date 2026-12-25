@@ -19,10 +19,14 @@ import { createMcpObserver } from './modules/mcp/lib/mcp.observer.lib';
 import type { McpCollectionService, McpRefusal, McpRowWriter } from './modules/mcp/types/mcp.collections.types';
 import type { McpDiscussions } from './modules/mcp/types/mcp.discussions.types';
 import type { McpPageManager } from './modules/mcp/types/mcp.page-management.types';
+import type { McpSpaceAgentContext } from './modules/mcp/types/mcp.space-context.types';
 import type { McpTemplateService } from './modules/mcp/types/mcp.templates.types';
 import type { McpFileUploader, McpPrincipalResolver, McpServerDependencies } from './modules/mcp/types/mcp.types';
 import { PageContentService } from './modules/pages/page.content.service';
 import { PageOutlineService } from './modules/pages/page.outline.service';
+import { PageProposalService } from './modules/pages/page.proposal.service';
+import { PageReviewInboxService } from './modules/pages/page.review.inbox.service';
+import { PageReviewService } from './modules/pages/page.review.service';
 import { PageChangesService } from './modules/pages/page-changes.service';
 import { PageComputedPreviewService } from './modules/pages/page-computed-preview.service';
 import { PageQueryService } from './modules/pages/page-query.service';
@@ -30,6 +34,7 @@ import { PageSchemaService } from './modules/pages/page-schema.service';
 import { PageTemplateService } from './modules/pages/page-template.service';
 import { PageViewOperationsService } from './modules/pages/page-view-operations.service';
 import { PagesService } from './modules/pages/pages.service';
+import { SpaceAgentContextService } from './modules/pages/space.agent-context.service';
 import { SearchService } from './modules/search/search.service';
 import { SpacesService } from './modules/spaces/spaces.service';
 import { WorkspacesService } from './modules/workspaces/workspaces.service';
@@ -63,6 +68,10 @@ export class McpServerDependenciesAdapter {
     @Inject(MCP_PRINCIPAL_RESOLVER) private readonly principalResolver: McpPrincipalResolver,
     private readonly searchService: SearchService,
     private readonly spacesService: SpacesService,
+    private readonly spaceContextService: SpaceAgentContextService,
+    private readonly reviewService: PageReviewService,
+    private readonly reviewInboxService: PageReviewInboxService,
+    private readonly proposalService: PageProposalService,
     private readonly workspacesService: WorkspacesService,
     private readonly configService: ConfigService,
     private readonly logger: PinoLogger,
@@ -85,11 +94,46 @@ export class McpServerDependenciesAdapter {
       placeReader: this.placeReader,
       portalUrl: this.configService.getOrThrow<string>(PORTAL_URL_KEY),
       principalResolver: this.principalResolver,
+      proposals: {
+        answer: (pageId, proposalId, answer, viewer) => this.proposalService.answer(pageId, proposalId, answer, viewer),
+        apply: (pageId, proposalId, revision, viewer) =>
+          this.proposalService.apply(pageId, proposalId, revision, viewer),
+        discard: (pageId, proposalId, viewer) => this.proposalService.discard(pageId, proposalId, viewer),
+        list: (pageId, viewer) => this.proposalService.list(pageId, viewer),
+        read: (pageId, proposalId, viewer) => this.proposalService.read(pageId, proposalId, viewer),
+        rebase: (pageId, proposalId, viewer) => this.proposalService.rebase(pageId, proposalId, viewer),
+        remark: (pageId, proposalId, remark, viewer) => this.proposalService.remark(pageId, proposalId, remark, viewer),
+        revise: (pageId, proposalId, draft, viewer) => this.proposalService.revise(pageId, proposalId, draft, viewer),
+        send: (pageId, proposalId, viewer) => this.proposalService.send(pageId, proposalId, viewer),
+        write: (pageId, draft, viewer) => this.proposalService.write(pageId, draft, viewer),
+      },
+      reviewInbox: {
+        listPending: (viewer) => this.reviewInboxService.listPending(viewer),
+        readHistory: (pageId, viewer) => this.reviewService.readHistory(pageId, viewer),
+        readNoticesEnabled: (viewer) => this.reviewInboxService.readNoticesEnabled(viewer),
+        setNoticesEnabled: (viewer, isEnabled) => this.reviewInboxService.setNoticesEnabled(viewer, isEnabled),
+      },
+      reviews: {
+        decide: (pageId, decision, viewer) => this.reviewService.decide(pageId, decision, viewer),
+        read: (pageId, viewer) => this.reviewService.read(pageId, viewer),
+        setApprovers: (pageId, request, viewer) => this.reviewService.setApprovers(pageId, request, viewer),
+      },
       rows: this.buildRowWriter(),
       searchService: this.searchService,
+      spaceContext: this.buildSpaceContext(),
       spacesService: this.spacesService,
       templates: this.buildTemplates(),
       workspacesService: this.workspacesService,
+    };
+  }
+
+  private buildSpaceContext(): McpSpaceAgentContext {
+    const { spaceContextService } = this;
+    return {
+      read: async (spaceId, workspaceId, userId, role) =>
+        toMcpResult(await spaceContextService.read(spaceId, workspaceId, userId, role)),
+      save: async (spaceId, context, workspaceId, userId, role) =>
+        toMcpResult(await spaceContextService.save(spaceId, context, workspaceId, userId, role)),
     };
   }
 
@@ -172,12 +216,16 @@ export class McpServerDependenciesAdapter {
         pagesService.rename(pageId, title, userId, workspaceId, role),
       restore: ({ includeChildren, pageId, role, userId, workspaceId }) =>
         pagesService.restore(pageId, userId, workspaceId, randomUUID(), role, includeChildren),
+      setAgentGuide: ({ pageId, role, summary, userId, workspaceId }) =>
+        pagesService.setAgentGuide(pageId, summary, userId, workspaceId, role),
+      setAgentGuides: ({ guideIds, pageId, role, scope, userId, workspaceId }) =>
+        pagesService.setAgentGuides(pageId, { guideIds: [...guideIds], scope }, userId, workspaceId, role),
       setLocked: ({ locked, pageId, role, userId, workspaceId }) =>
         pagesService.setLocked(pageId, locked, userId, workspaceId, role),
       setOwner: ({ ownerId, pageId, role, userId, workspaceId }) =>
         pagesService.setOwner(pageId, ownerId, userId, workspaceId, role),
       setVerification: ({ expiresAt, pageId, role, userId, verified, workspaceId }) =>
-        pagesService.setVerification(pageId, verified, expiresAt, userId, workspaceId, role),
+        this.reviewService.setVerification(pageId, verified, expiresAt, { role, userId, workspaceId }),
       trash: ({ pageId, role, userId, workspaceId }) =>
         pagesService.trash(pageId, userId, workspaceId, randomUUID(), role),
       updateCover: ({ cover, pageId, role, userId, workspaceId }) =>

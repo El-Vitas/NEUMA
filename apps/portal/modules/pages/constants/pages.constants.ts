@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AGENT_GUIDE_OPTIONS_ROUTE } from '@/shared/constants/agent-guides.constants';
 import type { AttachmentSummary } from '../attachments/types/pages.attachments.types';
 import type { PagePersonOption, PageRelatedRow } from '../collections/types/pages.schema.types';
 import type { PageEditorHeading } from '../editor/structure/types/pages.editor.contents.types';
@@ -61,7 +62,16 @@ export const PAGE_API_ROUTES = {
   owner: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/owner`,
   properties: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/properties`,
   agentRules: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/agent-rules`,
+  agentGuide: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/agent-guide`,
+  agentGuides: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/agent-guides`,
+  agentGuideOptions: AGENT_GUIDE_OPTIONS_ROUTE,
   verification: (spaceId: string, pageId: string) => `/api/v1/spaces/${spaceId}/pages/${pageId}/verification`,
+  review: (pageId: string) => `/api/v1/pages/${pageId}/review`,
+  reviewApprovers: (pageId: string) => `/api/v1/pages/${pageId}/review/approvers`,
+  reviewDecision: (pageId: string) => `/api/v1/pages/${pageId}/review/decision`,
+  reviewHistory: (pageId: string) => `/api/v1/pages/${pageId}/review/history`,
+  proposals: (pageId: string) => `/api/v1/pages/${pageId}/proposals`,
+  proposal: (pageId: string, proposalId: string) => `/api/v1/pages/${pageId}/proposals/${proposalId}`,
   assigned: '/api/v1/pages/assigned',
   moveDestinations: (pageId: string, query: string) =>
     `/api/v1/pages/move-destinations/${pageId}?query=${encodeURIComponent(query)}`,

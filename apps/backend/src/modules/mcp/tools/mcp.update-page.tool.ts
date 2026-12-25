@@ -1,6 +1,7 @@
 import { ACCESS_TOKEN_PERMISSIONS, type AccessTokenPlace, type PageIcon } from '@neuma/shared';
 import {
   MCP_NOTHING_TO_CHANGE_MESSAGE,
+  MCP_PAGE_APPROVE_REFUSED_MESSAGE,
   MCP_PAGE_MANAGE_REFUSED_MESSAGE,
   MCP_TOOL_NAMES,
 } from '../constants/mcp.constants';
@@ -8,9 +9,17 @@ import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
 import { requireMcpRowChangeAllowed } from '../lib/mcp.collections.lib';
-import { canMcpAct, explainMcpRefusal, openMcpPage, readMcpPageId, requireMcpInput } from '../lib/mcp.page-access.lib';
+import {
+  canMcpAct,
+  explainMcpRefusal,
+  openMcpPage,
+  readMcpPageId,
+  requireMcpInput,
+  requireMcpSuccess,
+} from '../lib/mcp.page-access.lib';
 import { readMcpPageIcon } from '../lib/mcp.page-icon.lib';
 import { describeMcpManagedPage, findMcpPerson, formatMcpManagedPageText } from '../lib/mcp.page-management.lib';
+import { readMcpReviewViewer } from '../lib/mcp.page-review.lib';
 import { readMcpActor } from '../lib/mcp.tool.lib';
 import { managedPageOutputSchema, updatePageInputSchema } from '../schemas/mcp.pages.schemas';
 import type {
@@ -29,7 +38,7 @@ const readOwnerId = async (
   owner === null ? null : findMcpPerson(await dependencies.people.listAssignableMembers(call.workspace.id), owner).id;
 
 const asksToManage = (input: McpUpdatePageInput): boolean =>
-  input.locked !== undefined || input.verified !== undefined || input.owner !== undefined;
+  [input.locked, input.verified, input.owner, input.guideSummary, input.guides].some((change) => change !== undefined);
 
 /**
  * Locking, verifying and assigning an owner need their own token permission; write is
@@ -41,9 +50,43 @@ const requireManaging = (call: McpCall, place: AccessTokenPlace, input: McpUpdat
     throw new McpToolError(MCP_PAGE_MANAGE_REFUSED_MESSAGE);
 };
 
+/** Removing the seal of a page with approvers also removes them, so it takes the permission to approve. */
+const requireApprovingToUnseal = async (
+  dependencies: McpServerDependencies,
+  call: McpCall,
+  { pageId, place }: { readonly pageId: string; readonly place: AccessTokenPlace },
+  { verified }: McpUpdatePageInput,
+): Promise<void> => {
+  if (verified !== false || canMcpAct(call, place, ACCESS_TOKEN_PERMISSIONS.pagesApprove)) return;
+  const review = requireMcpSuccess(await dependencies.reviews.read(pageId, readMcpReviewViewer(call)));
+  if (review.approvers.length > 0) throw new McpToolError(MCP_PAGE_APPROVE_REFUSED_MESSAGE);
+};
+
 /** Validated before anything changes: validating at its own step would run after the title changed. */
 const readIcon = (icon: McpUpdatePageInput['icon']): PageIcon | null | undefined =>
   icon === undefined || icon === null ? icon : requireMcpInput(readMcpPageIcon(icon));
+
+const planGuideSteps = (
+  dependencies: McpServerDependencies,
+  call: McpCall,
+  pageId: string,
+  { guides, guideSummary }: McpUpdatePageInput,
+): (McpPageStep | null)[] => {
+  const { pages } = dependencies;
+  const onPage = { ...readMcpActor(call), pageId };
+  const guideIds = guides?.pages.map(readMcpPageId) ?? [];
+  return [
+    guideSummary === undefined
+      ? null
+      : { apply: () => pages.setAgentGuide({ ...onPage, summary: guideSummary }), name: 'guide' },
+    guides === undefined
+      ? null
+      : {
+          apply: () => pages.setAgentGuides({ ...onPage, guideIds, scope: guides.scope }),
+          name: 'attached guides',
+        },
+  ];
+};
 
 /** Requested changes in a conflict-free order: unlock first, since a locked page cannot be renamed, and lock last. */
 const planSteps = async (
@@ -74,6 +117,7 @@ const planSteps = async (
           name: input.verified ? 'verified' : 'verification removed',
         },
     ownerId === undefined ? null : { apply: () => pages.setOwner({ ...onPage, ownerId }), name: 'owner' },
+    ...planGuideSteps(dependencies, call, pageId, input),
     input.locked === true ? { apply: () => pages.setLocked({ ...onPage, locked: true }), name: 'locked' } : null,
   ];
   return steps.filter((step) => step !== null);
@@ -108,6 +152,7 @@ const updatePage = async (
     ACCESS_TOKEN_PERMISSIONS.pagesWrite,
   );
   requireManaging(call, place, input);
+  await requireApprovingToUnseal(dependencies, call, { pageId: page.id, place }, input);
   await requireMcpAgentRuleRevisions(dependencies, call, [{ pageId: page.id }], input.ruleRevisions);
   if (input.title !== undefined)
     await requireMcpRowChangeAllowed(dependencies, call, { parentId: page.parentId, place });
@@ -130,7 +175,7 @@ export const updatePageTool: McpToolDefinition = {
       MCP_TOOL_NAMES.updatePage,
       {
         description:
-          'Change a whole page the way its menu does: its title, its icon (an emoji or a symbol of Neuma), take its cover off, lock or unlock it, vouch for it as up to date (optionally until a day), or give it an owner who answers for it. Locking, vouching and giving an owner need the token to be allowed to manage pages there, apart from writing. What it says is changed with the block tools.',
+          'Change a whole page the way its menu does: its title, its icon (an emoji or a symbol of Neuma), take its cover off, make it a guide for agents or choose the guides that apply from it (administrators only), lock or unlock it, vouch for it as up to date (optionally until a day), or give it an owner who answers for it. Guides, locking, vouching and giving an owner need the token to be allowed to manage pages there, apart from writing. What it says is changed with the block tools.',
         inputSchema: updatePageInputSchema,
         outputSchema: managedPageOutputSchema,
       },

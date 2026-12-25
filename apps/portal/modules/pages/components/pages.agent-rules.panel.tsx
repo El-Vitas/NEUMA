@@ -1,6 +1,11 @@
 'use client';
 
-import { AGENT_RULES_MAX_LENGTH, AGENT_RULES_SCOPE, type AgentRulesScope } from '@neuma/shared';
+import {
+  AGENT_RULES_MAX_LENGTH,
+  AGENT_RULES_PAGE_SCOPE_VALUES,
+  AGENT_RULES_SCOPE,
+  type AgentRulesPageScope,
+} from '@neuma/shared';
 import { ScrollText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useTransition } from 'react';
@@ -13,28 +18,18 @@ import { setPageAgentRulesAction } from '../server/actions/pages.agent-rules.act
 
 interface IProps {
   readonly canEdit: boolean;
-  readonly canManageAgentRules?: boolean;
   readonly initialRules?: null | string;
-  readonly initialScope?: AgentRulesScope | null;
+  readonly initialScope?: AgentRulesPageScope | null;
   readonly pageId: string;
   readonly spaceId: string;
 }
 
-export const PagesAgentRulesPanel = ({
-  canEdit,
-  canManageAgentRules = false,
-  initialRules,
-  initialScope,
-  pageId,
-  spaceId,
-}: IProps) => {
+export const PagesAgentRulesPanel = ({ canEdit, initialRules, initialScope, pageId, spaceId }: IProps) => {
   const t = useTranslations('pages.agentRules');
   const [isPending, startTransition] = useTransition();
   const { rules, scope, setRules, setScope } = usePagesAgentRulesPanelState(initialRules, initialScope);
   const rulesId = useId();
   const scopeId = useId();
-  const canChangeScope = canManageAgentRules && scope !== AGENT_RULES_SCOPE.space;
-  const canWrite = canEdit && (scope !== AGENT_RULES_SCOPE.space || canManageAgentRules);
 
   const save = (): void => {
     startTransition(async () => {
@@ -47,9 +42,10 @@ export const PagesAgentRulesPanel = ({
         }),
       );
       if (
-        !isActionSuccess<{ readonly agentRules?: null | string; readonly agentRulesScope?: AgentRulesScope | null }>(
-          result,
-        )
+        !isActionSuccess<{
+          readonly agentRules?: null | string;
+          readonly agentRulesScope?: AgentRulesPageScope | null;
+        }>(result)
       ) {
         toast.error(t('error'));
         return;
@@ -82,20 +78,18 @@ export const PagesAgentRulesPanel = ({
           </label>
           <select
             className="border-input bg-background min-h-11 w-full border px-2 text-sm"
-            disabled={!canWrite || isPending}
+            disabled={!canEdit || isPending}
             id={scopeId}
-            onChange={(event) => {
-              if (event.target.value === AGENT_RULES_SCOPE.space && !canManageAgentRules) return;
+            onChange={(event) =>
               setScope(
-                event.target.value === AGENT_RULES_SCOPE.space ? AGENT_RULES_SCOPE.space : AGENT_RULES_SCOPE.section,
-              );
-            }}
+                AGENT_RULES_PAGE_SCOPE_VALUES.find((value) => value === event.target.value) ??
+                  AGENT_RULES_SCOPE.section,
+              )
+            }
             value={scope}
           >
+            <option value={AGENT_RULES_SCOPE.page}>{t('scopePage')}</option>
             <option value={AGENT_RULES_SCOPE.section}>{t('scopeSection')}</option>
-            {(canChangeScope || scope === AGENT_RULES_SCOPE.space) && (
-              <option value={AGENT_RULES_SCOPE.space}>{t('scopeSpace')}</option>
-            )}
           </select>
         </div>
         <div className="space-y-1">
@@ -104,7 +98,7 @@ export const PagesAgentRulesPanel = ({
           </label>
           <textarea
             className="border-input bg-background min-h-32 w-full border p-2 text-sm"
-            disabled={!canWrite || isPending}
+            disabled={!canEdit || isPending}
             id={rulesId}
             maxLength={AGENT_RULES_MAX_LENGTH}
             onChange={(event) => setRules(event.target.value)}
@@ -115,7 +109,7 @@ export const PagesAgentRulesPanel = ({
             {t('count', { count: rules.length, max: AGENT_RULES_MAX_LENGTH })}
           </p>
         </div>
-        {canWrite && (
+        {canEdit && (
           <div className="flex justify-end">
             <Button className="min-h-11" disabled={isPending} onClick={save} size="sm" type="button">
               {isPending ? t('saving') : t('save')}

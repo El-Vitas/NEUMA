@@ -23,6 +23,7 @@ const buildPage = (id: string, parentId: null | string): PageSummary => ({
   id,
   lifecycle: PageLifecycle.ACTIVE,
   lockedAt: null,
+  reviewProtectedAt: null,
   order: 0,
   owner: null,
   parentId,

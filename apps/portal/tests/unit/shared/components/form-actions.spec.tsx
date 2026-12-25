@@ -39,4 +39,16 @@ describe('where a screen puts its actions', () => {
 
     expect(container.firstElementChild?.className).toContain('flex-col-reverse');
   });
+
+  it('gives stacked actions the whole width instead of leaving them on the left', () => {
+    render(
+      <FormActions back={<button type="button">Volver</button>}>
+        <button type="button">Crear página</button>
+      </FormActions>,
+    );
+
+    for (const name of ['Volver', 'Crear página']) {
+      expect(screen.getByRole('button', { name }).parentElement?.className).toContain('*:w-full');
+    }
+  });
 });

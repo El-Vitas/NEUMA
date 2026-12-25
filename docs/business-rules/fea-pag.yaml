@@ -11,9 +11,9 @@ rules:
       read already covered, just as on screen. Asking to export a page outside their reach is answered the same way as
       asking for it: it is not available.
     why: >-
-      An export is the cheapest way to take out a whole space in a single gesture. If it read the database through a path
-      of its own, any permission that is respected on screen would stop being respected in the file, and nobody would
-      notice until the file had already gone out.
+      An export is the cheapest way to take out a whole space in a single gesture. If it read the database through a
+      path of its own, any permission that is respected on screen would stop being respected in the file, and nobody
+      would notice until the file had already gone out.
     context: >-
       That is why the service reads through the same door the space listing uses, instead of querying the repository
       separately.
@@ -33,9 +33,10 @@ rules:
       When another person creates, moves, renames, reorders or sends to the trash a page that the menu shows, the menu
       reflects it without reloading and without requesting the whole space again. A page that the person cannot open is
       neither named nor counted.
-    why: >-
-      Two people working in the same space must not see different trees nor find out about a change by bumping into it.
-    context: The notice only indicates which lists changed; what each person sees is requested again with their own permissions.
+    why: Two people working in the same space must not see different trees nor find out about a change by bumping into it.
+    context: >-
+      The notice only indicates which lists changed; what each person sees is requested again with their own
+      permissions.
     scenarios:
       - title: Someone else's change
         given: Two people with the same space open
@@ -48,8 +49,8 @@ rules:
       The card that appears when resting on a page's name stays while the pointer moves toward it and while it is over
       it. From the card you reach the page it shows.
     why: >-
-      A card that goes away when you move down to read it cannot be read, and one that leads nowhere forces going back to
-      the word that opened it. What is shown has to be reachable.
+      A card that goes away when you move down to read it cannot be read, and one that leads nowhere forces going back
+      to the word that opened it. What is shown has to be reachable.
     context: >-
       The gap between the name and the card belongs to the card, so moving down is never leaving. Because it holds
       something inside that can be reached, the card is not a help tooltip.
@@ -81,18 +82,18 @@ rules:
     status: active
     title: A loose selection of pages is also exported
     rule: >-
-      Besides a page, a branch or a whole space, the selection someone has marked in the sidebar is exported. Exactly the
-      marked pages come out and no more: what hangs from a marked page does not travel unless it was marked too. They come
-      out in tree order, each with the path where it lived. A selection that names no page is rejected, and whoever could
-      not open one of those pages one by one does not receive it here either.
+      Besides a page, a branch or a whole space, the selection someone has marked in the sidebar is exported. Exactly
+      the marked pages come out and no more: what hangs from a marked page does not travel unless it was marked too.
+      They come out in tree order, each with the path where it lived. A selection that names no page is rejected, and
+      whoever could not open one of those pages one by one does not receive it here either.
     why: >-
       Whoever takes material for a report picks pages that do not form a branch: three from one space and two from
-      another part of the same one. Without selection they would have to export one by one and build the folders by hand,
-      or export the whole space and delete what is left over.
+      another part of the same one. Without selection they would have to export one by one and build the folders by
+      hand, or export the whole space and delete what is left over.
     context: >-
-      The limit is two hundred pages per selection, so that a query cannot ask for the world. Marking a page does not drag
-      along its children because marking is an explicit gesture: if someone wants the complete branch, the branch already
-      has its own scope.
+      The limit is two hundred pages per selection, so that a query cannot ask for the world. Marking a page does not
+      drag along its children because marking is an explicit gesture: if someone wants the complete branch, the branch
+      already has its own scope.
     scenarios:
       - title: Two loose pages
         given: Two pages marked in the sidebar, from different branches
@@ -110,13 +111,15 @@ rules:
     status: active
     title: A row button can create the row from a template of the chosen collection
     rule: >-
-      A button that adds a row to a collection can carry a template chosen from that collection. When pressed, the row is
-      created with that template; if it has none chosen, the collection's default template is used. What the button
+      A button that adds a row to a collection can carry a template chosen from that collection. When pressed, the row
+      is created with that template; if it has none chosen, the collection's default template is used. What the button
       brings written, its title and its content, wins over the template.
     why: >-
-      A "new incident" button must always be able to start from the incidents template even if the collection has another
-      one by default.
-    context: If the chosen template is deleted afterwards, pressing the button warns that the template no longer exists and does not create the row.
+      A "new incident" button must always be able to start from the incidents template even if the collection has
+      another one by default.
+    context: >-
+      If the chosen template is deleted afterwards, pressing the button warns that the template no longer exists and
+      does not create the row.
     scenarios:
       - title: The button uses its template
         given: A button with the "Incidencia" template and a collection whose default template is another
@@ -127,13 +130,13 @@ rules:
     title: What is searched is also found inside a longer word
     rule: >-
       A search of three letters or more finds the pages and blocks that have what was searched as a whole word and also
-      those that have it inside a longer word, ignoring accents, diacritics and capitalization. First come those that have
-      it as a whole word, then those that have it inside a word of the title and finally those that have it inside a word
-      of the text. The signs the search engine uses as wildcards are searched as the characters they are. With fewer than
-      three letters only the whole word is searched.
+      those that have it inside a longer word, ignoring accents, diacritics and capitalization. First come those that
+      have it as a whole word, then those that have it inside a word of the title and finally those that have it inside
+      a word of the text. The signs the search engine uses as wildcards are searched as the characters they are. With
+      fewer than three letters only the whole word is searched.
     why: >-
-      People search by the piece of a name they remember. Whoever searches "safe" expects to find "ÜSAFE", and before it was
-      not found. Also, it was enough for another page to have the whole word for the others to stay hidden.
+      People search by the piece of a name they remember. Whoever searches "safe" expects to find "ÜSAFE", and before it
+      was not found. Also, it was enough for another page to have the whole word for the others to stay hidden.
     context: >-
       Typos are still forgiven as before, only when nothing appears in either of the two forms. Searching inside words
       scans the text of every page in the workspace; if the volume grows, an index over the accent-free text will be
@@ -151,11 +154,11 @@ rules:
     status: active
     title: Opening a page does not wait for the rest of the space
     rule: >-
-      Opening a page brings that page and what it names, not the other pages of the space. Taking the same time in a space
-      of twelve thousand pages as in one of ten is part of what the person expects.
+      Opening a page brings that page and what it names, not the other pages of the space. Taking the same time in a
+      space of twelve thousand pages as in one of ten is part of what the person expects.
     why: >-
-      A space grows without notice, and a page that takes seconds because the space is large tells the person that growing
-      is punished.
+      A space grows without notice, and a page that takes seconds because the space is large tells the person that
+      growing is punished.
     context: >-
       What a page names (mentions, subpages, relations and synced blocks) is requested along with opening it. The side
       menu and the rest of the space arrive separately and only as far as the person opens them.
@@ -163,18 +166,21 @@ rules:
       - title: A large space
         given: A space with twelve thousand pages
         when: Someone opens one of them
-        then: The page is drawn with its content and its names without loading the other eleven thousand nine hundred ninety-nine
+        then: >-
+          The page is drawn with its content and its names without loading the other eleven thousand nine hundred
+          ninety-nine
   - id: BR-43e3ddc
     status: active
     title: Only whoever can change the list sees the list of people with access
     rule: >-
-      Who has access to a page or to a part of it, with what role and where it comes from, is only told to whoever has full
-      access over it. Whoever can read it but not administer it is answered that they cannot see it, without names or
-      roles. Whoever cannot even read it is answered the same as if it did not exist, and the same if it is in the trash.
-      Whoever cannot administer only knows that something has permissions of its own, with a padlock, and nothing more.
+      Who has access to a page or to a part of it, with what role and where it comes from, is only told to whoever has
+      full access over it. Whoever can read it but not administer it is answered that they cannot see it, without names
+      or roles. Whoever cannot even read it is answered the same as if it did not exist, and the same if it is in the
+      trash. Whoever cannot administer only knows that something has permissions of its own, with a padlock, and nothing
+      more.
     why: >-
-      The list of people is information for whoever administers. Answering differently to whoever cannot read a block would
-      confirm that the block exists.
+      The list of people is information for whoever administers. Answering differently to whoever cannot read a block
+      would confirm that the block exists.
     context: >-
       The people offered to add are those of the workspace, and those who cannot open the space are flagged, because a
       role on a page does not open the space for them.
@@ -188,11 +194,11 @@ rules:
     title: What the search knows about a page is always what the page has
     rule: >-
       Renaming a page, changing its mark or writing in it changes what the search finds as soon as it is saved. A page
-      that is thrown into the trash or deleted stops being found at that very moment, and a block that someone cannot read
-      never appears in their results.
+      that is thrown into the trash or deleted stops being found at that very moment, and a block that someone cannot
+      read never appears in their results.
     why: >-
-      A renamed page that is still found by its old name is a lie that nobody corrects. And a deleted page that is still in
-      the results shows anyone something that no longer exists.
+      A renamed page that is still found by its old name is a lie that nobody corrects. And a deleted page that is still
+      in the results shows anyone something that no longer exists.
     supersedes: BR-f033642
     scenarios:
       - title: A page to the trash
@@ -204,12 +210,14 @@ rules:
     title: The side menu shows what is opened and not the rows of a collection
     rule: >-
       The side menu lists the top pages, the path to the open page and the children of each page that is expanded, a
-      hundred at a time. The rows of a collection do not appear in the menu, and neither does a page in the trash, except
-      the one that is open.
-    why: A menu that lists everything becomes unmanageable with the rows of a table, and the trash already has its own place.
+      hundred at a time. The rows of a collection do not appear in the menu, and neither does a page in the trash,
+      except the one that is open.
+    why: >-
+      A menu that lists everything becomes unmanageable with the rows of a table, and the trash already has its own
+      place.
     context: >-
-      Rows are reached from the collection, the search, mentions and links. When there are more than a hundred pages under
-      one, the menu offers to see more.
+      Rows are reached from the collection, the search, mentions and links. When there are more than a hundred pages
+      under one, the menu offers to see more.
     scenarios:
       - title: A collection with thousands of rows
         given: A collection with four thousand rows inside a space
@@ -221,7 +229,9 @@ rules:
     rule: >-
       When creating a page, the identifier it will have can be indicated. If the same request is repeated with that
       identifier, the system responds with the page it already created and does not create another.
-    why: Whoever saves what was written offline sends the same thing again on return, and that must not duplicate the new rows.
+    why: >-
+      Whoever saves what was written offline sends the same thing again on return, and that must not duplicate the new
+      rows.
     context: The identifier must be a UUID; any other value is rejected.
     scenarios:
       - title: Repeated request
@@ -236,8 +246,8 @@ rules:
       not even the highest in command, reaches someone else's private area: not in the tree, not in the search, not by
       typing the address by hand. Only its owner can share it, and whoever receives it cannot share it again.
     why: >-
-      A private area that someone else can open is not private; it is a broken promise written in the interface. And if the
-      exception is for whoever administers, then the promise was never true for anyone.
+      A private area that someone else can open is not private; it is a broken promise written in the interface. And if
+      the exception is for whoever administers, then the promise was never true for anyone.
     context: >-
       Each person's area is created automatically the first time they look at their spaces. Whoever decides access is a
       single point that the rest of the system inherits, so that no screen can answer differently from another.
@@ -268,16 +278,17 @@ rules:
       A locked page rejects any write to its content, its title and its properties. The rejection is decided by the
       server, not the screen. Whoever has permission to write on it is also whoever can lock and unlock it.
     why: >-
-      A lock that only turns off the controls is bypassed by any client that does not draw them, and then it was not a lock.
-      And a lock that only someone else could open would leave the page frozen when whoever locked it is not around.
+      A lock that only turns off the controls is bypassed by any client that does not draw them, and then it was not a
+      lock. And a lock that only someone else could open would leave the page frozen when whoever locked it is not
+      around.
     context: The server responds with the error PAGE_LOCKED and status 409. The lock stores when and who put it.
   - id: BR-8b498e2
     status: active
     title: A page that changes space takes its descendants along and leaves its address working
     rule: >-
       When moving a page to another space, all the pages and blocks that hang from it change space with it, in a single
-      step that is applied entirely or not at all. Addresses written before the move keep leading to the page, now in the
-      space where it lives.
+      step that is applied entirely or not at all. Addresses written before the move keep leading to the page, now in
+      the space where it lives.
     why: >-
       A branch split between two spaces leaves children that nobody reaches from their parent. And an address that stops
       responding turns every link and every mention written before the move into a dead end.
@@ -301,29 +312,30 @@ rules:
     title: Recording who reads can be turned off, and when off it stores nothing
     rule: >-
       Who opens each page and when is recorded, and that information is seen only by whoever administers the workspace.
-      The recording can be turned off; when off, no new visit is stored. The same person is not counted twice on the same
-      page within a short window of time.
+      The recording can be turned off; when off, no new visit is stored. The same person is not counted twice on the
+      same page within a short window of time.
     why: >-
-      Knowing who reads what is sensitive data, and therefore it has to be possible to truly turn it off and not just stop
-      displaying it: a hidden screen over data that keeps being stored is the opposite of what the switch promises.
+      Knowing who reads what is sensitive data, and therefore it has to be possible to truly turn it off and not just
+      stop displaying it: a hidden screen over data that keeps being stored is the opposite of what the switch promises.
     context: >-
-      Failing to record a visit never prevents reading the page; the failure goes to the log and nothing more. The window
-      for not counting twice is half an hour.
+      Failing to record a visit never prevents reading the page; the failure goes to the log and nothing more. The
+      window for not counting twice is half an hour.
   - id: BR-93c3fc8
     status: active
     title: An unreadable page does not take the whole space down with it
     rule: >-
       When reading a space's pages, the one that this version does not know how to read is left out of the list and the
-      others continue. That it was left out is recorded, saying how many and since which read, so that someone can go fix
-      it. A space does not stop responding because of one of its pages.
+      others continue. That it was left out is recorded, saying how many and since which read, so that someone can go
+      fix it. A space does not stop responding because of one of its pages.
     why: >-
-      The list was read whole or not read at all, so a single page stored by another version, fixed by hand in the database
-      or left half done by a migration made the read of the whole space fail, and then none of its pages could be opened.
-      The damage of a spoiled page has to be that page, not everything that accompanies it. And leaving it out without
-      saying so would be losing it all the same, only silently.
+      The list was read whole or not read at all, so a single page stored by another version, fixed by hand in the
+      database or left half done by a migration made the read of the whole space fail, and then none of its pages could
+      be opened. The damage of a spoiled page has to be that page, not everything that accompanies it. And leaving it
+      out without saying so would be losing it all the same, only silently.
     context: >-
       It is the same idea that already governs export, where an unreadable page does not invalidate the entire file. A
-      response that does not even arrive as a list is something else —not a spoiled page— and that one does cut the read.
+      response that does not even arrive as a list is something else —not a spoiled page— and that one does cut the
+      read.
     scenarios:
       - title: A page that cannot be read
         given: A space with several pages, one of them stored in a way this version does not understand
@@ -344,8 +356,8 @@ rules:
       When a page changes, the search and the "Vinculado desde" section are brought up to date in the same save that
       changes it. There is no wait or separate notice that can be lost; if the save fails, none of the three changes.
     why: >-
-      A new mention that takes time to appear in "Vinculado desde", or a renamed page that is not found by its new title,
-      make people doubt everything else. A separate notice can be lost without anyone noticing.
+      A new mention that takes time to appear in "Vinculado desde", or a renamed page that is not found by its new
+      title, make people doubt everything else. A separate notice can be lost without anyone noticing.
     supersedes: BR-ac6957c
     scenarios:
       - title: A new mention
@@ -372,8 +384,8 @@ rules:
     rule: >-
       Requesting an export has a cap on how many times in a row it is admitted per minute. It is counted by whoever
       requests and not by where they request from, because exporting requires a session and a whole office shares one
-      address. Past the cap, the response is that it was requested too often, and no other door of the system is affected
-      by that cap: signing in, renewing the session or creating an account keep being counted on their own.
+      address. Past the cap, the response is that it was requested too often, and no other door of the system is
+      affected by that cap: signing in, renewing the session or creating an account keep being counted on their own.
     why: >-
       Exporting reads all the active pages of the requested scope, fetches their attachments and builds the file in
       memory: it is among the most expensive things the server does for a single request. A tab that retries on its own,
@@ -392,6 +404,33 @@ rules:
         given: A person who has already used up their export cap
         when: They sign in again
         then: They get in normally
+  - id: BR-ae6c0c6
+    status: active
+    title: A page can be a guide that agents must follow where it is attached
+    rule: >-
+      An administrator can mark a page as a guide, giving it a summary of at most 100 characters, and can attach up to 8
+      guides to a page, for that page alone or for it and its subpages, or to a whole space from the space settings. An
+      agent reading there is told only the name, summary, a short version mark and the link of each guide, never its
+      text. Before writing, the agent must open each guide and give the full version it got from it; otherwise nothing
+      is changed. A change in the guide asks for it to be read again.
+    why: >-
+      The way of working is written once, in one place, and applies wherever it is attached, without its whole text
+      being repeated to the agent on every read.
+    context: >-
+      The name line is shown every time, so an agent that lost the text from its memory notices and opens it again. A
+      guide the agent cannot read, in the trash or no longer marked is not asked for. The server cannot verify that the
+      agent still remembers the text.
+    supersedes: BR-25016dc
+    superseded_reason: Guides for a whole space are attached in the space settings, not on a page
+    scenarios:
+      - title: Writing where a guide is attached
+        given: A folder with an attached guide
+        when: An agent writes on a subpage without having opened the guide
+        then: Nothing changes and it receives the link of the guide to open
+      - title: The guide changes
+        given: An agent that already read a guide
+        when: The guide is edited and the agent writes with the old version
+        then: Nothing changes and it has to read the guide again
   - id: BR-b3786ed
     status: active
     title: The reading position is stored per page and lasts as long as the tab
@@ -402,18 +441,20 @@ rules:
       Reloading a long page and landing at the top forces searching again for the paragraph that was being read. And
       continuing to push the view after the person moved would be fighting them for control.
     context: >-
-      It is stored in the tab's storage, so it does not travel between devices nor survive closing it. What scrolls is the
-      reading box inside the window, not the document.
+      It is stored in the tab's storage, so it does not travel between devices nor survive closing it. What scrolls is
+      the reading box inside the window, not the document.
   - id: BR-c737a3f
     status: active
     title: A page is made empty and written afterwards
     rule: >-
-      Creating a page requires neither a name nor a confirmation. The page is created empty, opens with the cursor on its
-      name, and what is written in it is saved on its own.
+      Creating a page requires neither a name nor a confirmation. The page is created empty, opens with the cursor on
+      its name, and what is written in it is saved on its own.
     why: >-
       A form before writing forces deciding the name when it is not yet known what the page is about. The name is one of
       the things written in it, not a requirement to begin.
-    context: It implies that the title can be left empty in the database. Where it is listed, a page without a name reads "Untitled".
+    context: >-
+      It implies that the title can be left empty in the database. Where it is listed, a page without a name reads
+      "Untitled".
     scenarios:
       - title: It is created and written
         given: Someone with edit permission is in a space
@@ -446,15 +487,15 @@ rules:
     rule: >-
       Emptying the trash or deleting a page forever does not delete it on the spot. The page stays in the trash with the
       date on which it will be deleted, 30 days later, and until then anyone with access can restore it. Only an
-      administrator can request that it be deleted forever. Each request is recorded with who made it, the page and how it
-      ended, deleted or cancelled by a restore.
+      administrator can request that it be deleted forever. Each request is recorded with who made it, the page and how
+      it ended, deleted or cancelled by a restore.
     why: >-
-      An immediate deletion has no way back, and emptying a space's trash takes away the work of many people in one gesture.
-      The waiting period gives time to notice the mistake, and the record says who requested it even if the page no longer
-      exists.
+      An immediate deletion has no way back, and emptying a space's trash takes away the work of many people in one
+      gesture. The waiting period gives time to notice the mistake, and the record says who requested it even if the
+      page no longer exists.
     context: >-
-      The server deletes every hour whatever has passed its date, and only then deletes the attached files. Restoring the
-      page before the deadline cancels the deletion. An agent cannot delete forever.
+      The server deletes every hour whatever has passed its date, and only then deletes the attached files. Restoring
+      the page before the deadline cancels the deletion. An agent cannot delete forever.
     scenarios:
       - title: An administrator empties the trash
         given: A space with pages in the trash
@@ -472,22 +513,22 @@ rules:
     status: active
     title: What is exported reads as Markdown and knows how to come back
     rule: >-
-      A page is exported to Markdown. What Markdown already knows how to say —paragraphs, headings, lists, tasks, quotes,
-      code, tables, images, separators— is written with its own syntax. What Markdown does not know how to say is written
-      in two ways depending on where it lives: inside a line, as a link with its own destination; as a block, with a fence
-      of three colons that names the type and carries its data. Each page produces its own file. Exporting several
-      delivers an archive whose folder structure is the hierarchy the pages had. A collection always comes out archived,
-      because it is many pages at once.
+      A page is exported to Markdown. What Markdown already knows how to say —paragraphs, headings, lists, tasks,
+      quotes, code, tables, images, separators— is written with its own syntax. What Markdown does not know how to say
+      is written in two ways depending on where it lives: inside a line, as a link with its own destination; as a block,
+      with a fence of three colons that names the type and carries its data. Each page produces its own file. Exporting
+      several delivers an archive whose folder structure is the hierarchy the pages had. A collection always comes out
+      archived, because it is many pages at once.
     why: >-
       A Markdown that keeps only plain text turns the export into a reading copy and nothing more: what comes out cannot
       come back. And a format that departs from Markdown in order to be reversible stops being readable in any editor,
       which is the only reason to choose Markdown. One file per page is what any tool that reads Markdown expects, and
       folders are how a hierarchy is expressed without inventing syntax.
     context: >-
-      Replaces the previous rule, which said that several pages came out in a single file with a mark per page. That was a
-      design decision taken while building, not a product decision, and it was not the right one. It is still true that
-      some things do not come back whole: a block taken from another page comes out as the text it showed, not as the live
-      link.
+      Replaces the previous rule, which said that several pages came out in a single file with a mark per page. That was
+      a design decision taken while building, not a product decision, and it was not the right one. It is still true
+      that some things do not come back whole: a block taken from another page comes out as the text it showed, not as
+      the live link.
     supersedes: BR-cb028f9
     scenarios:
       - title: A single page
@@ -507,14 +548,14 @@ rules:
     title: A page, a branch or a whole space is exported
     rule: >-
       When exporting, how much comes out is chosen: only the page, the page with everything that hangs from it, or the
-      complete space. A page without subpages is asked nothing, because there is nothing to decide. The pages come out in
-      tree order —the parent before its children, and a child before its sibling— and each one carries written the path
-      where it lived. Pages in the trash do not come out.
+      complete space. A page without subpages is asked nothing, because there is nothing to decide. The pages come out
+      in tree order —the parent before its children, and a child before its sibling— and each one carries written the
+      path where it lived. Pages in the trash do not come out.
     why: >-
-      Whoever exports almost never wants "all or nothing": they want to take a manual with its appendices, or empty a space
-      before closing it. Without the choice, the first need forces exporting one by one and the second forces repeating
-      the gesture for each page. And a file with the pages out of order and without saying where they come from cannot be
-      put back together.
+      Whoever exports almost never wants "all or nothing": they want to take a manual with its appendices, or empty a
+      space before closing it. Without the choice, the first need forces exporting one by one and the second forces
+      repeating the gesture for each page. And a file with the pages out of order and without saying where they come
+      from cannot be put back together.
     context: >-
       The order and the path are decided by the same tree seen in the sidebar, so that the file reads the way it read on
       screen.
@@ -550,19 +591,20 @@ rules:
     status: active
     title: What is exported opens offline, with the attachments inside and the links to the neighboring file
     rule: >-
-      The export archive carries inside the files that hang from the exported pages, all in a common folder called assets.
-      What the page showed points to that file by a relative path, just like a link to another page that also traveled. A
-      link to a page that was left out is left as it was. An attachment that storage can no longer deliver is omitted from
-      the archive without taking the export down, and the text that mentioned it keeps saying what it was.
+      The export archive carries inside the files that hang from the exported pages, all in a common folder called
+      assets. What the page showed points to that file by a relative path, just like a link to another page that also
+      traveled. A link to a page that was left out is left as it was. An attachment that storage can no longer deliver
+      is omitted from the archive without taking the export down, and the text that mentioned it keeps saying what it
+      was.
     why: >-
-      An export that needs the server turned on to be viewed is not a copy: it is a mirror. Whoever takes a manual opens it
-      on a computer without a session, or keeps it for years. With relative paths the archive works in any folder where it
-      is unpacked, and with the attachments inside there are no broken images.
+      An export that needs the server turned on to be viewed is not a copy: it is a mirror. Whoever takes a manual opens
+      it on a computer without a session, or keeps it for years. With relative paths the archive works in any folder
+      where it is unpacked, and with the attachments inside there are no broken images.
     context: >-
       Attachments go in a common folder and not next to each page because the same image can appear on several pages and
-      there is only one of it. Each file carries its identifier in front, so that two attachments with the same name do not
-      overwrite each other. A file block keeps the identifier it already had and gains the path alongside, so that the
-      archive can be opened by a person and still comes back whole when imported.
+      there is only one of it. Each file carries its identifier in front, so that two attachments with the same name do
+      not overwrite each other. A file block keeps the identifier it already had and gains the path alongside, so that
+      the archive can be opened by a person and still comes back whole when imported.
     scenarios:
       - title: An image travels with the page
         given: A page with an uploaded image
@@ -576,38 +618,91 @@ rules:
         given: An exported page that mentions another that was left out
         when: The exported file is opened
         then: The mention is left as it was, without pointing to a file that does not exist
+  - id: BR-f18e046
+    status: active
+    title: Rules written on a page or a space reach the agent before it writes
+    rule: >-
+      Written instructions for agents can be placed on a page, for that page alone or for it and its subpages, or on a
+      whole space, in the space settings. Only an administrator sets or removes the instructions and guides of a whole
+      space. Reading a page through the agent connection only names which instructions apply; their full text is sent
+      when asked for, or when the agent tries to write without proving it read the current version, in which case
+      nothing is changed.
+    why: >-
+      Instructions that travel with every read fill the agent's memory with the same text again and again. What covers a
+      whole space is a decision about the space, so it is set on the space and does not depend on one page that someone
+      may edit, move or trash.
+    context: >-
+      A template or a trashed page gives no instructions. An agent acting for an administrator can set those of a space.
+      A person editing on screen is not asked to prove anything.
+    supersedes: BR-f83aa7e
+    superseded_reason: The whole-space option moved from the page to the space settings
+    scenarios:
+      - title: Writing without having read them
+        given: A page with instructions for agents
+        when: An agent writes on it without giving the current version
+        then: Nothing changes and the instructions come back so it can read them and retry
+      - title: Space instructions are for administrators
+        given: A person who can edit the space but is not an administrator
+        when: They try to change the instructions of the whole space
+        then: They are not allowed to
   - id: BR-fc54608
     status: active
     title: Whoever has full access decides who sees and who edits a page or a part of it
     rule: >-
-      A page, or a part of it, can have its own permissions: one chooses who can read it, who can edit it and who has full
-      access. What does not declare permissions of its own follows what is above it, and if nothing above declares them, what
-      the space allows. What declares permissions is closed to whoever is not on the list, including administrators. A
-      client never goes beyond reading, even if the list gives them more. Any person of the workspace with access to the
-      space can be listed, whether or not they are an administrator.
+      A page, or a part of it, can have its own permissions: one chooses who can read it, who can edit it and who has
+      full access. What does not declare permissions of its own follows what is above it, and if nothing above declares
+      them, what the space allows. What declares permissions is closed to whoever is not on the list, including
+      administrators. A client never goes beyond reading, even if the list gives them more. Any person of the workspace
+      with access to the space can be listed, whether or not they are an administrator.
     why: >-
       A section of a page (a budget, an internal note) is shared with fewer people than the page, and doing so must not
       force moving the text to another page.
     context: >-
       The "Share" dialog shows the list of who has access, where it comes from (which page it inherits from or whether
-      it is its own), and allows adding and removing people, changing their role, stopping inheriting and inheriting again.
-      It is opened from the page and, for a part of it, from the block's menu.
+      it is its own), and allows adding and removing people, changing their role, stopping inheriting and inheriting
+      again. It is opened from the page and, for a part of it, from the block's menu.
     scenarios:
       - title: A restricted section
-        given: >-
-          A page open to the whole space and a section with permissions of its own that only name one administrator
+        given: A page open to the whole space and a section with permissions of its own that only name one administrator
         when: A worker opens the page
         then: The section does not appear on screen, nor in the search, nor in what the browser receives
       - title: Inheriting again
         given: A section with permissions of its own
         when: Whoever has full access chooses to follow the page again
         then: The section is seen again by whoever sees the page
+  - id: BR-25016dc
+    status: superseded
+    title: A page can be a guide that agents must follow where it is attached
+    rule: >-
+      An administrator can mark a page as a guide, giving it a summary of at most 100 characters, and can attach up to 8
+      guides to a page for itself and its subpages, or to its whole space. An agent reading there is told only the name,
+      summary, a short version mark and the link of each guide, never its text. Before writing, the agent must open each
+      guide and give the full version it got from it; otherwise nothing is changed. A change in the guide asks for it to
+      be read again.
+    why: >-
+      The way of working is written once, in one place, and applies wherever it is attached, without its whole text
+      being repeated to the agent on every read.
+    context: >-
+      The name line is shown every time, so an agent that lost the text from its memory notices and opens it again. A
+      guide the agent cannot read, in the trash or no longer marked is not asked for. The server cannot verify that the
+      agent still remembers the text.
+    superseded_by: BR-ae6c0c6
+    superseded_reason: Guides for a whole space are attached in the space settings, not on a page
+    scenarios:
+      - title: Writing where a guide is attached
+        given: A folder with an attached guide
+        when: An agent writes on a subpage without having opened the guide
+        then: Nothing changes and it receives the link of the guide to open
+      - title: The guide changes
+        given: An agent that already read a guide
+        when: The guide is edited and the agent writes with the old version
+        then: Nothing changes and it has to read the guide again
   - id: BR-6191a45
     status: superseded
     title: A page that changes space takes its descendants along and leaves its address working
     rule: >-
-      When moving a page to another space, all the pages that hang from it change space with it. Addresses written before
-      the move keep leading to the page, now in the space where it lives.
+      When moving a page to another space, all the pages that hang from it change space with it. Addresses written
+      before the move keep leading to the page, now in the space where it lives.
     why: >-
       A branch split between two spaces leaves children that nobody reaches from their parent. And an address that stops
       responding turns every link and every mention written before the move into a dead end.
@@ -635,19 +730,19 @@ rules:
       A copy that appears at the end of a long list forces searching for it. And renaming the children too would dirty
       every name in the branch with a mark that says nothing about them.
     context: >-
-      The copy mark is added by the portal, because the server does not know which language each person reads. To make room
-      for the copy, the siblings that came after are renumbered.
+      The copy mark is added by the portal, because the server does not know which language each person reads. To make
+      room for the copy, the siblings that came after are renumbered.
     superseded_by: BR-73da3c5
   - id: BR-ac6957c
     status: superseded
     title: Each change to a page reaches the search and the backlinks, separately
     rule: >-
-      When a page changes, the search and the "Vinculado desde" section each receive their own notice of the change. That
-      one of the two takes it, retries it or fails does not hide the notice from the other, and neither receives the same
-      notice twice.
+      When a page changes, the search and the "Vinculado desde" section each receive their own notice of the change.
+      That one of the two takes it, retries it or fails does not hide the notice from the other, and neither receives
+      the same notice twice.
     why: >-
-      If the two shared a single notice, the first to take it would consider it handled and the other would never find out;
-      a new mention would not appear in "Vinculado desde" or a renamed page would not be found by its new title.
+      If the two shared a single notice, the first to take it would consider it handled and the other would never find
+      out; a new mention would not appear in "Vinculado desde" or a renamed page would not be found by its new title.
     context: >-
       A notice that fails is retried only for whoever failed. When updating from a previous version, each change already
       recorded is notified once again to both, because before it may have reached only one.
@@ -665,30 +760,52 @@ rules:
     status: superseded
     title: What is exported reads as Markdown and knows how to come back
     rule: >-
-      A page is exported to Markdown. What Markdown already knows how to say —paragraphs, headings, lists, tasks, quotes,
-      code, tables, images, separators— is written with its own syntax. What Markdown does not know how to say is written
-      in two ways depending on where it lives: inside a line, as a link with its own destination; as a block, with a fence
-      of three colons that names the type and carries its data. Exporting several pages produces a single file, with each
-      page opened by a mark that says where it lived.
+      A page is exported to Markdown. What Markdown already knows how to say —paragraphs, headings, lists, tasks,
+      quotes, code, tables, images, separators— is written with its own syntax. What Markdown does not know how to say
+      is written in two ways depending on where it lives: inside a line, as a link with its own destination; as a block,
+      with a fence of three colons that names the type and carries its data. Exporting several pages produces a single
+      file, with each page opened by a mark that says where it lived.
     why: >-
       A Markdown that keeps only plain text turns the export into a reading copy and nothing more: what comes out cannot
       come back. And a format that departs from Markdown in order to be reversible stops being readable in any editor,
       which is the only reason to choose Markdown.
     context: >-
-      There are things that cannot come back whole and it is worth saying so: a block taken from another page comes out as
-      the text it showed, not as the live link. A single file instead of a compressed folder avoids a new dependency and
-      makes reading back simpler.
+      There are things that cannot come back whole and it is worth saying so: a block taken from another page comes out
+      as the text it showed, not as the live link. A single file instead of a compressed folder avoids a new dependency
+      and makes reading back simpler.
     superseded_by: BR-d829da6
   - id: BR-f033642
     status: superseded
     title: What the search knows about a page is redone every time the page changes
     rule: >-
-      Renaming a page or changing its mark notifies the search index, just like writing in it. A page that is thrown into
-      the trash or deleted stops being found, and that forgetting is requested with a version that the index can store.
+      Renaming a page or changing its mark notifies the search index, just like writing in it. A page that is thrown
+      into the trash or deleted stops being found, and that forgetting is requested with a version that the index can
+      store.
     why: >-
-      A renamed page that is still found by its old name is a lie that nobody corrects, because nobody knows it is there.
-      And a forgetting that fails goes unnoticed: the page disappears from view and keeps appearing in anyone's results.
+      A renamed page that is still found by its old name is a lie that nobody corrects, because nobody knows it is
+      there. And a forgetting that fails goes unnoticed: the page disappears from view and keeps appearing in anyone's
+      results.
     context: >-
       Each change is announced only once, distinguished by the moment it was written. The index projects outside the
       server, so the notice travels through the outbox.
     superseded_by: BR-50fb993
+  - id: BR-f83aa7e
+    status: superseded
+    title: Rules written on a page reach the agent before it writes
+    rule: >-
+      A page may carry written instructions for agents, for itself and its subpages or for its whole space. Reading a
+      page through the agent connection only names which instructions apply; their full text is sent when asked for, or
+      when the agent tries to write without proving it read the current version, in which case nothing is changed. Only
+      an administrator sets or removes instructions for a whole space, and only an administrator moves to the trash,
+      restores or takes to another space a page that carries them.
+    why: >-
+      Instructions that travel with every read fill the agent's memory with the same text again and again, and
+      instructions that can be skipped or switched off by anyone who edits the page do not protect anything.
+    context: A template or a trashed page gives no instructions. A person editing on screen is not asked to prove anything.
+    superseded_by: BR-f18e046
+    superseded_reason: The whole-space option moved from the page to the space settings
+    scenarios:
+      - title: Writing without having read them
+        given: A page with instructions for agents
+        when: An agent writes on it without giving the current version
+        then: Nothing changes and the instructions come back so it can read them and retry

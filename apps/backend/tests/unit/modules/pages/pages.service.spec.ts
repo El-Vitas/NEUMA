@@ -38,6 +38,7 @@ const page = {
   id: 'page-a',
   lifecycle: PageLifecycle.ACTIVE,
   lockedAt: null,
+  reviewProtectedAt: null,
   order: 0,
   owner: null,
   parentId: null,
@@ -62,6 +63,7 @@ const contentWriter: PageContentWriter = {
 
 const createRepository = (): PageRepositoryContract => ({
   countDescendantsByLifecycle: () => Promise.resolve(0),
+  holdsProtectedPage: () => Promise.resolve(false),
   create: () => Promise.resolve(page),
   deleteForever: () => Promise.resolve('SCHEDULED'),
   duplicate: () => Promise.resolve(page),
@@ -106,7 +108,11 @@ const createRepository = (): PageRepositoryContract => ({
   setDefaultTemplate: () => Promise.resolve(page),
   setOwner: () => Promise.resolve(page),
   setVerification: () => Promise.resolve(page),
-  countSpaceAgentRules: () => Promise.resolve(0),
+  listAgentGuides: () => Promise.resolve([]),
+  readAgentGuideIds: () => Promise.resolve([]),
+  readSpaceAgentGuideIds: () => Promise.resolve([]),
+  updateAgentGuide: () => Promise.resolve(page),
+  updateAgentGuides: () => Promise.resolve(page),
   readAgentRules: () => Promise.resolve([]),
   readSpaceAgentRules: () => Promise.resolve([]),
   updateAgentRules: () => Promise.resolve(page),
@@ -1990,7 +1996,15 @@ describe('pages service: the history and the content of a page', () => {
 
   it('lists the versions of a page the reader can reach, and nothing for one who may not', async () => {
     const listing = {
-      items: [{ author: { id: 'user-a', name: 'Ana' }, createdAt: new Date(0), title: 'Page A', version: 2 }],
+      items: [
+        {
+          author: { id: 'user-a', name: 'Ana' },
+          createdAt: new Date(0),
+          proposalLabel: null,
+          title: 'Page A',
+          version: 2,
+        },
+      ],
       nextCursor: null,
     };
     const service = buildService({ listVersions: () => Promise.resolve(listing) });
@@ -2076,10 +2090,9 @@ describe('pages service — agent rules', () => {
       createVersionRetentionRepository(),
     );
 
-  it('refuses a new whole-space rule when the space already has its limit', async () => {
+  it('refuses whole-space rules written on a page, even to an administrator', async () => {
     let updated = false;
     const service = buildService({
-      countSpaceAgentRules: () => Promise.resolve(32),
       updateAgentRules: () => {
         updated = true;
         return Promise.resolve(page);
@@ -2090,28 +2103,12 @@ describe('pages service — agent rules', () => {
 
     expect(result.isFail()).toBe(true);
     expect(result.getError().code).toBe('PAGE_AGENT_RULES_INVALID');
-    expect(result.getError().details).toContain('32');
     expect(updated).toBe(false);
-  });
-
-  it('counts the other whole-space rules of the space, not the page itself, before saving', async () => {
-    const counts: string[][] = [];
-    const service = buildService({
-      countSpaceAgentRules: (spaceId, excludedPageId) => {
-        counts.push([spaceId, excludedPageId]);
-        return Promise.resolve(31);
-      },
-    });
-
-    const result = await service.setAgentRules('page-a', 'New rule', 'space', 'user-a', 'workspace-a', USER_ROLE.ADMIN);
-
-    expect(result.isOk()).toBe(true);
-    expect(counts).toEqual([['space-a', 'page-a']]);
   });
 
   it('reads the whole-space rules of a space directly', async () => {
     const rules = [
-      { pageId: 'page-b', rules: 'Be brief.', scope: 'space' as const, spaceId: 'space-a', title: 'Rules' },
+      { rules: 'Be brief.', scope: 'space' as const, sourceId: 'space-a', spaceId: 'space-a', title: 'Docs' },
     ];
     const service = buildService({ readSpaceAgentRules: () => Promise.resolve(rules) });
 

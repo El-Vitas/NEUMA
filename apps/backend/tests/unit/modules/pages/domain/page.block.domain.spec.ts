@@ -42,8 +42,12 @@ describe('what a page block says about the page', () => {
   });
 
   it('reads the agent rules of a page and their scope, defaulting to its section', () => {
+    expect(readPageAgentRules({ agentRules: 'Write in short paragraphs.', agentRulesScope: 'page' })).toEqual({
+      scope: 'page',
+      text: 'Write in short paragraphs.',
+    });
     expect(readPageAgentRules({ agentRules: 'Write in short paragraphs.', agentRulesScope: 'space' })).toEqual({
-      scope: 'space',
+      scope: 'section',
       text: 'Write in short paragraphs.',
     });
     expect(readPageAgentRules({ agentRules: 'Write in short paragraphs.' })).toEqual({

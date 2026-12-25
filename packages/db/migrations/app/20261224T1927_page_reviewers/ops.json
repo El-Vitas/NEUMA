@@ -1,0 +1,534 @@
+[
+  {
+    "id": "createNativeEnumType.ReviewerDecision",
+    "label": "Create enum type \"ReviewerDecision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ReviewerDecision"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ReviewerDecision\"",
+        "sql": "CREATE TYPE \"public\".\"ReviewerDecision\" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.PageReviewer",
+    "label": "Create table \"PageReviewer\"",
+    "summary": "Creates table \"PageReviewer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PageReviewer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PageReviewer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageReviewer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PageReviewer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PageReviewer\"",
+        "sql": "CREATE TABLE \"public\".\"PageReviewer\" (\n  \"acceptedRevision\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"decidedAt\" timestamptz,\n  \"decidedByTokenId\" text,\n  \"decision\" \"ReviewerDecision\" DEFAULT 'PENDING'::\"ReviewerDecision\" NOT NULL,\n  \"id\" text NOT NULL,\n  \"pageId\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  CONSTRAINT \"PageReviewer_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PageReviewer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PageReviewer\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PageReviewer\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PageVerificationRequest",
+    "label": "Create table \"PageVerificationRequest\"",
+    "summary": "Creates table \"PageVerificationRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PageVerificationRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PageVerificationRequest\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVerificationRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PageVerificationRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PageVerificationRequest\"",
+        "sql": "CREATE TABLE \"public\".\"PageVerificationRequest\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz,\n  \"pageId\" text NOT NULL,\n  \"requestedById\" text NOT NULL,\n  CONSTRAINT \"PageVerificationRequest_pkey\" PRIMARY KEY (\"pageId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PageVerificationRequest\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PageVerificationRequest\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PageVerificationRequest\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Block.reviewProtectedAt",
+    "label": "Add column \"reviewProtectedAt\" to \"Block\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reviewProtectedAt",
+        "table": "Block"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reviewProtectedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Block",
+          "reviewProtectedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reviewProtectedAt\" on \"Block\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reviewProtectedAt\"",
+        "sql": "ALTER TABLE \"public\".\"Block\" ADD COLUMN \"reviewProtectedAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reviewProtectedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Block",
+          "reviewProtectedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reviewProtectedAt\" on \"Block\""
+        }
+      },
+      {
+        "description": "verify column \"reviewProtectedAt\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Block",
+          "reviewProtectedAt",
+          "timestamp with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PageReviewer.PageReviewer_pageId_userId_key",
+    "label": "Add unique constraint on \"PageReviewer\" (pageId, userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PageReviewer_pageId_userId_key",
+        "table": "PageReviewer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PageReviewer_pageId_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageReviewer_pageId_userId_key",
+          "public",
+          "\"public\".\"PageReviewer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PageReviewer_pageId_userId_key\" on \"PageReviewer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PageReviewer_pageId_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PageReviewer\" ADD CONSTRAINT \"PageReviewer_pageId_userId_key\" UNIQUE (\"pageId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PageReviewer_pageId_userId_key\" exists on (pageId, userId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PageReviewer_pageId_userId_key",
+          "public",
+          "\"public\".\"PageReviewer\"",
+          "u",
+          "[\"pageId\",\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageReviewer.PageReviewer_userId_idx",
+    "label": "Create index \"PageReviewer_userId_idx\" on \"PageReviewer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageReviewer_userId_idx",
+        "table": "PageReviewer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageReviewer_userId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageReviewer_userId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageReviewer_userId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageReviewer_userId_idx\"",
+        "sql": "CREATE INDEX \"PageReviewer_userId_idx\" ON \"public\".\"PageReviewer\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageReviewer_userId_idx\" exists on \"PageReviewer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageReviewer_userId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageReviewer\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageVerificationRequest.PageVerificationRequest_requestedById_idx",
+    "label": "Create index \"PageVerificationRequest_requestedById_idx\" on \"PageVerificationRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageVerificationRequest_requestedById_idx",
+        "table": "PageVerificationRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageVerificationRequest_requestedById_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVerificationRequest_requestedById_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PageVerificationRequest_requestedById_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageVerificationRequest_requestedById_idx\"",
+        "sql": "CREATE INDEX \"PageVerificationRequest_requestedById_idx\" ON \"public\".\"PageVerificationRequest\" (\"requestedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageVerificationRequest_requestedById_idx\" exists on \"PageVerificationRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PageVerificationRequest_requestedById_idx\"",
+          "i",
+          "I",
+          "\"public\".\"PageVerificationRequest\"",
+          "btree",
+          "[\"requestedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageReviewer.PageReviewer_pageId_fkey",
+    "label": "Add foreign key \"PageReviewer_pageId_fkey\" on \"PageReviewer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageReviewer_pageId_fkey",
+        "table": "PageReviewer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageReviewer_pageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageReviewer_pageId_fkey",
+          "public",
+          "\"public\".\"PageReviewer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageReviewer_pageId_fkey\" on \"PageReviewer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageReviewer_pageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageReviewer\"\nADD CONSTRAINT \"PageReviewer_pageId_fkey\"\nFOREIGN KEY (\"pageId\")\nREFERENCES \"public\".\"Block\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageReviewer_pageId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageReviewer_pageId_fkey",
+          "public",
+          "\"public\".\"PageReviewer\"",
+          "f",
+          "[\"pageId\"]",
+          "\"public\".\"Block\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageReviewer.PageReviewer_userId_fkey",
+    "label": "Add foreign key \"PageReviewer_userId_fkey\" on \"PageReviewer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageReviewer_userId_fkey",
+        "table": "PageReviewer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageReviewer_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageReviewer_userId_fkey",
+          "public",
+          "\"public\".\"PageReviewer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageReviewer_userId_fkey\" on \"PageReviewer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageReviewer_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageReviewer\"\nADD CONSTRAINT \"PageReviewer_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageReviewer_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageReviewer_userId_fkey",
+          "public",
+          "\"public\".\"PageReviewer\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageVerificationRequest.PageVerificationRequest_pageId_fkey",
+    "label": "Add foreign key \"PageVerificationRequest_pageId_fkey\" on \"PageVerificationRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageVerificationRequest_pageId_fkey",
+        "table": "PageVerificationRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageVerificationRequest_pageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageVerificationRequest_pageId_fkey",
+          "public",
+          "\"public\".\"PageVerificationRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageVerificationRequest_pageId_fkey\" on \"PageVerificationRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageVerificationRequest_pageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageVerificationRequest\"\nADD CONSTRAINT \"PageVerificationRequest_pageId_fkey\"\nFOREIGN KEY (\"pageId\")\nREFERENCES \"public\".\"Block\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageVerificationRequest_pageId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageVerificationRequest_pageId_fkey",
+          "public",
+          "\"public\".\"PageVerificationRequest\"",
+          "f",
+          "[\"pageId\"]",
+          "\"public\".\"Block\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PageVerificationRequest.PageVerificationRequest_requestedById_fkey",
+    "label": "Add foreign key \"PageVerificationRequest_requestedById_fkey\" on \"PageVerificationRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PageVerificationRequest_requestedById_fkey",
+        "table": "PageVerificationRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PageVerificationRequest_requestedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PageVerificationRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"PageVerificationRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PageVerificationRequest_requestedById_fkey\" on \"PageVerificationRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PageVerificationRequest_requestedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PageVerificationRequest\"\nADD CONSTRAINT \"PageVerificationRequest_requestedById_fkey\"\nFOREIGN KEY (\"requestedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PageVerificationRequest_requestedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PageVerificationRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"PageVerificationRequest\"",
+          "f",
+          "[\"requestedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]

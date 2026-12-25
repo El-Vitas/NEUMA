@@ -58,6 +58,10 @@ export const MCP_TOOL_NAMES = {
   updateCollectionColumns: 'update_collection_columns',
   updatePage: 'update_page',
   updateRow: 'update_row',
+  proposeChange: 'propose_change',
+  listReviews: 'list_reviews',
+  reviewPage: 'review_page',
+  updateSpaceAgentContext: 'update_space_agent_context',
   updateTable: 'update_table',
   updateView: 'update_view',
   uploadFile: 'upload_file',
@@ -166,6 +170,11 @@ export const MCP_NOT_A_ROW_MESSAGE =
 export const MCP_PAGE_LOCKED_MESSAGE =
   'This page is locked against edits. Ask a person to unlock it in Neuma before changing it.';
 
+export const MCP_PAGE_UNDER_REVIEW_MESSAGE =
+  'This page is protected: it only changes through a proposal its approvers accept. Write it with propose_change, send it and wait for their answer. Nothing was changed.';
+
+export const MCP_UNDER_REVIEW_REFUSAL_CODE = 'PAGE_UNDER_REVIEW';
+
 export const MCP_CONCURRENT_CHANGE_MESSAGE =
   'Somebody changed the same thing a moment ago. Read the collection again with get_collection and retry.';
 
@@ -194,9 +203,13 @@ export const MCP_VERIFIED_HIT_MARK = ', verified page';
 export const MCP_PAGE_MANAGE_REFUSED_MESSAGE =
   'This token may write this page but not lock it, vouch for it or give it an owner: that needs the permission to manage pages, which only the owner of the token can give it. Nothing was changed.';
 
+export const MCP_PAGE_APPROVE_REFUSED_MESSAGE =
+  'This page has approvers, and taking its seal away takes them off: that needs the permission to approve pages, which only the owner of the token can give it. Nothing was changed.';
+
 export const MCP_PAGE_ICON_INVALID_MESSAGE = 'The icon must be one emoji.';
 
 export const MCP_REFUSAL_EXPLANATIONS: ReadonlyMap<string, string> = new Map([
+  [MCP_UNDER_REVIEW_REFUSAL_CODE, MCP_PAGE_UNDER_REVIEW_MESSAGE],
   ['BLOCK_EDIT_FORBIDDEN', 'The owner of this token cannot edit that row, so its links were not changed.'],
   [
     'RELATION_MIRROR_FORBIDDEN',
@@ -207,6 +220,17 @@ export const MCP_REFUSAL_EXPLANATIONS: ReadonlyMap<string, string> = new Map([
     'Only the author of a comment can change it, and only an admin can delete one of someone else.',
   ],
   ['COMMENT_NOT_ALLOWED', 'The owner of this token can read that block but cannot comment on it.'],
+  ['PAGE_APPROVAL_REQUIRED', 'This page has approvers, so it is verified only when all of them accept it.'],
+  ['PAGE_APPROVER_INVALID', 'Every approver must be an active member who can read the whole page.'],
+  ['PAGE_APPROVER_REQUIRED', 'Only somebody chosen as approver of this page can accept or reject it.'],
+  ['PAGE_PROPOSAL_COMMENT_REQUIRED', 'Say why in comment when rejecting or requesting changes.'],
+  ['PAGE_PROPOSAL_FORBIDDEN', 'The owner of this token cannot do that to this proposal.'],
+  ['PAGE_PROPOSAL_NOT_FOUND', 'There is no such proposal on this page. List them with propose_change and only page.'],
+  [
+    'PAGE_PROPOSAL_STATE',
+    'The proposal is not in a state that allows that. Read it again to see its status, what it waits for and whether the page changed the same blocks.',
+  ],
+  ['PAGE_REVIEW_OUTDATED', 'It changed since you read it. Read it again and use the revision you get.'],
   ['PAGE_CYCLE', 'A page cannot go under itself or under a page that hangs from it.'],
   ['PAGE_ICON_INVALID', MCP_PAGE_ICON_INVALID_MESSAGE],
   [
@@ -257,8 +281,14 @@ export const MCP_PAGE_IN_TRASH_MESSAGE =
 export const MCP_FETCHED_IN_TRASH_NOTE =
   'This page is in the trash: what it says no longer counts for the team. restore_page brings it back.';
 
+export const MCP_AGENT_RULE_SCOPE_LABELS = {
+  page: 'only this page',
+  section: 'this page and its subpages',
+  space: 'whole space',
+} as const;
+
 export const MCP_AGENT_RULES_INDEX_TITLE =
-  'Agent rules that apply here (id, scope and revision; call fetch with includeRules: true to read their full text):';
+  'Agent rules that apply here (title, scope and id; call fetch with includeRules: true to read their full text and revision):';
 
 export const MCP_AGENT_RULES_FULL_TITLE = 'Agent rules for this page (follow them while working here):';
 
@@ -267,6 +297,15 @@ export const MCP_AGENT_RULES_MORE_PREFIX =
 
 export const MCP_AGENT_RULES_REQUIRED_PREFIX =
   'Read the agent rules below before writing here, then retry the same call with ruleRevisions. Nothing was changed.';
+
+export const MCP_AGENT_GUIDES_INDEX_TITLE =
+  'Guides you must follow here. If the full text of one is not in your context now, fetch its link before going on:';
+
+export const MCP_AGENT_GUIDES_REQUIRED_PREFIX =
+  'Open each guide below with fetch before writing here, then retry the same call with ruleRevisions, using the id and revision that fetch of the guide gives you. Nothing was changed.';
+
+export const MCP_AGENT_GUIDE_REVISION_PREFIX =
+  'This page is a guide. To write where it applies, pass in ruleRevisions its id and this revision:';
 
 export const MCP_PAGE_NOT_IN_TRASH_MESSAGE = 'This page is not in the trash, so there is nothing to bring back.';
 
@@ -359,7 +398,7 @@ export const MCP_SERVER_INSTRUCTION_LINES: readonly string[] = [
   'To find information, start with search: it returns the exact blocks that match, with their page and section.',
   'To open something, use fetch with a Neuma link, a page id or a block id.',
   'Pages come back as Markdown; the comment before each block carries its id. To browse, use list_spaces and list_pages.',
-  'A page, its ancestors or its space can carry agent rules for how to work there; fetch returns each rule id, scope and revision. Call fetch with includeRules: true to read their full text. Before writing there, send ruleRevisions with the current id and revision of every rule that applies: if one is missing or out of date, nothing is written and the rules come back to read.',
+  'A page, its ancestors or its space can carry agent rules for how to work there; fetch returns each rule id, scope and title. Call fetch with includeRules: true to read their full text and each revision. Before writing there, send ruleRevisions with the current id and revision of every rule that applies: if one is missing or out of date, nothing is written and the rules come back to read.',
   'If your token can write pages, read the page with fetch first to get its block ids, then write with insert_blocks, update_block, move_blocks or delete_blocks; create_page makes a new page. Write each block by what it means: a table as a table, code or a diagram drawn with spaces as a code_block.',
   'Diagrams are Mermaid, any kind, and can show product logos and icons (never emojis in their place): find their names with search_diagram_icons before drawing.',
   'Besides text, a page holds columns side by side, link cards, videos from YouTube, Vimeo, Loom or Figma, and blocks synced from another page: write them as blocks too.',

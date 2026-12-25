@@ -51,6 +51,7 @@ const buildAuthorization = (
     isSpaceReadable: input.isSpaceReadable,
     maxDepth: input.maxTreeDepth,
     recordsById,
+    reviewedPageId: input.reviewedPageId,
     rolesById: resolveRoles({ readableSpaceIds, viewer: input.actor }, recordsById),
     spaceId: input.spaceId,
     viewer: input.actor,

@@ -51,6 +51,7 @@ export interface PageSummaryParts {
 
 /** The reader of a page: whose eyes the visibility of every page is judged with. */
 export interface PageViewer {
+  readonly reviewedPageId?: string | undefined;
   readonly role: UserRole;
   readonly userId: string;
   readonly workspaceId: string;

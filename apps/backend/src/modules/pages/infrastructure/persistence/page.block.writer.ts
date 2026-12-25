@@ -2,9 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { PageLifecycle } from '@neuma/db';
 import {
-  AGENT_RULES_SCOPE,
-  canManageWorkspace,
   givePageBlocksTheirIds,
+  type PageAgentGuideAttachment,
   type PageAgentRules,
   type PageContent,
   type PageCoverValue,
@@ -19,13 +18,15 @@ import { readBlockTitle } from '../../../../common/domain/block-access.domain';
 import type { BlockWriter, BlockWriteWithin } from '../../../../common/types/block-writer.types';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { PAGE_TRANSACTION_KIND } from '../../constants/pages.constants';
-import { readPageAgentRules, readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
+import { readPageCover, readPageIcon, readPageValues } from '../../domain/page.block.domain';
 import type { PageBlockOperation, PageContentBlock, PageContentSnapshot } from '../../domain/page.block.domain.types';
 import { buildPageDocument, buildPageTree } from '../../domain/page.document.domain';
 import { listDocumentBlockIds, rewriteDocumentIds } from '../../domain/page.document.ids.domain';
 import { collectDescendantIds } from '../../domain/page.domain';
 import { PageLifecycleError, PageVersionConflictError } from '../../domain/page.error';
 import {
+  buildAgentGuideOperation,
+  buildAgentGuidesOperation,
   buildAgentRulesOperation,
   buildCoverOperation,
   buildCreatePageOperations,
@@ -158,6 +159,30 @@ export class PageBlockWriter {
     ]);
   }
 
+  async updateAgentGuide(
+    pageId: string,
+    summary: null | string,
+    userId: string,
+    workspaceId: string,
+    role: PageViewer['role'],
+  ): Promise<PageSummary | null> {
+    return this.changePage(pageId, toViewer(workspaceId, userId, role), () => [
+      buildAgentGuideOperation(pageId, summary),
+    ]);
+  }
+
+  async updateAgentGuides(
+    pageId: string,
+    attachment: PageAgentGuideAttachment | null,
+    userId: string,
+    workspaceId: string,
+    role: PageViewer['role'],
+  ): Promise<PageSummary | null> {
+    return this.changePage(pageId, toViewer(workspaceId, userId, role), () => [
+      buildAgentGuidesOperation(pageId, attachment),
+    ]);
+  }
+
   async updateCover(
     pageId: string,
     cover: PageCoverValue | null,
@@ -218,7 +243,10 @@ export class PageBlockWriter {
     input: UpdatePagePropertyValuesInput,
     merge: PagePropertyValuesMerge<TError>,
   ): Promise<Result<PageSummary, TError> | null> {
-    const viewer = toViewer(input.workspaceId, input.updatedById, input.role);
+    const viewer = {
+      ...toViewer(input.workspaceId, input.updatedById, input.role),
+      reviewedPageId: input.reviewedPageId,
+    };
     const page = await this.findPage(input.pageId, viewer);
     if (page === null) return null;
     const current = readPageValues(page.block.properties);
@@ -257,23 +285,12 @@ export class PageBlockWriter {
     if (page === null || page.access.isInTrash) return null;
     const readableSpaceIds = await this.blockReader.readReadableSpaceIds([targetSpaceId], viewer);
     if (!readableSpaceIds.has(targetSpaceId)) return null;
-    const leavesSpace = targetSpaceId !== page.block.spaceId;
-    if (leavesSpace && !canManageWorkspace(role) && (await this.branchCarriesSpaceRules(page))) return null;
     const expected = expectedVersion === null ? undefined : { blockId: pageId, version: expectedVersion };
     const isMoved =
       targetSpaceId === page.block.spaceId
         ? await this.moveWithinSpace(page, parentId, viewer, mutationId, expected)
         : await this.moveToSpace(page, parentId, targetSpaceId, viewer, mutationId, expected);
     return isMoved ? this.readSummary(pageId, viewer) : null;
-  }
-
-  /** Whole-space rules steer the destination space, so only an administrator may carry them to another one. */
-  private async branchCarriesSpaceRules(page: AccessiblePage): Promise<boolean> {
-    const pages = await this.blockReader.readSpacePageBlocks(page.block.spaceId, { includeTemplates: true });
-    const branchIds = new Set([page.block.id, ...collectDescendantIds(page.block.id, pages)]);
-    return pages.some(
-      (entry) => branchIds.has(entry.id) && readPageAgentRules(entry.properties)?.scope === AGENT_RULES_SCOPE.space,
-    );
   }
 
   /** The page is placed before one of its siblings, or last, by the list of the page that holds it. */
@@ -301,8 +318,9 @@ export class PageBlockWriter {
     workspaceId: string,
     role: PageViewer['role'],
     mutationId: string,
+    reviewedPageId?: string,
   ): Promise<boolean> {
-    const viewer = toViewer(workspaceId, userId, role);
+    const viewer = { ...toViewer(workspaceId, userId, role), reviewedPageId };
     const page = await this.findPage(pageId, viewer);
     if (page === null || page.access.isInTrash) return false;
     const operations = [buildLifecycleOperation(pageId, PageLifecycle.TRASHED, null)];
@@ -543,15 +561,18 @@ export class PageBlockWriter {
   }
 
   /** Turns the blocks of a page into the ones a document describes, and cuts a version if the page changed. */
-  private async applyContent(
-    pageId: string,
-    viewer: PageViewer,
-    content: PageContent,
-    shouldRecord = true,
-  ): Promise<'APPLIED' | 'DENIED' | 'UNCHANGED'> {
+  /**
+   * The operations that would turn the page into this document, for a caller that writes more than content in one
+   * transaction. Null when the viewer does not reach the page.
+   */
+  async planContent(pageId: string, viewer: PageViewer, content: PageContent): Promise<null | PageBlockOperation[]> {
     const viewed = await this.findPage(pageId, viewer);
-    if (viewed === null) return 'DENIED';
+    return viewed === null ? null : this.planDocument(viewed, content);
+  }
+
+  private async planDocument(viewed: AccessiblePage, content: PageContent): Promise<PageBlockOperation[]> {
     const { block: page } = viewed;
+    const pageId = page.id;
     const visible = await this.blockReader.readVisibleContentBlocks([viewed]);
     const stored = visible.get(pageId)?.readable ?? [];
     const claimed = await this.claimDocumentIds(pageId, givePageBlocksTheirIds(content, randomUUID), stored);
@@ -572,9 +593,20 @@ export class PageBlockWriter {
       title: '',
     });
     if (tree.isFail()) throw tree.getError();
-    const operations = planContentOperations(snapshot, tree.getValue());
+    return planContentOperations(snapshot, tree.getValue());
+  }
+
+  private async applyContent(
+    pageId: string,
+    viewer: PageViewer,
+    content: PageContent,
+    shouldRecord = true,
+  ): Promise<'APPLIED' | 'DENIED' | 'UNCHANGED'> {
+    const viewed = await this.findPage(pageId, viewer);
+    if (viewed === null) return 'DENIED';
+    const operations = await this.planDocument(viewed, content);
     if (operations.length === 0) return 'UNCHANGED';
-    if (!(await this.apply(viewer, page.spaceId, operations))) return 'DENIED';
+    if (!(await this.apply(viewer, viewed.block.spaceId, operations))) return 'DENIED';
     if (shouldRecord) await this.versionRepository.record(pageId, viewer.userId);
     return 'APPLIED';
   }

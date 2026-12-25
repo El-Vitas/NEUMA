@@ -18,10 +18,12 @@ export const resolveReadOnlyMessage = (
   isLocked: boolean,
   say: (key: string) => string,
   isBlockSyncUnavailable = false,
+  isProtected = false,
 ): string => {
   if (isBlockSyncUnavailable) return say('blockSyncUnavailable');
   if (lifecycle === 'TRASHED') return say('trashReadOnly');
-  return isLocked ? say('lock.banner') : say('readOnly');
+  if (isLocked) return say('lock.banner');
+  return isProtected ? say('reviewBanner') : say('readOnly');
 };
 
 export const extractPageText = (content: PageContent): string =>

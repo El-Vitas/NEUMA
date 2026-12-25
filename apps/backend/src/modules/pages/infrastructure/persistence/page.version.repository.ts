@@ -58,7 +58,7 @@ export class PageVersionRepository {
       const title = readBlockTitle(page.properties);
       const versions = transaction.orm.public.PageVersion;
       const latest = await versions
-        .select('content', 'createdAt', 'createdById', 'id', 'title', 'version')
+        .select('content', 'createdAt', 'createdById', 'id', 'proposalId', 'title', 'version')
         .where({ pageId })
         .orderBy((entry) => entry.version.desc())
         .first();
@@ -69,7 +69,13 @@ export class PageVersionRepository {
         version: (latest?.version ?? 0) + 1,
       };
       const canFold = options.fold && !this.restoringPages.has(pageId);
-      if (canFold && latest !== null && isSameEditingStretch(latest, authorId, new Date())) {
+      // The version a proposal left stays as it was approved: a later edit is a version of its own.
+      if (
+        canFold &&
+        latest !== null &&
+        latest.proposalId === null &&
+        isSameEditingStretch(latest, authorId, new Date())
+      ) {
         requireRow(await versions.where({ id: latest.id }).updateFirst(version), `PageVersion ${latest.id}`);
         return;
       }
@@ -79,7 +85,13 @@ export class PageVersionRepository {
 
   /** Newest first, without the content; reads one entry past `limit` to know whether there are more. */
   async list(pageId: string, cursor: null | number, limit: number): Promise<PageVersionListing> {
-    const stored = await this.prisma.models.PageVersion.select('createdAt', 'createdById', 'title', 'version')
+    const stored = await this.prisma.models.PageVersion.select(
+      'createdAt',
+      'createdById',
+      'proposalId',
+      'title',
+      'version',
+    )
       .where({ pageId })
       .where((entry) => (cursor === null ? entry.version.gt(0) : entry.version.lt(cursor)))
       .orderBy((entry) => entry.version.desc())
@@ -87,15 +99,25 @@ export class PageVersionRepository {
       .all();
     const shown = stored.slice(0, limit);
     const authors = await this.blockReader.readUsers(shown.map((entry) => entry.createdById));
+    const labels = await this.readProposalLabels(shown.flatMap(({ proposalId }) => (proposalId ? [proposalId] : [])));
     return {
       items: shown.map((entry) => ({
         author: authors.get(entry.createdById) ?? null,
         createdAt: entry.createdAt,
+        proposalLabel: entry.proposalId === null ? null : (labels.get(entry.proposalId) ?? null),
         title: entry.title,
         version: entry.version,
       })),
       nextCursor: stored.length > limit ? (shown.at(-1)?.version ?? null) : null,
     };
+  }
+
+  private async readProposalLabels(proposalIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    if (proposalIds.length === 0) return new Map();
+    const rows = await this.prisma.models.PageProposal.select('id', 'label')
+      .where((proposal) => proposal.id.in([...proposalIds]))
+      .all();
+    return new Map(rows.map((row) => [row.id, row.label]));
   }
 
   async find(pageId: string, version: number): Promise<PageVersionSnapshot | null> {

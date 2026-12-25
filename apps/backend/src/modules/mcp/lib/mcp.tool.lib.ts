@@ -1,9 +1,14 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { type AccessTokenPermission, type AccessTokenPlace, canAccessTokenAct } from '@neuma/shared';
+import { DomainError } from '../../../common/domain/domain.error';
 import {
   MCP_CALL_OUTCOMES,
   MCP_INACCESSIBLE_MESSAGE,
+  MCP_LOCKED_REFUSAL_CODE,
+  MCP_PAGE_LOCKED_MESSAGE,
+  MCP_PAGE_UNDER_REVIEW_MESSAGE,
   MCP_UNAUTHENTICATED_MESSAGE,
+  MCP_UNDER_REVIEW_REFUSAL_CODE,
   MCP_UNEXPECTED_MESSAGE,
 } from '../constants/mcp.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
@@ -91,6 +96,15 @@ export const openMcpCall = async (
   return { principal, readOutlineViewer, viewer, workspace };
 };
 
+/** A write the page itself turns down is thrown from below; the agent is told why, not that something broke. */
+const readMcpRefusedWrite = (error: unknown): McpToolError | null => {
+  if (error instanceof McpToolError) return error;
+  if (!(error instanceof DomainError)) return null;
+  if (error.code === MCP_LOCKED_REFUSAL_CODE) return new McpToolError(MCP_PAGE_LOCKED_MESSAGE);
+  if (error.code === MCP_UNDER_REVIEW_REFUSAL_CODE) return new McpToolError(MCP_PAGE_UNDER_REVIEW_MESSAGE);
+  return null;
+};
+
 /**
  * Success is sent as text (for the model) and as structure (for the host). Unexpected
  * failures are logged with their trace and the detail stays server side.
@@ -112,9 +126,10 @@ export const runMcpTool = async <TOutput extends Record<string, unknown>>(
     finish(MCP_CALL_OUTCOMES.done);
     return answer;
   } catch (error) {
-    if (error instanceof McpToolError) {
-      finish(MCP_CALL_OUTCOMES.refused, error.reason);
-      return { content: [{ text: error.message, type: 'text' as const }], isError: true };
+    const refused = readMcpRefusedWrite(error);
+    if (refused !== null) {
+      finish(MCP_CALL_OUTCOMES.refused, refused.reason);
+      return { content: [{ text: refused.message, type: 'text' as const }], isError: true };
     }
     dependencies.observer.unexpected(error, tool);
     finish(MCP_CALL_OUTCOMES.failed);

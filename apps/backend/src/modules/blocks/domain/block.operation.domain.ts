@@ -1,6 +1,7 @@
 import { PAGE_LIFECYCLE, Result } from '@neuma/shared';
 import type { DomainError } from '../../../common/domain/domain.error';
 import { isSameJson } from '../../../common/domain/json.domain';
+import { BLOCK_RESERVED_PAGE_PROPERTIES } from './block.operation.constants';
 import type {
   BlockChildPlacement,
   BlockCreateOperation,
@@ -83,6 +84,7 @@ export const createWorkingBlock = (
   id: blockId,
   lifecycle: PAGE_LIFECYCLE.ACTIVE,
   lockedAt: null,
+  reviewProtectedAt: null,
   parentId: fields.parentId,
   permissions: null,
   properties: fields.properties,
@@ -133,6 +135,14 @@ const withStateBuilt = (
   return hasTextWithoutState ? writeTextKey(block, property, replace) : Result.ok(block);
 };
 
+const preservesReservedPageProperty = (key: string, after: BlockJsonObject): boolean =>
+  BLOCK_RESERVED_PAGE_PROPERTIES.has(key) && !(key in after);
+
+const keepReservedPageProperties = (before: BlockJsonObject, after: BlockJsonObject): BlockJsonObject => {
+  const kept = Object.entries(before).filter(([key]) => preservesReservedPageProperty(key, after));
+  return kept.length === 0 ? after : { ...Object.fromEntries(kept), ...after };
+};
+
 /** One operation on one existing block. `version`, `text` and authorship are settled once, after all of them. */
 export const applyBlockOperation = (
   block: WorkingBlock,
@@ -140,8 +150,14 @@ export const applyBlockOperation = (
   engine: BlockTextEngine,
 ): Result<WorkingBlock, DomainError> => {
   switch (operation.command) {
-    case 'patchFields':
-      return keepTextInStep(block, { ...block, ...operation.patch }, engine.replace);
+    case 'patchFields': {
+      const next = { ...block, ...operation.patch };
+      const withProperties =
+        operation.patch.properties === undefined
+          ? next
+          : { ...next, properties: keepReservedPageProperties(block.properties, operation.patch.properties) };
+      return keepTextInStep(block, withProperties, engine.replace);
+    }
     case 'mergeEntries':
     case 'replaceEntry':
       return keepTextInStep(block, applyBagEntries(block, operation), engine.replace);

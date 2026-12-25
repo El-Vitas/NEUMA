@@ -1,6 +1,8 @@
 import {
+  AGENT_GUIDE_ATTACHMENT_MAX,
+  AGENT_GUIDE_SUMMARY_MAX_LENGTH,
   AGENT_RULES_MAX_LENGTH,
-  AGENT_RULES_SCOPE_VALUES,
+  AGENT_RULES_PAGE_SCOPE_VALUES,
   PAGE_LIFECYCLE_VALUES,
   pageContentSchema as sharedPageContentSchema,
 } from '@neuma/shared';
@@ -23,8 +25,11 @@ export const pageComputedValuesSchema = z.object({
 export const pageAuthorSchema = z.object({ id: z.string(), name: z.string() });
 
 export const pageSummarySchema = z.object({
+  agentGuideIds: z.array(z.string()).nullable().optional(),
+  agentGuideSummary: z.string().nullable().optional(),
+  agentGuidesScope: z.enum(AGENT_RULES_PAGE_SCOPE_VALUES).nullable().optional(),
   agentRules: z.string().nullable().optional(),
-  agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).nullable().optional(),
+  agentRulesScope: z.enum(AGENT_RULES_PAGE_SCOPE_VALUES).nullable().optional(),
   canEdit: z.boolean(),
   content: pageContentSchema,
   cover: pageCoverValueSchema.nullable(),
@@ -35,6 +40,7 @@ export const pageSummarySchema = z.object({
   id: z.string(),
   lifecycle: pageLifecycleSchema,
   lockedAt: z.coerce.date().nullable(),
+  reviewProtectedAt: z.coerce.date().nullable().optional(),
   order: z.number(),
   owner: pageAuthorSchema.nullable(),
   parentId: z.string().nullable(),
@@ -118,7 +124,7 @@ export const pageOwnerSchema = pageLocatorSchema.extend({ ownerId: recordIdSchem
 export const pageAgentRulesSchema = pageLocatorSchema
   .extend({
     agentRules: z.string().trim().max(AGENT_RULES_MAX_LENGTH),
-    agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).optional(),
+    agentRulesScope: z.enum(AGENT_RULES_PAGE_SCOPE_VALUES).optional(),
   })
   .superRefine((input, context) => {
     if (input.agentRules.trim().length > 0 && input.agentRulesScope === undefined) {
@@ -126,9 +132,22 @@ export const pageAgentRulesSchema = pageLocatorSchema
     }
   });
 
+export const pageAgentGuideSchema = pageLocatorSchema.extend({
+  summary: z.string().trim().max(AGENT_GUIDE_SUMMARY_MAX_LENGTH),
+});
+
+export const pageAgentGuidesSchema = pageLocatorSchema.extend({
+  guideIds: z.array(z.string()).max(AGENT_GUIDE_ATTACHMENT_MAX),
+  scope: z.enum(AGENT_RULES_PAGE_SCOPE_VALUES),
+});
+
+export const pageAgentGuideResultSchema = z.object({ agentGuideSummary: z.string().nullable().optional() });
+
+export const pageAgentGuidesResultSchema = z.object({ agentGuideIds: z.array(z.string()).nullable().optional() });
+
 export const pageAgentRulesResultSchema = z.object({
   agentRules: z.string().nullable().optional(),
-  agentRulesScope: z.enum(AGENT_RULES_SCOPE_VALUES).nullable().optional(),
+  agentRulesScope: z.enum(AGENT_RULES_PAGE_SCOPE_VALUES).nullable().optional(),
 });
 
 export const pageDuplicateSchema = pageLocatorSchema.extend({

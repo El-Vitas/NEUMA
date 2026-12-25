@@ -49,6 +49,37 @@ describe('applyBlockOperation', () => {
     expect(next).toMatchObject({ alive: false, parentId: null, type: 'heading', version: 1 });
   });
 
+  it('keeps the page agent rules when a client patch replaces the whole properties bag', () => {
+    const page = buildBlock({
+      id: 'b1',
+      properties: { agentRules: 'Steer agents.', agentRulesScope: 'space', title: [{ insert: 'Old' }] },
+      type: 'page',
+    });
+
+    const next = apply(
+      {
+        blockId: 'b1',
+        command: 'patchFields',
+        patch: { properties: { title: [{ insert: 'New' }] } },
+      },
+      page,
+    );
+
+    expect(next.properties).toEqual({
+      agentRules: 'Steer agents.',
+      agentRulesScope: 'space',
+      title: [{ insert: 'New' }],
+    });
+  });
+
+  it('keeps the template marker when a client patch replaces the whole properties bag', () => {
+    const page = buildBlock({ id: 'b1', properties: { template: { variables: {} } }, type: 'page' });
+
+    const next = apply({ blockId: 'b1', command: 'patchFields', patch: { properties: { title: [] } } }, page);
+
+    expect(next.properties).toEqual({ template: { variables: {} }, title: [] });
+  });
+
   it('sets one entry of properties or format and merges several', () => {
     const block = buildBlock({ format: { textColor: 'red' }, id: 'b1', properties: { checked: false, title: [] } });
 

@@ -1,10 +1,12 @@
 import { DatabasePropertyType } from '@neuma/db';
+import { MCP_AGENT_GUIDE_REVISION_PREFIX } from '../constants/mcp.constants';
 import type {
   McpFetchedBlock as FetchedBlock,
   McpFetchedPage as FetchedPage,
   McpFetchedProperty as FetchedProperty,
   McpFetchOutput,
 } from '../types/mcp.types';
+import { formatMcpAgentGuidesForFetch } from './mcp.agent-guides.lib';
 import { formatMcpAgentRulesForFetch } from './mcp.agent-rules.lib';
 import { formatMcpPageState } from './mcp.page-state.lib';
 
@@ -78,6 +80,8 @@ const writePage = (page: FetchedPage): readonly string[] => [
   `Page ${page.id} · ${describePath(page)}\n${page.url}`,
   page.state === undefined ? '' : formatMcpPageState(page.state),
   formatMcpAgentRulesForFetch(page.rules ?? [], page.moreRules ?? 0),
+  formatMcpAgentGuidesForFetch(page.guides ?? []),
+  page.guide === undefined ? '' : `${MCP_AGENT_GUIDE_REVISION_PREFIX} ${page.guide.revision}`,
   describeProperties(page),
   page.markdown ?? '',
   describeNextPart(page),
@@ -89,6 +93,7 @@ const writePage = (page: FetchedPage): readonly string[] => [
 const writeBlock = (block: FetchedBlock, page: FetchedPage): readonly string[] => [
   `Block ${block.id} (${block.type}) in ${[describePath(page), ...block.section].join(' › ')}\n${block.url}`,
   formatMcpAgentRulesForFetch(page.rules ?? [], page.moreRules ?? 0),
+  formatMcpAgentGuidesForFetch(page.guides ?? []),
   block.markdown,
   `The whole page: ${page.url} (page ${page.id})`,
 ];

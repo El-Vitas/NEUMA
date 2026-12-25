@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'01e745a958bfe2986af47739eda9fc552ec7d636ca8b6bfb12c270a34d2fec0d'>;
+  StorageHashBase<'23c6c8b4369cce8f07d33dbee8667fe8807c719b5b23dc9866671ff5d64ac80d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'b6d4542337a2bc485314050088f8718a41d598fbb230f727e4b7bf38e7a16106'>;
+  ExecutionHashBase<'ef401311a21325e527d2e1028ad3af560db19ea84cd6dad9eb86cec9164e12b4'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -313,8 +313,50 @@ type FieldTypeOverrides = {
       };
       readonly Notification: {
         readonly kind: {
-          readonly output: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
-          readonly input: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
+          readonly output:
+            | 'MENTION'
+            | 'REPLY'
+            | 'PAGE_CHANGE'
+            | 'PROPOSAL_SENT'
+            | 'PROPOSAL_ANSWERED'
+            | 'VERIFICATION_ASKED'
+            | 'VERIFICATION_REJECTED'
+            | 'VERIFICATION_EXPIRED'
+            | 'APPROVERS_CHANGED';
+          readonly input:
+            | 'MENTION'
+            | 'REPLY'
+            | 'PAGE_CHANGE'
+            | 'PROPOSAL_SENT'
+            | 'PROPOSAL_ANSWERED'
+            | 'VERIFICATION_ASKED'
+            | 'VERIFICATION_REJECTED'
+            | 'VERIFICATION_EXPIRED'
+            | 'APPROVERS_CHANGED';
+        };
+      };
+      readonly PageProposal: {
+        readonly status: {
+          readonly output: 'DRAFT' | 'OPEN' | 'CHANGES_REQUESTED' | 'REJECTED' | 'APPLIED';
+          readonly input: 'DRAFT' | 'OPEN' | 'CHANGES_REQUESTED' | 'REJECTED' | 'APPLIED';
+        };
+      };
+      readonly PageProposalReview: {
+        readonly decision: {
+          readonly output: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+          readonly input: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+        };
+      };
+      readonly PageReviewEvent: {
+        readonly kind: {
+          readonly output: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
+          readonly input: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
+        };
+      };
+      readonly PageReviewer: {
+        readonly decision: {
+          readonly output: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+          readonly input: 'PENDING' | 'ACCEPTED' | 'REJECTED';
         };
       };
       readonly PageSchemaProperty: {
@@ -432,8 +474,50 @@ type ColumnTypeOverrides = {
     };
     readonly Notification: {
       readonly kind: {
-        readonly output: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
-        readonly input: 'MENTION' | 'REPLY' | 'PAGE_CHANGE';
+        readonly output:
+          | 'MENTION'
+          | 'REPLY'
+          | 'PAGE_CHANGE'
+          | 'PROPOSAL_SENT'
+          | 'PROPOSAL_ANSWERED'
+          | 'VERIFICATION_ASKED'
+          | 'VERIFICATION_REJECTED'
+          | 'VERIFICATION_EXPIRED'
+          | 'APPROVERS_CHANGED';
+        readonly input:
+          | 'MENTION'
+          | 'REPLY'
+          | 'PAGE_CHANGE'
+          | 'PROPOSAL_SENT'
+          | 'PROPOSAL_ANSWERED'
+          | 'VERIFICATION_ASKED'
+          | 'VERIFICATION_REJECTED'
+          | 'VERIFICATION_EXPIRED'
+          | 'APPROVERS_CHANGED';
+      };
+    };
+    readonly PageProposal: {
+      readonly status: {
+        readonly output: 'DRAFT' | 'OPEN' | 'CHANGES_REQUESTED' | 'REJECTED' | 'APPLIED';
+        readonly input: 'DRAFT' | 'OPEN' | 'CHANGES_REQUESTED' | 'REJECTED' | 'APPLIED';
+      };
+    };
+    readonly PageProposalReview: {
+      readonly decision: {
+        readonly output: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+        readonly input: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+      };
+    };
+    readonly PageReviewEvent: {
+      readonly kind: {
+        readonly output: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
+        readonly input: 'APPROVERS_CHANGED' | 'APPROVERS_REMOVED' | 'VERIFICATION_REMOVED';
+      };
+    };
+    readonly PageReviewer: {
+      readonly decision: {
+        readonly output: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+        readonly input: 'PENDING' | 'ACCEPTED' | 'REJECTED';
       };
     };
     readonly PageSchemaProperty: {
@@ -595,6 +679,7 @@ export namespace Models {
     permissions: FieldOutputTypes['public']['Block']['permissions'];
     properties: FieldOutputTypes['public']['Block']['properties'];
     purgeAfter: FieldOutputTypes['public']['Block']['purgeAfter'];
+    reviewProtectedAt: FieldOutputTypes['public']['Block']['reviewProtectedAt'];
     spaceId: FieldOutputTypes['public']['Block']['spaceId'];
     text: FieldOutputTypes['public']['Block']['text'];
     textState: FieldOutputTypes['public']['Block']['textState'];
@@ -613,10 +698,14 @@ export namespace Models {
     outgoingLinks: public_BlockLink[];
     owner: public_User | null;
     parent: public_Block | null;
+    proposals: public_PageProposal[];
+    reviewEvents: public_PageReviewEvent[];
+    reviewers: public_PageReviewer[];
     schemaProperties: public_PageSchemaProperty[];
     schemaViews: public_PageSchemaView[];
     space: public_Space;
     tokenPageGrants: public_AccessTokenPageGrant[];
+    verificationRequests: public_PageVerificationRequest[];
     verifiedBy: public_User | null;
     versions: public_PageVersion[];
     views: public_PageView[];
@@ -630,10 +719,14 @@ export namespace Models {
       | 'outgoingLinks'
       | 'owner'
       | 'parent'
+      | 'proposals'
+      | 'reviewEvents'
+      | 'reviewers'
       | 'schemaProperties'
       | 'schemaViews'
       | 'space'
       | 'tokenPageGrants'
+      | 'verificationRequests'
       | 'verifiedBy'
       | 'versions'
       | 'views';
@@ -711,6 +804,7 @@ export namespace Models {
     discussionId: FieldOutputTypes['public']['Notification']['discussionId'];
     id: FieldOutputTypes['public']['Notification']['id'];
     kind: FieldOutputTypes['public']['Notification']['kind'];
+    note: FieldOutputTypes['public']['Notification']['note'];
     readAt: FieldOutputTypes['public']['Notification']['readAt'];
     recipientId: FieldOutputTypes['public']['Notification']['recipientId'];
     block: public_Block;
@@ -729,6 +823,58 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'page' | 'user';
   };
+  export type public_PageProposal = {
+    appliedById: FieldOutputTypes['public']['PageProposal']['appliedById'];
+    authorId: FieldOutputTypes['public']['PageProposal']['authorId'];
+    authorTokenId: FieldOutputTypes['public']['PageProposal']['authorTokenId'];
+    baseContent: FieldOutputTypes['public']['PageProposal']['baseContent'];
+    baseTitle: FieldOutputTypes['public']['PageProposal']['baseTitle'];
+    baseValues: FieldOutputTypes['public']['PageProposal']['baseValues'];
+    closedAt: FieldOutputTypes['public']['PageProposal']['closedAt'];
+    content: FieldOutputTypes['public']['PageProposal']['content'];
+    createdAt: FieldOutputTypes['public']['PageProposal']['createdAt'];
+    id: FieldOutputTypes['public']['PageProposal']['id'];
+    label: FieldOutputTypes['public']['PageProposal']['label'];
+    pageId: FieldOutputTypes['public']['PageProposal']['pageId'];
+    reason: FieldOutputTypes['public']['PageProposal']['reason'];
+    revision: FieldOutputTypes['public']['PageProposal']['revision'];
+    sentAt: FieldOutputTypes['public']['PageProposal']['sentAt'];
+    status: FieldOutputTypes['public']['PageProposal']['status'];
+    title: FieldOutputTypes['public']['PageProposal']['title'];
+    trashes: FieldOutputTypes['public']['PageProposal']['trashes'];
+    updatedAt: FieldOutputTypes['public']['PageProposal']['updatedAt'];
+    values: FieldOutputTypes['public']['PageProposal']['values'];
+    author: public_User;
+    comments: public_PageProposalComment[];
+    page: public_Block;
+    reviews: public_PageProposalReview[];
+    readonly [RelationKeys]?: 'author' | 'comments' | 'page' | 'reviews';
+  };
+  export type public_PageProposalComment = {
+    authorId: FieldOutputTypes['public']['PageProposalComment']['authorId'];
+    blockId: FieldOutputTypes['public']['PageProposalComment']['blockId'];
+    body: FieldOutputTypes['public']['PageProposalComment']['body'];
+    createdAt: FieldOutputTypes['public']['PageProposalComment']['createdAt'];
+    id: FieldOutputTypes['public']['PageProposalComment']['id'];
+    parentId: FieldOutputTypes['public']['PageProposalComment']['parentId'];
+    proposalId: FieldOutputTypes['public']['PageProposalComment']['proposalId'];
+    author: public_User;
+    proposal: public_PageProposal;
+    readonly [RelationKeys]?: 'author' | 'proposal';
+  };
+  export type public_PageProposalReview = {
+    comment: FieldOutputTypes['public']['PageProposalReview']['comment'];
+    createdAt: FieldOutputTypes['public']['PageProposalReview']['createdAt'];
+    decidedByTokenId: FieldOutputTypes['public']['PageProposalReview']['decidedByTokenId'];
+    decision: FieldOutputTypes['public']['PageProposalReview']['decision'];
+    id: FieldOutputTypes['public']['PageProposalReview']['id'];
+    proposalId: FieldOutputTypes['public']['PageProposalReview']['proposalId'];
+    proposalRevision: FieldOutputTypes['public']['PageProposalReview']['proposalRevision'];
+    userId: FieldOutputTypes['public']['PageProposalReview']['userId'];
+    proposal: public_PageProposal;
+    user: public_User;
+    readonly [RelationKeys]?: 'proposal' | 'user';
+  };
   export type public_PagePurge = {
     cancelledAt: FieldOutputTypes['public']['PagePurge']['cancelledAt'];
     id: FieldOutputTypes['public']['PagePurge']['id'];
@@ -741,6 +887,31 @@ export namespace Models {
     title: FieldOutputTypes['public']['PagePurge']['title'];
     workspaceId: FieldOutputTypes['public']['PagePurge']['workspaceId'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_PageReviewEvent = {
+    actorId: FieldOutputTypes['public']['PageReviewEvent']['actorId'];
+    approverIds: FieldOutputTypes['public']['PageReviewEvent']['approverIds'];
+    createdAt: FieldOutputTypes['public']['PageReviewEvent']['createdAt'];
+    id: FieldOutputTypes['public']['PageReviewEvent']['id'];
+    kind: FieldOutputTypes['public']['PageReviewEvent']['kind'];
+    pageId: FieldOutputTypes['public']['PageReviewEvent']['pageId'];
+    tokenId: FieldOutputTypes['public']['PageReviewEvent']['tokenId'];
+    actor: public_User;
+    page: public_Block;
+    readonly [RelationKeys]?: 'actor' | 'page';
+  };
+  export type public_PageReviewer = {
+    acceptedRevision: FieldOutputTypes['public']['PageReviewer']['acceptedRevision'];
+    createdAt: FieldOutputTypes['public']['PageReviewer']['createdAt'];
+    decidedAt: FieldOutputTypes['public']['PageReviewer']['decidedAt'];
+    decidedByTokenId: FieldOutputTypes['public']['PageReviewer']['decidedByTokenId'];
+    decision: FieldOutputTypes['public']['PageReviewer']['decision'];
+    id: FieldOutputTypes['public']['PageReviewer']['id'];
+    pageId: FieldOutputTypes['public']['PageReviewer']['pageId'];
+    userId: FieldOutputTypes['public']['PageReviewer']['userId'];
+    page: public_Block;
+    user: public_User;
+    readonly [RelationKeys]?: 'page' | 'user';
   };
   export type public_PageSchemaProperty = {
     config: FieldOutputTypes['public']['PageSchemaProperty']['config'];
@@ -771,12 +942,23 @@ export namespace Models {
     page: public_Block;
     readonly [RelationKeys]?: 'page';
   };
+  export type public_PageVerificationRequest = {
+    createdAt: FieldOutputTypes['public']['PageVerificationRequest']['createdAt'];
+    expiresAt: FieldOutputTypes['public']['PageVerificationRequest']['expiresAt'];
+    expiryNoticedAt: FieldOutputTypes['public']['PageVerificationRequest']['expiryNoticedAt'];
+    pageId: FieldOutputTypes['public']['PageVerificationRequest']['pageId'];
+    requestedById: FieldOutputTypes['public']['PageVerificationRequest']['requestedById'];
+    page: public_Block;
+    requestedBy: public_User;
+    readonly [RelationKeys]?: 'page' | 'requestedBy';
+  };
   export type public_PageVersion = {
     content: FieldOutputTypes['public']['PageVersion']['content'];
     createdAt: FieldOutputTypes['public']['PageVersion']['createdAt'];
     createdById: FieldOutputTypes['public']['PageVersion']['createdById'];
     id: FieldOutputTypes['public']['PageVersion']['id'];
     pageId: FieldOutputTypes['public']['PageVersion']['pageId'];
+    proposalId: FieldOutputTypes['public']['PageVersion']['proposalId'];
     title: FieldOutputTypes['public']['PageVersion']['title'];
     version: FieldOutputTypes['public']['PageVersion']['version'];
     page: public_Block;
@@ -803,6 +985,8 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Space = {
+    agentGuideIds: FieldOutputTypes['public']['Space']['agentGuideIds'];
+    agentRules: FieldOutputTypes['public']['Space']['agentRules'];
     createdAt: FieldOutputTypes['public']['Space']['createdAt'];
     description: FieldOutputTypes['public']['Space']['description'];
     icon: FieldOutputTypes['public']['Space']['icon'];
@@ -840,6 +1024,7 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['User']['isActive'];
     name: FieldOutputTypes['public']['User']['name'];
     password: FieldOutputTypes['public']['User']['password'];
+    reviewNoticesOff: FieldOutputTypes['public']['User']['reviewNoticesOff'];
     role: FieldOutputTypes['public']['User']['role'];
     tokenVersion: FieldOutputTypes['public']['User']['tokenVersion'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
@@ -850,8 +1035,14 @@ export namespace Models {
     ownedBlocks: public_Block[];
     ownedSpaces: public_Space[];
     pageViews: public_PageView[];
+    proposalComments: public_PageProposalComment[];
+    proposalReviews: public_PageProposalReview[];
+    proposals: public_PageProposal[];
     refreshSessions: public_RefreshSession[];
+    reviewEvents: public_PageReviewEvent[];
+    reviewing: public_PageReviewer[];
     spaceMemberships: public_SpaceMember[];
+    verificationRequests: public_PageVerificationRequest[];
     verifiedBlocks: public_Block[];
     workspaceMemberships: public_WorkspaceMember[];
     readonly [RelationKeys]?:
@@ -862,8 +1053,14 @@ export namespace Models {
       | 'ownedBlocks'
       | 'ownedSpaces'
       | 'pageViews'
+      | 'proposalComments'
+      | 'proposalReviews'
+      | 'proposals'
       | 'refreshSessions'
+      | 'reviewEvents'
+      | 'reviewing'
       | 'spaceMemberships'
+      | 'verificationRequests'
       | 'verifiedBlocks'
       | 'workspaceMemberships';
   };
@@ -905,9 +1102,15 @@ export declare const models: {
     FileAsset: Models.public_FileAsset;
     Notification: Models.public_Notification;
     PageFavorite: Models.public_PageFavorite;
+    PageProposal: Models.public_PageProposal;
+    PageProposalComment: Models.public_PageProposalComment;
+    PageProposalReview: Models.public_PageProposalReview;
     PagePurge: Models.public_PagePurge;
+    PageReviewEvent: Models.public_PageReviewEvent;
+    PageReviewer: Models.public_PageReviewer;
     PageSchemaProperty: Models.public_PageSchemaProperty;
     PageSchemaView: Models.public_PageSchemaView;
+    PageVerificationRequest: Models.public_PageVerificationRequest;
     PageVersion: Models.public_PageVersion;
     PageView: Models.public_PageView;
     RefreshSession: Models.public_RefreshSession;
@@ -1434,6 +1637,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly purgeAfter: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reviewProtectedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: true;
@@ -2109,6 +2318,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'NotificationKind' };
                   readonly many: false;
                 };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly readAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2287,6 +2502,390 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PageProposal: {
+              columns: {
+                readonly appliedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly authorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly authorTokenId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly baseContent: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly baseTitle: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly baseValues: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly content: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly pageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly revision: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly sentAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'DRAFT'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'ProposalStatus' };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly trashes: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly values: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'PageProposal_pkey' };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageProposal_authorId_idx';
+                  readonly columns: readonly ['authorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageProposal_pageId_status_idx';
+                  readonly columns: readonly ['pageId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposal';
+                    readonly columns: readonly ['authorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageProposal_authorId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposal';
+                    readonly columns: readonly ['pageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Block';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageProposal_pageId_fkey';
+                },
+              ];
+            };
+            readonly PageProposalComment: {
+              columns: {
+                readonly authorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly blockId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly body: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly parentId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly proposalId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'PageProposalComment_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageProposalComment_authorId_idx';
+                  readonly columns: readonly ['authorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageProposalComment_proposalId_createdAt_idx';
+                  readonly columns: readonly ['proposalId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposalComment';
+                    readonly columns: readonly ['authorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageProposalComment_authorId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposalComment';
+                    readonly columns: readonly ['proposalId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposal';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageProposalComment_proposalId_fkey';
+                },
+              ];
+            };
+            readonly PageProposalReview: {
+              columns: {
+                readonly comment: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly decidedByTokenId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly decision: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'ProposalDecision' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly proposalId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly proposalRevision: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'PageProposalReview_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageProposalReview_proposalId_createdAt_idx';
+                  readonly columns: readonly ['proposalId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageProposalReview_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposalReview';
+                    readonly columns: readonly ['proposalId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposal';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageProposalReview_proposalId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageProposalReview';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageProposalReview_userId_fkey';
+                },
+              ];
+            };
             readonly PagePurge: {
               columns: {
                 readonly cancelledAt: {
@@ -2366,6 +2965,203 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly PageReviewEvent: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly approverIds: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'ReviewEventKind' };
+                  readonly many: false;
+                };
+                readonly pageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tokenId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'PageReviewEvent_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageReviewEvent_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageReviewEvent_pageId_createdAt_idx';
+                  readonly columns: readonly ['pageId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageReviewEvent';
+                    readonly columns: readonly ['actorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageReviewEvent_actorId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageReviewEvent';
+                    readonly columns: readonly ['pageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Block';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageReviewEvent_pageId_fkey';
+                },
+              ];
+            };
+            readonly PageReviewer: {
+              columns: {
+                readonly acceptedRevision: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly decidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly decidedByTokenId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly decision: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'PENDING'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'ReviewerDecision' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly pageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'PageReviewer_pkey' };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['pageId', 'userId'];
+                  readonly name: 'PageReviewer_pageId_userId_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'PageReviewer_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageReviewer';
+                    readonly columns: readonly ['pageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Block';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageReviewer_pageId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageReviewer';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageReviewer_userId_fkey';
+                },
+              ];
             };
             readonly PageSchemaProperty: {
               columns: {
@@ -2597,6 +3393,81 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PageVerificationRequest: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expiryNoticedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly pageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['pageId'];
+                readonly name: 'PageVerificationRequest_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageVerificationRequest_requestedById_idx';
+                  readonly columns: readonly ['requestedById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageVerificationRequest';
+                    readonly columns: readonly ['pageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Block';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageVerificationRequest_pageId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PageVerificationRequest';
+                    readonly columns: readonly ['requestedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'PageVerificationRequest_requestedById_fkey';
+                },
+              ];
+            };
             readonly PageVersion: {
               columns: {
                 readonly content: {
@@ -2628,6 +3499,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly proposalId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly title: {
@@ -2830,6 +3707,22 @@ type ContractBase = Omit<
             };
             readonly Space: {
               columns: {
+                readonly agentGuideIds: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly agentRules: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -3084,6 +3977,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly reviewNoticesOff: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly role: {
                   readonly dataType: 'pg/enum';
                   readonly codecId: 'pg/enum@1';
@@ -3319,11 +4222,47 @@ type ContractBase = Omit<
             };
             readonly NotificationKind: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['MENTION', 'REPLY', 'PAGE_CHANGE'];
+              readonly values: readonly [
+                'MENTION',
+                'REPLY',
+                'PAGE_CHANGE',
+                'PROPOSAL_SENT',
+                'PROPOSAL_ANSWERED',
+                'VERIFICATION_ASKED',
+                'VERIFICATION_REJECTED',
+                'VERIFICATION_EXPIRED',
+                'APPROVERS_CHANGED',
+              ];
             };
             readonly PageLifecycle: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ACTIVE', 'TRASHED'];
+            };
+            readonly ProposalDecision: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['APPROVED', 'REJECTED', 'CHANGES_REQUESTED'];
+            };
+            readonly ProposalStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'DRAFT',
+                'OPEN',
+                'CHANGES_REQUESTED',
+                'REJECTED',
+                'APPLIED',
+              ];
+            };
+            readonly ReviewEventKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'APPROVERS_CHANGED',
+                'APPROVERS_REMOVED',
+                'VERIFICATION_REMOVED',
+              ];
+            };
+            readonly ReviewerDecision: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'ACCEPTED', 'REJECTED'];
             };
             readonly SpaceVisibility: {
               readonly kind: 'valueSet';
@@ -3380,7 +4319,27 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PageFavorite';
     };
+    readonly PageProposal: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageProposal';
+    };
+    readonly PageProposalComment: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageProposalComment';
+    };
+    readonly PageProposalReview: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageProposalReview';
+    };
     readonly PagePurge: { readonly namespace: 'public' & NamespaceId; readonly model: 'PagePurge' };
+    readonly PageReviewEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageReviewEvent';
+    };
+    readonly PageReviewer: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageReviewer';
+    };
     readonly PageSchemaProperty: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PageSchemaProperty';
@@ -3388,6 +4347,10 @@ type ContractBase = Omit<
     readonly PageSchemaView: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PageSchemaView';
+    };
+    readonly PageVerificationRequest: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PageVerificationRequest';
     };
     readonly PageVersion: {
       readonly namespace: 'public' & NamespaceId;
@@ -3820,6 +4783,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
+              readonly reviewProtectedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
               readonly spaceId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3965,6 +4935,39 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly proposals: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposal';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pageId'];
+                };
+              };
+              readonly reviewEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageReviewEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pageId'];
+                };
+              };
+              readonly reviewers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageReviewer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pageId'];
+                };
+              };
               readonly schemaProperties: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4003,6 +5006,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'AccessTokenPageGrant';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['pageId'];
+                };
+              };
+              readonly verificationRequests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageVerificationRequest';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -4063,6 +5077,7 @@ type ContractBase = Omit<
                 readonly permissions: { readonly column: 'permissions' };
                 readonly properties: { readonly column: 'properties' };
                 readonly purgeAfter: { readonly column: 'purgeAfter' };
+                readonly reviewProtectedAt: { readonly column: 'reviewProtectedAt' };
                 readonly spaceId: { readonly column: 'spaceId' };
                 readonly text: { readonly column: 'text' };
                 readonly textState: { readonly column: 'textState' };
@@ -4519,6 +5534,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'NotificationKind' };
                 };
               };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly readAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -4589,6 +5608,7 @@ type ContractBase = Omit<
                 readonly discussionId: { readonly column: 'discussionId' };
                 readonly id: { readonly column: 'id' };
                 readonly kind: { readonly column: 'kind' };
+                readonly note: { readonly column: 'note' };
                 readonly readAt: { readonly column: 'readAt' };
                 readonly recipientId: { readonly column: 'recipientId' };
               };
@@ -4651,6 +5671,328 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly order: { readonly column: 'order' };
                 readonly pageId: { readonly column: 'pageId' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly PageProposal: {
+            readonly fields: {
+              readonly appliedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly authorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly authorTokenId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly baseContent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly baseTitle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly baseValues: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly content: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sentAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ProposalStatus' };
+                };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly trashes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly values: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+            };
+            readonly relations: {
+              readonly author: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['authorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly comments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposalComment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proposalId'];
+                };
+              };
+              readonly page: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Block';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly reviews: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposalReview';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['proposalId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageProposal';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appliedById: { readonly column: 'appliedById' };
+                readonly authorId: { readonly column: 'authorId' };
+                readonly authorTokenId: { readonly column: 'authorTokenId' };
+                readonly baseContent: { readonly column: 'baseContent' };
+                readonly baseTitle: { readonly column: 'baseTitle' };
+                readonly baseValues: { readonly column: 'baseValues' };
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly content: { readonly column: 'content' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly pageId: { readonly column: 'pageId' };
+                readonly reason: { readonly column: 'reason' };
+                readonly revision: { readonly column: 'revision' };
+                readonly sentAt: { readonly column: 'sentAt' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+                readonly trashes: { readonly column: 'trashes' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly values: { readonly column: 'values' };
+              };
+            };
+          };
+          readonly PageProposalComment: {
+            readonly fields: {
+              readonly authorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly blockId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly body: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly parentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly author: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['authorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly proposal: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposal';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['proposalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageProposalComment';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly authorId: { readonly column: 'authorId' };
+                readonly blockId: { readonly column: 'blockId' };
+                readonly body: { readonly column: 'body' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly parentId: { readonly column: 'parentId' };
+                readonly proposalId: { readonly column: 'proposalId' };
+              };
+            };
+          };
+          readonly PageProposalReview: {
+            readonly fields: {
+              readonly comment: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly decidedByTokenId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly decision: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ProposalDecision' };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposalRevision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly proposal: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposal';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['proposalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageProposalReview';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly comment: { readonly column: 'comment' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly decidedByTokenId: { readonly column: 'decidedByTokenId' };
+                readonly decision: { readonly column: 'decision' };
+                readonly id: { readonly column: 'id' };
+                readonly proposalId: { readonly column: 'proposalId' };
+                readonly proposalRevision: { readonly column: 'proposalRevision' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -4725,6 +6067,165 @@ type ContractBase = Omit<
                 readonly spaceId: { readonly column: 'spaceId' };
                 readonly title: { readonly column: 'title' };
                 readonly workspaceId: { readonly column: 'workspaceId' };
+              };
+            };
+          };
+          readonly PageReviewEvent: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly approverIds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ReviewEventKind' };
+                };
+              };
+              readonly pageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly page: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Block';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageReviewEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly approverIds: { readonly column: 'approverIds' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly pageId: { readonly column: 'pageId' };
+                readonly tokenId: { readonly column: 'tokenId' };
+              };
+            };
+          };
+          readonly PageReviewer: {
+            readonly fields: {
+              readonly acceptedRevision: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly decidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly decidedByTokenId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly decision: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'ReviewerDecision' };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly page: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Block';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageReviewer';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly acceptedRevision: { readonly column: 'acceptedRevision' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly decidedAt: { readonly column: 'decidedAt' };
+                readonly decidedByTokenId: { readonly column: 'decidedByTokenId' };
+                readonly decision: { readonly column: 'decision' };
+                readonly id: { readonly column: 'id' };
+                readonly pageId: { readonly column: 'pageId' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -4896,6 +6397,73 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PageVerificationRequest: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly expiryNoticedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly pageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly page: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Block';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['pageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly requestedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['requestedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PageVerificationRequest';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly expiryNoticedAt: { readonly column: 'expiryNoticedAt' };
+                readonly pageId: { readonly column: 'pageId' };
+                readonly requestedById: { readonly column: 'requestedById' };
+              };
+            };
+          };
           readonly PageVersion: {
             readonly fields: {
               readonly content: {
@@ -4919,6 +6487,10 @@ type ContractBase = Omit<
               };
               readonly pageId: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposalId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly title: {
@@ -4953,6 +6525,7 @@ type ContractBase = Omit<
                 readonly createdById: { readonly column: 'createdById' };
                 readonly id: { readonly column: 'id' };
                 readonly pageId: { readonly column: 'pageId' };
+                readonly proposalId: { readonly column: 'proposalId' };
                 readonly title: { readonly column: 'title' };
                 readonly version: { readonly column: 'version' };
               };
@@ -5081,6 +6654,15 @@ type ContractBase = Omit<
           };
           readonly Space: {
             readonly fields: {
+              readonly agentGuideIds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly agentRules: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -5212,6 +6794,8 @@ type ContractBase = Omit<
               readonly table: 'Space';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly agentGuideIds: { readonly column: 'agentGuideIds' };
+                readonly agentRules: { readonly column: 'agentRules' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly icon: { readonly column: 'icon' };
@@ -5312,6 +6896,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly reviewNoticesOff: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly role: {
                 readonly nullable: false;
                 readonly type: {
@@ -5410,10 +6998,65 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly proposalComments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposalComment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['authorId'];
+                };
+              };
+              readonly proposalReviews: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposalReview';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly proposals: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageProposal';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['authorId'];
+                };
+              };
               readonly refreshSessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'RefreshSession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly reviewEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageReviewEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorId'];
+                };
+              };
+              readonly reviewing: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageReviewer';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -5430,6 +7073,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly verificationRequests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PageVerificationRequest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['requestedById'];
                 };
               };
               readonly verifiedBlocks: {
@@ -5465,6 +7119,7 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'isActive' };
                 readonly name: { readonly column: 'name' };
                 readonly password: { readonly column: 'password' };
+                readonly reviewNoticesOff: { readonly column: 'reviewNoticesOff' };
                 readonly role: { readonly column: 'role' };
                 readonly tokenVersion: { readonly column: 'tokenVersion' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -5760,7 +7415,47 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'PageProposal';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PageProposalComment';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PageProposalReview';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'PagePurge';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PageReviewEvent';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PageReviewer';
             readonly field: 'id';
             readonly namespace: 'public';
           };

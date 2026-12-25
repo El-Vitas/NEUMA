@@ -27,4 +27,7 @@ export const buildMcpPageUrl = (portalUrl: string, spaceId: string, pageId: stri
   return url.toString();
 };
 
+export const buildMcpSpaceUrl = (portalUrl: string, spaceId: string): string =>
+  new URL(`/spaces/${spaceId}`, portalUrl).toString();
+
 export const readMcpOffset = (cursor: string | undefined): number => (cursor === undefined ? 0 : Number(cursor));

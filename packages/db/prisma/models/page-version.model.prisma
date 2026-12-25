@@ -6,6 +6,8 @@ model PageVersion {
   title       String
   content     Jsonb
   createdById String
+  /// The proposal whose application left this version.
+  proposalId  String?
   createdAt   TimestamptzJsDate @default(now())
   page        Block             @relation(fields: [pageId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PageVersion_pageId_fkey", index: "PageVersion_pageId_createdAt_idx")
 

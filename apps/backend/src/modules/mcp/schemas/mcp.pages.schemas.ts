@@ -1,4 +1,7 @@
 import {
+  AGENT_GUIDE_ATTACHMENT_MAX,
+  AGENT_GUIDE_SUMMARY_MAX_LENGTH,
+  AGENT_RULES_PAGE_SCOPE_VALUES,
   COMMENT_TEXT_MAX_LENGTH,
   PAGE_BLOCK_COLORS,
   PAGE_BUTTON_PLACES,
@@ -276,6 +279,24 @@ export const pageIconInputSchema = z.union([
 ]);
 
 export const updatePageInputSchema = z.object({
+  guideSummary: z
+    .string()
+    .trim()
+    .max(AGENT_GUIDE_SUMMARY_MAX_LENGTH)
+    .nullable()
+    .optional()
+    .describe('Make the page a guide that agents must follow, saying what it is for; null stops it being one.'),
+  guides: z
+    .object({
+      pages: z.array(pageAddressSchema).max(AGENT_GUIDE_ATTACHMENT_MAX),
+      scope: z
+        .enum(AGENT_RULES_PAGE_SCOPE_VALUES)
+        .describe(
+          'page: only that page; section: the page and its subpages. What covers a whole space is set with update_space_agent_context.',
+        ),
+    })
+    .optional()
+    .describe('The guides that apply from this page, replacing the ones it has; an empty list takes them off.'),
   icon: pageIconInputSchema
     .nullable()
     .optional()

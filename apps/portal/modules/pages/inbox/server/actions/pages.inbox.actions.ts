@@ -14,8 +14,11 @@ import {
   inboxListSchema,
   inboxMarkReadSchema,
   notificationPageViewSchema,
+  reviewNoticesSchema,
+  reviewPendingSchema,
   unreadCountSchema,
 } from '../../schemas/pages.inbox.schemas';
+import type { PendingReviewsState } from '../../types/pages.inbox.types';
 
 export const listNotificationsAction = actionClient.inputSchema(inboxListSchema).action(async ({ parsedInput }) =>
   withAction({ action: 'listNotifications' }, async (): Promise<NotificationPageView> => {
@@ -43,6 +46,26 @@ export const markNotificationReadAction = actionClient
       await authenticatedRequest(INBOX_API_ROUTES.markRead(parsedInput.notificationId), 'POST', {});
     }),
   );
+
+export const readPendingReviewsAction = actionClient.inputSchema(z.object({})).action(async () =>
+  withAction({ action: 'readPendingReviews' }, async (): Promise<PendingReviewsState> => {
+    const accessToken = await requireAccessTokenCookie();
+    const [pending, notices] = await Promise.all([
+      apiRequest<unknown>(INBOX_API_ROUTES.pendingReviews, accessToken),
+      apiRequest<unknown>(INBOX_API_ROUTES.reviewNotices, accessToken),
+    ]);
+    return {
+      areNoticesEnabled: reviewNoticesSchema.parse(notices).enabled,
+      items: reviewPendingSchema.parse(pending).items,
+    };
+  }),
+);
+
+export const setReviewNoticesAction = actionClient.inputSchema(reviewNoticesSchema).action(async ({ parsedInput }) =>
+  withAction({ action: 'setReviewNotices' }, async (): Promise<void> => {
+    await authenticatedRequest(INBOX_API_ROUTES.reviewNotices, 'PUT', { enabled: parsedInput.enabled });
+  }),
+);
 
 export const markEveryNotificationReadAction = actionClient.inputSchema(z.object({})).action(async () =>
   withAction({ action: 'readAllNotifications' }, async (): Promise<void> => {

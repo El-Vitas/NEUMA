@@ -3,6 +3,7 @@ import type { PageAuthor, PageContent } from '../../types/pages.types';
 export interface PageVersionSummary {
   readonly author: PageAuthor | null;
   readonly createdAt: Date;
+  readonly proposalLabel: null | string;
   readonly title: string;
   readonly version: number;
 }

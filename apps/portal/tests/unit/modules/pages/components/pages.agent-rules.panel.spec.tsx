@@ -6,7 +6,7 @@ import en from '../../../../../messages/en.json';
 interface AgentRulesResult {
   readonly data: {
     readonly agentRules: null | string;
-    readonly agentRulesScope: 'section' | 'space' | null;
+    readonly agentRulesScope: 'page' | 'section' | null;
   };
 }
 
@@ -27,7 +27,6 @@ const renderPanel = (overrides: Partial<Parameters<typeof PagesAgentRulesPanel>[
     <NextIntlClientProvider locale="en" messages={en}>
       <PagesAgentRulesPanel
         canEdit
-        canManageAgentRules
         initialRules={null}
         initialScope={null}
         pageId="page-1"
@@ -44,13 +43,13 @@ describe('PagesAgentRulesPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Agent rules' }));
     fireEvent.change(screen.getByLabelText('Rules for agents'), { target: { value: 'Cite sources.' } });
-    fireEvent.change(screen.getByLabelText('Apply to'), { target: { value: 'space' } });
+    fireEvent.change(screen.getByLabelText('Apply to'), { target: { value: 'page' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save rules' }));
 
     await waitFor(() =>
       expect(setAgentRules).toHaveBeenCalledWith({
         agentRules: 'Cite sources.',
-        agentRulesScope: 'space',
+        agentRulesScope: 'page',
         pageId: 'page-1',
         spaceId: 'space-1',
       }),
@@ -76,13 +75,13 @@ describe('PagesAgentRulesPanel', () => {
     await waitFor(() => expect(screen.getByLabelText('Rules for agents')).toHaveProperty('value', ''));
   });
 
-  it('does not offer to steer the whole space to someone who cannot manage it', () => {
-    renderPanel({ canManageAgentRules: false });
+  it('offers only the page and its subpages, since the whole space is set elsewhere', () => {
+    renderPanel();
 
     fireEvent.click(screen.getByRole('button', { name: 'Agent rules' }));
 
     expect(screen.queryByRole('option', { name: 'The whole space' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Save rules' })).toBeDefined();
+    expect(screen.getAllByRole('option')).toHaveLength(2);
   });
 
   it('takes the rules the server refreshed instead of keeping stale ones', () => {
@@ -91,19 +90,12 @@ describe('PagesAgentRulesPanel', () => {
 
     rerender(
       <NextIntlClientProvider locale="en" messages={en}>
-        <PagesAgentRulesPanel
-          canEdit
-          canManageAgentRules
-          initialRules="New rule."
-          initialScope="space"
-          pageId="page-1"
-          spaceId="space-1"
-        />
+        <PagesAgentRulesPanel canEdit initialRules="New rule." initialScope="page" pageId="page-1" spaceId="space-1" />
       </NextIntlClientProvider>,
     );
 
     expect(screen.getByLabelText('Rules for agents')).toHaveProperty('value', 'New rule.');
-    expect(screen.getByLabelText('Apply to')).toHaveProperty('value', 'space');
+    expect(screen.getByLabelText('Apply to')).toHaveProperty('value', 'page');
   });
 
   it('shows the rules without a save button to a reader', () => {
