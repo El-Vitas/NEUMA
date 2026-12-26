@@ -1,11 +1,11 @@
 import { Result } from '@neuma/shared';
 import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
-import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { logger } from '@/lib/logger';
 import { isSessionRejected } from '@/shared/lib/api-server';
 import { ROUTES } from '@/shared/routes/constants/routes.constants';
+import { readRequestLocale } from '@/shared/server/lib/request-locale.server';
 import { requireAccessTokenCookie } from './auth.token.lib';
 
 // Next signals a redirect, a 404 or the end of a prerender by throwing; those belong to Next, not to the query.
@@ -19,7 +19,7 @@ const logQueryFailure = (meta: { op: string; params?: unknown }, error: unknown,
 /** An expired session is not a failed query: the visitor goes to the login and nothing is logged as an error. */
 const leaveIfSessionRejected = async (accessToken: string): Promise<void> => {
   if (await isSessionRejected(accessToken)) {
-    redirect({ href: ROUTES.LOGIN, locale: await getLocale() });
+    redirect({ href: ROUTES.LOGIN, locale: await readRequestLocale() });
   }
 };
 

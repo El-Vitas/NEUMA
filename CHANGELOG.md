@@ -20,6 +20,8 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 - Every other dependency is on its latest version too.
 - The guides and skills for agents describe the code as it is: the cached queries and the action client of the portal,
   Bun test, Prisma ORM 8, the design tokens, the release flow through `develop`, and where the button that decides goes.
+- The portal reads the language of a page from `next/root-params`, instead of the `setRequestLocale` that next-intl
+  deprecated.
 
 ### Added
 

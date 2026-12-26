@@ -8,7 +8,7 @@ let isSessionRejected = false;
 class RedirectSignal extends Error {}
 
 mock.module('@/shared/lib/api-server', () => ({ isSessionRejected: async () => isSessionRejected }));
-mock.module('next-intl/server', () => ({ getLocale: async () => 'en' }));
+mock.module('@/shared/server/lib/request-locale.server', () => ({ readRequestLocale: async () => 'en' }));
 mock.module('@/i18n/navigation', () => ({
   redirect: (target: unknown) => {
     redirectedTo.push(target);

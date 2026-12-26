@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Barlow_Condensed, Inter, JetBrains_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages } from 'next-intl/server';
 import { Suspense } from 'react';
 import { readThemeClass } from '@/shared/lib/theme.lib';
 import { readRequestTheme } from '@/shared/server/lib/theme.server';
@@ -62,8 +62,6 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
-
-  setRequestLocale(locale);
 
   return (
     <html lang={locale} suppressHydrationWarning>
