@@ -94,7 +94,6 @@ interface IProps {
   readonly canSeeUsage?: boolean;
   readonly collectionSection?: ReactNode;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
-  readonly currentUserDisplayName?: string;
   readonly currentUserId?: string;
   /** The page's blocks could not be read, so the page is read-only and says so. */
   readonly isBlockSyncUnavailable?: boolean;
@@ -130,7 +129,6 @@ export const PagesEditor = forwardRef(
       canSeeUsage = false,
       collectionSection = null,
       embeddedCollections = EMPTY_PAGE_EMBEDDED_COLLECTIONS,
-      currentUserDisplayName,
       currentUserId,
       isBlockSyncUnavailable,
       isFavorite,
@@ -446,7 +444,6 @@ export const PagesEditor = forwardRef(
                 canComment={canCommentOnPage(page, canEdit, isLocked)}
                 canEdit={canWrite}
                 content={page.content}
-                currentUserDisplayName={currentUserDisplayName}
                 embeddedCollections={embeddedCollections}
                 onAttachmentUploaded={addUploadedAttachment}
                 onBlockSharingChanged={handleBlockSharingChanged}

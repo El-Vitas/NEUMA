@@ -208,7 +208,7 @@ export const createBlockStore = (initialBlocks: readonly SyncedBlock[]): BlockSt
   };
 
   const forgetUnconfirmedBurials = (): void => {
-    for (const id of [...graveyard.keys()]) if (!versions.has(id)) graveyard.delete(id);
+    for (const id of graveyard.keys()) if (!versions.has(id)) graveyard.delete(id);
   };
 
   const createTextReceipts = (operations: readonly BlockWireOperation[]): readonly BlockTextReceipt[] =>

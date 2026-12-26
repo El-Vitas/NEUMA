@@ -68,8 +68,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const findForbiddenKey = (args: unknown, allowed: readonly string[]): string | undefined => {
   if (!isRecord(args)) return undefined;
   const allowedKeys = new Set(allowed);
-  const forbiddenKeys = Object.keys(args).filter((key) => !allowedKeys.has(key));
-  return forbiddenKeys[0];
+  return Object.keys(args).find((key) => !allowedKeys.has(key));
 };
 
 const toFieldPatch = (parsed: z.infer<typeof blockFieldPatchSchema>): BlockFieldPatch => ({

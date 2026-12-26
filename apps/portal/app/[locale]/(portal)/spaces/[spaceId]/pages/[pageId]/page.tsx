@@ -381,7 +381,6 @@ export default async function Page({ params, searchParams }: IProps) {
         canSeePageUsage={canSeePageUsage}
         canSeeProposals={(user?.role ?? USER_ROLE.CLIENT) !== USER_ROLE.CLIENT}
         collectionSection={mainBundle.collectionSection}
-        currentUserDisplayName={user?.name}
         currentUserId={user?.id}
         embeddedCollections={mainBundle.embeddedCollections}
         isFavorite={mainBundle.isFavorite}

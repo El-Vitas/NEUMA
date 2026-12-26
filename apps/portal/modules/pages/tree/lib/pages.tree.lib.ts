@@ -35,7 +35,7 @@ const findContiguousRun = (placed: ReadonlyMap<number, string>, from: number, un
 const withoutRepeats = (ids: readonly string[]): string[] => ids.filter((id, at) => ids.indexOf(id) === at);
 
 const trimPastTotal = (placed: Map<number, string>, total: number): void => {
-  for (const index of [...placed.keys()]) {
+  for (const index of placed.keys()) {
     if (index >= total) placed.delete(index);
   }
 };

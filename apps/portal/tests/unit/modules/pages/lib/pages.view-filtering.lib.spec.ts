@@ -10,6 +10,7 @@ import {
   countFilterConditions,
   moveViewProperty,
   moveViewPropertySideways,
+  readFilterConditionKey,
   readViewColumnWidths,
   readViewColumnWraps,
   readViewFilterRoot,
@@ -89,6 +90,19 @@ describe('reading what a view filters by', () => {
       kind: 'GROUP',
       operator: 'AND',
     });
+  });
+});
+
+describe('telling conditions apart', () => {
+  const dueOn = (start: string): PageFilterCondition => ({
+    kind: 'CONDITION',
+    operator: 'IS',
+    propertyKey: 'due',
+    value: { start },
+  });
+
+  it('gives two dates of the same property different keys', () => {
+    expect(readFilterConditionKey(dueOn('2026-01-01'))).not.toBe(readFilterConditionKey(dueOn('2026-02-01')));
   });
 });
 

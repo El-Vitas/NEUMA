@@ -2,7 +2,7 @@
 
 import { LogOut, User as UserIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { logout } from '@/modules/auth/server/lib/auth.logout.server';
 import { useLocalCacheSignOut } from '@/modules/pages/local-cache/hooks/use.local-cache.sign-out';
@@ -36,7 +36,7 @@ export const SidebarAccount = ({ collapsed, themeChoice, user }: IProps) => {
   );
 
   const clearRecentPages = useClearRecentPages();
-  const handleSignOutSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSignOutSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     clearBeforeSignOut(event);
     // The hook holds the submit back while it asks; only a submit it lets through is a confirmed sign-out.
     if (!event.defaultPrevented) clearRecentPages();

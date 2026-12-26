@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useRef } from 'react';
 import { browserLogger } from '../../lib/pages.browser-logger.lib';
 import { wipeBrowserLocalCaches } from '../lib/local-cache.browser.lib';
@@ -32,7 +32,7 @@ const confirmLeaving = (
 export const useLocalCacheSignOut = (
   describePending: (count: number) => string,
   describeUnknownPending?: () => string,
-): ((event: FormEvent<HTMLFormElement>) => void) => {
+): ((event: SubmitEvent<HTMLFormElement>) => void) => {
   const isCleared = useRef(false);
 
   return (event) => {

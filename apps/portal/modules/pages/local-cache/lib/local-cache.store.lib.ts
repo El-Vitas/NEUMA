@@ -99,7 +99,7 @@ export const openLocalCache = async <Body extends CacheableBody>(
     const result = results.get(key);
     if (result === undefined) return null;
     const held = result.ids.map((id) => records.get(id)?.body);
-    if (held.some((body) => body === undefined)) return null;
+    if (held.includes(undefined)) return null;
     return { records: held.filter((body): body is Body => body !== undefined), result };
   };
 

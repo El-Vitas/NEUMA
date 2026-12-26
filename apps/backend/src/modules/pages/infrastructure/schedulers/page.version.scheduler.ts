@@ -41,7 +41,7 @@ export class PageVersionScheduler implements OnModuleInit, BeforeApplicationShut
   async beforeApplicationShutdown(): Promise<void> {
     this.unsubscribe?.();
     for (const authorId of [...this.pending.keys()]) this.flush(authorId);
-    await Promise.all([...this.running]);
+    await Promise.all(this.running);
   }
 
   private schedule({ blockIds, userId }: BlockCommit): void {

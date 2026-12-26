@@ -17,7 +17,6 @@ import { PagesSidePanelResizeHandle } from './pages.side-panel.resize-handle';
 interface IProps {
   readonly bundle: PagesSidePanelBundle;
   readonly canManageAgentRules?: boolean;
-  readonly currentUserDisplayName?: string;
   readonly currentUserId?: string;
   readonly spaceId: string;
   readonly spaceName?: string;
@@ -27,14 +26,7 @@ interface IProps {
  * Built on Radix's non-modal `Dialog`: the page behind keeps its scroll and focus, Escape and outside clicks
  * close it, menus opened inside it do not count as outside, and no overlay is drawn.
  */
-export const PagesSidePanel = ({
-  bundle,
-  canManageAgentRules = false,
-  currentUserDisplayName,
-  currentUserId,
-  spaceId,
-  spaceName,
-}: IProps) => {
+export const PagesSidePanel = ({ bundle, canManageAgentRules = false, currentUserId, spaceId, spaceName }: IProps) => {
   const {
     ancestors,
     attachments,
@@ -117,7 +109,6 @@ export const PagesSidePanel = ({
               canEdit={canEditPage(page) && !blockSyncFailed}
               canManageAgentRules={canManageAgentRules}
               collectionSection={collectionSection}
-              currentUserDisplayName={currentUserDisplayName}
               currentUserId={currentUserId}
               embeddedCollections={embeddedCollections}
               isBlockSyncUnavailable={blockSyncFailed}
