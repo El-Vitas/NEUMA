@@ -40,7 +40,6 @@ interface IProps {
   readonly canSeeProposals?: boolean;
   readonly collectionSection?: ReactNode;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
-  readonly currentUserDisplayName?: string;
   readonly currentUserId?: string;
   readonly isFavorite?: boolean;
   /** The page open; the rest of the space is not sent with it (ADR 030). */
@@ -71,7 +70,6 @@ export const PagesWorkspace = ({
   canSeeProposals = false,
   collectionSection = null,
   embeddedCollections = EMPTY_PAGE_EMBEDDED_COLLECTIONS,
-  currentUserDisplayName,
   currentUserId,
   isFavorite,
   page,
@@ -102,7 +100,6 @@ export const PagesWorkspace = ({
         canSeeProposals={canSeeProposals}
         canSeeUsage={canSeePageUsage}
         collectionSection={collectionSection}
-        currentUserDisplayName={currentUserDisplayName}
         currentUserId={currentUserId}
         embeddedCollections={embeddedCollections}
         isBlockSyncUnavailable={blockSyncFailed}
@@ -121,7 +118,6 @@ export const PagesWorkspace = ({
         <PagesSidePanel
           bundle={panelBundle}
           canManageAgentRules={canManageAgentRules}
-          currentUserDisplayName={currentUserDisplayName}
           currentUserId={currentUserId}
           key={`${panelBundle.page.id}:${panelBundle.page.lifecycle}`}
           spaceId={spaceId}

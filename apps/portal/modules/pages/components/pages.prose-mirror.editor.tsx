@@ -152,7 +152,6 @@ interface IProps {
   readonly canComment?: boolean;
   readonly canEdit: boolean;
   readonly content: PageContent;
-  readonly currentUserDisplayName?: string;
   readonly embeddedCollections?: Readonly<Record<string, ReactNode>>;
   readonly onAttachmentUploaded?: (attachment: AttachmentSummary) => void;
   readonly onContentChange: (content: PageContent) => void;

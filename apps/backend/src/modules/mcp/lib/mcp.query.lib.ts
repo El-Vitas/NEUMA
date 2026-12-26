@@ -196,7 +196,7 @@ const buildScope = (
   if (view?.id !== undefined && input.where === undefined && input.sort === undefined) {
     return { ...(windowFilter === undefined ? {} : { quickFilter: windowFilter }), viewId: view.id };
   }
-  const filter = configuration.filter === null ? undefined : configuration.filter;
+  const filter = configuration.filter ?? undefined;
   const narrowed = windowFilter === undefined ? filter : andFilters(filter, windowFilter);
   return {
     ...(narrowed === undefined ? {} : { quickFilter: narrowed }),

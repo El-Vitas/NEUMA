@@ -31,6 +31,8 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 - A page with no content of its own, such as one holding only a subpage, opens as an empty page instead of failing.
 - A subpage with no title shows as untitled instead of an empty line.
+- Two filter conditions with different dates on the same property are told apart.
+- A rejected card move by date names the date instead of `[object Object]`.
 - A proposal is applied with the files of its author, and can no longer attach a file of whoever applies it.
 - The proposal editor draws collections, synced blocks and mentions, and an approval is held back when the title or
   the text on screen is no longer the page's.

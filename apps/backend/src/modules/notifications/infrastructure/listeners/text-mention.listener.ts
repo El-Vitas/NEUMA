@@ -24,7 +24,7 @@ export class TextMentionListener implements OnModuleInit, BeforeApplicationShutd
 
   async beforeApplicationShutdown(): Promise<void> {
     this.unsubscribe?.();
-    await Promise.all([...this.running]);
+    await Promise.all(this.running);
   }
 
   private track(work: Promise<void>): void {

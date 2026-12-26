@@ -132,7 +132,7 @@ const rewriteFilter = (
 
 /** Conditions have no id, so their content is the identity; two unfinished ones on a property would clash. */
 export const readFilterConditionKey = (condition: PageFilterCondition): string =>
-  `${condition.propertyKey}|${condition.operator}|${condition.value === null ? '' : String(condition.value)}`;
+  `${condition.propertyKey}|${condition.operator}|${JSON.stringify(condition.value)}`;
 
 export const addViewFilterCondition = (
   views: readonly PageSchemaViewDraft[],

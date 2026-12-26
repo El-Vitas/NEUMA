@@ -8,6 +8,7 @@ import { resolveBoardKeyboardTarget } from '../lib/pages.board-drag.lib';
 import { applyBoardMoveToBands, findBandHoldingRow, resolveBoardGridDrop } from '../lib/pages.board-grid.lib';
 import { buildBoardMoveValues, resolveBoardAnchor } from '../lib/pages.board-move.lib';
 import { isOfflineRefusal } from '../lib/pages.view-writes.direct.lib';
+import { describeWrittenValue } from '../lib/pages.view-writes.optimistic.lib';
 import type {
   PageBoardDragController,
   PageBoardDragInput,
@@ -83,7 +84,7 @@ export const usePagesBoardDrag = ({
     } as const;
     const isQueueable = Object.keys(listChanges).length === 0;
     return isQueueable
-      ? writes.write(change, `${pickedUp.rowId}: ${Object.values(values).join(', ')}`)
+      ? writes.write(change, `${pickedUp.rowId}: ${Object.values(values).map(describeWrittenValue).join(', ')}`)
       : writes.writeNow(change);
   };
 
