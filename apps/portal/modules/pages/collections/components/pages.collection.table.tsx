@@ -95,9 +95,9 @@ export const PagesCollectionTable = ({
   } = configuration;
   const appearance = readTableAppearance(rowHeight, wrapsText);
   const columnAppearances = Object.fromEntries(
-    properties.map((property) => [
-      property.key,
-      readTableAppearance(rowHeight, wrapsText || columnWraps[property.key] === true),
+    columnKeys.map((columnKey) => [
+      columnKey,
+      readTableAppearance(rowHeight, wrapsText || columnWraps[columnKey] === true),
     ]),
   );
   const alignmentClasses = Object.fromEntries(

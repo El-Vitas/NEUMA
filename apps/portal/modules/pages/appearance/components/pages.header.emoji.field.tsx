@@ -3,16 +3,23 @@
 import { useTranslations } from 'next-intl';
 import type { ChangeEvent, KeyboardEvent, RefObject } from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { getEmojiMenuQuery } from '../../editor/menus/lib/pages.editor.slash-menu.lib';
 import { findEmojiCandidates } from '../../editor/text/lib/pages.editor.emoji.lib';
 import type { PageEmojiEntry } from '../../editor/text/types/pages.editor.emoji.types';
+import {
+  PAGE_TITLE_FIELD_BOX_CLASS,
+  PAGE_TITLE_FIELD_SIZER_CLASS,
+  PAGE_TITLE_FIELD_STACK_CLASS,
+  PAGE_TITLE_LINE_BREAKS,
+} from '../constants/pages.title.constants';
 
 interface IProps {
   readonly ariaLabel: string;
   readonly className: string;
   readonly disabled: boolean;
   readonly id: string;
-  readonly inputRef: RefObject<HTMLInputElement | null>;
+  readonly inputRef: RefObject<HTMLTextAreaElement | null>;
   readonly onChange: (title: string) => void;
   readonly onLeave: () => void;
   readonly placeholder: string;
@@ -46,7 +53,7 @@ export const PagesHeaderEmojiField = ({
     pendingCaretRef.current = null;
   }, [inputRef, value]);
 
-  const syncTrigger = (input: HTMLInputElement): void => {
+  const syncTrigger = (input: HTMLTextAreaElement): void => {
     const caret = input.selectionStart ?? input.value.length;
     setTriggerQuery(getEmojiMenuQuery(input.value.slice(0, caret)));
     setSelectedIndex(0);
@@ -68,8 +75,8 @@ export const PagesHeaderEmojiField = ({
     closeTrigger();
   };
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    onChange(event.target.value);
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
+    onChange(event.target.value.replace(PAGE_TITLE_LINE_BREAKS, ' '));
     syncTrigger(event.target);
   };
 
@@ -83,7 +90,7 @@ export const PagesHeaderEmojiField = ({
     if (candidate !== undefined) chooseEmoji(candidate.character);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
     if (triggerQuery === null) {
       if (event.key !== 'Enter') return;
       event.preventDefault();
@@ -124,11 +131,17 @@ export const PagesHeaderEmojiField = ({
     : {};
 
   return (
-    <div className="relative">
-      <input
+    <div className="relative grid grid-cols-1">
+      {/* A space after the text keeps the line that a trailing space or an empty title would take. */}
+      <div
+        aria-hidden="true"
+        className={cn(className, PAGE_TITLE_FIELD_STACK_CLASS, PAGE_TITLE_FIELD_SIZER_CLASS)}
+        data-value={`${value || placeholder} `}
+      />
+      <textarea
         {...comboboxAttributes}
         aria-label={ariaLabel}
-        className={className}
+        className={cn(className, PAGE_TITLE_FIELD_STACK_CLASS, PAGE_TITLE_FIELD_BOX_CLASS)}
         disabled={disabled}
         id={id}
         onBlur={closeTrigger}
@@ -140,6 +153,7 @@ export const PagesHeaderEmojiField = ({
         }}
         placeholder={placeholder}
         ref={inputRef}
+        rows={1}
         value={value}
       />
       {isOpen &&

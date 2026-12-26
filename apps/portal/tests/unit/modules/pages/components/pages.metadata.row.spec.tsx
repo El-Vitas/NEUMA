@@ -15,15 +15,17 @@ describe('PagesMetadataRow', () => {
     expect(screen.getByText('Marketing')).toBeDefined();
   });
 
-  it('stacks the label above the value on narrow screens instead of side by side', () => {
+  // The side panel is narrow inside a wide window, where asking the window for room cut the value off.
+  it('stacks the label above the value unless its own box has room, whatever the window has', () => {
     const { container } = render(
       <PagesMetadataRow label="Location" labelId="row-label">
         <span>Marketing</span>
       </PagesMetadataRow>,
     );
 
-    const row = container.firstElementChild;
-    expect(row?.className).toContain('flex-col');
-    expect(row?.className).toContain('sm:flex-row');
+    const box = container.firstElementChild;
+    expect(box?.classList.contains('@container')).toBe(true);
+    expect(box?.firstElementChild?.className).toContain('flex-col');
+    expect(box?.firstElementChild?.className).toContain('@xs:flex-row');
   });
 });

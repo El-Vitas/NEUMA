@@ -1,6 +1,6 @@
 'use client';
 
-import { PAGE_COLLECTION_TITLE_PROPERTY_KEY, PAGE_COLUMN_ALIGNMENT_VALUES } from '@neuma/shared';
+import { PAGE_COLUMN_ALIGNMENT_VALUES } from '@neuma/shared';
 import { GripVertical, Pin, PinOff, WrapText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
@@ -104,7 +104,7 @@ export const PagesCollectionTableHeaderCell = ({
       }}
       style={frozen.style}
     >
-      <span className="flex items-center gap-1">
+      <span className={cn('flex items-center gap-1', columns !== null && 'pr-3')}>
         {columns !== null && movable && (
           <button
             aria-label={t('moveTableColumn', { column: label })}
@@ -149,12 +149,10 @@ export const PagesCollectionTableHeaderCell = ({
                   {t(`alignments.${alignment}`)}
                 </DropdownMenuItem>
               ))}
-              {columnKey !== PAGE_COLLECTION_TITLE_PROPERTY_KEY && (
-                <DropdownMenuItem onSelect={() => columns.toggleColumnWrap(columnKey)}>
-                  <WrapText aria-hidden="true" className="size-4" />
-                  {columns.columnWraps[columnKey] === true ? t('unwrapColumn') : t('wrapColumn')}
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem onSelect={() => columns.toggleColumnWrap(columnKey)}>
+                <WrapText aria-hidden="true" className="size-4" />
+                {columns.columnWraps[columnKey] === true ? t('unwrapColumn') : t('wrapColumn')}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}

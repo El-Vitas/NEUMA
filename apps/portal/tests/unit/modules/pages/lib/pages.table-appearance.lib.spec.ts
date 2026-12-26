@@ -27,6 +27,11 @@ describe('cómo se ve la tabla', () => {
     expect(readTableAppearance(PAGE_ROW_HEIGHT.TALL, true).contentClass).toContain('line-clamp-6');
   });
 
+  // A view written through the API or the MCP can ask to wrap and keep the short row.
+  it('no deja en una línea un texto que se pidió partir en una fila corta', () => {
+    expect(readTableAppearance(PAGE_ROW_HEIGHT.SHORT, true).contentClass).toContain('line-clamp-3');
+  });
+
   it('deja saltar de línea a la celda cuando el texto se parte', () => {
     expect(readTableAppearance(PAGE_ROW_HEIGHT.MEDIUM, true).cellClass).toContain('whitespace-normal');
     expect(readTableAppearance(PAGE_ROW_HEIGHT.MEDIUM, false).cellClass).toContain('whitespace-nowrap');

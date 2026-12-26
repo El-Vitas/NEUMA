@@ -192,7 +192,9 @@ export const SidebarPageTreeItem = ({
         >
           {isSelected && <span aria-hidden="true" className="bg-primary absolute inset-y-1 left-0 w-0.5" />}
           <SidebarTreeIcon fallback={FileText} icon={page.icon} />
-          <span className="min-w-0 truncate">{pageTitle}</span>
+          <span className="min-w-0 truncate" title={pageTitle}>
+            {pageTitle}
+          </span>
           <PagesSharingBadge isVisible={page.hasOwnPermissions === true} scope="page" />
         </Link>
         {canEditHere && !selectionMode && (

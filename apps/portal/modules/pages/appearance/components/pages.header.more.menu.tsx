@@ -30,7 +30,7 @@ export const PagesHeaderMoreMenu = ({ children }: IProps) => {
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="divide-border max-h-[80vh] w-64 divide-y overflow-y-auto p-1 [&_button]:flex [&_button]:min-h-11 [&_button]:w-full [&_button]:flex-row [&_button]:items-center [&_button]:justify-start [&_button]:gap-3 [&_button]:px-3 [&_button]:text-sm [&_button]:after:content-[attr(aria-label)]"
+        className="divide-border max-h-(--radix-popover-content-available-height) w-64 divide-y overflow-y-auto p-1 [&_button]:flex [&_button]:min-h-11 [&_button]:w-full [&_button]:flex-row [&_button]:items-center [&_button]:justify-start [&_button]:gap-3 [&_button]:px-3 [&_button]:text-sm [&_button]:after:content-[attr(aria-label)]"
       >
         {children}
       </PopoverContent>

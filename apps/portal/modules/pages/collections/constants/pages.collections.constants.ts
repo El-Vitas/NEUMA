@@ -5,6 +5,9 @@ export const PAGE_TABLE_DEFAULT_COLUMN_WIDTH = 180;
 
 export const PAGE_TABLE_TITLE_COLUMN_WIDTH = 280;
 
+/** Breaks inside a word too, so an address with no spaces cannot run out of its card. */
+export const PAGE_ROW_TITLE_WRAP_CLASS = 'wrap-anywhere';
+
 export const PAGE_TABLE_COLUMN_WIDTH_STEP = 20;
 
 export const PAGE_TABLE_MINIMUM_COLUMN_WIDTH = 80;

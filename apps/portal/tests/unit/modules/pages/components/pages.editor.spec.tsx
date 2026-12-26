@@ -144,7 +144,7 @@ describe('a page whose title the server changed', () => {
 
     rerender(view('After'));
 
-    expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe('After');
+    expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLTextAreaElement).value).toBe('After');
   });
 });
 

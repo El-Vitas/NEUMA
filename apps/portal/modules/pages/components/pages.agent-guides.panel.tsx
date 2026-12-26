@@ -59,7 +59,10 @@ export const PagesAgentGuidesPanel = ({
           <BookPlus aria-hidden="true" className="size-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[80vh] w-[min(24rem,calc(100vw-2rem))] space-y-4 overflow-y-auto">
+      <PopoverContent
+        align="end"
+        className="max-h-(--radix-popover-content-available-height) w-[min(24rem,calc(100vw-2rem))] space-y-4 overflow-y-auto"
+      >
         <PopoverHeader>
           <PopoverTitle>{t('title')}</PopoverTitle>
         </PopoverHeader>
