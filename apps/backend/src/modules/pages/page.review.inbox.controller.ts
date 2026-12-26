@@ -6,6 +6,7 @@ import type { TokenPayload } from '../../common/types/auth.types';
 import type { PageReviewViewer } from './domain/page.review.domain.types';
 import { SetReviewNoticesDto } from './dto/page.review.notices.dto';
 import { PageReviewInboxService } from './page.review.inbox.service';
+import { resolvePageReviewViewer } from './utils/page.review.viewer.utils';
 
 @Controller('reviews')
 @UseGuards(JwtAuthGuard)
@@ -31,8 +32,7 @@ export class PageReviewInboxController {
     return { enabled: dto.enabled };
   }
 
-  private async viewerOf(payload: TokenPayload): Promise<PageReviewViewer> {
-    const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
-    return { role: payload.role, userId: payload.sub, workspaceId: workspace.id };
+  private viewerOf(payload: TokenPayload): Promise<PageReviewViewer> {
+    return resolvePageReviewViewer(this.workspaceContextService, payload);
   }
 }

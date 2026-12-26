@@ -21,13 +21,12 @@ const updateSpaceAgentContext = async (
   const spaceId = input.space;
   requireMcpPermissionAt(principal, { lineage: [], spaceId }, ACCESS_TOKEN_PERMISSIONS.pagesManage);
   if (input.rules === undefined && input.guides === undefined) throw new McpToolError(MCP_NOTHING_TO_CHANGE_MESSAGE);
-  const current = requireMcpSuccess(
-    await dependencies.spaceContext.read(spaceId, workspace.id, principal.userId, principal.role),
-  );
+  requireMcpSuccess(await dependencies.spaceContext.read(spaceId, workspace.id, principal.userId, principal.role));
   await requireMcpAgentRuleRevisions(dependencies, call, [{ spaceId }], input.ruleRevisions);
-  const next = {
-    agentRules: input.rules === undefined ? current.agentRules : input.rules,
-    guideIds: input.guides === undefined ? current.guideIds : input.guides.map(readMcpPageId),
+  // Only what was sent is written, so a change to the other half made meanwhile stays.
+  const changes = {
+    ...(input.rules === undefined ? {} : { agentRules: input.rules }),
+    ...(input.guides === undefined ? {} : { guideIds: input.guides.map(readMcpPageId) }),
   };
   const request = {
     blockIds: [],
@@ -37,7 +36,7 @@ const updateSpaceAgentContext = async (
   };
   const saved = await record(request, async () =>
     requireMcpSuccess(
-      await dependencies.spaceContext.save(spaceId, next, workspace.id, principal.userId, principal.role),
+      await dependencies.spaceContext.save(spaceId, changes, workspace.id, principal.userId, principal.role),
     ),
   );
   return { guides: [...saved.guideIds], rules: saved.agentRules, space: spaceId };

@@ -159,4 +159,17 @@ describe('Space agent context (Integration)', () => {
       .expect(200);
     expect(saved.body).toEqual({ agentRules: 'Write in Spanish.', guideIds: [] });
   });
+
+  it('keeps a chosen guide that is no longer offered, instead of refusing or dropping it', async () => {
+    await saveContext(adminToken, { agentRules: RULES, guideIds: [guideId] }).expect(200);
+    await api()
+      .patch(`/api/v1/spaces/${spaceId}/pages/${guideId}/agent-guide`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ summary: null })
+      .expect(200);
+
+    const saved = await saveContext(adminToken, { agentRules: 'New rules.', guideIds: [guideId] }).expect(200);
+
+    expect(saved.body).toEqual({ agentRules: 'New rules.', guideIds: [guideId] });
+  });
 });

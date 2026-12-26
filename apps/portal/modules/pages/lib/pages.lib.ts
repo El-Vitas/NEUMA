@@ -6,6 +6,13 @@ import type { PageContent, PageLifecycle, PageSummary } from '../types/pages.typ
 export const canEditPage = (page: Pick<PageSummary, 'canEdit' | 'lifecycle'>): boolean =>
   page.canEdit && page.lifecycle !== 'TRASHED';
 
+/** A protected page only changes through proposals, its guides included. */
+export const canManagePageGuides = (canManageAgentRules: boolean | undefined, isProtected: boolean): boolean =>
+  Boolean(canManageAgentRules) && !isProtected;
+
+/** Who cannot write gets no live changes, so the text on screen is the one that was loaded. */
+export const readShownAt = (canWrite: boolean, updatedAt: Date): Date | null => (canWrite ? null : updatedAt);
+
 /** Page name first: a row of tabs is read by its first word. */
 export const buildPageDocumentTitle = (title: string, untitledLabel: string): string => {
   const writtenTitle = title.trim();

@@ -7,6 +7,7 @@ import {
   writePageBlocks,
 } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
+import { MCP_REVIEW_MESSAGES } from '../constants/mcp.review.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
@@ -33,7 +34,7 @@ const buildEdit = async (
   { insert, remove, replace }: McpProposeChangeInput,
 ): Promise<McpProposalEdit | undefined> => {
   if ([insert, remove, replace].filter((change) => change !== undefined).length > 1)
-    throw new McpToolError('Send one of insert, replace or remove at a time; the draft keeps them all.');
+    throw new McpToolError(MCP_REVIEW_MESSAGES.oneBlockChange);
   if (remove !== undefined) return (current: PageContent) => removePageBlocks(current, remove);
   if (replace !== undefined) {
     const prepared = await prepareMcpBlocks(dependencies, call, [replace.with]);
@@ -51,7 +52,7 @@ const requireProposal = ({ action, proposal }: McpProposeChangeInput): string =>
 };
 
 const requireRevision = ({ revision }: McpProposeChangeInput): number => {
-  if (revision === undefined) throw new McpToolError('Send the revision of the proposal you read.');
+  if (revision === undefined) throw new McpToolError(MCP_REVIEW_MESSAGES.revisionOfProposalNeeded);
   return revision;
 };
 
@@ -86,12 +87,13 @@ const act = async (
       requireMcpSuccess(await proposals.discard(pageId, requireProposal(input), viewer));
       return null;
     case 'comment': {
-      if (input.comment === undefined || input.comment.trim() === '') throw new McpToolError('Say something.');
+      if (input.comment === undefined || input.comment.trim() === '')
+        throw new McpToolError(MCP_REVIEW_MESSAGES.commentNeeded);
       const remark = { blockId: input.block ?? null, body: input.comment, parentId: input.replyTo ?? null };
       return requireMcpSuccess(await proposals.remark(pageId, requireProposal(input), remark, viewer));
     }
     default: {
-      if (input.decision === undefined) throw new McpToolError('answer needs a decision.');
+      if (input.decision === undefined) throw new McpToolError(MCP_REVIEW_MESSAGES.decisionNeeded);
       const answer = { comment: input.comment ?? '', decision: input.decision, revision: requireRevision(input) };
       return requireMcpSuccess(await proposals.answer(pageId, requireProposal(input), answer, viewer));
     }

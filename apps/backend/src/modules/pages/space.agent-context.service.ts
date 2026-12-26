@@ -33,9 +33,10 @@ export class SpaceAgentContextService {
       : Result.ok({ agentRules: stored.agentRules, guideIds: stored.guideIds });
   }
 
+  /** Writes only what is given. */
   async save(
     spaceId: string,
-    context: SpaceAgentContext,
+    changes: Partial<SpaceAgentContext>,
     workspaceId: string,
     userId: string,
     role: UserRole,
@@ -43,19 +44,25 @@ export class SpaceAgentContextService {
     if (!(await this.canAdminister(spaceId, workspaceId, userId, role))) {
       return Result.fail(new PageAccessDeniedError());
     }
-    const text = context.agentRules?.trim() ?? '';
+    const text = changes.agentRules?.trim() ?? '';
     if (text.length > AGENT_RULES_MAX_LENGTH) {
       return Result.fail(new PageAgentRulesValidationError('The rules are too long'));
     }
-    const guideIds = [...new Set(context.guideIds)];
-    const options = await this.pageRepository.listAgentGuides(workspaceId, userId, role);
-    const known = new Set(options.map((option) => option.id));
-    if (guideIds.some((guideId) => !known.has(guideId))) {
-      return Result.fail(new PageAgentGuideValidationError(describeAttachableGuides(options, spaceId)));
+    const guideIds = changes.guideIds === undefined ? undefined : [...new Set(changes.guideIds)];
+    if (guideIds !== undefined) {
+      const options = await this.pageRepository.listAgentGuides(workspaceId, userId, role);
+      // One already chosen stays acceptable even when this person is no longer offered it.
+      const stored = await this.contextRepository.read(spaceId, workspaceId);
+      const known = new Set([...options.map((option) => option.id), ...(stored?.guideIds ?? [])]);
+      if (guideIds.some((guideId) => !known.has(guideId))) {
+        return Result.fail(new PageAgentGuideValidationError(describeAttachableGuides(options, spaceId)));
+      }
     }
-    const saved = { agentRules: text === '' ? null : text, guideIds };
-    await this.contextRepository.save(spaceId, saved);
-    return Result.ok(saved);
+    await this.contextRepository.save(spaceId, {
+      ...(changes.agentRules === undefined ? {} : { agentRules: text === '' ? null : text }),
+      ...(guideIds === undefined ? {} : { guideIds }),
+    });
+    return this.read(spaceId, workspaceId, userId, role);
   }
 
   private async canAdminister(spaceId: string, workspaceId: string, userId: string, role: UserRole): Promise<boolean> {

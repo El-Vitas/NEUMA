@@ -23,6 +23,7 @@ import { PageProposalRepository } from './infrastructure/persistence/page.propos
 import { PagePurgeRepository } from './infrastructure/persistence/page.purge.repository';
 import { PageRepository } from './infrastructure/persistence/page.repository';
 import { PageReviewInboxRepository } from './infrastructure/persistence/page.review.inbox.repository';
+import { PageReviewLock } from './infrastructure/persistence/page.review.lock';
 import { PageReviewNoticeWriter } from './infrastructure/persistence/page.review.notice.writer';
 import { PageReviewRepository } from './infrastructure/persistence/page.review.repository';
 import { PageSummaryReader } from './infrastructure/persistence/page.summary.reader';
@@ -153,6 +154,7 @@ import { SpaceAgentContextService } from './space.agent-context.service';
     SpaceAgentContextService,
     BlockAccessRepository,
     PageReviewRepository,
+    PageReviewLock,
     PageReviewService,
     PageReviewNoticeWriter,
     NotificationWriter,

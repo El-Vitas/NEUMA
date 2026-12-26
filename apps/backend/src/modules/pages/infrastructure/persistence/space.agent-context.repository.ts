@@ -21,10 +21,10 @@ export class SpaceAgentContextRepository {
     return { agentRules: space.agentRules, guideIds: [...space.agentGuideIds], name: space.name };
   }
 
-  async save(spaceId: string, context: SpaceAgentContext): Promise<void> {
+  async save(spaceId: string, { agentRules, guideIds }: Partial<SpaceAgentContext>): Promise<void> {
     await this.prisma.models.Space.where({ id: spaceId }).updateFirst({
-      agentGuideIds: [...context.guideIds],
-      agentRules: context.agentRules,
+      ...(guideIds === undefined ? {} : { agentGuideIds: [...guideIds] }),
+      ...(agentRules === undefined ? {} : { agentRules }),
     });
   }
 }

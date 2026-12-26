@@ -56,13 +56,14 @@ import { PagesDiscussionsProvider } from '../../discussions/components/pages.dis
 import { DISCUSSION_QUERY_PARAMETER } from '../../discussions/constants/pages.discussions.constants';
 import { usePageDiscussions } from '../../discussions/hooks/use.pages.discussions';
 import { usePagesAutosave } from '../../hooks/use.pages.autosave';
-import { resolveReadOnlyMessage } from '../../lib/pages.lib';
+import { canManagePageGuides, readShownAt, resolveReadOnlyMessage } from '../../lib/pages.lib';
 import { PagesBacklinks } from '../../links/components/pages.backlinks';
 import type { PageBacklinksResult } from '../../links/types/pages.backlinks.types';
 import { LocalCacheRejectedChanges } from '../../local-cache/components/local-cache.rejected-changes';
 import { PagesOutline } from '../../navigation/components/pages.outline';
 import { usePagesReadingPosition } from '../../navigation/hooks/use.pages.reading-position';
 import { PagesProposalDialog } from '../../proposals/components/pages.proposals.dialog';
+import { toProposalVocabulary } from '../../proposals/lib/pages.proposals.lib';
 import { PagesSharingControls } from '../../sharing/components/pages.sharing.controls';
 import { listRestrictedBlockIds, updateRestrictedBlockIds } from '../../sharing/lib/pages.sharing.lib';
 import type { SharingChange } from '../../sharing/types/pages.sharing.types';
@@ -329,7 +330,7 @@ export const PagesEditor = forwardRef(
                       spaceId={spaceId}
                     />
                     <PagesAgentGuidesPanel
-                      canManage={canManageAgentRules}
+                      canManage={canManagePageGuides(canManageAgentRules, isProtected)}
                       initialGuideIds={page.agentGuideIds}
                       initialScope={page.agentGuidesScope}
                       key={`guides-${page.id}`}
@@ -337,7 +338,7 @@ export const PagesEditor = forwardRef(
                       spaceId={spaceId}
                     />
                     <PagesAgentGuidePanel
-                      canManage={canManageAgentRules}
+                      canManage={canManagePageGuides(canManageAgentRules, isProtected)}
                       initialSummary={page.agentGuideSummary}
                       key={`guide-${page.id}`}
                       pageId={page.id}
@@ -382,6 +383,12 @@ export const PagesEditor = forwardRef(
                     readContent={() => contentRef.current}
                     spaceId={spaceId}
                     title={title}
+                    vocabulary={toProposalVocabulary({
+                      attachments: pageAttachments,
+                      people: personOptions,
+                      rows: relatedRows,
+                      schema: parentSchema,
+                    })}
                   />
                 }
                 savedAt={autosave.savedAt}
@@ -403,6 +410,7 @@ export const PagesEditor = forwardRef(
                     owner={owner}
                     pageId={page.id}
                     personOptions={personOptions}
+                    shownAt={readShownAt(canWrite, page.updatedAt)}
                     spaceId={spaceId}
                     status={resolvePageVerificationStatus(
                       verification.verifiedAt,

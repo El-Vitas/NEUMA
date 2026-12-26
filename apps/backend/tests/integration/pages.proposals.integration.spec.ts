@@ -355,6 +355,59 @@ describe('Page proposals (Integration)', () => {
     await act(page.id, proposal.id, 'apply', people.writer, { revision: proposal.revision }).expect(201);
   });
 
+  it('keeps one draft when the same person starts it twice at once', async () => {
+    const page = await createPage();
+
+    await Promise.all([propose(page, { label: 'First' }), propose(page, { label: 'Second' })]);
+
+    const listed = await api()
+      .get(proposals(page.id))
+      .set(...bearer(people.writer))
+      .expect(200);
+    expect(listed.body).toHaveLength(1);
+  });
+
+  it('does not put its name on an earlier version when applying changes no text', async () => {
+    const page = await createPage();
+    await askApprovers(page.id);
+    const proposal = await send(page.id, await propose(page, { label: 'Nothing changes' }));
+    await approveBoth(page.id, proposal);
+
+    await act(page.id, proposal.id, 'apply', people.writer, { revision: proposal.revision }).expect(201);
+
+    const versions = await api()
+      .get(`${pagePath(page.id)}/versions`)
+      .set(...bearer(people.writer))
+      .expect(200);
+    expect(JSON.stringify(versions.body)).not.toContain('Nothing changes');
+  });
+
+  it('does not let a subpage leave a protected page for the root of another space', async () => {
+    const parent = await createPage();
+    const child = await api()
+      .post(`/api/v1/spaces/${spaceId}/pages`)
+      .set(...bearer(people.author))
+      .send({
+        content: document(paragraph(`leaving-${String(Date.now())}`, 'Below')),
+        parentId: parent.id,
+        title: 'Leaving',
+      })
+      .expect(201);
+    await protect(parent.id);
+    const other = await api()
+      .post('/api/v1/spaces')
+      .set(...bearer(people.admin))
+      .send({ name: 'Away', slug: `away-${String(Date.now())}`, visibility: SpaceVisibility.PUBLIC_INTERNAL })
+      .expect(201);
+
+    await api()
+      .patch(`${pagePath((child.body as { id: string }).id)}/move`)
+      .set(...bearer(people.admin))
+      .set('x-mutation-id', randomUUID())
+      .send({ targetSpaceId: (other.body as { id: string }).id })
+      .expect(409);
+  });
+
   it('keeps a branch that holds a protected page out of the trash and in its space', async () => {
     const parent = await createPage();
     const child = await api()

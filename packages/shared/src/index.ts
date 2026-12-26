@@ -202,6 +202,7 @@ export {
   PAGE_PROPOSAL_LABEL_MAX_LENGTH,
   PAGE_PROPOSAL_STATUS,
   PAGE_PROPOSAL_TEXT_MAX_LENGTH,
+  PAGE_PROPOSAL_TITLE_CONFLICT,
 } from './page-proposal/page-proposal.definitions.js';
 export type {
   PageReviewEvent,

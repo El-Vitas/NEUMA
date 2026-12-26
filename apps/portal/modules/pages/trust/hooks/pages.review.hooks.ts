@@ -13,35 +13,59 @@ import {
 import type { PageReviewState, UsePageReviewInput } from '../types/pages.verification.types';
 
 /** The approvers of a page, asked for when its panel opens and replaced by the answer of every change. */
-export const usePageReview = ({ onVerificationChange, pageId, spaceId }: UsePageReviewInput) => {
+export const usePageReview = ({ onVerificationChange, pageId, shownAt, spaceId }: UsePageReviewInput) => {
   const t = useTranslations('pages.review');
   const [review, setReview] = useState<PageReview | null>(null);
   const [history, setHistory] = useState<readonly PageReviewEvent[]>([]);
+  const [isOutdated, setIsOutdated] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const run = (request: () => Promise<unknown>, failure: string): void => {
+  const run = (
+    request: () => Promise<unknown>,
+    onData: (state: PageReviewState) => void,
+    failure: string,
+    onFailure?: () => void,
+  ): void => {
     startTransition(async () => {
       const result = await callAction(request);
       if (!isActionSuccess<PageReviewState>(result)) {
         toast.error(failure);
+        onFailure?.();
         return;
       }
       setHistory(result.data.history);
       setReview(result.data.review);
       onVerificationChange(result.data.verification);
+      onData(result.data);
     });
   };
 
-  const load = (): void => run(() => readPageReviewAction({ pageId, spaceId }), t('loadError'));
+  const load = (): void =>
+    run(
+      () => readPageReviewAction({ pageId, spaceId }),
+      // Nobody should answer for a text they are not looking at.
+      ({ pageUpdatedAt }) => setIsOutdated(shownAt !== null && pageUpdatedAt > shownAt),
+      t('loadError'),
+    );
 
   const save = (approverIds: readonly string[]): void =>
-    run(() => setPageApproversAction({ approverIds: [...approverIds], pageId, spaceId }), t('saveError'));
+    run(
+      () => setPageApproversAction({ approverIds: [...approverIds], pageId, spaceId }),
+      () => undefined,
+      t('saveError'),
+      load,
+    );
 
   const decide = (isAccepted: boolean): void => {
     if (review === null) return;
     const { revision } = review;
-    run(() => decidePageApprovalAction({ accepted: isAccepted, pageId, revision, spaceId }), t('decideError'));
+    run(
+      () => decidePageApprovalAction({ accepted: isAccepted, pageId, revision, spaceId }),
+      () => undefined,
+      t('decideError'),
+      load,
+    );
   };
 
-  return { decide, history, isPending, load, review, save };
+  return { decide, history, isOutdated, isPending, load, review, save };
 };

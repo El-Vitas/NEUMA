@@ -33,6 +33,7 @@ export interface McpPageReviews {
       readonly acceptsForSelf: boolean;
       readonly approverIds: readonly string[];
       readonly expiresAt: Date | null;
+      readonly mayRemoveApprovers?: boolean;
     },
     viewer: McpPageReviewViewer,
   ) => Promise<Result<PageReview, DomainError>>;

@@ -33,6 +33,7 @@ import { listNotices } from './domain/page.review.notice.domain';
 import type { ReviewNotice } from './domain/page.review.notice.domain.types';
 import { PageBlockWriter } from './infrastructure/persistence/page.block.writer';
 import { PageProposalRepository } from './infrastructure/persistence/page.proposal.repository';
+import { PageReviewLock } from './infrastructure/persistence/page.review.lock';
 import { PageVersionRepository } from './infrastructure/persistence/page.version.repository';
 import { applyProposalOn, listValueChanges, redoProposalOn } from './lib/page.proposal.lib';
 import { PageProposalScopeReader } from './page.proposal.scope';
@@ -48,6 +49,7 @@ import type {
   ProposalRemarkInput,
   ProposalScope,
   StoredProposal,
+  StoredProposalSummary,
 } from './types/page.proposal.types';
 
 const isApprover = (scope: ProposalScope, userId: string): boolean =>
@@ -64,7 +66,7 @@ const describeOutcome = (decision: ProposalAnswerInput['decision']): ProposalAns
   return { closedAt: isRejection ? new Date() : null, status };
 };
 
-const toSummary = (proposal: StoredProposal): PageProposalSummary => ({
+const toSummary = (proposal: StoredProposalSummary): PageProposalSummary => ({
   authorId: proposal.authorId,
   authorName: proposal.authorName,
   createdAt: proposal.createdAt.toISOString(),
@@ -84,6 +86,7 @@ export class PageProposalService {
     private readonly pagesService: PagesService,
     private readonly blockWriter: PageBlockWriter,
     private readonly versions: PageVersionRepository,
+    private readonly lock: PageReviewLock,
   ) {}
 
   async list(
@@ -92,8 +95,9 @@ export class PageProposalService {
   ): Promise<Result<readonly PageProposalSummary[], PageProposalFailure>> {
     const scope = await this.scopes.read(pageId, viewer);
     if (scope === null) return Result.fail(new PageAccessDeniedError());
-    const all = await this.proposals.list(pageId);
-    return Result.ok(all.filter((proposal) => canSee(proposal, scope, viewer.userId)).map(toSummary));
+    const seesOthers = scope.canWrite || isApprover(scope, viewer.userId);
+    const listed = await this.proposals.list(pageId, viewer.userId, seesOthers);
+    return Result.ok(listed.map(toSummary));
   }
 
   async read(
@@ -121,7 +125,8 @@ export class PageProposalService {
     if (edit.isFail()) return Result.fail(edit.getError());
     const author = { id: viewer.userId, tokenId: viewer.tokenId ?? null };
     const created = await this.proposals.create(pageId, author, { ...edit.getValue(), base: scope.current });
-    return this.read(pageId, created, viewer);
+    // Null when the same person started one at the same moment; this change goes into that draft.
+    return created === null ? this.write(pageId, draft, viewer) : this.read(pageId, created, viewer);
   }
 
   async revise(
@@ -258,9 +263,7 @@ export class PageProposalService {
     revision: number,
     viewer: PageReviewViewer,
   ): Promise<Result<PageProposal, PageProposalFailure>> {
-    const applied = await this.proposals.holdingPage(pageId, () =>
-      this.applyHeld(pageId, proposalId, revision, viewer),
-    );
+    const applied = await this.lock.holding(pageId, () => this.applyHeld(pageId, proposalId, revision, viewer));
     return applied === null ? Result.fail(new PageReviewOutdatedError()) : applied.value;
   }
 
@@ -294,6 +297,8 @@ export class PageProposalService {
       if (written?.isOk() !== true) await this.reopen(proposalId, revision);
     }
     if (written.isFail()) return Result.fail(written.getError());
+    // Outside the block above: the page already says it, so a failure here must not reopen the proposal.
+    if (!proposal.trashes) await this.versions.record(pageId, viewer.userId, { fold: false, proposalId });
     // Described with the page as it was found: a proposal that trashed it leaves nothing to read again.
     const applied = await this.proposals.find(proposalId, pageId);
     if (applied === null) return Result.fail(new PageProposalNotFoundError());
@@ -417,8 +422,6 @@ export class PageProposalService {
       workspaceId,
     });
     if (written.isFail()) return Result.fail(written.getError());
-    await this.versions.record(pageId, userId, { fold: false });
-    await this.proposals.tagLatestVersion(pageId, proposal.id);
     return Result.ok(undefined);
   }
 

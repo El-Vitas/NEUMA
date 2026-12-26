@@ -11,8 +11,9 @@ import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
 import type { PageContent } from '../../types/pages.types';
 import { usePageProposals } from '../hooks/pages.proposals.hooks';
 import { toProposalWriting } from '../lib/pages.proposals.lib';
-import type { ProposalWriting } from '../types/pages.proposals.types';
+import type { ProposalVocabulary, ProposalWriting } from '../types/pages.proposals.types';
 import { PagesProposalComposer } from './pages.proposals.composer';
+import { PagesProposalLeaveConfirm } from './pages.proposals.leave-confirm';
 import { PagesProposalList } from './pages.proposals.list';
 import { PagesProposalReview } from './pages.proposals.review';
 
@@ -27,10 +28,11 @@ interface IProps {
   readonly pageId: string;
   readonly spaceId: string;
   readonly title: string;
+  readonly vocabulary: ProposalVocabulary;
 }
 
 export const PagesProposalDialog = (props: IProps) => {
-  const { canEdit, isLocked, lifecycle, pageId, readContent, spaceId, title } = props;
+  const { canEdit, isLocked, lifecycle, pageId, readContent, spaceId, title, vocabulary } = props;
   const canPropose = canEdit && !isLocked && lifecycle === 'ACTIVE';
   const t = useTranslations('pages.proposals');
   const [isOpen, setIsOpen] = useState(false);
@@ -38,10 +40,32 @@ export const PagesProposalDialog = (props: IProps) => {
   const [startingContent, setStartingContent] = useState<PageContent | null>(null);
   const proposals = usePageProposals({ pageId, spaceId });
   const { proposal, summaries } = proposals;
+  const [hasUnsaved, setHasUnsaved] = useState(false);
+  /** What to do once the writer agrees to lose what was written; null while nobody is asked. */
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+
+  const stopWriting = (): void => {
+    setIsWriting(false);
+    setHasUnsaved(false);
+    setLeaving(null);
+  };
 
   const showList = (): void => {
-    setIsWriting(false);
+    stopWriting();
     proposals.load();
+  };
+
+  const closeDialog = (): void => {
+    stopWriting();
+    setIsOpen(false);
+  };
+
+  const leave = (then: () => void): void => {
+    if (isWriting && hasUnsaved) {
+      setLeaving(() => then);
+      return;
+    }
+    then();
   };
 
   const startWriting = (): void => {
@@ -55,7 +79,7 @@ export const PagesProposalDialog = (props: IProps) => {
   };
 
   const save = (writing: ProposalWriting, shouldSend: boolean): void =>
-    proposals.save(proposal?.id ?? null, writing, shouldSend, () => setIsWriting(false));
+    proposals.save(proposal?.id ?? null, writing, shouldSend, stopWriting);
 
   if (!props.isAvailable) return null;
 
@@ -70,7 +94,7 @@ export const PagesProposalDialog = (props: IProps) => {
       >
         <GitPullRequestArrow aria-hidden="true" className="size-4" />
       </button>
-      <Dialog onOpenChange={setIsOpen} open={isOpen}>
+      <Dialog onOpenChange={(isNextOpen) => !isNextOpen && leave(closeDialog)} open={isOpen}>
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t('dialogTitle')}</DialogTitle>
@@ -78,16 +102,18 @@ export const PagesProposalDialog = (props: IProps) => {
           </DialogHeader>
           {(proposal !== null || isWriting) && (
             <div>
-              <Button onClick={showList} size="sm" type="button" variant="ghost">
+              <Button onClick={() => leave(showList)} size="sm" type="button" variant="ghost">
                 {t('back')}
               </Button>
             </div>
           )}
+          {leaving !== null && <PagesProposalLeaveConfirm onDiscard={leaving} onKeep={() => setLeaving(null)} />}
           {isWriting && startingContent !== null && (
             <PagesProposalComposer
               initial={toProposalWriting(proposal, { content: startingContent, title })}
               isPending={proposals.isPending}
               onSave={save}
+              onWrite={() => setHasUnsaved(true)}
               spaceId={spaceId}
             />
           )}
@@ -98,6 +124,7 @@ export const PagesProposalDialog = (props: IProps) => {
                 isPending={proposals.isPending}
                 key={proposal.id}
                 proposal={proposal}
+                vocabulary={vocabulary}
               />
               {proposal.draft !== null && (
                 <div className="flex justify-end">

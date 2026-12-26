@@ -350,6 +350,8 @@ export interface PageVersionSummary {
 /** `fold: false` cuts a version of its own even when the author is still in the stretch of the latest one. */
 export interface PageVersionRecordOptions {
   readonly fold: boolean;
+  /** Named on the version this call cuts, and on no other. */
+  readonly proposalId?: string;
 }
 
 /** Newest first; `nextCursor` is the version to pass to get the entries after the last one, or null at the end. */
@@ -549,6 +551,7 @@ export interface PageRepositoryContract {
     userId: string,
     role: UserRole,
   ) => Promise<readonly PageAgentGuideOption[]>;
+  readonly readAttachedGuideIds: (pageId: string) => Promise<readonly string[]>;
   readonly readAgentGuideIds: (
     pageId: string,
     workspaceId: string,

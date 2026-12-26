@@ -2,12 +2,12 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   diffPageDocument,
   mergePageProposal,
+  PAGE_PROPOSAL_TITLE_CONFLICT,
   type PageContentJson,
   type PageProposalValueChange,
   pageContentSchema,
   redoPageProposal,
 } from '@neuma/shared';
-import { PAGE_PROPOSAL_TITLE_CONFLICT } from '../constants/page.proposal.constants';
 import type { ProposalOutcome, ProposalPageText, ProposalValues } from '../types/page.proposal.types';
 
 export const listValueChanges = (before: ProposalValues, after: ProposalValues): PageProposalValueChange[] =>

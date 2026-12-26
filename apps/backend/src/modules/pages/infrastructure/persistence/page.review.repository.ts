@@ -217,7 +217,13 @@ export class PageReviewRepository {
   /** Claims the page first, so of two runs at once only one tells. */
   async noticeExpiry(pageId: string, now: Date): Promise<void> {
     await this.prisma.transaction(async (transaction) => {
-      const { PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
+      const { Block, PageReviewer, PageVerificationRequest } = this.prisma.modelsFor(transaction);
+      // Verified again since it was listed: the next expiry still has to be told.
+      const stillExpired = await Block.select('id')
+        .where({ id: pageId })
+        .where((block) => block.verificationExpiresAt.lt(now))
+        .first();
+      if (stillExpired === null) return;
       const claimed = await PageVerificationRequest.where({ pageId })
         .where((ask) => ask.expiryNoticedAt.isNull())
         .updateFirst({ expiryNoticedAt: now });

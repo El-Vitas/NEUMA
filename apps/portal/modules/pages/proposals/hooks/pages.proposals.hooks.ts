@@ -17,6 +17,7 @@ import {
   sendPageProposalAction,
 } from '../server/actions/pages.proposals.actions';
 import type {
+  PageProposalSave,
   PageProposalSummaryView,
   PageProposalView,
   ProposalHandlers,
@@ -32,11 +33,17 @@ export const usePageProposals = ({ pageId, spaceId }: UsePageProposalsInput) => 
   const [proposal, setProposal] = useState<PageProposalView | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const run = <TData>(request: () => Promise<unknown>, onData: (data: TData) => void, failure: string): void => {
+  const run = <TData>(
+    request: () => Promise<unknown>,
+    onData: (data: TData) => void,
+    failure: string,
+    onFailure?: () => void,
+  ): void => {
     startTransition(async () => {
       const result = await callAction(request);
       if (!isActionSuccess<TData>(result)) {
         toast.error(failure);
+        onFailure?.();
         return;
       }
       onData(result.data);
@@ -61,6 +68,8 @@ export const usePageProposals = ({ pageId, spaceId }: UsePageProposalsInput) => 
         onDone?.();
       },
       t('actionError'),
+      // A refusal usually means it changed elsewhere, so it is read again.
+      () => open(proposalId),
     );
   };
 
@@ -89,9 +98,10 @@ export const usePageProposals = ({ pageId, spaceId }: UsePageProposalsInput) => 
 
   /** `proposalId` null starts a draft; what comes back is shown as it was saved. */
   const save = (proposalId: null | string, writing: ProposalWriting, shouldSend: boolean, onSaved: () => void): void =>
-    run<PageProposalView>(
+    run<PageProposalSave>(
       () => savePageProposalAction({ ...writing, pageId, proposalId, shouldSend, spaceId }),
-      (saved) => {
+      ({ proposal: saved, sendFailed }) => {
+        if (sendFailed) toast.error(t('sendFailed'));
         setProposal(saved);
         onSaved();
       },

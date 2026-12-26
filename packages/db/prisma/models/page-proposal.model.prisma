@@ -30,6 +30,8 @@ model PageProposal {
   reviews       PageProposalReview[]
   comments      PageProposalComment[]
 
+  /// One draft per author and page.
+  @@index([pageId, authorId], map: "PageProposal_pageId_authorId_draft_key", where: sql`(status = 'DRAFT'::"ProposalStatus")`, unique: true)
   @@index([pageId, status], map: "PageProposal_pageId_status_idx")
   @@index([authorId], map: "PageProposal_authorId_idx")
 }

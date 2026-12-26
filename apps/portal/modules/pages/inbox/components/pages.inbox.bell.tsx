@@ -75,7 +75,7 @@ export const PagesInboxBell = () => {
         </div>
         <PagesInboxPending items={reviews.pending?.items ?? []} onOpen={() => setIsOpen(false)} />
         {inbox.status === 'failed' && <p className="text-destructive px-3 py-4 text-sm">{t('loadFailed')}</p>}
-        {inbox.status === 'ready' && inbox.notifications.length === 0 && (
+        {inbox.status === 'ready' && inbox.notifications.length === 0 && !reviews.pending?.items.length && (
           <p className="text-muted-foreground px-3 py-4 text-sm">{t('empty')}</p>
         )}
         <ul className="max-h-96 overflow-y-auto">

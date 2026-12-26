@@ -1,4 +1,4 @@
-import type { PageReviewDecision } from '@neuma/shared';
+import type { PageReviewDecision, ReviewPendingKind } from '@neuma/shared';
 import type {
   PageAccessDeniedError,
   PageApproverDecisionForbiddenError,
@@ -30,6 +30,8 @@ export interface PageApproverRequest {
   readonly acceptsForSelf: boolean;
   readonly approverIds: readonly string[];
   readonly expiresAt: Date | null;
+  /** False for a token that may not approve: the list it sends must keep everybody already on it. */
+  readonly mayRemoveApprovers?: boolean;
 }
 
 export interface PageApprovalDecision {
@@ -52,6 +54,15 @@ export interface PendingProposal {
   readonly id: string;
   readonly label: string;
   readonly pageId: string;
+  readonly since: Date;
+}
+
+/** One thing waiting for a person, before its page has been read. */
+export interface PendingEntry {
+  readonly kind: ReviewPendingKind;
+  readonly label: string;
+  readonly pageId: string;
+  readonly proposalId: null | string;
   readonly since: Date;
 }
 

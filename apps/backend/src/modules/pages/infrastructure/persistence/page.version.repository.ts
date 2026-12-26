@@ -79,7 +79,7 @@ export class PageVersionRepository {
         requireRow(await versions.where({ id: latest.id }).updateFirst(version), `PageVersion ${latest.id}`);
         return;
       }
-      await versions.create({ ...version, createdById: authorId, pageId });
+      await versions.create({ ...version, createdById: authorId, pageId, proposalId: options.proposalId ?? null });
     });
   }
 

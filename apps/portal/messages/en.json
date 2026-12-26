@@ -1755,6 +1755,10 @@
       "saveDraft": "Save draft",
       "saveAndSend": "Send for review",
       "saveError": "Could not save the proposal. It was not sent.",
+      "sendFailed": "The draft was saved, but it could not be sent for review.",
+      "leaveWarning": "What you wrote here has not been saved.",
+      "keepWriting": "Keep writing",
+      "discardWriting": "Discard what I wrote",
       "loadError": "Could not load the proposals.",
       "actionError": "Could not do that. The proposal may have changed; open it again."
     },
@@ -1774,6 +1778,7 @@
       "loadError": "Could not load the approvers.",
       "saveError": "Could not save the approvers. Everyone chosen must be able to read the page.",
       "decideError": "Could not record your answer. The page may have changed; open this again.",
+      "outdated": "The page changed after you opened it. Reload it and read it before you answer.",
       "history": "Record",
       "eventChanged": "{name} left {people} as approvers",
       "eventRemoved": "{name} took the approvers off",

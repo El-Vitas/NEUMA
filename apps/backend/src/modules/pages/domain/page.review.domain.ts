@@ -12,6 +12,14 @@ import type { PageReviewSubject, PageReviewViewer, StoredPageApprover } from './
 export const canManagePageReview = (subject: PageReviewSubject, viewer: PageReviewViewer): boolean =>
   canManageWorkspace(viewer.role) || subject.createdById === viewer.userId || subject.spaceOwnerId === viewer.userId;
 
+/** Until the seal is given, who is asked is between whoever asked, the approvers and those who write the page. */
+export const canSeePendingReview = (viewer: {
+  readonly canManage: boolean;
+  readonly canWrite: boolean;
+  readonly isApprover: boolean;
+  readonly isRequester: boolean;
+}): boolean => viewer.canManage || viewer.canWrite || viewer.isApprover || viewer.isRequester;
+
 /** An acceptance of an older text is no acceptance of this one. */
 export const settleApprover = (approver: StoredPageApprover, revision: string): PageApprover => {
   const isStale = approver.decision === PAGE_REVIEW_DECISION.accepted && approver.acceptedRevision !== revision;

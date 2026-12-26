@@ -213,6 +213,34 @@ describe('Page approvers (Integration)', () => {
     expect(await readReview(pageId)).toMatchObject({ approvers: [], isProtected: false });
   });
 
+  it('records that a seal given by hand was taken off', async () => {
+    const pageId = await createPage('By hand');
+    await verifyDirectly(pageId, people.author, true).expect(200);
+
+    await verifyDirectly(pageId, people.author, false).expect(200);
+
+    const history = await api()
+      .get(`/api/v1/pages/${pageId}/review/history`)
+      .set(...bearer(people.author))
+      .expect(200);
+    expect((history.body as { events: { kind: string }[] }).events.map((event) => event.kind)).toEqual([
+      'VERIFICATION_REMOVED',
+    ]);
+  });
+
+  it('takes both answers when the two approvers give them at once', async () => {
+    const pageId = await createPage('At once');
+    await setApprovers(pageId, people.author, [people.first, people.second]).expect(200);
+    const { revision } = await readReview(pageId);
+
+    await Promise.all([
+      decide(pageId, people.first, true, revision).expect(201),
+      decide(pageId, people.second, true, revision).expect(201),
+    ]);
+
+    expect(await readReview(pageId)).toMatchObject({ isProtected: true, status: 'VERIFIED' });
+  });
+
   it('refuses an approver who cannot read the page', async () => {
     const closed = await api()
       .post('/api/v1/spaces')

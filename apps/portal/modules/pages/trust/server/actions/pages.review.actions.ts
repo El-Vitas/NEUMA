@@ -14,26 +14,20 @@ import { pageSummarySchema } from '../../../schemas/pages.schemas';
 import {
   pageApprovalSchema,
   pageApproversSchema,
-  pageReviewHistorySchema,
   pageReviewReadSchema,
   pageReviewSchema,
 } from '../../schemas/pages.review.schemas';
 import type { PageReviewState } from '../../types/pages.verification.types';
+import { readReviewHistory } from '../lib/pages.review.server';
 
 /** The seal can change with any answer, so the page is read again along with its review. */
 const readState = async (spaceId: string, pageId: string, review: unknown): Promise<PageReviewState> => {
   const accessToken = await requireAccessTokenCookie();
   const page = pageSummarySchema.parse(await apiRequest<unknown>(PAGE_API_ROUTES.item(spaceId, pageId), accessToken));
-  const parsed = pageReviewSchema.parse(review);
-  // The backend keeps the record for these two, and refuses anybody else.
-  const history =
-    parsed.canManage || parsed.canDecide
-      ? pageReviewHistorySchema.parse(await apiRequest<unknown>(PAGE_API_ROUTES.reviewHistory(pageId), accessToken))
-          .events
-      : [];
   return {
-    history,
-    review: parsed,
+    history: await readReviewHistory(pageId, accessToken),
+    pageUpdatedAt: page.updatedAt,
+    review: pageReviewSchema.parse(review),
     verification: {
       verificationExpiresAt: page.verificationExpiresAt ?? null,
       verifiedAt: page.verifiedAt ?? null,

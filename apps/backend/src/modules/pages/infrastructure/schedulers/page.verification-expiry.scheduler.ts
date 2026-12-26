@@ -20,10 +20,19 @@ export class PageVerificationExpiryScheduler extends IntervalScheduler {
     try {
       const now = new Date();
       for (const pageId of await this.reviews.listUnnoticedExpiries(now)) {
-        await this.reviews.noticeExpiry(pageId, now);
+        await this.notice(pageId, now);
       }
     } catch (error) {
-      this.logger.error({ err: error }, 'the notices of expired verifications could not be sent');
+      this.logger.error({ err: error }, 'the expired verifications could not be listed');
+    }
+  }
+
+  /** One page that keeps failing must not leave those after it without their notice. */
+  private async notice(pageId: string, now: Date): Promise<void> {
+    try {
+      await this.reviews.noticeExpiry(pageId, now);
+    } catch (error) {
+      this.logger.error({ err: error, pageId }, 'the notice of an expired verification could not be sent');
     }
   }
 }

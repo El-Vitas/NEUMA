@@ -6,6 +6,7 @@ import {
   PAGE_TITLE_MAX_LENGTH,
 } from '@neuma/shared';
 import { z } from 'zod';
+import { pagePropertyValueSchema } from '../../collections/schemas/pages.schema.schemas';
 import { pageContentSchema, pageLocatorSchema } from '../../schemas/pages.schemas';
 
 export const pageProposalSummarySchema = z.object({
@@ -61,13 +62,17 @@ export const pageProposalSchema = pageProposalSummarySchema.extend({
   reason: z.string(),
   title: z.object({ after: z.string(), before: z.string() }).nullable(),
   trashes: z.boolean(),
-  values: z.array(z.object({ after: z.unknown(), before: z.unknown(), key: z.string() })),
+  values: z.array(
+    z.object({
+      after: pagePropertyValueSchema.nullable(),
+      before: pagePropertyValueSchema.nullable(),
+      key: z.string(),
+    }),
+  ),
   waitingFor: z.array(z.object({ name: z.string(), userId: z.string() })),
 });
 
-export const pageProposalLocatorSchema = pageLocatorSchema;
-
-export const pageProposalTargetSchema = pageProposalLocatorSchema.extend({ proposalId: z.uuid() });
+export const pageProposalTargetSchema = pageLocatorSchema.extend({ proposalId: z.uuid() });
 
 export const pageProposalDecisionSchema = pageProposalTargetSchema.extend({
   comment: z.string().max(PAGE_PROPOSAL_TEXT_MAX_LENGTH),
@@ -79,7 +84,7 @@ export const pageProposalRemarkSchema = pageProposalTargetSchema.extend({
   body: z.string().trim().min(1).max(PAGE_PROPOSAL_TEXT_MAX_LENGTH),
 });
 
-export const pageProposalSaveSchema = pageProposalLocatorSchema.extend({
+export const pageProposalSaveSchema = pageLocatorSchema.extend({
   content: pageContentSchema,
   label: z.string().max(PAGE_PROPOSAL_LABEL_MAX_LENGTH),
   /** Null starts the writer's draft; an id changes that proposal. */

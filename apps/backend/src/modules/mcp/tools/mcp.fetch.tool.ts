@@ -213,7 +213,7 @@ const describePage = async (
 ): Promise<McpFetchedPage> => {
   const visible = hideUnreachableReferences(page.content.content, reachable);
   const part = takeMcpPagePart(visible, start, MCP_FETCH_PART_MAX_CHARACTERS);
-  const [place, children, backlinks, properties, comments, ruleListing, guides] = await Promise.all([
+  const [place, children, backlinks, properties, comments, ruleListing, guides, approval] = await Promise.all([
     describePlace(dependencies, call, page),
     describeChildren(dependencies, call, page),
     listReachableBacklinks(dependencies, call, page),
@@ -221,6 +221,7 @@ const describePage = async (
     describeOpenComments(dependencies, call, page),
     listMcpAgentRules(dependencies, call, page),
     listPageGuideIndex(dependencies, call, page),
+    readMcpApprovalState(dependencies, call, page.id),
   ]);
   const ownGuide = readOwnGuide(page, part.nextStart);
   const rules: McpFetchedAgentRule[] = includeRules
@@ -238,7 +239,7 @@ const describePage = async (
     ...(ruleListing.moreRules === 0 ? {} : { moreRules: ruleListing.moreRules }),
     ...(guides.length === 0 ? {} : { guides: [...guides] }),
     ...(ownGuide === null ? {} : { guide: ownGuide }),
-    state: { ...describeMcpPageState(page, new Date()), ...(await readMcpApprovalState(dependencies, call, page.id)) },
+    state: { ...describeMcpPageState(page, new Date()), ...approval },
   };
 };
 

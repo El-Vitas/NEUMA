@@ -21,6 +21,11 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 - The guides and skills for agents describe the code as it is: the cached queries and the action client of the portal,
   Bun test, Prisma ORM 8, the design tokens, the release flow through `develop`, and where the button that decides goes.
 
+### Added
+
+- Verified pages with approvers: a page with two or more approvers only changes through proposals, which people and
+  agents write, discuss, approve and apply.
+
 ### Fixed
 
 - Formulas in the labels of a diagram are drawn; they came out blank.

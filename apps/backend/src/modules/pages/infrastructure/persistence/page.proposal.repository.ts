@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { isUniqueViolation, or } from '@neuma/db';
 import { PAGE_PROPOSAL_STATUS, type PageProposalRemark } from '@neuma/shared';
-import { requireRow } from '../../../../common/utils/required-row.utils';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import {
   PAGE_PROPOSAL_ANSWERABLE_STATUSES,
-  PAGE_PROPOSAL_APPLY_LOCK_PREFIX,
   PAGE_PROPOSAL_EDITABLE_STATUSES,
+  PAGE_PROPOSAL_LIST_MAX,
 } from '../../constants/page.review.constants';
 import type { StoredProposalAnswer } from '../../domain/page.proposal.domain.types';
 import type { ReviewNotice } from '../../domain/page.review.notice.domain.types';
@@ -17,6 +17,7 @@ import type {
   ProposalRemarkInput,
   ProposalTransition,
   StoredProposal,
+  StoredProposalSummary,
 } from '../../types/page.proposal.types';
 import { PageReviewNoticeWriter } from './page.review.notice.writer';
 
@@ -44,12 +45,29 @@ export class PageProposalRepository {
     return row === null ? null : this.toProposal(row);
   }
 
-  async list(pageId: string): Promise<readonly StoredProposal[]> {
-    const rows = await this.prisma.models.PageProposal.where({ pageId })
+  /** Without the documents. Somebody else's is listed only for who may see it, and never while it is a draft. */
+  async list(pageId: string, viewerId: string, seesOthers: boolean): Promise<readonly StoredProposalSummary[]> {
+    const rows = await this.prisma.models.PageProposal.select(
+      'id',
+      'authorId',
+      'authorTokenId',
+      'label',
+      'status',
+      'revision',
+      'sentAt',
+      'createdAt',
+    )
+      .where({ pageId })
+      .where((proposal) =>
+        seesOthers
+          ? or(proposal.authorId.eq(viewerId), proposal.status.neq(PAGE_PROPOSAL_STATUS.draft))
+          : proposal.authorId.eq(viewerId),
+      )
       .include('author', (author) => author.select('name'))
       .orderBy((proposal) => proposal.createdAt.desc())
+      .limit(PAGE_PROPOSAL_LIST_MAX)
       .all();
-    return rows.map((row) => this.toProposal(row));
+    return rows.map(({ author, ...row }) => ({ ...row, authorName: author?.name ?? '' }));
   }
 
   async findDraftId(pageId: string, authorId: string): Promise<null | string> {
@@ -59,37 +77,27 @@ export class PageProposalRepository {
     return row?.id ?? null;
   }
 
+  /** Null when this author already has a draft of the page. */
   async create(
     pageId: string,
     author: { readonly id: string; readonly tokenId: null | string },
     edit: Required<ProposalEdit>,
-  ): Promise<string> {
-    const created = await this.prisma.models.PageProposal.create({
-      ...toColumns(edit),
-      authorId: author.id,
-      authorTokenId: author.tokenId,
-      baseContent: proposalTextSchema.json.parse(edit.base.content),
-      baseTitle: edit.base.title,
-      baseValues: proposalTextSchema.json.parse(edit.base.values),
-      pageId,
-    });
-    return created.id;
-  }
-
-  /**
-   * Runs `work` as the only one writing this page from a proposal, or not at all. It never waits, so callers cannot
-   * pile up on connections while the holder needs more of them.
-   */
-  async holdingPage<Value>(pageId: string, work: () => Promise<Value>): Promise<null | { readonly value: Value }> {
-    const lockKey = PAGE_PROPOSAL_APPLY_LOCK_PREFIX + pageId;
-    return this.prisma.transaction(async (transaction) => {
-      const rows = await transaction.query(
-        this.prisma.sql`SELECT pg_try_advisory_xact_lock(hashtext(${lockKey})) AS "isHeld"`
-          .returnsRow({ isHeld: 'pg/bool@1' })
-          .build(),
-      );
-      return rows[0]?.isHeld === true ? { value: await work() } : null;
-    });
+  ): Promise<null | string> {
+    try {
+      const created = await this.prisma.models.PageProposal.create({
+        ...toColumns(edit),
+        authorId: author.id,
+        authorTokenId: author.tokenId,
+        baseContent: proposalTextSchema.json.parse(edit.base.content),
+        baseTitle: edit.base.title,
+        baseValues: proposalTextSchema.json.parse(edit.base.values),
+        pageId,
+      });
+      return created.id;
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
   }
 
   /** False when the proposal changed since `revision` was read. */
@@ -201,16 +209,6 @@ export class PageProposalRepository {
 
   async addRemark(proposalId: string, authorId: string, remark: ProposalRemarkInput): Promise<void> {
     await this.prisma.models.PageProposalComment.create({ ...remark, authorId, proposalId });
-  }
-
-  async tagLatestVersion(pageId: string, proposalId: string): Promise<void> {
-    const { PageVersion } = this.prisma.models;
-    const latest = await PageVersion.select('id')
-      .where({ pageId })
-      .orderBy((version) => version.version.desc())
-      .first();
-    if (latest === null) return;
-    requireRow(await PageVersion.where({ id: latest.id }).updateFirst({ proposalId }), 'page version');
   }
 
   private toProposal(
