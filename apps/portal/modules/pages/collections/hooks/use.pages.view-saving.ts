@@ -49,17 +49,13 @@ export const usePagesViewSaving = (schema: PageSchema, activeViewName: string, s
       readPageViewConfiguration(changed.configuration),
     );
     if (operations.length === 0) return;
+    const envelopes = operations.map((operation) => {
+      const { args, command, path } = toPageViewEnvelope(stored.id, operation);
+      return { args, command, path: [...path] };
+    });
     startSaving(async () => {
       const saved = await callAction(() =>
-        applyPageViewOperationsAction({
-          operations: operations.map((operation) => {
-            const { args, command, path } = toPageViewEnvelope(stored.id, operation);
-            return { args, command, path: [...path] };
-          }),
-          pageId: schema.pageId,
-          spaceId,
-          viewId: stored.id,
-        }),
+        applyPageViewOperationsAction({ operations: envelopes, pageId: schema.pageId, spaceId, viewId: stored.id }),
       );
       if (!isActionSuccess<PageChangedView>(saved)) {
         setViews(before);

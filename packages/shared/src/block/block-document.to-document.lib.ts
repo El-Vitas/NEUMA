@@ -1,3 +1,4 @@
+import { PAGE_DOCUMENT_EMPTY_PARAGRAPH } from '../page-document/page-document.constants.js';
 import { Result } from '../result.js';
 import type { PageContent } from '../schemas/page-content.schema.js';
 import { PAGE_CONTENT_SCHEMA_VERSION, pageContentSchema } from '../schemas/page-content.schema.js';
@@ -376,8 +377,9 @@ export const blocksToDocument = (
   if (context.claimed.size !== rows.getValue().size) {
     return failBlockDocument(BLOCK_DOCUMENT_ERROR_CODE.brokenTree, 'Some blocks are not reachable from the page');
   }
+  const body = nodes.getValue();
   const document = pageContentSchema.safeParse({
-    content: nodes.getValue(),
+    content: body.length === 0 ? [PAGE_DOCUMENT_EMPTY_PARAGRAPH] : body,
     schemaVersion: PAGE_CONTENT_SCHEMA_VERSION,
     type: 'doc',
   });

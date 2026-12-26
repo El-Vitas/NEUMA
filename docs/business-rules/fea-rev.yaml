@@ -148,6 +148,24 @@ rules:
         given: A token that writes pages and cannot trash them
         when: It writes or applies a proposal that trashes a page
         then: It is refused and the page stays
+  - id: BR-e9da943
+    status: active
+    title: Files named by a proposal are those of its author
+    rule: >-
+      A proposal may attach to a row only files its author uploaded or files already on that row, whoever applies it. A
+      file of the person who applies it is refused unless the author could attach it too.
+    why: >-
+      Otherwise a proposal could name a private file of whoever approves it and publish it when they apply it, and the
+      author's own files would be refused.
+    scenarios:
+      - title: Somebody else applies
+        given: A proposal that attaches a file its author uploaded to another page
+        when: Another person applies it
+        then: The file is attached
+      - title: A file of whoever applies
+        given: A proposal that names a file only the person applying it uploaded
+        when: They apply it
+        then: It is refused
   - id: BR-f38f161
     status: active
     title: An agent approves only with a permission chosen on purpose

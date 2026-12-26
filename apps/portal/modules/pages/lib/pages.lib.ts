@@ -6,6 +6,10 @@ import type { PageContent, PageLifecycle, PageSummary } from '../types/pages.typ
 export const canEditPage = (page: Pick<PageSummary, 'canEdit' | 'lifecycle'>): boolean =>
   page.canEdit && page.lifecycle !== 'TRASHED';
 
+/** Commenting changes no words, so a protected page still takes comments from whoever may edit it. */
+export const canCommentOnPage = (page: Pick<PageSummary, 'lifecycle'>, canEdit: boolean, isLocked: boolean): boolean =>
+  canEdit && !isLocked && page.lifecycle === 'ACTIVE';
+
 /** A protected page only changes through proposals, its guides included. */
 export const canManagePageGuides = (canManageAgentRules: boolean | undefined, isProtected: boolean): boolean =>
   Boolean(canManageAgentRules) && !isProtected;

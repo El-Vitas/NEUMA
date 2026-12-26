@@ -51,7 +51,8 @@ const claimKey = (node: Node, anchor: PageDocumentTree, taken: PageDocumentTree)
   const first = listBlocks(node)
     .map(readPageDocumentBlockId)
     .find((child) => child !== null);
-  return `${PAGE_DOCUMENT_UNNAMED_KEY_PREFIX}${first ?? `${node.type}:${String(taken.size)}`}`;
+  const name = first ?? [node.type, String(taken.size)].join(':');
+  return `${PAGE_DOCUMENT_UNNAMED_KEY_PREFIX}${name}`;
 };
 
 const addToTree = (tree: PageDocumentTree, anchor: PageDocumentTree, node: Node, parentId: string): string => {

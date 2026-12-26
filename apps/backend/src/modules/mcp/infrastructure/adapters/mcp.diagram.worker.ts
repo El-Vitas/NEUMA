@@ -20,6 +20,8 @@ const answer = async (request: McpDiagramCheckRequest): Promise<void> => {
 };
 
 globalThis.addEventListener('message', (event: MessageEvent<McpDiagramCheckRequest>) => {
+  // What the thread that started this one sends carries no origin.
+  if (event.origin !== '') return;
   void answer(event.data);
 });
 globalThis.postMessage(MCP_DIAGRAM_WORKER_READY);

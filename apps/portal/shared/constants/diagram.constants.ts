@@ -81,14 +81,17 @@ export const DIAGRAM_ICON_FLATTENED = /url\(#/;
 export const DIAGRAM_ICON_MARK_PREFIX = 'whole-icon:';
 
 /** A mark as the engine draws it, with the pack and the icon captured. */
-export const DIAGRAM_ICON_MARK = new RegExp(`<text\\b[^>]*>${DIAGRAM_ICON_MARK_PREFIX}([\\w-]+):([\\w-]+)</text>`, 'g');
+export const DIAGRAM_ICON_MARK = new RegExp(
+  String.raw`<text\b[^>]*>${DIAGRAM_ICON_MARK_PREFIX}([\w-]+):([\w-]+)</text>`,
+  'g',
+);
 
 /** Every place an icon names one of its parts or points at one. */
 export const DIAGRAM_ICON_PART_NAME = /( id="|url\(#|href="#)/g;
 
 /** An icon of our packs as a diagram names it, with the pack and the icon captured. */
 export const DIAGRAM_ICON_NAMED = new RegExp(
-  `\\b(${DIAGRAM_BRAND_ICONS_NAME}|${DIAGRAM_MATERIAL_ICONS_NAME}):([\\w-]+)`,
+  String.raw`\b(${DIAGRAM_BRAND_ICONS_NAME}|${DIAGRAM_MATERIAL_ICONS_NAME}):([\w-]+)`,
   'g',
 );
 
@@ -109,8 +112,32 @@ export const DIAGRAM_OUTSIDE_URL = /url\((?!\s*['"]?(?:#|data:))[^)]*\)/gi;
 export const DIAGRAM_SHEET_IMPORT = /@import\b[^;]*;?/gi;
 
 /** The engine writes these out as text instead of obeying them, so they are taken out of the source before drawing. */
-export const DIAGRAM_UNDRAWN_TAG =
-  /<\s*(?:\/\s*)?(?:img|image|iframe|object|embed|link|script|source|track|audio|video|span|div|p|font|small|big|center|code)\b[^>]*>/gi;
+const DIAGRAM_UNDRAWN_TAG_NAMES = [
+  'img',
+  'image',
+  'iframe',
+  'object',
+  'embed',
+  'link',
+  'script',
+  'source',
+  'track',
+  'audio',
+  'video',
+  'span',
+  'div',
+  'p',
+  'font',
+  'small',
+  'big',
+  'center',
+  'code',
+];
+
+export const DIAGRAM_UNDRAWN_TAG = new RegExp(
+  String.raw`<\s*(?:\/\s*)?(?:${DIAGRAM_UNDRAWN_TAG_NAMES.join('|')})\b[^>]*>`,
+  'gi',
+);
 
 /** Font Awesome is not one of our packs, so the engine would write the icon's name inside the label. */
 export const DIAGRAM_UNDRAWN_ICON = /::icon\(fa[^)\n]*\)|\bfa[bdklrs]?:fa-[\w-]+[ \t]?/g;

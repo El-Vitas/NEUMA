@@ -59,6 +59,26 @@ export const readWhatThePageCanKeep = (state: EditorState): PageContent | null =
 
 export const isPageEditorReadOnly = (canEdit: boolean): boolean => !canEdit;
 
+/** Commenting follows editing unless told apart; a page still being written has nothing to hang a discussion on. */
+export const isPageEditorCommentable = (
+  pageId: null | string,
+  canEdit: boolean,
+  canComment: boolean = canEdit,
+): boolean => pageId !== null && canComment;
+
+/** The toolbar is for acting on selected words, so it shows only where something can be done with them. */
+export const isPageEditorSelectionToolbarShown = ({
+  canAct,
+  hasLinkOpen,
+  hasSpot,
+  isWritingInHand,
+}: {
+  readonly canAct: boolean;
+  readonly hasLinkOpen: boolean;
+  readonly hasSpot: boolean;
+  readonly isWritingInHand: boolean;
+}): boolean => canAct && !hasLinkOpen && hasSpot && isWritingInHand;
+
 /** Focuses the editor and places the cursor in the first block, so typing after the title lands in the body. */
 export const goToTheWritingStart = (editorView: EditorView): void => {
   editorView.focus();

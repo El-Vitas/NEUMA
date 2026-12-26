@@ -19,6 +19,8 @@ export type BlockSyncRequest =
 export interface BlockReader {
   /** A protected page whose approved proposal is being written; only trusted writes are allowed to set it. */
   readonly reviewedPageId?: string | undefined;
+  /** The author of the approved proposal: its files are checked as theirs, whoever applies it. */
+  readonly proposedById?: string | undefined;
   readonly role: UserRole;
   readonly userId: string;
   readonly workspaceId: string;

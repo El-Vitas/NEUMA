@@ -31,6 +31,7 @@ interface IProps {
   readonly pageId: string;
   readonly personOptions: readonly PagePersonOption[];
   readonly shownAt: Date | null;
+  readonly shownTitle: string;
   readonly spaceId: string;
   readonly status: PageVerificationStatus;
   readonly verificationExpiresAt: Date | null;
@@ -46,6 +47,7 @@ export const PagesVerificationPanel = ({
   pageId,
   personOptions,
   shownAt,
+  shownTitle,
   spaceId,
   status,
   verificationExpiresAt,
@@ -58,7 +60,7 @@ export const PagesVerificationPanel = ({
   const [isPending, startTransition] = useTransition();
   const [expiryInput, setExpiryInput] = useState(() => toVerificationExpiryInputValue(verificationExpiresAt));
   const ownerFieldId = useId();
-  const approvers = usePageReview({ onVerificationChange, pageId, shownAt, spaceId });
+  const approvers = usePageReview({ onVerificationChange, pageId, shownAt, shownTitle, spaceId });
   const hasApprovers = (approvers.review?.approvers.length ?? 0) > 0;
   /** Until the approvers are read, nothing says whether the seal may be given or taken by hand. */
   const isSealBlocked = isPending || approvers.review === null;

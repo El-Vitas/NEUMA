@@ -48,6 +48,21 @@ rules:
         then: >-
           The comment keeps its text with Ana Pérez at the start, under the name of whoever created the block, and the
           migration reports it
+  - id: BR-5b0f41c
+    status: active
+    title: Selected words are commented without changing the page
+    rule: >-
+      Whoever can edit a page can comment on words selected in it even while the page takes no direct changes because it
+      changes only through proposals. The conversation quotes those words and nothing is written in the text. A locked
+      page and a page in the trash take no new conversations from the page.
+    why: >-
+      Asking about a sentence is how a change to a protected page usually starts, and marking the sentence would change
+      the page that is protected.
+    scenarios:
+      - title: Commenting a protected page
+        given: A protected page and a person who can edit it
+        when: They select a sentence and comment on it
+        then: The conversation is opened quoting the sentence and the page stays as it was
   - id: BR-8768cda
     status: active
     title: A conversation on a hidden block does not exist for whoever cannot read it
@@ -59,8 +74,8 @@ rules:
       A conversation often says exactly what the block protects. Letting it be seen through a side path, such as a page
       list or a notification, would nullify the block's permissions.
     context: >-
-      If someone loses access to a block, their notifications about it stop being shown and counted as pending.
-      Replying to or resolving a conversation that cannot be read is answered the same as if it did not exist.
+      If someone loses access to a block, their notifications about it stop being shown and counted as pending. Replying
+      to or resolving a conversation that cannot be read is answered the same as if it did not exist.
     scenarios:
       - title: Restricted block
         given: A block that only Ana can read and that has a conversation
@@ -97,8 +112,8 @@ rules:
       A flat list of loose comments does not distinguish what is answered from what was left pending, and forces reading
       everything to know what is missing.
     context: >-
-      If the quoted words are deleted from the page, the conversation continues and shows what it quoted. A
-      conversation about the whole block quotes nothing.
+      If the quoted words are deleted from the page, the conversation continues and shows what it quoted. A conversation
+      about the whole block quotes nothing.
     scenarios:
       - title: Reply and resolve
         given: Ana commented on a paragraph with a question

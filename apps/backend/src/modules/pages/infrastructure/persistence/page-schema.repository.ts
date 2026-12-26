@@ -521,7 +521,7 @@ export class PageSchemaRepository implements PageSchemaRepositoryContract {
   ): Promise<void> {
     const stored = await models.PageSchemaView.select('id', 'name').where({ pageId }).all();
     const storedIds = new Set(stored.map((view) => view.id));
-    const idByName = new Map(stored.map((view) => [view.name, view.id]));
+    const idByName = new Map<string, string>(stored.map((view) => [view.name, view.id]));
     const taken = new Set<string>();
     const matched = views.map((view) => {
       const byId = view.id !== undefined && storedIds.has(view.id) && !taken.has(view.id) ? view.id : null;

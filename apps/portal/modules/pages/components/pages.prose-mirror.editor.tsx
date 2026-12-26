@@ -78,7 +78,9 @@ import {
   createEmptyPageContent,
   createPageEditorState,
   goToTheWritingStart,
+  isPageEditorCommentable,
   isPageEditorReadOnly,
+  isPageEditorSelectionToolbarShown,
   readWhatThePageCanKeep,
   runPageEditorCommand,
   usesCommandKeyboard,
@@ -146,6 +148,8 @@ import type { PageContent, PageReference, PageSummary, PageSyncedSource } from '
 interface IProps {
   /** What the block channel reports (connection and other people on the page); null while no channel is open. */
   readonly blockCollaboration?: PagesEditorBlockCollaboration | null;
+  /** Whether words can be commented on; left out, it follows `canEdit`. */
+  readonly canComment?: boolean;
   readonly canEdit: boolean;
   readonly content: PageContent;
   readonly currentUserDisplayName?: string;
@@ -176,6 +180,7 @@ export const PagesProseMirrorEditor = forwardRef(
   (
     {
       blockCollaboration = null,
+      canComment,
       canEdit,
       content,
       embeddedCollections = {},
@@ -309,7 +314,7 @@ export const PagesProseMirrorEditor = forwardRef(
     const collections = usePagesEditorCollectionHosts(editorHostRef);
     const syncCollectionHosts = collections.sync;
     const blockActions = usePagesEditorBlockActions(editorViewRef, { pageId, spaceId });
-    const editorDiscussions = usePagesEditorDiscussions(editorViewRef, surface.request);
+    const editorDiscussions = usePagesEditorDiscussions(editorViewRef, surface.request, canEdit);
     const { readSummary: readDiscussionsSummary } = editorDiscussions;
     usePagesEditorBlockArrival(editorHostRef);
     usePagesEditorPageDrop({ editorViewRef, spaceId });
@@ -532,12 +537,13 @@ export const PagesProseMirrorEditor = forwardRef(
       uploadPastedFile,
     ]);
 
-    const isSelectionToolbarShown =
-      canEdit &&
-      isWritingInHand &&
-      linkInHand === null &&
-      linkUnderPointer === null &&
-      surface.toolbarPosition !== null;
+    const isCommentable = isPageEditorCommentable(pageId, canEdit, canComment);
+    const isSelectionToolbarShown = isPageEditorSelectionToolbarShown({
+      canAct: [canEdit, isCommentable].includes(true),
+      hasLinkOpen: (linkInHand ?? linkUnderPointer) !== null,
+      hasSpot: surface.toolbarPosition !== null,
+      isWritingInHand,
+    });
 
     const attachSelectionToolbar = useCallback(
       (toolbar: HTMLDivElement | null): (() => void) | undefined => {
@@ -1026,6 +1032,7 @@ export const PagesProseMirrorEditor = forwardRef(
               style={{ left: `${surface.toolbarPosition.left}px`, top: `${surface.toolbarPosition.top}px` }}
             >
               <PagesEditorToolbar
+                canFormat={canEdit}
                 colors={surface.textColors}
                 commands={PAGE_EDITOR_COMMANDS}
                 conversions={surface.conversions}
@@ -1091,7 +1098,7 @@ export const PagesProseMirrorEditor = forwardRef(
           )}
           <PagesDiscussionsDialog
             blockId={surface.commentBlockId}
-            canStart={canEdit}
+            canStart={isCommentable}
             focusDiscussionId={surface.request?.discussionId ?? null}
             fragmentQuote={surface.commentQuote}
             isOpen={surface.request?.kind === 'comments'}

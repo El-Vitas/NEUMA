@@ -24,6 +24,8 @@ import {
 } from '../constants/pages.editor.constants';
 
 interface IProps {
+  /** Without it the words cannot be changed here, and only commenting is offered. */
+  readonly canFormat?: boolean;
   readonly colors: PageEditorBlockColors;
   readonly commands: Readonly<Record<string, PageEditorCommand>>;
   readonly conversions: readonly PageEditorBlockConversion[];
@@ -36,6 +38,7 @@ interface IProps {
 }
 
 export const PagesEditorToolbar = ({
+  canFormat = true,
   colors,
   commands,
   conversions,
@@ -65,24 +68,25 @@ export const PagesEditorToolbar = ({
       }}
       role="toolbar"
     >
-      {primaryCommands.map(([commandName, command]) => (
-        <button
-          aria-label={t(`commands.${command.labelKey}`)}
-          aria-pressed={command.mark === undefined ? undefined : markNamesInUse.has(command.mark)}
-          className={
-            command.mark !== undefined && markNamesInUse.has(command.mark)
-              ? PAGE_EDITOR_TOOL_IN_USE_STYLE_CLASS
-              : PAGE_EDITOR_TOOL_STYLE_CLASS
-          }
-          key={commandName}
-          onClick={() => onRunCommand(command)}
-          onMouseDown={(event) => event.preventDefault()}
-          type="button"
-        >
-          {t(`commands.${command.labelKey}`)}
-        </button>
-      ))}
-      <PagesEditorTurnIntoMenu conversions={conversions} onConvert={onConvert} />
+      {canFormat &&
+        primaryCommands.map(([commandName, command]) => (
+          <button
+            aria-label={t(`commands.${command.labelKey}`)}
+            aria-pressed={command.mark === undefined ? undefined : markNamesInUse.has(command.mark)}
+            className={
+              command.mark !== undefined && markNamesInUse.has(command.mark)
+                ? PAGE_EDITOR_TOOL_IN_USE_STYLE_CLASS
+                : PAGE_EDITOR_TOOL_STYLE_CLASS
+            }
+            key={commandName}
+            onClick={() => onRunCommand(command)}
+            onMouseDown={(event) => event.preventDefault()}
+            type="button"
+          >
+            {t(`commands.${command.labelKey}`)}
+          </button>
+        ))}
+      {canFormat && <PagesEditorTurnIntoMenu conversions={conversions} onConvert={onConvert} />}
       <button
         className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
         onClick={onComment}
@@ -91,39 +95,41 @@ export const PagesEditorToolbar = ({
       >
         {t('commentBlock')}
       </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            aria-label={t('moreFormattingTools')}
-            className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 focus-visible:ring-2 focus-visible:outline-none"
-            type="button"
-          >
-            <MoreHorizontal aria-hidden="true" className="mx-auto size-4" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          {secondaryCommands.map(([commandName, command]) => (
-            <DropdownMenuItem key={commandName} onSelect={() => onRunCommand(command)}>
-              {t(`commands.${command.labelKey}`)}
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>{t('textColor')}</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <PagesEditorBlockColorItems onSelect={(color) => onColor('text', color)} selected={colors.text} />
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>{t('backgroundColor')}</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <PagesEditorBlockColorItems
-                onSelect={(color) => onColor('background', color)}
-                selected={colors.background}
-              />
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {canFormat && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label={t('moreFormattingTools')}
+              className="text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 min-w-11 px-3 focus-visible:ring-2 focus-visible:outline-none"
+              type="button"
+            >
+              <MoreHorizontal aria-hidden="true" className="mx-auto size-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {secondaryCommands.map(([commandName, command]) => (
+              <DropdownMenuItem key={commandName} onSelect={() => onRunCommand(command)}>
+                {t(`commands.${command.labelKey}`)}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>{t('textColor')}</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <PagesEditorBlockColorItems onSelect={(color) => onColor('text', color)} selected={colors.text} />
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>{t('backgroundColor')}</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <PagesEditorBlockColorItems
+                  onSelect={(color) => onColor('background', color)}
+                  selected={colors.background}
+                />
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 };

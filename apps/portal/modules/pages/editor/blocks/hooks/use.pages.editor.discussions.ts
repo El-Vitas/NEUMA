@@ -14,11 +14,13 @@ import type { PagesEditorDiscussions } from '../types/pages.editor.discussions.t
 
 /**
  * Connects the discussions of the page to the editor: tells it where they are, and gives the commands that mark or
- * unmark the words a new or deleted discussion quotes.
+ * unmark the words a new or deleted discussion quotes. A mark is a change to the text, so none is written where the
+ * words cannot be changed: the discussion keeps its quote.
  */
 export const usePagesEditorDiscussions = (
   editorViewRef: RefObject<EditorView | null>,
   request: PageEditorBlockRequest | null,
+  canMarkWords: boolean,
 ): PagesEditorDiscussions => {
   const summary = usePagesDiscussionsContext()?.api.summary;
   const summaryRef = useRef(summary);
@@ -34,13 +36,13 @@ export const usePagesEditorDiscussions = (
 
   const anchor = (discussionId: string): void => {
     const editorView = editorViewRef.current;
-    if (editorView === null || fragment === undefined) return;
+    if (editorView === null || fragment === undefined || !canMarkWords) return;
     createPageEditorCommentMarkCommand(discussionId, fragment)(editorView.state, editorView.dispatch);
   };
 
   const unanchor = (discussionId: string): void => {
     const editorView = editorViewRef.current;
-    if (editorView === null) return;
+    if (editorView === null || !canMarkWords) return;
     createPageEditorCommentUnmarkCommand(discussionId)(editorView.state, editorView.dispatch);
   };
 

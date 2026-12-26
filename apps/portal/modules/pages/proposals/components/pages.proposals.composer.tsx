@@ -8,7 +8,7 @@ import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { PagesProseMirrorEditor } from '../../components/pages.prose-mirror.editor';
-import type { ProposalWriting } from '../types/pages.proposals.types';
+import type { ProposalSurroundings, ProposalWriting } from '../types/pages.proposals.types';
 
 interface IProps {
   readonly initial: ProposalWriting;
@@ -17,9 +17,11 @@ interface IProps {
   /** Called on every change, so leaving can ask before losing it. */
   readonly onWrite?: () => void;
   readonly spaceId: string;
+  readonly surroundings?: ProposalSurroundings;
 }
 
-export const PagesProposalComposer = ({ initial, isPending, onSave, onWrite, spaceId }: IProps) => {
+export const PagesProposalComposer = (props: IProps) => {
+  const { initial, isPending, onSave, onWrite, spaceId, surroundings } = props;
   const t = useTranslations('pages.proposals');
   const fieldId = useId();
   const [writing, setWriting] = useState(initial);
@@ -64,6 +66,7 @@ export const PagesProposalComposer = ({ initial, isPending, onSave, onWrite, spa
       {!writing.trashes && (
         <section aria-label={t('contentField')} className="border p-3 [&_.ProseMirror]:min-h-32!">
           <PagesProseMirrorEditor
+            {...surroundings}
             canEdit={!isPending}
             content={initial.content}
             onContentChange={(content) => write({ content })}

@@ -414,6 +414,7 @@ export class PageProposalService {
       extraOperations: operations,
       pageId,
       propertyValues: next.values,
+      proposedById: proposal.authorId,
       reviewedPageId: pageId,
       role,
       ...(next.title === scope.current.title ? {} : { title: next.title }),

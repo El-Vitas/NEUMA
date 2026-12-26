@@ -200,7 +200,8 @@ describe('page detail route', () => {
   });
 
   it('says the blocks failed when they do not make a document', async () => {
-    getPageBlocks.mockImplementationOnce(async () => blocksOutcome(true, [blockRows[0]]));
+    const rowsWithoutThePage = blockRows.filter((row) => row.id !== pageId);
+    getPageBlocks.mockImplementationOnce(async () => blocksOutcome(true, rowsWithoutThePage));
 
     render(await Page({ params: Promise.resolve({ pageId, spaceId }) }));
 

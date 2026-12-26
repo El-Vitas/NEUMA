@@ -22,7 +22,7 @@ export const BLOCK_OPERATION_PATH_MAX_LENGTH = 2;
 
 export const BLOCK_PROPERTY_KEY_MAX_LENGTH = 64;
 
-export const BLOCK_PROPERTY_KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
+export const BLOCK_PROPERTY_KEY_PATTERN = /^[A-Za-z]\w*$/;
 
 export const BLOCK_TYPE_MAX_LENGTH = 64;
 
