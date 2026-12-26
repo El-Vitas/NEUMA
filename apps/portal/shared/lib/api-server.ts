@@ -1,5 +1,4 @@
 import { cookies, headers } from 'next/headers';
-import { getLocale } from 'next-intl/server';
 import { config } from '@/shared/config';
 import { ACCESS_TOKEN_COOKIE, BEARER_PREFIX, PUBLIC_API_REQUESTS } from '@/shared/constants/auth.constants';
 import {
@@ -7,6 +6,7 @@ import {
   BACKEND_REQUEST_TIMEOUT_MILLISECONDS,
 } from '@/shared/constants/backend-request.constants';
 import { API_ROUTES, ROUTES } from '@/shared/routes/constants/routes.constants';
+import { readRequestLocale } from '@/shared/server/lib/request-locale.server';
 import type { DownloadedFile } from '@/shared/types/downloaded-file.types';
 import { redirect } from '../../i18n/navigation';
 import { ApiError } from './api';
@@ -110,7 +110,7 @@ const request = async <T>(
 
   if (isUnauthorized(caughtError) && endpoint !== API_ROUTES.AUTH_SESSIONS) {
     cookieStore.delete(ACCESS_TOKEN_COOKIE);
-    redirect({ href: ROUTES.LOGIN, locale: await getLocale() });
+    redirect({ href: ROUTES.LOGIN, locale: await readRequestLocale() });
   }
 
   throw caughtError;

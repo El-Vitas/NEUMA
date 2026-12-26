@@ -6,6 +6,7 @@ import { isAccessTokenSpent } from '@/modules/auth/lib/auth.token.expiry.lib';
 import type { AuthSession } from '@/modules/auth/types/auth.types';
 import { config as appConfig } from '@/shared/config';
 import { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE } from '@/shared/constants/auth.constants';
+import { LOCALE_REQUEST_HEADER } from '@/shared/constants/locale.constants';
 import { readClientIp } from '@/shared/lib/client-ip.lib';
 import { ROUTES } from '@/shared/routes/constants/routes.constants';
 import { routing } from './i18n/routing';
@@ -51,12 +52,13 @@ const redirectToLogin = (request: NextRequest, locale: string): NextResponse => 
 
 /** Renews here because routing is the last point where a new cookie can still reach the browser. */
 export const proxy = async (request: NextRequest) => {
+  const { locale, pathname } = getLocalizedPathname(request.nextUrl.pathname);
+  // Before the routing, which copies the headers of the request into what it forwards.
+  request.headers.set(LOCALE_REQUEST_HEADER, locale);
   const localeResponse = handleLocaleRouting(request);
   if (localeResponse.headers.has('location')) {
     return localeResponse;
   }
-
-  const { locale, pathname } = getLocalizedPathname(request.nextUrl.pathname);
 
   if (pathname === ROUTES.LOGIN) {
     return localeResponse;

@@ -17,7 +17,7 @@ mock.module('next/headers', () => ({
   }),
   headers: async () => incomingHeaders,
 }));
-mock.module('next-intl/server', () => ({ getLocale: async () => 'en' }));
+mock.module('server-only', () => ({}));
 mock.module('@/shared/config', () => ({ config: { backendApiUrl: 'https://backend.test' } }));
 mock.module('../../i18n/navigation', () => ({ redirect: redirectMock }));
 

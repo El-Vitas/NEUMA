@@ -1,11 +1,11 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { unstable_rethrow } from 'next/navigation';
-import { getLocale } from 'next-intl/server';
 import { logger } from '@/lib/logger';
 import { ACCESS_TOKEN_COOKIE } from '@/shared/constants/auth.constants';
 import { apiServer } from '@/shared/lib/api-server';
 import { API_ROUTES, ROUTES } from '@/shared/routes/constants/routes.constants';
+import { readRequestLocale } from '@/shared/server/lib/request-locale.server';
 import { redirect } from '../../../../i18n/navigation';
 import { authSessionSchema } from '../../schemas/auth.schemas';
 import type { AuthSession, LoginInput, SignInAgainOutcome } from '../../types/auth.types';
@@ -15,7 +15,7 @@ export const requireAuth = async (): Promise<void> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(ACCESS_TOKEN_COOKIE);
   if (!token) {
-    redirect({ href: ROUTES.LOGIN, locale: await getLocale() });
+    redirect({ href: ROUTES.LOGIN, locale: await readRequestLocale() });
   }
 };
 

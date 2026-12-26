@@ -1,6 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { NextRequest } from 'next/server';
 import { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE } from '@/shared/constants/auth.constants';
+import { LOCALE_REQUEST_HEADER } from '@/shared/constants/locale.constants';
 import { installFetchMock } from '../../mocks/global-fetch.mock';
 
 const renewedSession = {
@@ -30,6 +31,14 @@ const { proxy } = await import('../../../proxy');
 const spentAccessToken = `header.${Buffer.from(JSON.stringify({ exp: 1 })).toString('base64url')}.signature`;
 
 describe('proxy', () => {
+  it('tells the app the language of the address, whatever the visitor sends in that header', async () => {
+    const request = new NextRequest('http://localhost/es/login', { headers: { [LOCALE_REQUEST_HEADER]: 'en' } });
+
+    const response = await proxy(request);
+
+    expect(response.headers.get(`x-middleware-request-${LOCALE_REQUEST_HEADER}`)).toBe('es');
+  });
+
   it('stores the rotated refresh token next to the new access token, so the next renewal sends the new one', async () => {
     const request = new NextRequest('http://localhost/spaces');
     request.cookies.set(ACCESS_TOKEN_COOKIE, spentAccessToken);
