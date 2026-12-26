@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
-import * as rootParams from 'next/root-params';
+import { locale as readRootLocale } from 'next/root-params';
 import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 import { routing } from './routing';
 
 const requestConfig = getRequestConfig(async ({ locale: named }) => {
-  const locale = named ?? (await rootParams.locale());
+  const locale = named ?? (await readRootLocale());
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }

@@ -17,7 +17,8 @@ export const PAGE_TABLE_CONTROL_HEIGHT_CLASSES: Readonly<Record<PageRowHeight, s
 /** Without a cap, a row holding a paragraph would grow to half the screen and the chosen height would mean nothing. */
 export const PAGE_TABLE_LINE_CLAMP_CLASSES: Readonly<Record<PageRowHeight, string>> = {
   MEDIUM: 'line-clamp-3',
-  SHORT: 'line-clamp-1',
+  // Read only when the text wraps, which one line would undo.
+  SHORT: 'line-clamp-3',
   TALL: 'line-clamp-6',
 };
 

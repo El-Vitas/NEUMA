@@ -136,6 +136,14 @@ describe('PagesCollectionCalendar', () => {
     expect(day.textContent).toContain('Revisar el informe');
   });
 
+  it('keeps the whole name at hand while the day cuts it', () => {
+    cleanup();
+    render(drawCalendar());
+
+    const link = screen.getByRole('link', { name: 'Escribir el informe' });
+    expect(link.getAttribute('title')).toBe('Escribir el informe');
+  });
+
   it('says how many rows have no date at all', () => {
     cleanup();
     render(drawCalendar());

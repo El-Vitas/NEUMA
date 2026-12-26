@@ -53,7 +53,7 @@ export const PagesCollectionTimelineRow = ({
         className="bg-surface sticky left-0 z-10 flex shrink-0 items-center px-2 text-sm"
         style={{ width: PAGE_TIMELINE_LABEL_WIDTH }}
       >
-        <PagesSidePanelLink className="block truncate underline-offset-2 hover:underline" pageId={row.id}>
+        <PagesSidePanelLink className="block truncate underline-offset-2 hover:underline" pageId={row.id} title={title}>
           {title}
         </PagesSidePanelLink>
       </div>

@@ -51,7 +51,11 @@ export const PagesCollectionCalendarEntry = ({ canEdit, date, moving, slot }: IP
       tabIndex={canEdit ? 0 : undefined}
     >
       {slot.showsTitle ? (
-        <PagesSidePanelLink className="block truncate underline-offset-2 hover:underline" pageId={slot.row.id}>
+        <PagesSidePanelLink
+          className="block truncate underline-offset-2 hover:underline"
+          pageId={slot.row.id}
+          title={slot.row.title.length > 0 ? slot.row.title : t('untitled')}
+        >
           {slot.row.title.length > 0 ? slot.row.title : t('untitled')}
         </PagesSidePanelLink>
       ) : (

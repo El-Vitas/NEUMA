@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/shared/routes/constants/routes.constants';
 import { PagesSidePanelLink } from '../../navigation/components/pages.side-panel.link';
+import { PAGE_ROW_TITLE_WRAP_CLASS } from '../constants/pages.collections.constants';
 import type { PageRow } from '../types/pages.schema.types';
 
 interface IProps {
@@ -20,12 +21,16 @@ export const PagesCollectionRowTitle = ({
   openFullPageLabel,
   row,
   spaceId,
-  textClassName,
+  textClassName = PAGE_ROW_TITLE_WRAP_CLASS,
   untitledLabel,
 }: IProps) => {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
-      <PagesSidePanelLink className={cn('min-w-0 underline-offset-2 hover:underline', textClassName)} pageId={row.id}>
+      <PagesSidePanelLink
+        className={cn('min-w-0 underline-offset-2 hover:underline', textClassName)}
+        pageId={row.id}
+        title={row.title.length > 0 ? row.title : untitledLabel}
+      >
         {row.title.length > 0 ? row.title : untitledLabel}
       </PagesSidePanelLink>
       <Link

@@ -1,5 +1,6 @@
 'use client';
 
+import { PAGE_COLLECTION_TITLE_PROPERTY_KEY } from '@neuma/shared';
 import { cn } from '@/lib/utils';
 import { TableCell } from '@/shared/components/ui/table';
 import { usePagesRowComputed } from '../hooks/use.pages.row-computed';
@@ -51,10 +52,11 @@ export const PagesCollectionTableRow = ({
   untitledLabel,
 }: IProps) => {
   const computed = usePagesRowComputed(row, properties);
+  const titleAppearance = columnAppearances[PAGE_COLLECTION_TITLE_PROPERTY_KEY] ?? appearance;
 
   return (
     <PagesCollectionTableRowShell index={index} rowId={row.id} scope={scope}>
-      <TableCell {...frozenCells[0]} className={cn(frozenCells[0]?.className, appearance.cellClass)}>
+      <TableCell {...frozenCells[0]} className={cn(frozenCells[0]?.className, titleAppearance.cellClass)}>
         <div className="flex min-w-0 items-center">
           <PagesCollectionTableRowHandle rowId={row.id} scope={scope} title={row.title} />
           {canEdit && (
@@ -66,7 +68,7 @@ export const PagesCollectionTableRow = ({
             openFullPageLabel={openFullPageLabel}
             row={row}
             spaceId={spaceId}
-            textClassName={appearance.contentClass}
+            textClassName={titleAppearance.contentClass}
             untitledLabel={untitledLabel}
           />
         </div>

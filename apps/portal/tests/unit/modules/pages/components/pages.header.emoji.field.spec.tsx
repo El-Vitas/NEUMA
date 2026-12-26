@@ -12,7 +12,7 @@ interface IHarnessProps {
 
 const TitleFieldHarness = ({ initialValue = '', onLeave = () => undefined }: IHarnessProps) => {
   const [value, setValue] = useState(initialValue);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   return (
     <PagesHeaderEmojiField
@@ -35,6 +35,24 @@ const renderTitleField = (initialValue = '', onLeave: () => void = () => undefin
       <TitleFieldHarness initialValue={initialValue} onLeave={onLeave} />
     </NextIntlClientProvider>,
   );
+
+describe('a long page title', () => {
+  // A one-line box hides whatever does not fit; the title has to be read whole.
+  it('is written in a box that can take more than one line', () => {
+    renderTitleField('A title far longer than the width of any screen');
+
+    expect(screen.getByLabelText('Page title').tagName).toBe('TEXTAREA');
+  });
+
+  it('stays one paragraph when text with line breaks is pasted into it', () => {
+    renderTitleField();
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
+
+    fireEvent.change(field, { target: { value: 'First line\r\n\nSecond line' } });
+
+    expect(field.value).toBe('First line Second line');
+  });
+});
 
 describe('the emoji finder in the page title', () => {
   it('says nothing about emoji until : is followed by letters', () => {
@@ -68,7 +86,7 @@ describe('the emoji finder in the page title', () => {
 
   it('writes the emoji at the cursor on Enter, replacing the trigger', () => {
     renderTitleField();
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.change(field, { target: { value: 'Hoy :grinning' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -79,7 +97,7 @@ describe('the emoji finder in the page title', () => {
 
   it('closes without writing on Escape', () => {
     renderTitleField();
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.change(field, { target: { value: 'Hoy :grinning' } });
     fireEvent.keyDown(field, { key: 'Escape' });
@@ -90,7 +108,7 @@ describe('the emoji finder in the page title', () => {
 
   it('steps through candidates with the arrow keys before choosing one', () => {
     renderTitleField();
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.change(field, { target: { value: ':grin' } });
     fireEvent.keyDown(field, { key: 'ArrowDown' });
@@ -101,7 +119,7 @@ describe('the emoji finder in the page title', () => {
 
   it('inserts by clicking a candidate too', () => {
     renderTitleField();
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.change(field, { target: { value: ':grinning' } });
     fireEvent.click(screen.getByRole('option'));
@@ -116,7 +134,7 @@ describe('leaving the title', () => {
     renderTitleField('Quarterly plan', () => {
       timesLeft += 1;
     });
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.keyDown(field, { key: 'Enter' });
 
@@ -129,7 +147,7 @@ describe('leaving the title', () => {
     renderTitleField('', () => {
       timesLeft += 1;
     });
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.change(field, { target: { value: ':grinning' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -162,7 +180,7 @@ describe('what role the title field carries', () => {
 
   it('becomes a combobox pointing at its listbox only while the finder is open', () => {
     renderTitleField();
-    const field = screen.getByLabelText('Page title') as HTMLInputElement;
+    const field = screen.getByLabelText('Page title') as HTMLTextAreaElement;
 
     fireEvent.change(field, { target: { value: ':grinning' } });
 

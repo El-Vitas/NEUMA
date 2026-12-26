@@ -53,7 +53,7 @@ interface IProps {
   readonly spaceId: string;
   readonly spaceName?: string;
   readonly title: string;
-  readonly titleInputRef: RefObject<HTMLInputElement | null>;
+  readonly titleInputRef: RefObject<HTMLTextAreaElement | null>;
   readonly trashControl?: ReactNode;
   readonly usageControl?: ReactNode;
   readonly verificationControl?: ReactNode;
@@ -141,11 +141,12 @@ export const PagesHeader = ({
           title={title}
         />
       )}
-      <div>
+      {/* The title sizes itself by the room it has, which in the side panel is far less than the window. */}
+      <div className="@container">
         <h1 className="sr-only">{title.length > 0 ? title : t('untitled')}</h1>
         <PagesHeaderEmojiField
           ariaLabel={t('titleField')}
-          className="font-reading text-foreground placeholder:text-muted-foreground focus:border-primary disabled:text-foreground w-full border-0 border-b border-transparent bg-transparent px-0 py-2 text-4xl font-bold outline-none focus:ring-0 disabled:cursor-not-allowed sm:text-5xl"
+          className="font-reading text-foreground placeholder:text-muted-foreground focus:border-primary disabled:text-foreground w-full border-0 border-b border-transparent bg-transparent px-0 py-2 text-3xl font-bold outline-none focus:ring-0 disabled:cursor-not-allowed @md:text-4xl @xl:text-5xl"
           disabled={!canEdit}
           id={titleFieldId}
           inputRef={titleInputRef}

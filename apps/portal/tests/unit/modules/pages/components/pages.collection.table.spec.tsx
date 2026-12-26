@@ -326,6 +326,45 @@ describe('PagesCollectionTable', () => {
     expect(cells[0]?.className).toContain('whitespace-nowrap');
   });
 
+  it('offers to wrap the column of the row titles as any other column', async () => {
+    saved.length = 0;
+    renderWithMessages(await drawTable(true));
+
+    fireEvent.pointerDown(screen.getAllByTestId('table-column-menu')[0] as HTMLElement, {
+      button: 0,
+      ctrlKey: false,
+      pointerType: 'mouse',
+    });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Wrap the text of this column' }));
+
+    await waitFor(() => expect(saved.length).toBeGreaterThan(0));
+    const operations = (saved[0]?.operations ?? []).map((wire) => readPageViewOperation(wire).getValue());
+    expect(operations).toContainEqual({ command: 'setEntry', key: 'title', map: 'columnWraps', value: true });
+  });
+
+  // The resize handle lies over the end of the cell, and covered the menu of the first column.
+  it('keeps the menu of a column clear of its resize handle', async () => {
+    renderWithMessages(await drawTable(true));
+
+    for (const menu of screen.getAllByTestId('table-column-menu')) {
+      expect(menu.parentElement?.classList.contains('pr-3')).toBe(true);
+    }
+  });
+
+  it('wraps the row titles when their column asks for it', async () => {
+    const wrapping = { ...view, configuration: { columnWraps: { title: true }, rowHeight: 'MEDIUM' } };
+    renderWithMessages(await drawTableOf(wrapping));
+
+    expect(screen.getByRole('link', { name: 'Second task' }).classList.contains('truncate')).toBe(false);
+    expect(screen.getAllByRole('cell')[0]?.className).toContain('whitespace-normal');
+  });
+
+  it('keeps the whole title at hand while the cell cuts it', async () => {
+    renderWithMessages(await drawTable(false));
+
+    expect(screen.getByRole('link', { name: 'Second task' }).getAttribute('title')).toBe('Second task');
+  });
+
   it('puts a grip on each row of a table that follows its own order, only for whoever may edit', async () => {
     renderWithMessages(await drawTable(true));
     expect(screen.getAllByTestId('table-row-handle')).toHaveLength(2);
