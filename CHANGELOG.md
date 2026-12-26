@@ -33,6 +33,7 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 - A page with no content of its own, such as one holding only a subpage, opens as an empty page instead of failing.
 - A subpage with no title shows as untitled instead of an empty line.
+- An address that does not exist is answered in the language of the address, not always in English.
 - Two filter conditions with different dates on the same property are told apart.
 - A rejected card move by date names the date instead of `[object Object]`.
 - A proposal is applied with the files of its author, and can no longer attach a file of whoever applies it.
