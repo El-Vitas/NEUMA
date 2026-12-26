@@ -1,4 +1,5 @@
 import type { PageNameLookup, PageProposalDecision } from '@neuma/shared';
+import type { ReactNode } from 'react';
 import type { z } from 'zod';
 import type { AttachmentSummary } from '../../attachments/types/pages.attachments.types';
 import type {
@@ -7,7 +8,7 @@ import type {
   PageSchema,
   PageSchemaProperty,
 } from '../../collections/types/pages.schema.types';
-import type { PageContent } from '../../types/pages.types';
+import type { PageContent, PageReference, PageSyncedSource } from '../../types/pages.types';
 import type { pageProposalSchema, pageProposalSummarySchema } from '../schemas/pages.proposals.schemas';
 
 export type PageProposalView = z.infer<typeof pageProposalSchema>;
@@ -35,6 +36,14 @@ export interface ProposalVocabularySource {
   readonly people: readonly PagePersonOption[];
   readonly rows: readonly PageRelatedRow[];
   readonly schema: null | PageSchema;
+}
+
+/** What the page draws from besides its own text, which writing a proposal needs as much as the page does. */
+export interface ProposalSurroundings {
+  readonly embeddedCollections: Readonly<Record<string, ReactNode>>;
+  readonly pages: readonly PageReference[];
+  readonly personOptions: readonly PagePersonOption[];
+  readonly syncedSources: readonly PageSyncedSource[];
 }
 
 export interface ProposalWriting {

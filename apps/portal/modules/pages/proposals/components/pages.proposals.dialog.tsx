@@ -11,7 +11,7 @@ import { FOCUS_RING_CLASS } from '@/shared/constants/ui.constants';
 import type { PageContent } from '../../types/pages.types';
 import { usePageProposals } from '../hooks/pages.proposals.hooks';
 import { toProposalWriting } from '../lib/pages.proposals.lib';
-import type { ProposalVocabulary, ProposalWriting } from '../types/pages.proposals.types';
+import type { ProposalSurroundings, ProposalVocabulary, ProposalWriting } from '../types/pages.proposals.types';
 import { PagesProposalComposer } from './pages.proposals.composer';
 import { PagesProposalLeaveConfirm } from './pages.proposals.leave-confirm';
 import { PagesProposalList } from './pages.proposals.list';
@@ -27,6 +27,7 @@ interface IProps {
   readonly lifecycle: PageLifecycle;
   readonly pageId: string;
   readonly spaceId: string;
+  readonly surroundings?: ProposalSurroundings;
   readonly title: string;
   readonly vocabulary: ProposalVocabulary;
 }
@@ -115,6 +116,7 @@ export const PagesProposalDialog = (props: IProps) => {
               onSave={save}
               onWrite={() => setHasUnsaved(true)}
               spaceId={spaceId}
+              surroundings={props.surroundings}
             />
           )}
           {!isWriting && proposal !== null && (

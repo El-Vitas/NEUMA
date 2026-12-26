@@ -382,6 +382,7 @@ export const PagesEditor = forwardRef(
                     pageId={page.id}
                     readContent={() => contentRef.current}
                     spaceId={spaceId}
+                    surroundings={{ embeddedCollections, pages: references, personOptions, syncedSources }}
                     title={title}
                     vocabulary={toProposalVocabulary({
                       attachments: pageAttachments,
@@ -411,6 +412,7 @@ export const PagesEditor = forwardRef(
                     pageId={page.id}
                     personOptions={personOptions}
                     shownAt={readShownAt(canWrite, page.updatedAt)}
+                    shownTitle={title}
                     spaceId={spaceId}
                     status={resolvePageVerificationStatus(
                       verification.verifiedAt,

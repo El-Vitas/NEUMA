@@ -26,6 +26,7 @@ const readState = async (spaceId: string, pageId: string, review: unknown): Prom
   const page = pageSummarySchema.parse(await apiRequest<unknown>(PAGE_API_ROUTES.item(spaceId, pageId), accessToken));
   return {
     history: await readReviewHistory(pageId, accessToken),
+    pageTitle: page.title,
     pageUpdatedAt: page.updatedAt,
     review: pageReviewSchema.parse(review),
     verification: {

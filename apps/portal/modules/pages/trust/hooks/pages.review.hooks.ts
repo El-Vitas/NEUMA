@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { callAction, isActionSuccess } from '@/shared/lib/action-result';
+import { isReviewedPageNotOnScreen } from '../lib/pages.review.lib';
 import {
   decidePageApprovalAction,
   readPageReviewAction,
@@ -13,7 +14,8 @@ import {
 import type { PageReviewState, UsePageReviewInput } from '../types/pages.verification.types';
 
 /** The approvers of a page, asked for when its panel opens and replaced by the answer of every change. */
-export const usePageReview = ({ onVerificationChange, pageId, shownAt, spaceId }: UsePageReviewInput) => {
+export const usePageReview = (input: UsePageReviewInput) => {
+  const { onVerificationChange, pageId, shownAt, shownTitle, spaceId } = input;
   const t = useTranslations('pages.review');
   const [review, setReview] = useState<PageReview | null>(null);
   const [history, setHistory] = useState<readonly PageReviewEvent[]>([]);
@@ -43,8 +45,7 @@ export const usePageReview = ({ onVerificationChange, pageId, shownAt, spaceId }
   const load = (): void =>
     run(
       () => readPageReviewAction({ pageId, spaceId }),
-      // Nobody should answer for a text they are not looking at.
-      ({ pageUpdatedAt }) => setIsOutdated(shownAt !== null && pageUpdatedAt > shownAt),
+      (state) => setIsOutdated(isReviewedPageNotOnScreen({ shownAt, shownTitle }, state)),
       t('loadError'),
     );
 
