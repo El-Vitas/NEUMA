@@ -2,12 +2,15 @@ import { WHITESPACE_RUN } from '@/shared/constants/text.constants';
 import { foldAccentsAndCase } from '@/shared/lib/text.fold.lib';
 import type { AgentGuideOption, AgentGuideSplit } from '@/shared/types/agent-guides.types';
 
-/** A chosen guide that is no longer offered is left out, as saving does. */
+/** A chosen guide that is no longer available stays, because saving keeps it and it counts toward the limit. */
 export const splitAgentGuides = (
   options: readonly AgentGuideOption[],
   guideIds: readonly string[],
 ): AgentGuideSplit => ({
-  chosen: guideIds.flatMap((guideId) => options.find((option) => option.id === guideId) ?? []),
+  chosen: guideIds.map((guideId) => ({
+    guide: options.find((option) => option.id === guideId) ?? null,
+    id: guideId,
+  })),
   offered: options.filter((option) => !guideIds.includes(option.id)),
 });
 

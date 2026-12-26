@@ -28,6 +28,11 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 - Verified pages with approvers: a page with two or more approvers only changes through proposals, which people and
   agents write, discuss, approve and apply.
 - Words selected in a protected page can be commented on; the page is not changed by it.
+- Guides for agents: a page can be marked as a guide, and up to eight guides apply to a page, to a page and those below
+  it, or to a whole space. Each space has an Agents section with its rules and guides, and agents can change both through
+  the MCP.
+- Guides are chosen from a search by name or summary. A chosen guide that is no longer available stays in the list, so
+  it can be removed.
 
 ### Fixed
 
