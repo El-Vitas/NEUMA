@@ -60,6 +60,15 @@ describe('PagesAgentGuidesPanel', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(en.pages.agentGuides.error));
   });
 
+  // It opens halfway down the window: a cap of the whole window left its save button out of reach.
+  it('never grows past the room under its button, so saving stays within reach', async () => {
+    open(<PagesAgentGuidesPanel canManage pageId="page-1" spaceId="space-1" />, 'Apply guides');
+
+    const panel = (await screen.findByRole('button', { name: 'Save guides' })).closest('[data-slot="popover-content"]');
+
+    expect(panel?.classList.contains('max-h-(--radix-popover-content-available-height)')).toBe(true);
+  });
+
   it('attaches the chosen guides, never offering the page itself nor the guide summary', async () => {
     open(<PagesAgentGuidesPanel canManage pageId="page-1" spaceId="space-1" />, 'Apply guides');
 

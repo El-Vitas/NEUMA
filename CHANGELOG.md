@@ -40,6 +40,7 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
   even a word with no spaces, the title column of a table can be wrapped, and where a title is still cut the whole of it
   shows on hover.
 - The menu of a table column is no longer covered by the handle that resizes it.
+- The panel that applies guides to a page no longer runs off the screen with its save button.
 - A page with no content of its own, such as one holding only a subpage, opens as an empty page instead of failing.
 - A subpage with no title shows as untitled instead of an empty line.
 - An address that does not exist is answered in the language of the address, not always in English.
