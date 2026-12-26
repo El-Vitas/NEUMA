@@ -7,11 +7,20 @@ const OPTIONS = [WRITING, REVIEW];
 
 describe('splitAgentGuides', () => {
   it('keeps the order in which the guides were chosen', () => {
-    expect(splitAgentGuides(OPTIONS, ['review', 'writing']).chosen).toEqual([REVIEW, WRITING]);
+    expect(splitAgentGuides(OPTIONS, ['review', 'writing']).chosen).toEqual([
+      { guide: REVIEW, id: 'review' },
+      { guide: WRITING, id: 'writing' },
+    ]);
   });
 
-  it('offers only what is not chosen, and leaves out a chosen guide that no longer exists', () => {
-    expect(splitAgentGuides(OPTIONS, ['writing', 'deleted'])).toEqual({ chosen: [WRITING], offered: [REVIEW] });
+  it('offers only what is not chosen, and keeps a chosen guide that is no longer available', () => {
+    expect(splitAgentGuides(OPTIONS, ['writing', 'deleted'])).toEqual({
+      chosen: [
+        { guide: WRITING, id: 'writing' },
+        { guide: null, id: 'deleted' },
+      ],
+      offered: [REVIEW],
+    });
   });
 });
 

@@ -328,7 +328,9 @@
     "results": "Guías que puedes agregar",
     "noMatches": "Ninguna guía coincide con lo que escribiste.",
     "allChosen": "Ya elegiste todas las guías.",
-    "full": "Llegaste al máximo de {max}. Quita una para agregar otra."
+    "full": "Llegaste al máximo de {max}. Quita una para agregar otra.",
+    "unavailable": "Guía no disponible",
+    "unavailableHelp": "Está en la papelera, dejó de ser una guía o no tienes acceso a ella."
   },
   "users": {
     "title": "Usuarios",

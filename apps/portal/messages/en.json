@@ -328,7 +328,9 @@
     "results": "Guides you can add",
     "noMatches": "No guide matches what you wrote.",
     "allChosen": "You already chose every guide.",
-    "full": "You reached the limit of {max}. Remove one to add another."
+    "full": "You reached the limit of {max}. Remove one to add another.",
+    "unavailable": "Unavailable guide",
+    "unavailableHelp": "It is in the trash, is no longer a guide, or you cannot open it."
   },
   "users": {
     "title": "Users",
