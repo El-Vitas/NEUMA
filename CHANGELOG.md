@@ -25,8 +25,16 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
 
 - Verified pages with approvers: a page with two or more approvers only changes through proposals, which people and
   agents write, discuss, approve and apply.
+- Words selected in a protected page can be commented on; the page is not changed by it.
 
 ### Fixed
+
+- A page with no content of its own, such as one holding only a subpage, opens as an empty page instead of failing.
+- A subpage with no title shows as untitled instead of an empty line.
+- A proposal is applied with the files of its author, and can no longer attach a file of whoever applies it.
+- The proposal editor draws collections, synced blocks and mentions, and an approval is held back when the title or
+  the text on screen is no longer the page's.
+- The backend can read the database signature it checks on first use, so it no longer logs a permission error.
 
 - Formulas in the labels of a diagram are drawn; they came out blank.
 - A diagram whose box shows an image from another server no longer asks that server for it.

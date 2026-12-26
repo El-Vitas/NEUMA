@@ -10,13 +10,8 @@ import { requireAccessTokenCookie } from '@/shared/lib/auth.token.lib';
 import { withAction } from '@/shared/lib/with-action.lib';
 import { authenticatedRequest } from '@/shared/server/lib/authenticated-request.server';
 import { PAGE_API_ROUTES } from '../../../constants/pages.constants';
-import { pageSummarySchema } from '../../../schemas/pages.schemas';
-import {
-  pageApprovalSchema,
-  pageApproversSchema,
-  pageReviewReadSchema,
-  pageReviewSchema,
-} from '../../schemas/pages.review.schemas';
+import { pageLocatorSchema, pageSummarySchema } from '../../../schemas/pages.schemas';
+import { pageApprovalSchema, pageApproversSchema, pageReviewSchema } from '../../schemas/pages.review.schemas';
 import type { PageReviewState } from '../../types/pages.verification.types';
 import { readReviewHistory } from '../lib/pages.review.server';
 
@@ -37,7 +32,7 @@ const readState = async (spaceId: string, pageId: string, review: unknown): Prom
   };
 };
 
-export const readPageReviewAction = actionClient.inputSchema(pageReviewReadSchema).action(async ({ parsedInput }) =>
+export const readPageReviewAction = actionClient.inputSchema(pageLocatorSchema).action(async ({ parsedInput }) =>
   withAction({ action: 'readPageReview' }, async (): Promise<PageReviewState> => {
     const accessToken = await requireAccessTokenCookie();
     const review = await apiRequest<unknown>(PAGE_API_ROUTES.review(parsedInput.pageId), accessToken);

@@ -34,8 +34,6 @@ export const pageReviewHistorySchema = z.object({
   ),
 });
 
-export const pageReviewReadSchema = pageLocatorSchema;
-
 export const pageApproversSchema = pageLocatorSchema.extend({
   approverIds: z.array(z.uuid()).max(PAGE_APPROVERS_MAX),
 });

@@ -408,6 +408,71 @@ describe('Page proposals (Integration)', () => {
       .expect(409);
   });
 
+  const upload = async (person: Person, pageId: string): Promise<string> => {
+    const response = await api()
+      .post('/api/v1/files')
+      .query({ pageId })
+      .set(...bearer(person))
+      .attach('file', Buffer.from('attachment contents'), 'attachment.txt')
+      .expect(201);
+    return (response.body as { id: string }).id;
+  };
+
+  const createFilesRow = async (): Promise<string> => {
+    const collection = await createPage();
+    await api()
+      .post(`${pagePath(collection.id)}/schema`)
+      .set(...bearer(people.admin))
+      .send({
+        properties: [
+          { key: 'title', label: 'Title', options: null, required: true, type: 'TITLE' },
+          { key: 'docs', label: 'Docs', options: null, required: false, type: 'FILES' },
+        ],
+        views: [],
+      })
+      .expect(201);
+    const row = await api()
+      .post(`/api/v1/spaces/${spaceId}/pages`)
+      .set(...bearer(people.author))
+      .send({
+        content: document(paragraph(`row-${String(Date.now())}`, 'Row body')),
+        parentId: collection.id,
+        title: 'Row',
+      })
+      .expect(201);
+    return (row.body as { id: string }).id;
+  };
+
+  const approvedFiles = async (rowId: string, fileId: string): Promise<PageProposal> => {
+    await askApprovers(rowId);
+    const draft = await api()
+      .post(proposals(rowId))
+      .set(...bearer(people.writer))
+      .send({ label: 'Attach', reason: 'It was missing', values: { docs: [fileId] } })
+      .expect(201);
+    const sent = await send(rowId, draft.body as PageProposal);
+    await approveBoth(rowId, sent);
+    return sent;
+  };
+
+  it('takes the files of the author of a proposal, whoever applies it', async () => {
+    const elsewhere = await createPage();
+    const rowId = await createFilesRow();
+    const fileId = await upload(people.writer, elsewhere.id);
+    const proposal = await approvedFiles(rowId, fileId);
+
+    await act(rowId, proposal.id, 'apply', people.admin, { revision: proposal.revision }).expect(201);
+  });
+
+  it('does not let a proposal attach a file of whoever applies it', async () => {
+    const elsewhere = await createPage();
+    const rowId = await createFilesRow();
+    const fileId = await upload(people.admin, elsewhere.id);
+    const proposal = await approvedFiles(rowId, fileId);
+
+    await act(rowId, proposal.id, 'apply', people.admin, { revision: proposal.revision }).expect(400);
+  });
+
   it('keeps a branch that holds a protected page out of the trash and in its space', async () => {
     const parent = await createPage();
     const child = await api()

@@ -245,6 +245,7 @@ export class PageBlockWriter {
   ): Promise<Result<PageSummary, TError> | null> {
     const viewer = {
       ...toViewer(input.workspaceId, input.updatedById, input.role),
+      proposedById: input.proposedById,
       reviewedPageId: input.reviewedPageId,
     };
     const page = await this.findPage(input.pageId, viewer);
@@ -479,9 +480,9 @@ export class PageBlockWriter {
     );
     const copiable = new Map(accessible.filter(({ access }) => !access.isInTrash).map((page) => [page.block.id, page]));
     const ordered: AccessiblePage[] = [original];
-    for (let cursor = 0; cursor < ordered.length; cursor += 1) {
-      const children = ordered[cursor]?.block.children ?? [];
-      for (const childId of children) {
+    // An array walked with for-of also visits what is pushed during the walk, which makes this breadth first.
+    for (const { block } of ordered) {
+      for (const childId of block.children) {
         const child = copiable.get(childId);
         if (child !== undefined) ordered.push(child);
       }

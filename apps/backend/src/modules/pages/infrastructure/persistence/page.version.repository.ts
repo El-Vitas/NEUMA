@@ -42,7 +42,11 @@ export class PageVersionRepository {
    * comparing, so concurrent saves cut no duplicate and unchanged content cuts none. Saves by the same person within
    * a few minutes fold into the version they started; its number still moves forward.
    */
-  async record(pageId: string, authorId: string, options: PageVersionRecordOptions = { fold: true }): Promise<void> {
+  async record(
+    pageId: string,
+    authorId: string,
+    { fold = true, proposalId }: Partial<PageVersionRecordOptions> = {},
+  ): Promise<void> {
     await this.prisma.transaction(async (transaction) => {
       const page = await this.blockReader.lockPageBlock(pageId, transaction);
       if (page === null) return;
@@ -68,7 +72,7 @@ export class PageVersionRepository {
         title,
         version: (latest?.version ?? 0) + 1,
       };
-      const canFold = options.fold && !this.restoringPages.has(pageId);
+      const canFold = fold && !this.restoringPages.has(pageId);
       // The version a proposal left stays as it was approved: a later edit is a version of its own.
       if (
         canFold &&
@@ -79,7 +83,7 @@ export class PageVersionRepository {
         requireRow(await versions.where({ id: latest.id }).updateFirst(version), `PageVersion ${latest.id}`);
         return;
       }
-      await versions.create({ ...version, createdById: authorId, pageId, proposalId: options.proposalId ?? null });
+      await versions.create({ ...version, createdById: authorId, pageId, proposalId: proposalId ?? null });
     });
   }
 

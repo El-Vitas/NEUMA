@@ -248,7 +248,7 @@ export class BlockTransactionsService {
     }
     const filesByRow = listRowFileIds(writes, schemas);
     const assets = await session.readActiveFiles([...new Set([...filesByRow.values()].flat())], reader.workspaceId);
-    const refused = findUnattachableFile(filesByRow, assets, reader.userId);
+    const refused = findUnattachableFile(filesByRow, assets, reader.proposedById ?? reader.userId);
     if (refused === null) return Result.ok(filesByRow);
     const issues = [{ field: 'properties.values', message: `The file ${refused} cannot be attached` }];
     const rowId = [...filesByRow].find(([, fileIds]) => fileIds.includes(refused))?.[0] ?? '';

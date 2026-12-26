@@ -65,9 +65,7 @@ export const PagesAgentGuidesPanel = ({
         </PopoverHeader>
         <p className="text-muted-foreground text-sm">{t('help')}</p>
         {options === null ? (
-          <p className="text-muted-foreground text-sm" role="status">
-            {hasFailed ? t('error') : t('loading')}
-          </p>
+          <output className="text-muted-foreground block text-sm">{hasFailed ? t('error') : t('loading')}</output>
         ) : (
           <PagesAgentGuidesPanelPicker
             initialGuideIds={initialGuideIds}

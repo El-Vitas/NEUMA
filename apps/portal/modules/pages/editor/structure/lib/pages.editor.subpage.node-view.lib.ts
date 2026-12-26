@@ -9,6 +9,7 @@ import {
 } from '../../blocks/constants/pages.editor.blocks.constants';
 import type { PageEditorSubpageLabels } from '../../blocks/types/pages.editor.node-views.types';
 import { createPageIconMark } from '../../text/lib/pages.editor.page-icon.lib';
+import { nameTheChildPage } from './pages.editor.subpage.lib';
 
 /**
  * The title and the icon are read from the live page list on every draw so changes show up; the title stored in the
@@ -31,7 +32,7 @@ export const createPageSubpageNodeView = (
   link.contentEditable = 'false';
 
   name.className = PAGE_EDITOR_SUBPAGE_NAME_STYLE_CLASS;
-  name.textContent = called ?? (node.attrs.label.length > 0 ? node.attrs.label : labels.untitled);
+  name.textContent = nameTheChildPage(called ?? node.attrs.label, labels.untitled);
   link.setAttribute('aria-label', `${labels.subpage}: ${name.textContent}`);
   link.append(createPageIconMark(readIcon(node.attrs.pageId), PAGE_EDITOR_SUBPAGE_MARK_STYLE_CLASS), name);
 

@@ -60,92 +60,73 @@ export const usePagesBulkEditing = (
     return !hasActionError(saved);
   };
 
-  const undoProperty = (rowIds: readonly string[], propertyKey: string): void => {
+  const trashRow = async (pageId: string): Promise<boolean> =>
+    !hasActionError(await callAction(() => trashPageAction({ pageId, spaceId })));
+
+  const restoreRow = async (pageId: string): Promise<boolean> =>
+    !hasActionError(await callAction(() => restorePageAction({ pageId, spaceId })));
+
+  /** The id of the copy, or null when the row could not be copied. */
+  const duplicateRow = async (pageId: string): Promise<null | string> => {
+    const copy = await callAction(() => duplicatePageAction({ pageId, spaceId, title: '' }));
+    return isActionSuccess<PageSummary>(copy) ? copy.data.id : null;
+  };
+
+  const undoWith = (rowIds: readonly string[], work: (rowId: string) => Promise<boolean>): void => {
     startWorking(async () => {
-      const went = await runWithProgress(rowIds, (rowId) =>
-        writeProperty(rowId, propertyKey, valuesByRow[rowId]?.[propertyKey] ?? null),
-      );
-      reportUndo(rowIds, went);
+      reportUndo(rowIds, await runWithProgress(rowIds, work));
     });
   };
 
-  const undoDuplicates = (copyIds: readonly string[]): void => {
-    startWorking(async () => {
-      const went = await runWithProgress(
-        copyIds,
-        async (pageId) => !hasActionError(await callAction(() => trashPageAction({ pageId, spaceId }))),
-      );
-      reportUndo(copyIds, went);
-    });
-  };
-
-  const undoTrash = (rowIds: readonly string[]): void => {
-    startWorking(async () => {
-      const went = await runWithProgress(
-        rowIds,
-        async (pageId) => !hasActionError(await callAction(() => restorePageAction({ pageId, spaceId }))),
-      );
-      reportUndo(rowIds, went);
-    });
-  };
+  const undoProperty = (rowIds: readonly string[], propertyKey: string): void =>
+    undoWith(rowIds, (rowId) => writeProperty(rowId, propertyKey, valuesByRow[rowId]?.[propertyKey] ?? null));
 
   const reportPartial = (asked: number, went: number): void => {
     if (went < asked) toast.error(t('bulkPartial', { count: asked - went, total: asked }));
   };
 
+  const reportDone = (asked: number, done: number, message: string, undo: () => void): void => {
+    if (done === 0) {
+      toast.error(tErrors('generic'));
+      return;
+    }
+    onDone();
+    toast.success(message, { action: { label: t('bulkUndo'), onClick: undo }, duration: PAGE_BULK_UNDO_DURATION });
+    reportPartial(asked, done);
+  };
+
+  const duplicateAll = async (rowIds: readonly string[]): Promise<void> => {
+    const copies = await runWithProgress(rowIds, duplicateRow);
+    const made = copies.filter((id) => id !== null);
+    reportDone(rowIds.length, made.length, t('bulkDuplicated', { count: made.length }), () => undoWith(made, trashRow));
+  };
+
+  const setPropertyOnAll = async (
+    rowIds: readonly string[],
+    propertyKey: string,
+    value: PagePropertyValue,
+  ): Promise<void> => {
+    const written = await runWithProgress(rowIds, (rowId) => writeProperty(rowId, propertyKey, value));
+    const changedIds = rowIds.filter((_rowId, position) => written[position] === true);
+    reportDone(rowIds.length, changedIds.length, t('bulkAssigned', { count: changedIds.length }), () =>
+      undoProperty(changedIds, propertyKey),
+    );
+  };
+
+  /** Counted and undone only for rows that really went; restoring one that never left would be a no-op. */
+  const trashAll = async (rowIds: readonly string[]): Promise<void> => {
+    const went = await runWithProgress(rowIds, trashRow);
+    const trashed = rowIds.filter((_rowId, position) => went[position] === true);
+    reportDone(rowIds.length, trashed.length, t('bulkTrashed', { count: trashed.length }), () =>
+      undoWith(trashed, restoreRow),
+    );
+  };
+
   return {
-    duplicateRows: (rowIds: readonly string[]) =>
-      startWorking(async () => {
-        const copies = await runWithProgress(rowIds, async (pageId) => {
-          const copy = await callAction(() => duplicatePageAction({ pageId, spaceId, title: '' }));
-          return isActionSuccess<PageSummary>(copy) ? copy.data.id : null;
-        });
-        const made = copies.filter((id) => id !== null);
-        if (made.length === 0) {
-          toast.error(tErrors('generic'));
-          return;
-        }
-        onDone();
-        toast.success(t('bulkDuplicated', { count: made.length }), {
-          action: { label: t('bulkUndo'), onClick: () => undoDuplicates(made) },
-          duration: PAGE_BULK_UNDO_DURATION,
-        });
-        reportPartial(rowIds.length, made.length);
-      }),
+    duplicateRows: (rowIds: readonly string[]) => startWorking(() => duplicateAll(rowIds)),
     isWorking,
     setPropertyOnRows: (rowIds: readonly string[], propertyKey: string, value: PagePropertyValue) =>
-      startWorking(async () => {
-        const written = await runWithProgress(rowIds, (rowId) => writeProperty(rowId, propertyKey, value));
-        const changedIds = rowIds.filter((_rowId, position) => written[position] === true);
-        if (changedIds.length === 0) {
-          toast.error(tErrors('generic'));
-          return;
-        }
-        onDone();
-        toast.success(t('bulkAssigned', { count: changedIds.length }), {
-          action: { label: t('bulkUndo'), onClick: () => undoProperty(changedIds, propertyKey) },
-          duration: PAGE_BULK_UNDO_DURATION,
-        });
-        reportPartial(rowIds.length, changedIds.length);
-      }),
-    trashRows: (rowIds: readonly string[]) =>
-      startWorking(async () => {
-        const went = await runWithProgress(
-          rowIds,
-          async (pageId) => !hasActionError(await callAction(() => trashPageAction({ pageId, spaceId }))),
-        );
-        // Counted and undone only for rows that really went; restoring one that never left would be a no-op.
-        const trashed = rowIds.filter((_rowId, position) => went[position] === true);
-        if (trashed.length === 0) {
-          toast.error(tErrors('generic'));
-          return;
-        }
-        onDone();
-        toast.success(t('bulkTrashed', { count: trashed.length }), {
-          action: { label: t('bulkUndo'), onClick: () => undoTrash(trashed) },
-          duration: PAGE_BULK_UNDO_DURATION,
-        });
-        reportPartial(rowIds.length, trashed.length);
-      }),
+      startWorking(() => setPropertyOnAll(rowIds, propertyKey, value)),
+    trashRows: (rowIds: readonly string[]) => startWorking(() => trashAll(rowIds)),
   };
 };

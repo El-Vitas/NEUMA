@@ -33,26 +33,28 @@ export const usePagesTemplateRow = ({
   const router = useRouter();
   const [isCreating, startCreating] = useTransition();
 
-  return {
-    createRow: (templateId) =>
-      startCreating(async () => {
-        const created = await callAction(() =>
-          createPageAction({
-            content: createEmptyPageContent(),
-            defaultValues: buildRowPropertyValues(properties.filter((property) => !isTitlePageProperty(property.type))),
-            parentId: collectionId,
-            spaceId,
-            templateId,
-            title: readNewRowTitle(listing, templateId, tPages('untitled')),
-          }),
-        );
-        if (!isActionSuccess(created)) {
-          toast.error(isLockedActionFailure(created) ? tErrors('reasons.locked') : tErrors('generic'));
-          return;
-        }
-        toast.success(t('rowCreated'));
-        router.refresh();
+  const create = async (templateId: null | string | undefined): Promise<void> => {
+    const values = buildRowPropertyValues(properties.filter((property) => !isTitlePageProperty(property.type)));
+    const created = await callAction(() =>
+      createPageAction({
+        content: createEmptyPageContent(),
+        defaultValues: values,
+        parentId: collectionId,
+        spaceId,
+        templateId,
+        title: readNewRowTitle(listing, templateId, tPages('untitled')),
       }),
+    );
+    if (!isActionSuccess(created)) {
+      toast.error(isLockedActionFailure(created) ? tErrors('reasons.locked') : tErrors('generic'));
+      return;
+    }
+    toast.success(t('rowCreated'));
+    router.refresh();
+  };
+
+  return {
+    createRow: (templateId) => startCreating(() => create(templateId)),
     isCreating,
   };
 };

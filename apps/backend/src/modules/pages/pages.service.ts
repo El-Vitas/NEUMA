@@ -346,7 +346,7 @@ export class PagesService {
     if (writable.isFail()) return Result.fail(writable.getError());
     const files = await this.checkFilesCanBeAttached(schemaProperties, input.propertyValues, {
       pageId: input.pageId,
-      userId: input.updatedById,
+      userId: input.proposedById ?? input.updatedById,
       workspaceId: input.workspaceId,
     });
     if (files.isFail()) return Result.fail(files.getError());
@@ -358,6 +358,7 @@ export class PagesService {
         ...(input.expectedVersion === undefined ? {} : { expectedVersion: input.expectedVersion }),
         pageId: input.pageId,
         role: input.role,
+        ...(input.proposedById === undefined ? {} : { proposedById: input.proposedById }),
         ...(input.reviewedPageId === undefined ? {} : { reviewedPageId: input.reviewedPageId }),
         ...(input.title === undefined ? {} : { title: input.title }),
         updatedById: input.updatedById,
@@ -612,7 +613,8 @@ export class PagesService {
       return Result.fail(new PageAgentRulesValidationError('The rules are too long'));
     }
     const scope = agentRulesScope ?? AGENT_RULES_SCOPE.section;
-    if (!AGENT_RULES_PAGE_SCOPE_VALUES.some((value) => value === scope)) {
+    const pageScopes: readonly AgentRulesScope[] = AGENT_RULES_PAGE_SCOPE_VALUES;
+    if (!pageScopes.includes(scope)) {
       return Result.fail(new PageAgentRulesValidationError('The scope is not known'));
     }
     return Result.ok({ scope, text });

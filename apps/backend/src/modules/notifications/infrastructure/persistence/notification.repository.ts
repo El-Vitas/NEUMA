@@ -10,8 +10,10 @@ import type {
   NotificationSources,
 } from '../../types/notification.types';
 
-const isNotificationKind = (value: string): value is NotificationKind =>
-  NOTIFICATION_KIND_VALUES.some((kind) => kind === value);
+const isNotificationKind = (value: string): value is NotificationKind => {
+  const knownKinds: readonly string[] = NOTIFICATION_KIND_VALUES;
+  return knownKinds.includes(value);
+};
 
 const toRecord = (row: NotificationRow): NotificationRecord => {
   if (!isNotificationKind(row.kind)) throw new Error(`Notification ${row.id} has an unknown kind ${row.kind}`);

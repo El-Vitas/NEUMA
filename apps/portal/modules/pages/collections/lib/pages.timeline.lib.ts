@@ -77,7 +77,7 @@ export const buildTimelineEntries = (
 
 /** Calendar days are `YYYY-MM-DD` text, so their sort order is their order in time. */
 const clampCalendarDay = (day: string, earliest: string, latest: string): string => {
-  const [, middle = day] = [earliest, day, latest].toSorted();
+  const [, middle = day] = [earliest, day, latest].toSorted((left, right) => left.localeCompare(right));
   return middle;
 };
 

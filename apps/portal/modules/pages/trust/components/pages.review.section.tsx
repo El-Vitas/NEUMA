@@ -76,11 +76,7 @@ export const PagesReviewSection = ({
         </ul>
       )}
       {review.isProtected && <p className="text-muted-foreground text-xs">{t('protected')}</p>}
-      {isWaitingForViewer && isOutdated && (
-        <p className="text-warning text-sm" role="status">
-          {t('outdated')}
-        </p>
-      )}
+      {isWaitingForViewer && isOutdated && <output className="text-warning block text-sm">{t('outdated')}</output>}
       {isWaitingForViewer && (
         <div className="flex justify-end gap-2">
           <Button

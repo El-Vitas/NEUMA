@@ -86,6 +86,7 @@ export interface UpdatePagePropertyValuesInput {
   /** Operations in the wire shape that land in the same transaction as the values, such as placing a card in a view. */
   readonly extraOperations?: readonly PageBlockOperation[];
   readonly pageId: string;
+  readonly proposedById?: string;
   readonly reviewedPageId?: string;
   readonly role: UserRole;
   /** Saved in the same write; omitted leaves the title untouched. */
@@ -139,6 +140,8 @@ export interface UpdatePagePropertiesInput {
   readonly listChanges?: PageValueListChanges;
   readonly pageId: string;
   readonly propertyValues: Readonly<Record<string, unknown>>;
+  /** Who wrote the approved proposal, so its files are checked as theirs. */
+  readonly proposedById?: string;
   /** Set by an approved proposal, which is the one way into a protected page. */
   readonly reviewedPageId?: string;
   readonly role: UserRole;

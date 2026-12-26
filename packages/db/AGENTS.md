@@ -55,6 +55,7 @@ The data model is the Prisma 8 **contract**: one `.prisma` file per model and pe
 - `bun run db:migrate:deploy` runs `scripts/migrate-deploy.ts`: it adopts a database Prisma 7 created (`db sign` at the
   baseline, refused unless the schema matches exactly) and then applies what is pending. It reads
   `MIGRATION_DATABASE_URL`, or `DATABASE_URL` when that is unset. The migrate image runs the same script.
+  It ends by letting `neuma_app` read `prisma.signatures`, which the backend's check on first use needs.
 - `bun run db:verify` checks the live database against the contract.
 - **A database migrated before Prisma 8.0.0-rc.43** keeps a signature no migration names, and the deploy stops with
   `MIGRATION.SIGNATURE_NOT_IN_GRAPH`. Back it up and run once, from this folder, then deploy:

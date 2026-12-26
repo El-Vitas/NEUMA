@@ -2,7 +2,7 @@
 
 import { AGENT_RULES_MAX_LENGTH } from '@neuma/shared';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useId, useState, useTransition } from 'react';
+import { type SubmitEvent, useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { AgentGuidesPicker } from '@/shared/components/agents/agent-guides.picker';
 import { FormActions } from '@/shared/components/forms/form-actions';
@@ -29,7 +29,7 @@ export const SpacesAgentsForm = ({ context, guides, spaceId }: IProps) => {
     setGuideIds((current) => (isChosen ? [...current, guideId] : current.filter((id) => id !== guideId)));
   };
 
-  const save = (event: FormEvent): void => {
+  const save = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     startTransition(async () => {
       const result = await callAction(() =>

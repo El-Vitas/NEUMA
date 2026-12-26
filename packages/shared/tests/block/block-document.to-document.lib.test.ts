@@ -144,12 +144,28 @@ describe('blocksToDocument', () => {
     expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.invalidBlock });
   });
 
-  it('refuses a page without content, which a document cannot be', () => {
+  it('reads a page without blocks as an empty page', () => {
     const { page } = build();
 
-    const result = blocksToDocument({ ...page, children: [] }, []);
+    const result = unwrap(blocksToDocument({ ...page, children: [] }, []));
 
-    expect(result.getError()).toMatchObject({ code: BLOCK_DOCUMENT_ERROR_CODE.invalidDocument });
+    expect(result.content).toEqual([{ content: [], type: 'paragraph' }]);
+  });
+
+  it('reads a page holding only child pages as an empty page', () => {
+    const { page } = build();
+    const child = {
+      children: [],
+      format: null,
+      id: 'child-page',
+      parentId: page.id,
+      properties: { title: [] },
+      type: BLOCK_TYPE.page,
+    };
+
+    const result = unwrap(blocksToDocument({ ...page, children: [child.id] }, [child]));
+
+    expect(result.content).toEqual([{ content: [], type: 'paragraph' }]);
   });
 
   it('refuses a toggle title the document summary cannot hold', () => {

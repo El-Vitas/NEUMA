@@ -30,8 +30,9 @@ import type {
 
 /** What survives serialization is all the database stores: the editor schemas type their optional fields loosely. */
 export const toWireJson = (value: unknown): unknown => {
-  const serialized: unknown = JSON.parse(JSON.stringify(value));
-  return serialized;
+  // Not structuredClone: it keeps the undefined fields that serialization drops.
+  const serialized = JSON.stringify(value);
+  return JSON.parse(serialized) as unknown;
 };
 
 const operate = (

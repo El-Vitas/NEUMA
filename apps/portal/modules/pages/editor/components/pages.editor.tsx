@@ -56,7 +56,7 @@ import { PagesDiscussionsProvider } from '../../discussions/components/pages.dis
 import { DISCUSSION_QUERY_PARAMETER } from '../../discussions/constants/pages.discussions.constants';
 import { usePageDiscussions } from '../../discussions/hooks/use.pages.discussions';
 import { usePagesAutosave } from '../../hooks/use.pages.autosave';
-import { canManagePageGuides, readShownAt, resolveReadOnlyMessage } from '../../lib/pages.lib';
+import { canCommentOnPage, canManagePageGuides, readShownAt, resolveReadOnlyMessage } from '../../lib/pages.lib';
 import { PagesBacklinks } from '../../links/components/pages.backlinks';
 import type { PageBacklinksResult } from '../../links/types/pages.backlinks.types';
 import { LocalCacheRejectedChanges } from '../../local-cache/components/local-cache.rejected-changes';
@@ -443,6 +443,7 @@ export const PagesEditor = forwardRef(
               {collectionSection}
               <PagesProseMirrorEditor
                 blockCollaboration={blockBinding.collaboration}
+                canComment={canCommentOnPage(page, canEdit, isLocked)}
                 canEdit={canWrite}
                 content={page.content}
                 currentUserDisplayName={currentUserDisplayName}

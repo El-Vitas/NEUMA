@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { PAGE_API_ROUTES } from '@/modules/pages/constants/pages.constants';
 import {
   buildPageDocumentTitle,
+  canCommentOnPage,
   canEditPage,
   extractPageText,
   resolveReadOnlyMessage,
@@ -84,5 +85,17 @@ describe('what the browser tab says of a page', () => {
 
   it('falls back to the untitled label when nothing is written yet', () => {
     expect(buildPageDocumentTitle('   ', 'Untitled')).toBe('Untitled · Neuma');
+  });
+});
+
+describe('canCommentOnPage', () => {
+  it('lets whoever may edit comment, also while the page takes no direct changes', () => {
+    expect(canCommentOnPage({ lifecycle: 'ACTIVE' }, true, false)).toBe(true);
+  });
+
+  it('closes comments to readers, on a locked page and in the trash', () => {
+    expect(canCommentOnPage({ lifecycle: 'ACTIVE' }, false, false)).toBe(false);
+    expect(canCommentOnPage({ lifecycle: 'ACTIVE' }, true, true)).toBe(false);
+    expect(canCommentOnPage({ lifecycle: 'TRASHED' }, true, false)).toBe(false);
   });
 });
