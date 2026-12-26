@@ -30,7 +30,7 @@ export const AgentGuidesPicker = ({ guideIds, onToggle, options }: IProps) => {
     focusCount();
   };
 
-  if (options.length === 0) return null;
+  if (options.length === 0 && chosen.length === 0) return null;
 
   return (
     <div className="space-y-2">
@@ -42,21 +42,24 @@ export const AgentGuidesPicker = ({ guideIds, onToggle, options }: IProps) => {
       >
         {t('count', { count: chosen.length, max: AGENT_GUIDE_ATTACHMENT_MAX })}
       </p>
-      {chosen.length > 0 && (
-        <ul className="divide-border border-border divide-y border">
-          {chosen.map((guide) => (
-            <AgentGuidesPickerRow guide={guide} key={guide.id} onRemove={remove} />
-          ))}
-        </ul>
+      {/* Above the list: the search hangs from its button, which a growing list would push off the screen. */}
+      {options.length > 0 && (
+        <AgentGuidesPickerSearch
+          offered={offered}
+          onChoose={(guideId) => onToggle(guideId, true)}
+          onCloseFull={focusCount}
+          remaining={remaining}
+        />
       )}
-      <AgentGuidesPickerSearch
-        offered={offered}
-        onChoose={(guideId) => onToggle(guideId, true)}
-        onCloseFull={focusCount}
-        remaining={remaining}
-      />
       {remaining <= 0 && (
         <p className="text-muted-foreground text-xs">{t('full', { max: AGENT_GUIDE_ATTACHMENT_MAX })}</p>
+      )}
+      {chosen.length > 0 && (
+        <ul className="divide-border border-border divide-y border">
+          {chosen.map((choice) => (
+            <AgentGuidesPickerRow choice={choice} key={choice.id} onRemove={remove} />
+          ))}
+        </ul>
       )}
     </div>
   );

@@ -15,7 +15,12 @@ const buildGuides = (count: number) =>
 
 const GUIDES = buildGuides(AGENT_GUIDE_ATTACHMENT_MAX + 2);
 
-const Host = ({ initialIds }: { readonly initialIds: readonly string[] }) => {
+interface IHostProps {
+  readonly initialIds: readonly string[];
+  readonly options?: typeof GUIDES;
+}
+
+const Host = ({ initialIds, options = GUIDES }: IHostProps) => {
   const [guideIds, setGuideIds] = useState(initialIds);
   return (
     <NextIntlClientProvider locale="en" messages={en}>
@@ -24,7 +29,7 @@ const Host = ({ initialIds }: { readonly initialIds: readonly string[] }) => {
         onToggle={(guideId, isChosen) =>
           setGuideIds((current) => (isChosen ? [...current, guideId] : current.filter((id) => id !== guideId)))
         }
-        options={GUIDES}
+        options={options}
       />
     </NextIntlClientProvider>
   );
@@ -65,6 +70,14 @@ describe('AgentGuidesPicker', () => {
     expect(document.activeElement).toBe(screen.getByText('1 of 8 chosen'));
   });
 
+  it('keeps the add button above the list, so a growing list never pushes the search off the screen', () => {
+    render(<Host initialIds={['guide-1']} />);
+
+    const position = addButton().compareDocumentPosition(screen.getByRole('list'));
+
+    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('names the search box after what it searches', async () => {
     render(<Host initialIds={[]} />);
     fireEvent.click(addButton());
@@ -90,5 +103,26 @@ describe('AgentGuidesPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove Guide 1' }));
 
     expect(addButton().hasAttribute('disabled')).toBe(false);
+  });
+
+  it('counts a chosen guide that is no longer available and lets it be removed', () => {
+    const available = buildGuides(AGENT_GUIDE_ATTACHMENT_MAX - 1).map((guide) => guide.id);
+    render(<Host initialIds={['deleted', ...available]} />);
+
+    expect(listChosen()[0]).toBe('Unavailable guide');
+    expect(screen.getByText('8 of 8 chosen')).toBeTruthy();
+    expect(addButton().hasAttribute('disabled')).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Unavailable guide' }));
+
+    expect(listChosen()).not.toContain('Unavailable guide');
+    expect(addButton().hasAttribute('disabled')).toBe(false);
+  });
+
+  it('still shows what is chosen when no guide is left to offer', () => {
+    render(<Host initialIds={['deleted']} options={[]} />);
+
+    expect(listChosen()).toEqual(['Unavailable guide']);
+    expect(screen.queryByRole('button', { name: 'Add a guide' })).toBeNull();
   });
 });
