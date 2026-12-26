@@ -41,6 +41,7 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
   shows on hover.
 - The menu of a table column is no longer covered by the handle that resizes it.
 - The panel that applies guides to a page no longer runs off the screen with its save button.
+- The trail above a page cuts long names instead of scrolling sideways in a narrow panel.
 - A page with no content of its own, such as one holding only a subpage, opens as an empty page instead of failing.
 - A subpage with no title shows as untitled instead of an empty line.
 - An address that does not exist is answered in the language of the address, not always in English.

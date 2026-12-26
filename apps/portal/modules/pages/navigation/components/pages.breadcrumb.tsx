@@ -27,8 +27,8 @@ export const PagesBreadcrumb = ({ parentPages, spaceId, spaceName, title }: IPro
 
   return (
     <nav aria-label={t('location')} className="min-w-0 overflow-x-auto">
-      <ol className="text-muted-foreground flex min-w-max items-center gap-1 text-xs">
-        <li>
+      <ol className="text-muted-foreground flex min-w-0 items-center gap-1 text-xs">
+        <li className="shrink-0">
           <Link
             className="hover:text-foreground focus-visible:ring-ring rounded-none p-1 focus-visible:ring-2 focus-visible:outline-none"
             href={ROUTES.PORTAL_SPACE(spaceId)}
@@ -71,7 +71,8 @@ export const PagesBreadcrumb = ({ parentPages, spaceId, spaceName, title }: IPro
             </Link>
           </li>
         ))}
-        <li aria-current="page" className="text-foreground flex min-w-0 items-center gap-1">
+        {/* It takes what is left over: its name is the title right below, while the way back is only said here. */}
+        <li aria-current="page" className="text-foreground flex min-w-24 flex-1 items-center gap-1">
           <ChevronRight aria-hidden="true" className="text-primary size-3 shrink-0" />
           <span className="max-w-44 truncate p-1 font-medium sm:max-w-64" title={currentTitle}>
             {currentTitle}

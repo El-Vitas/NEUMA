@@ -53,6 +53,14 @@ describe('PagesBreadcrumb', () => {
     expect(link.getAttribute('href')).toBe(`/spaces/${SPACE_ID}/pages/1`);
   });
 
+  // Kept at its full width, a long name pushed the trail past the side panel and it had to be scrolled.
+  it('lets the trail shrink so long names are cut instead of scrolled', () => {
+    const { container } = renderBreadcrumb({ title: 'A title far longer than the panel' });
+
+    expect(container.querySelector('ol')?.classList.contains('min-w-0')).toBe(true);
+    expect(container.querySelector('ol')?.classList.contains('min-w-max')).toBe(false);
+  });
+
   it('shows Untitled for a page with no title', () => {
     renderBreadcrumb({ title: '' });
 
