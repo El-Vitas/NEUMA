@@ -5,6 +5,33 @@ purpose: >-
   goes in.
 scope: pages
 rules:
+  - id: BR-0b0cef7
+    status: active
+    title: A review without the seal is not shown to readers
+    rule: >-
+      Until a page is verified, who is asked to approve it and what each one answered are shown only to whoever manages
+      its approvers or may write it, to the approvers themselves and to whoever asked for the review. Anybody else who
+      can read the page sees no approvers and no status.
+    why: >-
+      A pending or rejected answer is working material between the people who answer for the page, not something to
+      publish to every reader.
+    scenarios:
+      - title: A reader opens a rejected review
+        given: A page one approver rejected
+        when: Somebody who can only read it asks for its review
+        then: They see no approvers and no status
+  - id: BR-13c6c26
+    status: active
+    title: Moving a subpage out of a protected page is a change to it
+    rule: >-
+      Taking a subpage out of a protected or locked page, also to the top of another space, needs the right to edit that
+      page and is refused while it only changes through proposals or is locked.
+    why: The list of subpages is part of the text the approvers accepted, so it cannot change without them.
+    scenarios:
+      - title: Moving to another space
+        given: A subpage of a protected page
+        when: Somebody moves it to the top of another space
+        then: It is refused
   - id: BR-22b4123
     status: active
     title: Approvers decide when a page is verified

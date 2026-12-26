@@ -14,7 +14,7 @@ interface IProps {
   readonly spaceId: string;
 }
 
-export const PagesAgentGuidesPanelSummary = ({ initialSummary, pageId, spaceId }: IProps) => {
+export const PagesAgentGuidePanelSummary = ({ initialSummary, pageId, spaceId }: IProps) => {
   const t = useTranslations('pages.agentGuides');
   const [isPending, startTransition] = useTransition();
   const [summary, setSummary] = useState(initialSummary ?? '');

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'23c6c8b4369cce8f07d33dbee8667fe8807c719b5b23dc9866671ff5d64ac80d'>;
+  StorageHashBase<'7aab21dda4353f53b37a1f24b5e95c6d4f610d1ae537446a783e2d091a6a836d'>;
 export type ExecutionHash =
   ExecutionHashBase<'ef401311a21325e527d2e1028ad3af560db19ea84cd6dad9eb86cec9164e12b4'>;
 export type ProfileHash =
@@ -2655,6 +2655,12 @@ type ContractBase = Omit<
                   readonly name: 'PageProposal_authorId_idx';
                   readonly columns: readonly ['authorId'];
                   readonly unique: false;
+                },
+                {
+                  readonly name: 'PageProposal_pageId_authorId_draft_key';
+                  readonly columns: readonly ['pageId', 'authorId'];
+                  readonly where: '(status = \'DRAFT\'::"ProposalStatus")';
+                  readonly unique: true;
                 },
                 {
                   readonly name: 'PageProposal_pageId_status_idx';

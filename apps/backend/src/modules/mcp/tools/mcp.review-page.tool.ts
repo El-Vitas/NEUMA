@@ -1,5 +1,6 @@
 import { ACCESS_TOKEN_PERMISSIONS, type PageReview } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
+import { MCP_REVIEW_MESSAGES } from '../constants/mcp.review.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { requireMcpAgentRuleRevisions } from '../lib/mcp.agent-rules.lib';
@@ -28,10 +29,12 @@ const askApprovers = async (
   if (current.approvers.some((approver) => !approverIds.includes(approver.userId))) {
     requireMcpPermissionAt(call.principal, place, ACCESS_TOKEN_PERMISSIONS.pagesApprove);
   }
+  const mayApprove = canMcpAct(call, place, ACCESS_TOKEN_PERMISSIONS.pagesApprove);
   const request = {
-    acceptsForSelf: canMcpAct(call, place, ACCESS_TOKEN_PERMISSIONS.pagesApprove),
+    acceptsForSelf: mayApprove,
     approverIds,
     expiresAt: input.expiresOn === undefined ? null : new Date(input.expiresOn),
+    mayRemoveApprovers: mayApprove,
   };
   return requireMcpSuccess(await dependencies.reviews.setApprovers(pageId, request, readMcpReviewViewer(call)));
 };
@@ -43,7 +46,7 @@ const answerReview = async (
   { decision, revision }: McpReviewPageInput,
 ): Promise<PageReview> => {
   requireMcpPermissionAt(call.principal, place, ACCESS_TOKEN_PERMISSIONS.pagesApprove);
-  if (revision === undefined) throw new McpToolError('decision needs the revision of the text you read.');
+  if (revision === undefined) throw new McpToolError(MCP_REVIEW_MESSAGES.revisionOfTextNeeded);
   const answer = { accepted: decision === 'accept', revision };
   return requireMcpSuccess(await dependencies.reviews.decide(pageId, answer, readMcpReviewViewer(call)));
 };
@@ -57,8 +60,7 @@ const reviewPage = async (
   const { place } = await openMcpPage(dependencies, call, pageId, ACCESS_TOKEN_PERMISSIONS.pagesRead);
   const page = { pageId, place };
   const { approvers, decision } = input;
-  if (approvers !== undefined && decision !== undefined)
-    throw new McpToolError('Choose approvers or decide, one at a time.');
+  if (approvers !== undefined && decision !== undefined) throw new McpToolError(MCP_REVIEW_MESSAGES.chooseOrDecide);
   if (approvers === undefined && decision === undefined) {
     return describeMcpPageReview(pageId, await readReview(dependencies, call, pageId));
   }

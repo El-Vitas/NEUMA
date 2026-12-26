@@ -22,10 +22,11 @@ export const MCP_FETCH_COMMENT_LIMIT = 200;
 /** Children beyond this are reached with list_pages. */
 export const MCP_FETCH_CHILD_LIMIT = 100;
 
-export const MCP_RULE_REVISIONS_LIMIT = 64;
 export const MCP_FETCH_GUIDE_LIMIT = 16;
 export const MCP_FETCH_GUIDE_VERSION_LENGTH = 4;
 export const MCP_FETCH_RULE_LIMIT = 64;
+/** A write sends back every rule and guide it was given, so it has to take as many as both together. */
+export const MCP_RULE_REVISIONS_LIMIT = MCP_FETCH_RULE_LIMIT + MCP_FETCH_GUIDE_LIMIT;
 export const MCP_FETCH_RULE_REVISION_LENGTH = 12;
 export const MCP_FETCH_RULE_REVISION_MAX_LENGTH = 64;
 

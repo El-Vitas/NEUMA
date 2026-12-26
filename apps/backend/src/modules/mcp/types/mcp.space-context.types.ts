@@ -23,7 +23,7 @@ export interface McpSpaceAgentContext {
   ) => Promise<Result<McpStoredSpaceAgentContext, McpRefusal>>;
   readonly save: (
     spaceId: string,
-    context: McpStoredSpaceAgentContext,
+    changes: Partial<McpStoredSpaceAgentContext>,
     workspaceId: string,
     userId: string,
     role: UserRole,

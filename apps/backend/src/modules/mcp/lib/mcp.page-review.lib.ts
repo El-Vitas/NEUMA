@@ -1,12 +1,11 @@
 import { PAGE_REVIEW_DECISION, PAGE_REVIEW_STATUS, type PageReview } from '@neuma/shared';
 import type { McpPageReviewViewer, McpReviewPageOutput } from '../types/mcp.page-review.types';
 import type { McpCall, McpServerDependencies } from '../types/mcp.types';
+import { readMcpActor } from './mcp.tool.lib';
 
 export const readMcpReviewViewer = (call: McpCall): McpPageReviewViewer => ({
-  role: call.principal.role,
+  ...readMcpActor(call),
   tokenId: call.principal.tokenId,
-  userId: call.principal.userId,
-  workspaceId: call.workspace.id,
 });
 
 export const describeMcpPageReview = (pageId: string, review: PageReview): McpReviewPageOutput => ({

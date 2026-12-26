@@ -4,8 +4,6 @@ export const PAGE_REVISION_LENGTH = 16;
 
 export const PAGE_PROPOSAL_BLOCK_ID_MAX_LENGTH = 64;
 
-export const MILLISECONDS_PER_DAY = 86_400_000;
-
 export const PAGE_REVIEW_HISTORY_MAX = 100;
 
 export const PAGE_EXPIRY_NOTICE_BATCH = 200;
@@ -15,7 +13,13 @@ export const PAGE_EXPIRY_NOTICE_INTERVAL_MS = 3_600_000;
 /** The most pages one person's pending list is built from. */
 export const REVIEW_PENDING_MAX = 100;
 
-export const PAGE_PROPOSAL_APPLY_LOCK_PREFIX = 'page-proposal-apply:';
+export const PAGE_REVIEW_LOCK = { attempts: 100, prefix: 'page-review:', retryMilliseconds: 50 } as const;
+
+/** The most proposals of one page a listing returns, newest first. */
+export const PAGE_PROPOSAL_LIST_MAX = 100;
+
+/** How many pages the pending list reads at once. */
+export const REVIEW_PENDING_CONCURRENCY = 5;
 
 /** The states in which a proposal can still be rewritten. */
 export const PAGE_PROPOSAL_EDITABLE_STATUSES = [

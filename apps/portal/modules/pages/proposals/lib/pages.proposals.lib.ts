@@ -1,6 +1,12 @@
+import { type PagePropertyValue, toPageExportText } from '@neuma/shared';
 import type { PageContent } from '../../types/pages.types';
 import { PAGE_PROPOSAL_EMPTY_VALUE } from '../constants/pages.proposals.constants';
-import type { PageProposalView, ProposalWriting } from '../types/pages.proposals.types';
+import type {
+  PageProposalView,
+  ProposalVocabulary,
+  ProposalVocabularySource,
+  ProposalWriting,
+} from '../types/pages.proposals.types';
 
 const isInlineText = (node: unknown): boolean => typeof node === 'object' && node !== null && 'text' in node;
 
@@ -51,4 +57,29 @@ export const toProposalWriting = (
 export const formatProposalValue = (value: unknown): string => {
   if (value === null || value === undefined || value === '') return PAGE_PROPOSAL_EMPTY_VALUE;
   return typeof value === 'string' ? value : JSON.stringify(value);
+};
+
+export const toProposalVocabulary = ({
+  attachments,
+  people,
+  rows,
+  schema,
+}: ProposalVocabularySource): ProposalVocabulary => ({
+  names: {
+    files: new Map(attachments.map(({ id, originalFilename }) => [id, originalFilename])),
+    people: new Map(people.map(({ id, name }) => [id, name])),
+    rows: new Map(rows.map(({ id, title }) => [id, title])),
+  },
+  properties: schema?.properties ?? [],
+});
+
+/** A value of a property as people read it; one the page has no property for is shown as stored. */
+export const formatProposalProperty = (
+  vocabulary: ProposalVocabulary,
+  key: string,
+  value: PagePropertyValue | null,
+): string => {
+  const property = vocabulary.properties.find((candidate) => candidate.key === key);
+  if (property === undefined || value === null) return formatProposalValue(value);
+  return formatProposalValue(toPageExportText(property, value, vocabulary.names));
 };

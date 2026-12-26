@@ -9,6 +9,15 @@ export type McpProposeChangeInput = z.infer<typeof proposeChangeInputSchema>;
 
 export type McpProposeChangeOutput = z.infer<typeof proposeChangeOutputSchema>;
 
+export interface McpProposalOverview {
+  readonly author: string;
+  readonly byAgent: boolean;
+  readonly id: string;
+  readonly label: string;
+  readonly revision: number;
+  readonly status: PageProposalSummary['status'];
+}
+
 export interface McpProposalDraft {
   readonly edit?: ((current: PageContent) => Result<PageContent, string>) | undefined;
   readonly label?: string | undefined;

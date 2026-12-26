@@ -306,6 +306,12 @@ export class PageRepository implements PageRepositoryContract {
     return this.blockWriter.updateAgentGuides(pageId, attachment, userId, workspaceId, role);
   }
 
+  /** What the page itself has attached, whatever it inherits. */
+  async readAttachedGuideIds(pageId: string): Promise<readonly string[]> {
+    const [block] = await this.blockReader.readPageBlocks([pageId]);
+    return block === undefined ? [] : (readPageAgentGuides(block.properties)?.guideIds ?? []);
+  }
+
   async listAgentGuides(workspaceId: string, userId: string, role: UserRole): Promise<readonly PageAgentGuideOption[]> {
     const blocks = await this.blockReader.readPageBlocks(await this.blockReader.listGuidePageIds(workspaceId));
     const pages = await this.blockReader.keepAccessible(blocks, toViewer(workspaceId, userId, role));

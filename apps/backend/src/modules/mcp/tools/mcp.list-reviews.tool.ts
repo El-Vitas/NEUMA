@@ -1,5 +1,6 @@
 import { ACCESS_TOKEN_PERMISSIONS, listAccessTokenGrantedPermissions, type ReviewPendingItem } from '@neuma/shared';
 import { MCP_TOOL_NAMES } from '../constants/mcp.constants';
+import { MCP_REVIEW_MESSAGES } from '../constants/mcp.review.constants';
 import { McpToolError } from '../infrastructure/errors/mcp.tool.error';
 import { runMcpWrite } from '../lib/mcp.actions.lib';
 import { buildMcpPageUrl } from '../lib/mcp.address.lib';
@@ -18,7 +19,7 @@ const saveNotices = async (
   const granted = listAccessTokenGrantedPermissions(call.principal.access);
   const { pagesApprove, pagesWrite } = ACCESS_TOKEN_PERMISSIONS;
   if (!granted.includes(pagesWrite) && !granted.includes(pagesApprove)) {
-    throw new McpToolError('Changing the notices needs a token that may write or approve.');
+    throw new McpToolError(MCP_REVIEW_MESSAGES.noticesNeedAWriter);
   }
   const request = { blockIds: [], detail: { notices: isEnabled }, pageId: null, tool: MCP_TOOL_NAMES.listReviews };
   await record(request, () => dependencies.reviewInbox.setNoticesEnabled(readMcpReviewViewer(call), isEnabled));

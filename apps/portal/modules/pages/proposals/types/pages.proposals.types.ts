@@ -1,5 +1,12 @@
-import type { PageProposalDecision } from '@neuma/shared';
+import type { PageNameLookup, PageProposalDecision } from '@neuma/shared';
 import type { z } from 'zod';
+import type { AttachmentSummary } from '../../attachments/types/pages.attachments.types';
+import type {
+  PagePersonOption,
+  PageRelatedRow,
+  PageSchema,
+  PageSchemaProperty,
+} from '../../collections/types/pages.schema.types';
 import type { PageContent } from '../../types/pages.types';
 import type { pageProposalSchema, pageProposalSummarySchema } from '../schemas/pages.proposals.schemas';
 
@@ -7,9 +14,27 @@ export type PageProposalView = z.infer<typeof pageProposalSchema>;
 
 export type PageProposalSummaryView = z.infer<typeof pageProposalSummarySchema>;
 
+export interface PageProposalSave {
+  readonly proposal: PageProposalView;
+  readonly sendFailed: boolean;
+}
+
 export interface UsePageProposalsInput {
   readonly pageId: string;
   readonly spaceId: string;
+}
+
+/** What the page calls its properties and the ids their values hold. */
+export interface ProposalVocabulary {
+  readonly names: PageNameLookup;
+  readonly properties: readonly PageSchemaProperty[];
+}
+
+export interface ProposalVocabularySource {
+  readonly attachments: readonly Pick<AttachmentSummary, 'id' | 'originalFilename'>[];
+  readonly people: readonly PagePersonOption[];
+  readonly rows: readonly PageRelatedRow[];
+  readonly schema: null | PageSchema;
 }
 
 export interface ProposalWriting {

@@ -10,29 +10,28 @@ import { requireAccessTokenCookie } from '@/shared/lib/auth.token.lib';
 import { withAction } from '@/shared/lib/with-action.lib';
 import { authenticatedRequest } from '@/shared/server/lib/authenticated-request.server';
 import { PAGE_API_ROUTES } from '../../../constants/pages.constants';
+import { pageLocatorSchema } from '../../../schemas/pages.schemas';
 import { PAGE_TRASH_CACHE_TAG } from '../../../trash/constants/pages.trash.constants';
 import {
   pageProposalApplySchema,
   pageProposalDecisionSchema,
   pageProposalListSchema,
-  pageProposalLocatorSchema,
   pageProposalRemarkSchema,
   pageProposalSaveSchema,
   pageProposalSchema,
   pageProposalTargetSchema,
 } from '../../schemas/pages.proposals.schemas';
-import type { PageProposalSummaryView, PageProposalView } from '../../types/pages.proposals.types';
+import type { PageProposalSave, PageProposalSummaryView, PageProposalView } from '../../types/pages.proposals.types';
+import { sendSavedProposal } from '../lib/pages.proposals.server';
 
-export const listPageProposalsAction = actionClient
-  .inputSchema(pageProposalLocatorSchema)
-  .action(async ({ parsedInput }) =>
-    withAction({ action: 'listPageProposals' }, async (): Promise<PageProposalSummaryView[]> => {
-      const accessToken = await requireAccessTokenCookie();
-      return pageProposalListSchema.parse(
-        await apiRequest<unknown>(PAGE_API_ROUTES.proposals(parsedInput.pageId), accessToken),
-      );
-    }),
-  );
+export const listPageProposalsAction = actionClient.inputSchema(pageLocatorSchema).action(async ({ parsedInput }) =>
+  withAction({ action: 'listPageProposals' }, async (): Promise<PageProposalSummaryView[]> => {
+    const accessToken = await requireAccessTokenCookie();
+    return pageProposalListSchema.parse(
+      await apiRequest<unknown>(PAGE_API_ROUTES.proposals(parsedInput.pageId), accessToken),
+    );
+  }),
+);
 
 export const readPageProposalAction = actionClient
   .inputSchema(pageProposalTargetSchema)
@@ -100,7 +99,7 @@ export const applyPageProposalAction = actionClient
   );
 
 export const savePageProposalAction = actionClient.inputSchema(pageProposalSaveSchema).action(async ({ parsedInput }) =>
-  withAction({ action: 'savePageProposal' }, async (): Promise<PageProposalView> => {
+  withAction({ action: 'savePageProposal' }, async (): Promise<PageProposalSave> => {
     const { content, label, pageId, proposalId, reason, shouldSend, title, trashes } = parsedInput;
     const route =
       proposalId === null ? PAGE_API_ROUTES.proposals(pageId) : PAGE_API_ROUTES.proposal(pageId, proposalId);
@@ -108,9 +107,7 @@ export const savePageProposalAction = actionClient.inputSchema(pageProposalSaveS
     const saved = pageProposalSchema.parse(
       await authenticatedRequest(route, method, { content, label, reason, title, trashes }),
     );
-    if (!shouldSend) return saved;
-    const sendRoute = `${PAGE_API_ROUTES.proposal(pageId, saved.id)}/send`;
-    return pageProposalSchema.parse(await authenticatedRequest(sendRoute, 'POST', {}));
+    return shouldSend ? sendSavedProposal(pageId, saved) : { proposal: saved, sendFailed: false };
   }),
 );
 

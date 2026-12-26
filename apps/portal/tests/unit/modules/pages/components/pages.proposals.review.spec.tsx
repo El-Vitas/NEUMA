@@ -43,10 +43,32 @@ const renderReview = (proposal: PageProposalView) => {
   };
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <PagesProposalReview handlers={handlers} isPending={false} proposal={proposal} />
+      <PagesProposalReview handlers={handlers} isPending={false} proposal={proposal} vocabulary={VOCABULARY} />
     </NextIntlClientProvider>,
   );
   return handlers;
+};
+
+const VOCABULARY = {
+  names: { files: new Map(), people: new Map([['ana', 'Ana Rojas']]), rows: new Map() },
+  properties: [
+    {
+      config: {
+        allowsMultiple: true,
+        currency: null,
+        decimals: null,
+        mirrorPropertyKey: null,
+        numberFormat: 'NUMBER' as const,
+        prefix: '',
+        targetCollectionId: null,
+      },
+      key: 'owner',
+      label: 'Owner',
+      options: null,
+      required: false,
+      type: 'PERSON' as const,
+    },
+  ],
 };
 
 describe('PagesProposalReview', () => {
@@ -116,6 +138,26 @@ describe('PagesProposalReview', () => {
     fireEvent.click(reject);
 
     expect(handlers.decide).toHaveBeenCalledWith('REJECTED', 'Too short');
+  });
+
+  it('marks a title and a property that changed in the page after the proposal', () => {
+    renderReview({
+      ...PROPOSAL,
+      changes: [],
+      conflicts: ['title', 'owner'],
+      title: { after: 'Refunds', before: 'Returns' },
+      values: [{ after: ['ana'], before: null, key: 'owner' }],
+    });
+
+    expect(screen.getAllByText('changed on the page since', { exact: false })).toHaveLength(2);
+  });
+
+  it('names properties and people as the page does, not by key and id', () => {
+    renderReview({ ...PROPOSAL, changes: [], values: [{ after: ['ana'], before: null, key: 'owner' }] });
+
+    expect(screen.getByText('Owner')).toBeTruthy();
+    expect(screen.getByText('Ana Rojas')).toBeTruthy();
+    expect(screen.queryByText('ana')).toBeNull();
   });
 
   it('offers the author to redo it on the page as it is when a block moved on', () => {

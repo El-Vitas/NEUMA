@@ -113,6 +113,14 @@ describe('Page agent guides (Integration)', () => {
     await attachGuides(folderId, adminToken, [guideId]).expect(200);
   });
 
+  it('keeps a guide already attached that is no longer offered, instead of refusing the save', async () => {
+    await markGuide(guideId, adminToken, null).expect(200);
+
+    await attachGuides(folderId, adminToken, [guideId]).expect(200);
+
+    await markGuide(guideId, adminToken, SUMMARY).expect(200);
+  });
+
   it('refuses a client transaction that writes the guide keys', async () => {
     for (const key of ['agentGuide', 'agentGuides']) {
       await api()

@@ -4,6 +4,9 @@ import type { PageBlockChange } from '../page-document/page-document.types.js';
 export const PAGE_PROPOSAL_LABEL_MAX_LENGTH = 200;
 export const PAGE_PROPOSAL_TEXT_MAX_LENGTH = 4000;
 
+/** How a conflict over the title is named, among the block ids and property keys. */
+export const PAGE_PROPOSAL_TITLE_CONFLICT = 'title';
+
 export const PAGE_PROPOSAL_STATUS = {
   applied: 'APPLIED',
   changesRequested: 'CHANGES_REQUESTED',

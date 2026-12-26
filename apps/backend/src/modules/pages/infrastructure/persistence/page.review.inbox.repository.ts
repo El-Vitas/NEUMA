@@ -8,43 +8,53 @@ import type { PendingProposal, PendingVerification } from '../../types/page.revi
 export class PageReviewInboxRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async listReviewedPageIds(userId: string): Promise<readonly string[]> {
-    const rows = await this.prisma.models.PageReviewer.select('pageId')
-      .where({ userId })
-      .limit(REVIEW_PENDING_MAX)
-      .all();
-    return rows.map((row) => row.pageId);
-  }
-
-  /** Pages this person was asked about and has not rejected, with no seal or with one that ran out. */
+  /**
+   * Pages this person was asked about and has not rejected, with no seal or with one that ran out. The oldest first,
+   * and filtered before the limit, so settled pages never push a waiting one out.
+   */
   async listUnsealed(userId: string, now: Date): Promise<readonly PendingVerification[]> {
-    const rows = await this.prisma.models.PageReviewer.select('pageId', 'createdAt')
-      .where({ userId })
-      .where((reviewer) => reviewer.decision.neq(PAGE_REVIEW_DECISION.rejected))
-      .include('page', (page) => page.select('verifiedAt', 'verificationExpiresAt'))
-      .limit(REVIEW_PENDING_MAX)
-      .all();
-    return rows
-      .filter(({ page }) => {
-        if (page === null) return false;
-        return page.verifiedAt === null || (page.verificationExpiresAt !== null && page.verificationExpiresAt < now);
-      })
-      .map((row) => ({ askedAt: row.createdAt, pageId: row.pageId }));
+    const { PageReviewer } = this.prisma.tables;
+    return this.prisma.runner.query(
+      this.prisma.sql`
+      SELECT "reviewer"."pageId", "reviewer"."createdAt" AS "askedAt"
+      FROM "PageReviewer" AS "reviewer"
+      INNER JOIN "Block" AS "page" ON "page"."id" = "reviewer"."pageId"
+      WHERE "reviewer"."userId" = ${userId}
+        AND "reviewer"."decision"::text <> ${PAGE_REVIEW_DECISION.rejected}
+        AND "page"."alive"
+        AND ("page"."verifiedAt" IS NULL OR "page"."verificationExpiresAt" < ${now.toISOString()}::timestamptz)
+      ORDER BY "reviewer"."createdAt"
+      LIMIT ${REVIEW_PENDING_MAX}
+    `
+        .returnsRow({ askedAt: PageReviewer.columns.createdAt, pageId: PageReviewer.columns.pageId })
+        .build(),
+    );
   }
 
-  /** Proposals of others, sent and not answered by this person at their current revision. */
-  async listUnanswered(userId: string, pageIds: readonly string[]): Promise<readonly PendingProposal[]> {
-    if (pageIds.length === 0) return [];
-    const rows = await this.prisma.models.PageProposal.where({ status: PAGE_PROPOSAL_STATUS.open })
-      .where((proposal) => proposal.pageId.in([...pageIds]))
-      .where((proposal) => proposal.authorId.neq(userId))
-      .include('reviews', (reviews) => reviews.select('proposalRevision').where({ userId }))
-      .orderBy((proposal) => proposal.createdAt.asc())
-      .limit(REVIEW_PENDING_MAX)
-      .all();
-    return rows
-      .filter((row) => !row.reviews.some((review) => review.proposalRevision === row.revision))
-      .map((row) => ({ id: row.id, label: row.label, pageId: row.pageId, since: row.sentAt ?? row.createdAt }));
+  /** Proposals of others, sent and not answered by this person at their current revision, on pages they approve. */
+  async listUnanswered(userId: string): Promise<readonly PendingProposal[]> {
+    const { columns } = this.prisma.tables.PageProposal;
+    return this.prisma.runner.query(
+      this.prisma.sql`
+      SELECT "proposal"."id", "proposal"."label", "proposal"."pageId",
+        COALESCE("proposal"."sentAt", "proposal"."createdAt") AS "since"
+      FROM "PageProposal" AS "proposal"
+      INNER JOIN "PageReviewer" AS "reviewer"
+        ON "reviewer"."pageId" = "proposal"."pageId" AND "reviewer"."userId" = ${userId}
+      WHERE "proposal"."status"::text = ${PAGE_PROPOSAL_STATUS.open}
+        AND "proposal"."authorId" <> ${userId}
+        AND NOT EXISTS (
+          SELECT 1 FROM "PageProposalReview" AS "answer"
+          WHERE "answer"."proposalId" = "proposal"."id"
+            AND "answer"."userId" = ${userId}
+            AND "answer"."proposalRevision" = "proposal"."revision"
+        )
+      ORDER BY "since"
+      LIMIT ${REVIEW_PENDING_MAX}
+    `
+        .returnsRow({ id: columns.id, label: columns.label, pageId: columns.pageId, since: columns.createdAt })
+        .build(),
+    );
   }
 
   /** The person's own proposals that came back asking for changes. */

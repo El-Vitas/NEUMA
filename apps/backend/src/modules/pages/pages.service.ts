@@ -551,7 +551,9 @@ export class PagesService {
     if (!canManageWorkspace(role)) return Result.fail(new PageAccessDeniedError());
     const guideIds = [...new Set(attachment.guideIds)];
     const options = await this.pageRepository.listAgentGuides(workspaceId, userId, role);
-    const known = new Set(options.map((option) => option.id));
+    // One already attached stays acceptable even when this person is no longer offered it.
+    const attached = await this.pageRepository.readAttachedGuideIds(pageId);
+    const known = new Set([...options.map((option) => option.id), ...attached]);
     if (guideIds.some((guideId) => guideId === pageId || !known.has(guideId))) {
       return Result.fail(new PageAgentGuideValidationError(describeAttachableGuides(options, pageId)));
     }

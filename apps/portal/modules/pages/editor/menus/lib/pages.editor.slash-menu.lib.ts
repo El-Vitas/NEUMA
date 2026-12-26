@@ -12,6 +12,7 @@ import { buildEmojiTriggerItems } from '../../text/lib/pages.editor.emoji.lib';
 import { createPagePersonInsertCommand } from '../../text/lib/pages.editor.person.lib';
 import type { PageEditorDayOffer } from '../../text/types/pages.editor.date.types';
 import {
+  PAGE_EDITOR_CHILD_PAGE_COMMANDS,
   PAGE_EDITOR_EMOJI_QUERY_PATTERN,
   PAGE_EDITOR_MENTION_QUERY_PATTERN,
   PAGE_EDITOR_SLASH_QUERY_PATTERN,
@@ -203,6 +204,13 @@ const moveRecentToTheFront = (
 const answersTo = (query: string, label: string, commandName: string): boolean =>
   label.toLocaleLowerCase().includes(query) || commandName.toLocaleLowerCase().includes(query);
 
+const withoutChildPageCommands = (
+  commands: Readonly<Record<string, PageEditorCommand>>,
+): Readonly<Record<string, PageEditorCommand>> =>
+  Object.fromEntries(
+    Object.entries(commands).filter(([commandName]) => !PAGE_EDITOR_CHILD_PAGE_COMMANDS.has(commandName)),
+  );
+
 const buildSlashTriggerItems = (
   commands: Readonly<Record<string, PageEditorCommand>>,
   triggerQuery: string | null,
@@ -250,7 +258,7 @@ export const buildEditorTriggerItems = (parameters: {
       return buildEmojiTriggerItems(parameters.triggerQuery);
     default:
       return buildSlashTriggerItems(
-        parameters.commands,
+        parameters.canMakeAPage ? parameters.commands : withoutChildPageCommands(parameters.commands),
         parameters.triggerQuery,
         parameters.translateCommandLabel,
         parameters.recentCommandIds ?? [],

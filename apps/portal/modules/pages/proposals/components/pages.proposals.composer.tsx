@@ -14,15 +14,20 @@ interface IProps {
   readonly initial: ProposalWriting;
   readonly isPending: boolean;
   readonly onSave: (writing: ProposalWriting, shouldSend: boolean) => void;
+  /** Called on every change, so leaving can ask before losing it. */
+  readonly onWrite?: () => void;
   readonly spaceId: string;
 }
 
-export const PagesProposalComposer = ({ initial, isPending, onSave, spaceId }: IProps) => {
+export const PagesProposalComposer = ({ initial, isPending, onSave, onWrite, spaceId }: IProps) => {
   const t = useTranslations('pages.proposals');
   const fieldId = useId();
   const [writing, setWriting] = useState(initial);
 
-  const write = (change: Partial<ProposalWriting>): void => setWriting((current) => ({ ...current, ...change }));
+  const write = (change: Partial<ProposalWriting>): void => {
+    onWrite?.();
+    setWriting((current) => ({ ...current, ...change }));
+  };
 
   return (
     <div className="space-y-3">

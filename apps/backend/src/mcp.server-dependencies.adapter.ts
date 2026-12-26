@@ -132,8 +132,8 @@ export class McpServerDependenciesAdapter {
     return {
       read: async (spaceId, workspaceId, userId, role) =>
         toMcpResult(await spaceContextService.read(spaceId, workspaceId, userId, role)),
-      save: async (spaceId, context, workspaceId, userId, role) =>
-        toMcpResult(await spaceContextService.save(spaceId, context, workspaceId, userId, role)),
+      save: async (spaceId, changes, workspaceId, userId, role) =>
+        toMcpResult(await spaceContextService.save(spaceId, changes, workspaceId, userId, role)),
     };
   }
 

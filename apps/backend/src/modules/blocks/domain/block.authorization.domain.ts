@@ -188,6 +188,17 @@ const authorizePageAliveWrite = (operation: BlockOperation, input: Authorization
     : ok();
 };
 
+/** A subpage that moves to another space leaves its parent's text, which changes that page too. */
+const authorizeLeftParent = (operation: BlockOperation, input: AuthorizationInput): Result<void, DomainError> =>
+  operation.command !== 'moveToSpaceRoot' || operation.detachFromParentId === null
+    ? ok()
+    : authorizeExisting(
+        input.recordsById.get(operation.detachFromParentId),
+        'edit',
+        input,
+        BLOCK_NO_TOLERATED_BLOCKERS,
+      );
+
 const authorizeOperation = (
   operation: BlockOperation,
   createdParents: ReadonlyMap<string, string | null>,
@@ -200,7 +211,10 @@ const authorizeOperation = (
   if (isCreatedHere) {
     return authorizeCreatedBlock(operation, createdParents.get(operation.blockId) ?? null, createdParents, input);
   }
-  if (isPageOperation(operation)) return authorizePageCommand(operation, input);
+  if (isPageOperation(operation)) {
+    const left = authorizeLeftParent(operation, input);
+    return left.isFail() ? left : authorizePageCommand(operation, input);
+  }
   const power: AuthorizationPower = operation.command === 'setPermissions' ? 'manage' : 'edit';
   const tolerated = isOutsideReview(operation, input) ? BLOCK_REVIEW_TOLERANCE : BLOCK_NO_TOLERATED_BLOCKERS;
   return authorizeExisting(input.before.get(operation.blockId), power, input, tolerated);

@@ -31,10 +31,9 @@ export const SpacesAgentsForm = ({ context, guides, spaceId }: IProps) => {
 
   const save = (event: FormEvent): void => {
     event.preventDefault();
-    const offered = guideIds.filter((guideId) => guides.some((guide) => guide.id === guideId));
     startTransition(async () => {
       const result = await callAction(() =>
-        saveSpaceAgentContextAction({ agentRules: rules, guideIds: offered, spaceId }),
+        saveSpaceAgentContextAction({ agentRules: rules, guideIds: [...guideIds], spaceId }),
       );
       if (!isActionSuccess(result)) {
         toast.error(t('error'));

@@ -30,6 +30,7 @@ interface IProps {
   readonly owner: null | PageAuthor;
   readonly pageId: string;
   readonly personOptions: readonly PagePersonOption[];
+  readonly shownAt: Date | null;
   readonly spaceId: string;
   readonly status: PageVerificationStatus;
   readonly verificationExpiresAt: Date | null;
@@ -44,6 +45,7 @@ export const PagesVerificationPanel = ({
   owner,
   pageId,
   personOptions,
+  shownAt,
   spaceId,
   status,
   verificationExpiresAt,
@@ -56,8 +58,10 @@ export const PagesVerificationPanel = ({
   const [isPending, startTransition] = useTransition();
   const [expiryInput, setExpiryInput] = useState(() => toVerificationExpiryInputValue(verificationExpiresAt));
   const ownerFieldId = useId();
-  const approvers = usePageReview({ onVerificationChange, pageId, spaceId });
+  const approvers = usePageReview({ onVerificationChange, pageId, shownAt, spaceId });
   const hasApprovers = (approvers.review?.approvers.length ?? 0) > 0;
+  /** Until the approvers are read, nothing says whether the seal may be given or taken by hand. */
+  const isSealBlocked = isPending || approvers.review === null;
   const [isConfirmingUnverify, setIsConfirmingUnverify] = useState(false);
 
   const formatMoment = (moment: Date): string =>
@@ -162,12 +166,12 @@ export const PagesVerificationPanel = ({
             {/* With approvers the seal comes from their answers, so it cannot be given by hand. */}
             <div className="flex justify-end gap-2">
               {status !== 'UNVERIFIED' && (
-                <Button disabled={isPending} onClick={askToUnverify} size="sm" type="button" variant="outline">
+                <Button disabled={isSealBlocked} onClick={askToUnverify} size="sm" type="button" variant="outline">
                   {t('unverify')}
                 </Button>
               )}
               {!hasApprovers && (
-                <Button disabled={isPending} onClick={verify} size="sm" type="button">
+                <Button disabled={isSealBlocked} onClick={verify} size="sm" type="button">
                   {status === 'UNVERIFIED' ? t('verify') : t('reVerify')}
                 </Button>
               )}
@@ -183,6 +187,7 @@ export const PagesVerificationPanel = ({
         )}
         {approvers.review !== null && (
           <PagesReviewSection
+            isOutdated={approvers.isOutdated}
             isPending={approvers.isPending}
             key={approvers.review.approvers.map((approver) => approver.userId).join()}
             onDecide={approvers.decide}

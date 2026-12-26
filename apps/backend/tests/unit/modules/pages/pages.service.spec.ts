@@ -109,6 +109,7 @@ const createRepository = (): PageRepositoryContract => ({
   setOwner: () => Promise.resolve(page),
   setVerification: () => Promise.resolve(page),
   listAgentGuides: () => Promise.resolve([]),
+  readAttachedGuideIds: () => Promise.resolve([]),
   readAgentGuideIds: () => Promise.resolve([]),
   readSpaceAgentGuideIds: () => Promise.resolve([]),
   updateAgentGuide: () => Promise.resolve(page),

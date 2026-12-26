@@ -14,6 +14,7 @@ import {
 } from './dto/page.proposal.dto';
 import { PageProposalService } from './page.proposal.service';
 import type { PageProposalFailure } from './types/page.proposal.types';
+import { resolvePageReviewViewer } from './utils/page.review.viewer.utils';
 
 const unwrap = <Value>(result: Result<Value, PageProposalFailure>): Value => {
   if (result.isFail()) throw result.getError();
@@ -121,8 +122,7 @@ export class PageProposalController {
     return unwrap(await this.proposalService.apply(pageId, proposalId, dto.revision, await this.viewerOf(payload)));
   }
 
-  private async viewerOf(payload: TokenPayload): Promise<PageReviewViewer> {
-    const workspace = await this.workspaceContextService.resolveForUser(payload.sub, payload.role);
-    return { role: payload.role, userId: payload.sub, workspaceId: workspace.id };
+  private viewerOf(payload: TokenPayload): Promise<PageReviewViewer> {
+    return resolvePageReviewViewer(this.workspaceContextService, payload);
   }
 }

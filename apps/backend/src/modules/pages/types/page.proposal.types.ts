@@ -64,6 +64,12 @@ export interface StoredProposal {
   readonly trashes: boolean;
 }
 
+/** A proposal as a listing needs it, without its documents. */
+export type StoredProposalSummary = Pick<
+  StoredProposal,
+  'authorId' | 'authorName' | 'authorTokenId' | 'createdAt' | 'id' | 'label' | 'revision' | 'sentAt' | 'status'
+>;
+
 export interface ProposalEdit {
   readonly base?: ProposalPageText;
   readonly label: string;

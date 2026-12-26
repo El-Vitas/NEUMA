@@ -273,3 +273,32 @@ describe('buildEditorTriggerItems, mention kind', () => {
     ]);
   });
 });
+
+describe('buildEditorTriggerItems, block kind', () => {
+  const offeredIds = (canMakeAPage: boolean): readonly string[] =>
+    buildEditorTriggerItems({
+      canMakeAPage,
+      commands: {
+        collection: { kind: 'block', labelKey: 'collection', run: () => true },
+        pageLink: { kind: 'block', labelKey: 'pageLink', run: () => true },
+        subpage: { kind: 'block', labelKey: 'subpage', run: () => true },
+      },
+      dayOffers: [],
+      mentionCandidates: [],
+      nameTheOfferToMakeAPage: (title) => title,
+      personCandidates: [],
+      schema: pageEditorSchema,
+      translateCommandLabel: (labelKey) => labelKey,
+      translateDayLabel: (labelKey) => labelKey,
+      triggerKind: 'slash',
+      triggerQuery: null,
+    }).map((item) => item.id);
+
+  it('offers what hangs a page from this one', () => {
+    expect(offeredIds(true)).toEqual(['collection', 'pageLink', 'subpage']);
+  });
+
+  it('leaves it out where there is no page to hang it from', () => {
+    expect(offeredIds(false)).toEqual(['pageLink']);
+  });
+});

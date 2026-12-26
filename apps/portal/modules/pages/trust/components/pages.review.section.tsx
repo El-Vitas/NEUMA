@@ -11,9 +11,12 @@ import {
   PAGE_REVIEW_DECISION_LABEL_KEY,
   PAGE_REVIEW_DECISION_TEXT_CLASS,
 } from '../constants/pages.verification.constants';
+import { listChoosablePeople } from '../lib/pages.verification.lib';
 import { PagesReviewConfirm } from './pages.review.confirm';
 
 interface IProps {
+  /** The page changed after the text on screen was read. */
+  readonly isOutdated?: boolean;
   readonly isPending: boolean;
   readonly onDecide: (isAccepted: boolean) => void;
   readonly onSave: (approverIds: readonly string[]) => void;
@@ -21,7 +24,14 @@ interface IProps {
   readonly review: PageReview;
 }
 
-export const PagesReviewSection = ({ isPending, onDecide, onSave, personOptions, review }: IProps) => {
+export const PagesReviewSection = ({
+  isOutdated = false,
+  isPending,
+  onDecide,
+  onSave,
+  personOptions,
+  review,
+}: IProps) => {
   const t = useTranslations('pages.review');
   const headingId = useId();
   const fieldId = useId();
@@ -66,12 +76,23 @@ export const PagesReviewSection = ({ isPending, onDecide, onSave, personOptions,
         </ul>
       )}
       {review.isProtected && <p className="text-muted-foreground text-xs">{t('protected')}</p>}
+      {isWaitingForViewer && isOutdated && (
+        <p className="text-warning text-sm" role="status">
+          {t('outdated')}
+        </p>
+      )}
       {isWaitingForViewer && (
         <div className="flex justify-end gap-2">
-          <Button disabled={isPending} onClick={() => onDecide(false)} size="sm" type="button" variant="outline">
+          <Button
+            disabled={isPending || isOutdated}
+            onClick={() => onDecide(false)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
             {t('reject')}
           </Button>
-          <Button disabled={isPending} onClick={() => onDecide(true)} size="sm" type="button">
+          <Button disabled={isPending || isOutdated} onClick={() => onDecide(true)} size="sm" type="button">
             {t('approve')}
           </Button>
         </div>
@@ -80,7 +101,7 @@ export const PagesReviewSection = ({ isPending, onDecide, onSave, personOptions,
         <fieldset className="space-y-2" disabled={isPending}>
           <legend className="text-muted-foreground mb-1 text-sm">{t('choose')}</legend>
           <div className="max-h-40 space-y-1 overflow-y-auto">
-            {personOptions.map((person) => (
+            {listChoosablePeople(personOptions, review.approvers).map((person) => (
               <div className="flex min-h-8 items-center gap-2" key={person.id}>
                 <Checkbox
                   checked={chosen.includes(person.id)}

@@ -4,11 +4,11 @@ import {
   type PageProposalSummary,
   writeBlocksAsAnchoredMarkdown,
 } from '@neuma/shared';
-import type { McpProposeChangeOutput } from '../types/mcp.page-proposal.types';
+import type { McpProposalOverview, McpProposeChangeOutput } from '../types/mcp.page-proposal.types';
 import type { McpCall, McpServerDependencies } from '../types/mcp.types';
 import { hideUnreachableReferences, listReferencedPageIds } from './mcp.references.lib';
 
-export const describeMcpProposalOverview = (proposal: PageProposalSummary) => ({
+export const describeMcpProposalOverview = (proposal: PageProposalSummary): McpProposalOverview => ({
   author: proposal.authorName,
   byAgent: proposal.isByAgent,
   id: proposal.id,

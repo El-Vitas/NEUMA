@@ -1,13 +1,14 @@
 'use client';
 
+import { PAGE_PROPOSAL_TITLE_CONFLICT } from '@neuma/shared';
 import { useTranslations } from 'next-intl';
 import {
   PAGE_PROPOSAL_CHANGE_LABEL_KEY,
   PAGE_PROPOSAL_DECISION_LABEL_KEY,
   PAGE_PROPOSAL_STATUS_LABEL_KEY,
 } from '../constants/pages.proposals.constants';
-import { formatProposalValue, readNodeText } from '../lib/pages.proposals.lib';
-import type { PageProposalView, ProposalHandlers } from '../types/pages.proposals.types';
+import { formatProposalProperty, formatProposalValue, readNodeText } from '../lib/pages.proposals.lib';
+import type { PageProposalView, ProposalHandlers, ProposalVocabulary } from '../types/pages.proposals.types';
 import { PagesProposalAuthorActions } from './pages.proposals.author-actions';
 import { PagesProposalDecision } from './pages.proposals.decision';
 import { PagesProposalDifference } from './pages.proposals.difference';
@@ -17,9 +18,10 @@ interface IProps {
   readonly handlers: ProposalHandlers;
   readonly isPending: boolean;
   readonly proposal: PageProposalView;
+  readonly vocabulary: ProposalVocabulary;
 }
 
-export const PagesProposalReview = ({ handlers, isPending, proposal }: IProps) => {
+export const PagesProposalReview = ({ handlers, isPending, proposal, vocabulary }: IProps) => {
   const t = useTranslations('pages.proposals');
   const waiting = proposal.waitingFor.map((person) => person.name).join(', ');
 
@@ -37,13 +39,19 @@ export const PagesProposalReview = ({ handlers, isPending, proposal }: IProps) =
       {proposal.conflicts.length > 0 && <p className="text-warning text-sm">{t('stale')}</p>}
       <ul className="space-y-3">
         {proposal.title !== null && (
-          <PagesProposalDifference after={proposal.title.after} before={proposal.title.before} heading={t('title')} />
+          <PagesProposalDifference
+            after={proposal.title.after}
+            before={proposal.title.before}
+            heading={t('title')}
+            isConflicting={proposal.conflicts.includes(PAGE_PROPOSAL_TITLE_CONFLICT)}
+          />
         )}
         {proposal.values.map((value) => (
           <PagesProposalDifference
-            after={formatProposalValue(value.after)}
-            before={formatProposalValue(value.before)}
-            heading={value.key}
+            after={formatProposalProperty(vocabulary, value.key, value.after)}
+            before={formatProposalProperty(vocabulary, value.key, value.before)}
+            heading={vocabulary.properties.find((property) => property.key === value.key)?.label ?? value.key}
+            isConflicting={proposal.conflicts.includes(value.key)}
             key={value.key}
           />
         ))}
