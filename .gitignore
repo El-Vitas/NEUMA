@@ -50,8 +50,10 @@ next-env.d.ts
 *_TTrace_*
 
 
-# Skills symlinks (IDEs auto-create these in each app)
-.claude/skills
+# Skills symlinks (IDEs auto-create these in each app). The one at the root is kept: without it Claude Code
+# does not see `.agents/skills`.
+**/.claude/skills
+!/.claude/skills
 .github/skills
 .opencode/skills
 .cursor/skills
