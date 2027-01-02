@@ -22,6 +22,8 @@ Versions follow [semantic versioning](https://semver.org/). The rules for choosi
   Bun test, Prisma ORM 8, the design tokens, the release flow through `develop`, and where the button that decides goes.
 - The portal reads the language of a page from `next/root-params`, instead of the `setRequestLocale` that next-intl
   deprecated.
+- Agents work a task the same way as in the project template: short questions, nothing committed without permission,
+  review levels, an independent review, and skills for splitting work and recording decisions.
 
 ### Added
 
