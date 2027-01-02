@@ -21,6 +21,100 @@ When a change makes the portal better and the agent experience worse, rethink it
 
 ---
 
+## Ask Before Assuming
+
+Ask short questions, one at a time, that can be answered in a word, with the options in the question:
+"Is this a mockup first? yes / no". Never a long questionnaire. The same goes for any doubt, before acting.
+
+---
+
+## Never on Your Own
+
+Each of these needs the user to ask for it:
+
+- **Commit.** No commit without permission, unless the user says to commit without asking. That covers the work it was
+  said for, not later sessions.
+- Push, open a pull request, merge or publish.
+- Use real data, or paste it into a prompt. Invented data with the real structure.
+- Change an acceptance criterion or a test that was already approved. If it looks wrong, say so.
+- Start subagents without asking how many and which model.
+
+---
+
+## How a Task Is Worked
+
+Follow this for every change without being asked. The skills hold the detail. Neuma has real users, so nothing here
+is optional.
+
+**Size it first, together with its review level:**
+
+| Size | When | What it adds or skips |
+| --- | --- | --- |
+| Small | No business rule changes and no new screen | One task, no story, short step 2 |
+| Normal | Fits in one story | Every step; a diagram if there is a flow |
+| Large | Several stories | A diagram, an approved plan and a review of the whole at the end |
+
+Say also whether it is a bug, a change or a question. A question is answered, not built.
+
+**Before the first task of a story:** register its business rules (`business-rules`); write the story with its
+acceptance criteria and split it into tasks of one day or less (`docs/templates/story.md`). A task is a whole
+behaviour, never a layer. A person approves rules, criteria and split before any code.
+
+**One task at a time, one branch and one pull request per task.** A task can start when it has a clear criterion, the
+invented data to use is known and it fits in a day.
+
+1. **Take** it: create the branch (`git-flow`) and say its size and review level.
+2. **Understand:** read its rules, criteria and the code; restate it and ask what is unclear.
+3. **Plan**, only on level A or large work: files, order and how it will be proven. Wait for approval. A choice between
+   architectures is an ADR (`adr-generator`).
+4. **Test first** (`software-testing-best-practices`; `formal-models` when order of events or permissions matter). Show
+   it failing.
+5. **Write** the minimum that passes, following `vitas-guidelines` and the skills of the stack.
+6. **Check:** format, check and tests, then run the app and go through the flow (`verify`), including errors and
+   permissions.
+7. **Independent review** (`independent-review`), by a session or agent that did not write it. If the checks fail three
+   times, a person looks at it. When the user is not there to allow a subagent or open a new session, the review stays
+   pending and the report says so.
+8. **Evidence:** when a screen changes, captures of the start, the action and the result.
+9. **Pull request** (`git-flow`). Commit and push only when asked. It is done when the checks of the repository pass
+   and whoever the level names has read it.
+
+**When a task is stuck:**
+
+| Cause | What to do |
+| --- | --- |
+| Something is missing from the user | Ask in writing, note it and go on with another story |
+| It is bigger than it looked | Split it before going on |
+| A criterion is wrong or unclear | Settle it with whoever approved it, before writing code |
+| The checks fail three times | Stop and hand it to a person |
+
+**Who does the work:**
+
+| Mode | When |
+| --- | --- |
+| **One agent** | The normal case. Always on level A, and when the parts share files |
+| **Orchestrator** (`slice-squad`) | Two to five parts of one task with no common files, each bigger than explaining it. Never on level A. Ask which model first |
+| **Worktree** | A task is interrupted, two unrelated tasks run at once, or two solutions are tried |
+
+Related tasks go one after another, each branch starting from the previous one (stacked pull requests).
+
+---
+
+## Review Levels
+
+Every change has a level. Say it before starting and write it in the pull request. The change sets the level, not who
+made it. When in doubt, go up a level.
+
+| Level | What it touches | Who checks |
+| --- | --- | --- |
+| **A** | Access, permissions, tokens, sessions, stored data, versions, migrations, the live channel, integrations and business rules | Full verification, and a person reads the code |
+| **B** | Screens, MCP tools that only read, and common features | Tests, and a person reviews the evidence |
+| **C** | Text, colors and documentation | Automated checks |
+
+A level A change, or a large one, needs an approved plan before any code.
+
+---
+
 ## Setup Commands
 
 - Install dependencies: `bun install`
@@ -293,7 +387,8 @@ workspace, update `MCP_SERVER_INFO`, merge `develop` into `main`, and tag that m
 - No dependency edits without explicit instruction.
 - No mixing concerns in one PR.
 - **Verify before finalizing.** Run `bun run format` and `bun run check` (per-app) or `turbo run format` && `turbo run check` (root) before committing or asking to commit.
-- **Never commit without explicit user permission.** Wait for the user to say "commit" or "pr".
+- **Never commit without explicit user permission.** Wait for the user to say "commit" or "pr", or to say that you may
+  commit without asking.
 
 <!-- BEGIN:turborepo-agent-rules -->
 

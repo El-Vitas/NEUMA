@@ -42,6 +42,8 @@ API or MCP change, call it over HTTP with a token and read the answer.
 | Collections | Filter, sort, group, add a row | Counts match the database, not just the screen |
 | MCP | `tools/list`, then one read and one write | Same data as the portal shows |
 
+In any screen, walk every action and look for text or buttons that leave their container.
+
 ## 4. Evidence, not reassurance
 
 - A write: read it back from the database or from a second request, including the fields you did not touch.

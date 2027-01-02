@@ -17,10 +17,12 @@ Strict conventions for commits, branches, and PRs.
 
 # Critical Rules
 
-## Push only when the user asks
+## Commit and push only when the user asks
 
-- The agent creates branches, stages files and writes commits. It pushes **only when the user asks for it**, for
-  example "push" or "open the PR", which needs the branch on the remote.
+- The agent creates branches and prepares the change. It **commits only with the user's permission**, for example
+  "commit", or after the user says it may commit without asking, which covers the work it was said for.
+- It pushes **only when the user asks for it**, for example "push" or "open the PR", which needs the branch on the
+  remote.
 - It pushes the work branch, never `develop` or `main`, and never with `--force`.
 - One request covers that push, not the next ones. Without a request, report the branch and stop.
 
@@ -42,6 +44,23 @@ git add src/
 
 Work happens on a branch created from `develop`, and its pull request goes to `develop`. `main` only receives the
 release pull request from `develop` (see Versioning in the root `AGENTS.md`).
+
+---
+
+# Worktrees and Stacked Branches
+
+The normal case is one agent in the project folder. Each task is one branch and one pull request.
+
+| Use | When |
+| --- | --- |
+| **Worktree** | A task is interrupted, two unrelated tasks run at once, or two solutions are being tried |
+| **Stacked branch** | The task depends on another one that is not merged yet |
+
+- A worktree is another folder of the repository on its own branch, with its own session and pull request. It does not
+  bring dependencies or ignored files, so install and set up the environment before working.
+- Related tasks do not run at once. They go one after another, each branch starting from the previous one.
+- In a stack, the pull request targets the previous branch. Merge from the bottom, and retarget the next one to
+  `develop`.
 
 ---
 
@@ -181,7 +200,7 @@ git add src/modules/users/domain/entities/user.entity.ts
 git add src/modules/users/users.service.ts
 git add src/modules/users/users.controller.ts
 
-# 4. Create commit
+# 4. With permission to commit, create the commit
 git commit -m "feat(users): add user registration endpoint"
 
 # 5. Report to the user; push only if they asked for it
@@ -287,7 +306,8 @@ Description:
 
 ## PR Description Format
 
-The PR description must follow this template. Fill in every section — leave nothing blank.
+The PR description must follow this template. Fill in every section — leave nothing blank. The levels are the ones of
+"Review Levels" in `AGENTS.md`, and the Review section is written by an agent other than the one that wrote the code.
 
 ```markdown
 ## Summary
@@ -304,6 +324,16 @@ The PR description must follow this template. Fill in every section — leave no
 
 - Bullet list of notable commits grouped by area
 - Format: `<type>(<scope>): <subject>` for each
+
+## Review
+
+| Files | Level | What changes |
+| --- | --- | --- |
+| One row per group of files | A, B or C | In one line |
+
+**Read this:** the files or parts a person must read, and why. For level C, write "nothing".
+
+**Roll back:** how to undo the change, including data or configuration.
 
 ## Testing
 
